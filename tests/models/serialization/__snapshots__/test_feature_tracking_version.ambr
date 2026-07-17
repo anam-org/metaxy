@@ -1,11 +1,11 @@
 # serializer version: 1
 # name: test_definition_version_deterministic
-  '10132532'
+  '5bbf3474'
 # ---
 # name: test_definition_version_excludes_project
   dict({
-    'definition_version_a': 'b8e68e79',
-    'definition_version_b': 'b8e68e79',
+    'definition_version_a': '1d850f57',
+    'definition_version_b': '1d850f57',
     'definition_versions_same': True,
     'feature_version_a': 'd26937b1',
     'feature_version_b': 'd26937b1',
@@ -17,9 +17,9 @@
 # ---
 # name: test_feature_with_deps_same_definition_version
   dict({
-    'downstream_definition_version': 'c921e9eb',
+    'downstream_definition_version': '9f6cfa95',
     'downstream_feature_version': 'df87030d',
-    'upstream_definition_version': '8c5a80a4',
+    'upstream_definition_version': '6b5c5f6a',
     'upstream_feature_version': '492c1fb9',
   })
 # ---
