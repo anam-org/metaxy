@@ -79,6 +79,8 @@ Currently, there is only one production-ready implementation of DuckLake - via D
 
 --8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/engines.md"
 
+For air-gapped deployments, [pre-install the required DuckDB extensions](../query-engines/embedded/duckdb/index.md#pre-installing-duckdb-extensions).
+
 ## Configuration
 
 There are two main parts that configure DuckLake: a **catalog** (where the transaction log and other metadata is stored) and a **storage** (where the data files (1) live).

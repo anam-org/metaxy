@@ -56,6 +56,26 @@ DuckDB can also store features in a [DuckLake](../../../storage-formats/ducklake
 
 --8<-- ".generated/integrations/metadata-stores/query-engines/embedded/duckdb/index/storages.md"
 
+## Pre-installing DuckDB Extensions
+
+Pre-install extensions during the image build for faster startup and air-gapped deployments.
+
+!!! example
+
+    List the extensions explicitly in a text file:
+
+    ```sql title="duckdb-extensions.sql"
+    --8<-- "example-ducklake/duckdb-extensions.sql"
+    ```
+
+    Install them before copying the application code to keep the extension layer cacheable:
+
+    ```dockerfile title="Dockerfile"
+    --8<-- "example-ducklake/Dockerfile"
+    ```
+
+    Keep the DuckDB CLI and Python package versions equal. Update the SQL file when the application's required extensions change. For example, add `INSTALL postgres;` if you switch the DuckLake catalog from SQLite to PostgreSQL.
+
 ## API Reference
 
 <!-- dprint-ignore-start -->
