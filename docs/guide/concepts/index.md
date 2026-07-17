@@ -61,6 +61,12 @@ Metaxy is built around a few core ideas that work together to solve the problem 
 
     Select subsets of samples for processing based on metadata column conditions.
 
+-   :material-link-variant: **[Metadata Queries](metadata-queries.md)**
+
+    ---
+
+    Address a feature's metadata by key, version, and filters in a single string.
+
 </div>
 
 ## Advanced Topics
