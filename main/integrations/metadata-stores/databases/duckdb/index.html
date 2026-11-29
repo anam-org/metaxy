@@ -673,6 +673,8 @@
       
         
       
+        
+      
     
     
     
@@ -761,6 +763,34 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="../../../../guide/concepts/custom-storage/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
     
     
       
@@ -785,10 +815,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_3_3" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1_3_4" >
         
           
-          <label class="md-nav__link" for="__nav_1_3_3" id="__nav_1_3_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_1_3_4" id="__nav_1_3_4_label" tabindex="0">
             
   
   
@@ -806,8 +836,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_1_3_3_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_1_3_3">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_1_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1_3_4">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -4632,9 +4662,9 @@ to Polars and <code>versioning_engine</code> is set to <code>native</code>.</p>
 </span><span id="__span-0-76"><a id="__codelineno-0-76" name="__codelineno-0-76"></a><a href="#__codelineno-0-76"><span class="linenos" data-linenos="76 "></span></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span id="__span-0-77"><a id="__codelineno-0-77" name="__codelineno-0-77"></a><a href="#__codelineno-0-77"><span class="linenos" data-linenos="77 "></span></a>    <span class="n">prefix</span> <span class="o">=</span> <span class="n">table_prefix</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span>
 </span><span id="__span-0-78"><a id="__codelineno-0-78" name="__codelineno-0-78"></a><a href="#__codelineno-0-78"><span class="linenos" data-linenos="78 "></span></a>    <span class="n">storage</span> <span class="o">=</span> <span class="p">(</span>
-</span><span id="__span-0-79"><a id="__codelineno-0-79" name="__codelineno-0-79"></a><a href="#__codelineno-0-79"><span class="linenos" data-linenos="79 "></span></a>        <span class="n">IbisStorageConfig</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">database</span><span class="p">),</span> <span class="n">table_prefix</span><span class="o">=</span><span class="n">prefix</span><span class="p">)</span>
+</span><span id="__span-0-79"><a id="__codelineno-0-79" name="__codelineno-0-79"></a><a href="#__codelineno-0-79"><span class="linenos" data-linenos="79 "></span></a>        <span class="n">IbisStorageConfig</span><span class="p">(</span><span class="n">table_prefix</span><span class="o">=</span><span class="n">prefix</span><span class="p">)</span>
 </span><span id="__span-0-80"><a id="__codelineno-0-80" name="__codelineno-0-80"></a><a href="#__codelineno-0-80"><span class="linenos" data-linenos="80 "></span></a>        <span class="k">if</span> <span class="n">ducklake</span> <span class="ow">is</span> <span class="kc">None</span>
-</span><span id="__span-0-81"><a id="__codelineno-0-81" name="__codelineno-0-81"></a><a href="#__codelineno-0-81"><span class="linenos" data-linenos="81 "></span></a>        <span class="k">else</span> <span class="n">DuckLakeStorageConfig</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">database</span><span class="p">),</span> <span class="n">table_prefix</span><span class="o">=</span><span class="n">prefix</span><span class="p">,</span> <span class="n">ducklake</span><span class="o">=</span><span class="n">ducklake</span><span class="p">)</span>
+</span><span id="__span-0-81"><a id="__codelineno-0-81" name="__codelineno-0-81"></a><a href="#__codelineno-0-81"><span class="linenos" data-linenos="81 "></span></a>        <span class="k">else</span> <span class="n">DuckLakeStorageConfig</span><span class="p">(</span><span class="n">table_prefix</span><span class="o">=</span><span class="n">prefix</span><span class="p">,</span> <span class="n">ducklake</span><span class="o">=</span><span class="n">ducklake</span><span class="p">)</span>
 </span><span id="__span-0-82"><a id="__codelineno-0-82" name="__codelineno-0-82"></a><a href="#__codelineno-0-82"><span class="linenos" data-linenos="82 "></span></a>    <span class="p">)</span>
 </span><span id="__span-0-83"><a id="__codelineno-0-83" name="__codelineno-0-83"></a><a href="#__codelineno-0-83"><span class="linenos" data-linenos="83 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
 </span><span id="__span-0-84"><a id="__codelineno-0-84" name="__codelineno-0-84"></a><a href="#__codelineno-0-84"><span class="linenos" data-linenos="84 "></span></a>        <span class="n">engine</span><span class="o">=</span><span class="n">DuckDBEngine</span><span class="p">(</span><span class="n">database</span><span class="o">=</span><span class="n">database</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span> <span class="n">extensions</span><span class="o">=</span><span class="n">extensions</span><span class="p">),</span>
