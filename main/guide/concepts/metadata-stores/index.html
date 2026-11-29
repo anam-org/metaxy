@@ -948,23 +948,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Map Datatype">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#experimental-map-datatype-support" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Experimental Map Datatype Support
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -4120,23 +4103,6 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Map Datatype">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#experimental-map-datatype-support" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Experimental Map Datatype Support
-      
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
 </li>
       
         <li class="md-nav__item">
@@ -4469,49 +4435,11 @@ Instead, Metaxy stores can automatically pull missing metadata from production.<
 <p>Metaxy doesn't mix metadata from different stores: either the entire feature is going to be pulled from the fallback store, or the primary store will be used.</p>
 <p>Fallback stores can be chained at arbitrary depth.</p>
 <h2 id="map-datatype"><code>Map</code> Datatype<a class="headerlink" href="#map-datatype" title="Permanent link">&para;</a></h2>
-<p>Metaxy uses dictionary-like columns internally for Metaxy's <abbr title="columns used to track field-level versioning information: `metaxy_provenance_by_field` and `metaxy_data_version_by_field`. | /reference/system-columns/">field-level versioning columns</abbr>. Most storage systems and Apache Arrow represent have native support for the <a href="https://arrow.apache.org/docs/python/generated/pyarrow.map_.html"><code>Map</code></a> type, but <a href="https://github.com/pola-rs/polars/issues/8385">Polars doesn't</a>. Polars converts <code>Map</code> columns to <code>List(Struct(key, value))</code> (physically equivalent to <code>Map</code>). This means that:</p>
-<ol>
-<li>
-<p>user-defined <code>Map</code> columns lose their type when round-tripped through Polars</p>
-</li>
-<li>
-<p>Metaxy has to represent field-versioning columns as <code>Struct</code> instead, which is very much not ideal as the fields <strong>will</strong> change over time, causing problems with some storage systems.</p>
-</li>
-</ol>
+<p>Metaxy uses dictionary-like columns internally for its <abbr title="columns used to track field-level versioning information: `metaxy_provenance_by_field` and `metaxy_data_version_by_field`. | /reference/system-columns/">field-level versioning columns</abbr>. Most storage systems and Apache Arrow have native support for the <a href="https://arrow.apache.org/docs/python/generated/pyarrow.map_.html"><code>Map</code></a> datatype that expresses exactly that.</p>
 <div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>This is also known as "The <code>Map</code> Hell" problem (the term invented by me).</p>
-</div>
-<h3 id="experimental-map-datatype-support">Experimental <code>Map</code> Datatype Support<a class="headerlink" href="#experimental-map-datatype-support" title="Permanent link">&para;</a></h3>
-<p>These problems can be solved with the <a href="../../../reference/configuration/#metaxy.config.MetaxyConfig.enable_map_datatype"><code>enable_map_datatype</code></a> configuration option:</p>
-<div class="language-toml highlight"><span class="filename">metaxy.toml</span><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">enable_map_datatype</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
-</span></code></pre></div>
-<div class="admonition warning">
-<p class="admonition-title">Experimental</p>
-<p><code>Map</code> datatype support is experimental and requires the <a href="https://pypi.org/project/narwhals-map/"><code>narwhals-map</code></a> and <a href="https://pypi.org/project/polars-map/"><code>polars-map</code></a> packages to be installed. They are shipped with <code>metaxy[map]</code> extra.</p>
-</div>
-<p>When enabled, Metaxy uses <a href="https://pypi.org/project/narwhals-map/"><code>narwhals-map</code></a> to represent <code>Map</code> columns as <code>narwhals_map.Map</code> across all dataframe backends. Metadata stores consume and return Narwhals frames with <code>narwhals_map.Map</code> and <code>polars_map.Map</code> columns, keeping <code>Map</code> columns intact across operations and preserving user-defined <code>Map</code> columns.</p>
-<p>The following metadata stores support <code>Map</code> columns when <code>enable_map_datatype</code> is enabled:</p>
-<ul>
-<li><a href="../../../integrations/metadata-stores/databases/duckdb/">DuckDB</a></li>
-<li><a href="../../../integrations/metadata-stores/databases/clickhouse/">ClickHouse</a></li>
-<li><a href="../../../integrations/metadata-stores/storage/delta/">Delta Lake</a></li>
-<li><a href="../../../integrations/metadata-stores/storage/iceberg/">Apache Iceberg</a></li>
-</ul>
-<div class="admonition info">
-<p class="admonition-title"><code>Map</code> support in Narwhals</p>
-<p>Narwhals does not have native <code>Map</code> support yet (see the <a href="https://github.com/narwhals-dev/narwhals/issues/3525">tracking issue</a>). Metaxy uses <a href="https://pypi.org/project/narwhals-map/"><code>narwhals-map</code></a> to bridge this gap, providing a <code>narwhals_map.Map</code> datatype and the <code>nw.Expr.map</code> namespace for working with <code>Map</code> columns across backends.</p>
-</div>
-<div class="admonition tip">
-<p class="admonition-title">Collecting results with <code>Map</code> columns</p>
-<p>Standard <code>narwhals.DataFrame.to_polars()</code> and other conversion methods are not aware of <code>narwhals_map.Map</code> columns and will lose them when converting from other dataframe backends.
-Use <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;metaxy.utils.collect_to_polars&lt;/span&gt;" href="../../../reference/api/utils/#metaxy.utils.collect_to_polars"><code>collect_to_polars</code></a> or <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;metaxy.utils.collect_to_arrow&lt;/span&gt;" href="../../../reference/api/utils/#metaxy.utils.collect_to_arrow"><code>collect_to_arrow</code></a> to materialize lazy frames while preserving <code>Map</code> columns.</p>
-<p><!-- skip next -->
-<div class="language-py highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">collect_to_polars</span><span class="p">,</span> <span class="n">collect_to_arrow</span>
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
-</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a><span class="n">df</span> <span class="o">=</span> <span class="n">collect_to_polars</span><span class="p">(</span><span class="n">lazy_frame</span><span class="p">)</span>    <span class="c1"># -&gt; pl.DataFrame with `polars_map.Map` columns</span>
-</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a><span class="n">table</span> <span class="o">=</span> <span class="n">collect_to_arrow</span><span class="p">(</span><span class="n">lazy_frame</span><span class="p">)</span>  <span class="c1"># -&gt; pa.Table with native `MapArray` columns</span>
-</span></code></pre></div></p>
+<p class="admonition-title">Stores with no <code>Map</code> support</p>
+<p>Stores whose storage engine has no native <code>Map</code> type still present <code>Map</code> columns to Metaxy: they convert the versioning columns to a storable representation on write and reconstruct <code>Map</code> on read.</p>
+<p>For example, the <a href="../../../integrations/metadata-stores/databases/postgresql/">PostgreSQL metadata store</a> stores them as JSON.</p>
 </div>
 <h2 id="metadata-store-implementations">Metadata Store Implementations<a class="headerlink" href="#metadata-store-implementations" title="Permanent link">&para;</a></h2>
 <p>Metaxy provides ready <code>MetadataStore</code> <a href="../../../integrations/metadata-stores/">implementations</a> for popular databases and storage systems.</p>

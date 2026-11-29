@@ -1905,10 +1905,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#metaxys-versioning-struct-columns" class="md-nav__link">
+  <a href="#metaxys-versioning-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Metaxy's Versioning Struct Columns
+        Metaxy's Versioning Columns
       
     </span>
   </a>
@@ -1996,10 +1996,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.conn" class="md-nav__link">
+  <a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.engine_type" class="md-nav__link">
     <span class="md-ellipsis">
       
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;conn
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;engine_type
       
     </span>
   </a>
@@ -2039,39 +2039,6 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;config_model
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.native_implementation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;native_implementation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.transform_before_write" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;transform_before_write
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.transform_after_read" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;transform_after_read
       
     </span>
   </a>
@@ -4126,10 +4093,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#metaxys-versioning-struct-columns" class="md-nav__link">
+  <a href="#metaxys-versioning-columns" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Metaxy's Versioning Struct Columns
+        Metaxy's Versioning Columns
       
     </span>
   </a>
@@ -4217,10 +4184,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.conn" class="md-nav__link">
+  <a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.engine_type" class="md-nav__link">
     <span class="md-ellipsis">
       
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;conn
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;engine_type
       
     </span>
   </a>
@@ -4260,39 +4227,6 @@
     <span class="md-ellipsis">
       
         <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;config_model
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.native_implementation" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;native_implementation
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.transform_before_write" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;transform_before_write
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.transform_after_read" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;transform_after_read
       
     </span>
   </a>
@@ -4561,10 +4495,11 @@ This results in the following limitations for <a class="autorefs autorefs-intern
 <li><strong>Increased I/O</strong>: entire upstream metadata has to be fetched to memory</li>
 <li><strong>Increased Memory footprint</strong>: expect high memory usage, especially when having many upstream features</li>
 </ul>
-<h2 id="metaxys-versioning-struct-columns">Metaxy's Versioning Struct Columns<a class="headerlink" href="#metaxys-versioning-struct-columns" title="Permanent link">&para;</a></h2>
-<p>PostgreSQL doesn't have native map-like or struct types, so it's recommended to store Metaxy's versioning columns as <code>JSONB</code>.
-As a convenience feature, <code>PostgreSQLMetadataStore</code> will automatically json-encodes <code>pl.Struct</code> columns when writing metadata and parse them to <code>pl.Struct</code> when reading.
-This behavior can be disabled with <a href="#metaxy.ext.postgresql.PostgreSQLMetadataStoreConfig.auto_cast_struct_for_jsonb"><code>auto_cast_struct_for_jsonb</code></a> configuration parameter. This setting only affects user-defined columns, while Metaxy's versioning columns are always encoded/parsed.</p>
+<h2 id="metaxys-versioning-columns">Metaxy's Versioning Columns<a class="headerlink" href="#metaxys-versioning-columns" title="Permanent link">&para;</a></h2>
+<p>PostgreSQL doesn't have native map-like or struct types, so Metaxy's versioning columns are stored as <code>JSONB</code>.
+Metaxy's <a href="../../../../guide/concepts/metadata-stores/#map-datatype"><code>Map</code></a> versioning columns are decomposed into named <code>Struct</code> columns, JSON-encoded for storage, and reconstructed as <code>Map</code> on read, so callers always see <code>Map</code> columns.
+As a convenience feature, <code>PostgreSQLMetadataStore</code> also automatically json-encodes user-defined <code>pl.Struct</code> columns when writing metadata and parses them back to <code>pl.Struct</code> when reading.
+This convenience for user columns can be disabled with the <a href="#metaxy.ext.postgresql.PostgreSQLMetadataStoreConfig.auto_cast_struct_for_jsonb"><code>auto_cast_struct_for_jsonb</code></a> configuration parameter; Metaxy's versioning columns are always converted regardless.</p>
 <h2 id="api-reference">API Reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h2>
 
 
@@ -4625,13 +4560,14 @@ This behavior can be disabled with <a href="#metaxy.ext.postgresql.PostgreSQLMet
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">connection_params</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">fallback_stores</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.MetadataStore&lt;/span&gt; (&lt;code&gt;metaxy.metadata_store.base.MetadataStore&lt;/code&gt;)" href="../../../../reference/api/metadata-stores/base/#metaxy.MetadataStore">MetadataStore</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">auto_cast_struct_for_jsonb</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="n">table_prefix</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents first">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.metadata_store.IbisMetadataStore&lt;/span&gt;" href="../ibis/#metaxy.ext.ibis.metadata_store.IbisMetadataStore">IbisMetadataStore</a></code></p>
+              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.MetadataStore&lt;/span&gt; (&lt;code&gt;metaxy.metadata_store.base.MetadataStore&lt;/code&gt;)" href="../../../../reference/api/metadata-stores/base/#metaxy.MetadataStore">MetadataStore</a></code></p>
 
 
 
@@ -4639,9 +4575,8 @@ This behavior can be disabled with <a href="#metaxy.ext.postgresql.PostgreSQLMet
 <p class="admonition-title">Experimental</p>
 <p>This functionality is experimental.</p>
 </div>
-<p>PostgreSQL metadata store with storage/compute separation.</p>
-<p>Uses PostgreSQL for storage and Polars for versioning.
-Filters push down to SQL WHERE clauses, then data materializes to Polars.</p>
+<p>PostgreSQL metadata store factory.</p>
+<p>Composes a <code>PostgreSQLEngine</code> with a native PostgreSQL storage.</p>
 
 
 <details class="example" open>
@@ -4661,57 +4596,161 @@ Filters push down to SQL WHERE clauses, then data materializes to Polars.</p>
 <p><span class="doc-section-title">Parameters:</span></p>
     <ul>
         <li class="doc-section-item field-body">
-            <b><code>connection_string</code></b>
+            <b><code>name</code></b>
               (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a> | None</code>, default:
                   <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>PostgreSQL connection URI
-(e.g., "postgresql://user:pass@host:5432/db")</p>
+            <p>Optional name for this store. For representation purposes only.
+Is typically included into <code>.display()</code>.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>connection_params</code></b>
-              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>] | None</code>, default:
+            <b><code>hash_algorithm</code></b>
+              (<code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.HashAlgorithm&lt;/span&gt; (&lt;code&gt;metaxy.versioning.types.HashAlgorithm&lt;/code&gt;)" href="../../../../reference/api/types/#metaxy.HashAlgorithm">HashAlgorithm</a> | None</code>, default:
                   <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>Dict with keys: host, port, database, user, password
-(alternative to connection_string)</p>
+            <p>Hash algorithm to use for the versioning engine.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>versioning_engine</code></b>
+              (<code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;metaxy.metadata_store.base.VersioningEngineOptions&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-module-attribute&quot;&gt;&lt;code&gt;module-attribute&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.base.VersioningEngineOptions">VersioningEngineOptions</a></code>, default:
+                  <code>&#39;auto&#39;</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Which versioning engine to use.</p>
+<ul>
+<li>
+<p>"auto": Prefer the store's native engine and fall back to Polars if needed</p>
+</li>
+<li>
+<p>"native": Always use the store's native engine, raise <code>VersioningEngineMismatchError</code>
+    if at some point the metadata store has to switch to Polars</p>
+</li>
+<li>
+<p>"polars": Always use the Polars engine</p>
+</li>
+</ul>
           </div>
         </li>
         <li class="doc-section-item field-body">
             <b><code>fallback_stores</code></b>
-              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a>[<a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.MetadataStore&lt;/span&gt; (&lt;code&gt;metaxy.metadata_store.base.MetadataStore&lt;/code&gt;)" href="../../../../reference/api/metadata-stores/base/#metaxy.MetadataStore">MetadataStore</a>] | None</code>, default:
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a>[<a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.MetadataStore&lt;/span&gt; (&lt;code&gt;metaxy.metadata_store.base.MetadataStore&lt;/code&gt;)" href="../../../../reference/api/metadata-stores/base/#metaxy.MetadataStore">MetadataStore</a> | <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>] | None</code>, default:
                   <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>List of fallback stores for chaining</p>
+            <p>Ordered list of read-only fallback stores.
+Used when upstream features are not in this store.
+<code>VersioningEngineMismatchError</code> is not raised when reading from fallback stores.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>auto_cast_struct_for_jsonb</code></b>
-              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>, default:
-                  <code>True</code>
+            <b><code>auto_create_tables</code></b>
+              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a> | None</code>, default:
+                  <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>If True, JSON-encode all Struct columns to strings on write
-(Metaxy system Struct columns are always converted). The actual SQL column type
-(e.g., JSON, JSONB, or TEXT) is determined by the table schema, not this flag.</p>
+            <p>Whether to automatically create tables when writing new features.
+If not provided, the global <abbr title="Settings via metaxy.toml, pyproject.toml, or environment variables. | /reference/configuration/">Metaxy configuration</abbr> <code>auto_created_tables</code> option will
+be used (which can be set via <code>METAXY_AUTO_CREATE_TABLES</code> env var).</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>This is intended for development/testing purposes.
+Use proper database migration tools like Alembic to manage table infrastructure in production.</p>
+</div>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>**kwargs</code></b>
-              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></code>, default:
-                  <code>{}</code>
+            <b><code>materialization_id</code></b>
+              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a> | None</code>, default:
+                  <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>Additional arguments passed to IbisMetadataStore</p>
+            <p>Optional external orchestration ID.
+If provided, all metadata writes will include this ID in the <code>metaxy_materialization_id</code> column.
+Can be overridden per <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;metaxy.MetadataStore.write&lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.MetadataStore.write"><code>MetadataStore.write</code></a> call.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>engine</code></b>
+              (<code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.compute_engine.ComputeEngine&lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.compute_engine.ComputeEngine">ComputeEngine</a></code>)
+          –
+          <div class="doc-md-description">
+            <p>Compute engine that runs versioning and performs I/O.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>storage</code></b>
+              (<code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.storage_config.StorageConfig&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-pydantic-model&quot;&gt;&lt;code&gt;pydantic-model&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.storage_config.StorageConfig">StorageConfig</a> | None</code>, default:
+                  <code>None</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Primary storage. All writes, deletes and drops go here, and it is read first.
+If not provided, the engine's native storage is used.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+            <b><code>fallback_storage</code></b>
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a>[<a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.storage_config.StorageConfig&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-pydantic-model&quot;&gt;&lt;code&gt;pydantic-model&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.storage_config.StorageConfig">StorageConfig</a>]</code>, default:
+                  <code>()</code>
+)
+          –
+          <div class="doc-md-description">
+            <p>Ordered read-only storages, read through the same engine.
+A feature is read from the first storage (primary first) that has it.
+Unlike <code>fallback_stores</code>, these share the engine, so reads stay lazy.
+All storages must hold metadata hashed with this store's hash algorithm.</p>
+          </div>
+        </li>
+    </ul>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <ul>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If fallback stores use different hash algorithms or truncation lengths</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.exceptions.NoHandlerError&lt;/span&gt;" href="../../../../reference/api/metadata-stores/exceptions/#metaxy.metadata_store.exceptions.NoHandlerError">NoHandlerError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If the engine has no handler for one of the storages.</p>
+          </div>
+        </li>
+        <li class="doc-section-item field-body">
+              <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.exceptions.VersioningEngineMismatchError&lt;/span&gt;" href="../../../../reference/api/metadata-stores/exceptions/#metaxy.metadata_store.exceptions.VersioningEngineMismatchError">VersioningEngineMismatchError</a></code>
+            –
+          <div class="doc-md-description">
+            <p>If the versioning engine is attempted to be switched
+to Polars and <code>versioning_engine</code> is set to <code>native</code>.</p>
           </div>
         </li>
     </ul>
@@ -4725,40 +4764,28 @@ Filters push down to SQL WHERE clauses, then data materializes to Polars.</p>
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>src/metaxy/ext/postgresql/metadata_store.py</code></summary>
-                    <div class="language-python highlight"><pre><span></span><code><span id="__span-0-86"><a id="__codelineno-0-86" name="__codelineno-0-86"></a><a href="#__codelineno-0-86"><span class="linenos" data-linenos=" 86 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="__span-0-87"><a id="__codelineno-0-87" name="__codelineno-0-87"></a><a href="#__codelineno-0-87"><span class="linenos" data-linenos=" 87 "></span></a>    <span class="bp">self</span><span class="p">,</span>
-</span><span id="__span-0-88"><a id="__codelineno-0-88" name="__codelineno-0-88"></a><a href="#__codelineno-0-88"><span class="linenos" data-linenos=" 88 "></span></a>    <span class="n">connection_string</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-89"><a id="__codelineno-0-89" name="__codelineno-0-89"></a><a href="#__codelineno-0-89"><span class="linenos" data-linenos=" 89 "></span></a>    <span class="o">*</span><span class="p">,</span>
-</span><span id="__span-0-90"><a id="__codelineno-0-90" name="__codelineno-0-90"></a><a href="#__codelineno-0-90"><span class="linenos" data-linenos=" 90 "></span></a>    <span class="n">connection_params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-91"><a id="__codelineno-0-91" name="__codelineno-0-91"></a><a href="#__codelineno-0-91"><span class="linenos" data-linenos=" 91 "></span></a>    <span class="n">fallback_stores</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="s2">&quot;MetadataStore&quot;</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-92"><a id="__codelineno-0-92" name="__codelineno-0-92"></a><a href="#__codelineno-0-92"><span class="linenos" data-linenos=" 92 "></span></a>    <span class="n">auto_cast_struct_for_jsonb</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span id="__span-0-93"><a id="__codelineno-0-93" name="__codelineno-0-93"></a><a href="#__codelineno-0-93"><span class="linenos" data-linenos=" 93 "></span></a>    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
-</span><span id="__span-0-94"><a id="__codelineno-0-94" name="__codelineno-0-94"></a><a href="#__codelineno-0-94"><span class="linenos" data-linenos=" 94 "></span></a><span class="p">):</span>
-</span><span id="__span-0-95"><a id="__codelineno-0-95" name="__codelineno-0-95"></a><a href="#__codelineno-0-95"><span class="linenos" data-linenos=" 95 "></span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Initialize PostgreSQL metadata store.</span>
-</span><span id="__span-0-96"><a id="__codelineno-0-96" name="__codelineno-0-96"></a><a href="#__codelineno-0-96"><span class="linenos" data-linenos=" 96 "></span></a>
-</span><span id="__span-0-97"><a id="__codelineno-0-97" name="__codelineno-0-97"></a><a href="#__codelineno-0-97"><span class="linenos" data-linenos=" 97 "></span></a><span class="sd">    Args:</span>
-</span><span id="__span-0-98"><a id="__codelineno-0-98" name="__codelineno-0-98"></a><a href="#__codelineno-0-98"><span class="linenos" data-linenos=" 98 "></span></a><span class="sd">        connection_string: PostgreSQL connection URI</span>
-</span><span id="__span-0-99"><a id="__codelineno-0-99" name="__codelineno-0-99"></a><a href="#__codelineno-0-99"><span class="linenos" data-linenos=" 99 "></span></a><span class="sd">            (e.g., &quot;postgresql://user:pass@host:5432/db&quot;)</span>
-</span><span id="__span-0-100"><a id="__codelineno-0-100" name="__codelineno-0-100"></a><a href="#__codelineno-0-100"><span class="linenos" data-linenos="100 "></span></a><span class="sd">        connection_params: Dict with keys: host, port, database, user, password</span>
-</span><span id="__span-0-101"><a id="__codelineno-0-101" name="__codelineno-0-101"></a><a href="#__codelineno-0-101"><span class="linenos" data-linenos="101 "></span></a><span class="sd">            (alternative to connection_string)</span>
-</span><span id="__span-0-102"><a id="__codelineno-0-102" name="__codelineno-0-102"></a><a href="#__codelineno-0-102"><span class="linenos" data-linenos="102 "></span></a><span class="sd">        fallback_stores: List of fallback stores for chaining</span>
-</span><span id="__span-0-103"><a id="__codelineno-0-103" name="__codelineno-0-103"></a><a href="#__codelineno-0-103"><span class="linenos" data-linenos="103 "></span></a><span class="sd">        auto_cast_struct_for_jsonb: If True, JSON-encode all Struct columns to strings on write</span>
-</span><span id="__span-0-104"><a id="__codelineno-0-104" name="__codelineno-0-104"></a><a href="#__codelineno-0-104"><span class="linenos" data-linenos="104 "></span></a><span class="sd">            (Metaxy system Struct columns are always converted). The actual SQL column type</span>
-</span><span id="__span-0-105"><a id="__codelineno-0-105" name="__codelineno-0-105"></a><a href="#__codelineno-0-105"><span class="linenos" data-linenos="105 "></span></a><span class="sd">            (e.g., JSON, JSONB, or TEXT) is determined by the table schema, not this flag.</span>
-</span><span id="__span-0-106"><a id="__codelineno-0-106" name="__codelineno-0-106"></a><a href="#__codelineno-0-106"><span class="linenos" data-linenos="106 "></span></a><span class="sd">        **kwargs: Additional arguments passed to IbisMetadataStore</span>
-</span><span id="__span-0-107"><a id="__codelineno-0-107" name="__codelineno-0-107"></a><a href="#__codelineno-0-107"><span class="linenos" data-linenos="107 "></span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="__span-0-108"><a id="__codelineno-0-108" name="__codelineno-0-108"></a><a href="#__codelineno-0-108"><span class="linenos" data-linenos="108 "></span></a>    <span class="k">if</span> <span class="n">connection_string</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">connection_params</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="__span-0-109"><a id="__codelineno-0-109" name="__codelineno-0-109"></a><a href="#__codelineno-0-109"><span class="linenos" data-linenos="109 "></span></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Must provide either connection_string or connection_params for PostgreSQL&quot;</span><span class="p">)</span>
-</span><span id="__span-0-110"><a id="__codelineno-0-110" name="__codelineno-0-110"></a><a href="#__codelineno-0-110"><span class="linenos" data-linenos="110 "></span></a>
-</span><span id="__span-0-111"><a id="__codelineno-0-111" name="__codelineno-0-111"></a><a href="#__codelineno-0-111"><span class="linenos" data-linenos="111 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">auto_cast_struct_for_jsonb</span> <span class="o">=</span> <span class="n">auto_cast_struct_for_jsonb</span>
-</span><span id="__span-0-112"><a id="__codelineno-0-112" name="__codelineno-0-112"></a><a href="#__codelineno-0-112"><span class="linenos" data-linenos="112 "></span></a>
-</span><span id="__span-0-113"><a id="__codelineno-0-113" name="__codelineno-0-113"></a><a href="#__codelineno-0-113"><span class="linenos" data-linenos="113 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="__span-0-114"><a id="__codelineno-0-114" name="__codelineno-0-114"></a><a href="#__codelineno-0-114"><span class="linenos" data-linenos="114 "></span></a>        <span class="n">connection_string</span><span class="o">=</span><span class="n">connection_string</span><span class="p">,</span>
-</span><span id="__span-0-115"><a id="__codelineno-0-115" name="__codelineno-0-115"></a><a href="#__codelineno-0-115"><span class="linenos" data-linenos="115 "></span></a>        <span class="n">backend</span><span class="o">=</span><span class="s2">&quot;postgres&quot;</span><span class="p">,</span>
-</span><span id="__span-0-116"><a id="__codelineno-0-116" name="__codelineno-0-116"></a><a href="#__codelineno-0-116"><span class="linenos" data-linenos="116 "></span></a>        <span class="n">connection_params</span><span class="o">=</span><span class="n">connection_params</span><span class="p">,</span>
-</span><span id="__span-0-117"><a id="__codelineno-0-117" name="__codelineno-0-117"></a><a href="#__codelineno-0-117"><span class="linenos" data-linenos="117 "></span></a>        <span class="n">fallback_stores</span><span class="o">=</span><span class="n">fallback_stores</span><span class="p">,</span>
-</span><span id="__span-0-118"><a id="__codelineno-0-118" name="__codelineno-0-118"></a><a href="#__codelineno-0-118"><span class="linenos" data-linenos="118 "></span></a>        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span id="__span-0-119"><a id="__codelineno-0-119" name="__codelineno-0-119"></a><a href="#__codelineno-0-119"><span class="linenos" data-linenos="119 "></span></a>    <span class="p">)</span>
+                    <div class="language-python highlight"><pre><span></span><code><span id="__span-0-49"><a id="__codelineno-0-49" name="__codelineno-0-49"></a><a href="#__codelineno-0-49"><span class="linenos" data-linenos="49 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="__span-0-50"><a id="__codelineno-0-50" name="__codelineno-0-50"></a><a href="#__codelineno-0-50"><span class="linenos" data-linenos="50 "></span></a>    <span class="bp">self</span><span class="p">,</span>
+</span><span id="__span-0-51"><a id="__codelineno-0-51" name="__codelineno-0-51"></a><a href="#__codelineno-0-51"><span class="linenos" data-linenos="51 "></span></a>    <span class="n">connection_string</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-52"><a id="__codelineno-0-52" name="__codelineno-0-52"></a><a href="#__codelineno-0-52"><span class="linenos" data-linenos="52 "></span></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="__span-0-53"><a id="__codelineno-0-53" name="__codelineno-0-53"></a><a href="#__codelineno-0-53"><span class="linenos" data-linenos="53 "></span></a>    <span class="n">connection_params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-54"><a id="__codelineno-0-54" name="__codelineno-0-54"></a><a href="#__codelineno-0-54"><span class="linenos" data-linenos="54 "></span></a>    <span class="n">fallback_stores</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">MetadataStore</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-55"><a id="__codelineno-0-55" name="__codelineno-0-55"></a><a href="#__codelineno-0-55"><span class="linenos" data-linenos="55 "></span></a>    <span class="n">auto_cast_struct_for_jsonb</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span id="__span-0-56"><a id="__codelineno-0-56" name="__codelineno-0-56"></a><a href="#__codelineno-0-56"><span class="linenos" data-linenos="56 "></span></a>    <span class="n">table_prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-57"><a id="__codelineno-0-57" name="__codelineno-0-57"></a><a href="#__codelineno-0-57"><span class="linenos" data-linenos="57 "></span></a>    <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span id="__span-0-58"><a id="__codelineno-0-58" name="__codelineno-0-58"></a><a href="#__codelineno-0-58"><span class="linenos" data-linenos="58 "></span></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="__span-0-59"><a id="__codelineno-0-59" name="__codelineno-0-59"></a><a href="#__codelineno-0-59"><span class="linenos" data-linenos="59 "></span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.postgresql.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">PostgreSQLEngine</span>
+</span><span id="__span-0-60"><a id="__codelineno-0-60" name="__codelineno-0-60"></a><a href="#__codelineno-0-60"><span class="linenos" data-linenos="60 "></span></a>
+</span><span id="__span-0-61"><a id="__codelineno-0-61" name="__codelineno-0-61"></a><a href="#__codelineno-0-61"><span class="linenos" data-linenos="61 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="__span-0-62"><a id="__codelineno-0-62" name="__codelineno-0-62"></a><a href="#__codelineno-0-62"><span class="linenos" data-linenos="62 "></span></a>        <span class="n">engine</span><span class="o">=</span><span class="n">PostgreSQLEngine</span><span class="p">(</span>
+</span><span id="__span-0-63"><a id="__codelineno-0-63" name="__codelineno-0-63"></a><a href="#__codelineno-0-63"><span class="linenos" data-linenos="63 "></span></a>            <span class="n">connection_string</span><span class="o">=</span><span class="n">connection_string</span><span class="p">,</span>
+</span><span id="__span-0-64"><a id="__codelineno-0-64" name="__codelineno-0-64"></a><a href="#__codelineno-0-64"><span class="linenos" data-linenos="64 "></span></a>            <span class="n">connection_params</span><span class="o">=</span><span class="n">connection_params</span><span class="p">,</span>
+</span><span id="__span-0-65"><a id="__codelineno-0-65" name="__codelineno-0-65"></a><a href="#__codelineno-0-65"><span class="linenos" data-linenos="65 "></span></a>            <span class="n">auto_cast_struct_for_jsonb</span><span class="o">=</span><span class="n">auto_cast_struct_for_jsonb</span><span class="p">,</span>
+</span><span id="__span-0-66"><a id="__codelineno-0-66" name="__codelineno-0-66"></a><a href="#__codelineno-0-66"><span class="linenos" data-linenos="66 "></span></a>        <span class="p">),</span>
+</span><span id="__span-0-67"><a id="__codelineno-0-67" name="__codelineno-0-67"></a><a href="#__codelineno-0-67"><span class="linenos" data-linenos="67 "></span></a>        <span class="n">storage</span><span class="o">=</span><span class="n">IbisStorageConfig</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="n">connection_string</span> <span class="ow">or</span> <span class="s2">&quot;postgresql&quot;</span><span class="p">,</span> <span class="n">table_prefix</span><span class="o">=</span><span class="n">table_prefix</span> <span class="ow">or</span> <span class="s2">&quot;&quot;</span><span class="p">),</span>
+</span><span id="__span-0-68"><a id="__codelineno-0-68" name="__codelineno-0-68"></a><a href="#__codelineno-0-68"><span class="linenos" data-linenos="68 "></span></a>        <span class="n">fallback_stores</span><span class="o">=</span><span class="n">fallback_stores</span><span class="p">,</span>
+</span><span id="__span-0-69"><a id="__codelineno-0-69" name="__codelineno-0-69"></a><a href="#__codelineno-0-69"><span class="linenos" data-linenos="69 "></span></a>        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span id="__span-0-70"><a id="__codelineno-0-70" name="__codelineno-0-70"></a><a href="#__codelineno-0-70"><span class="linenos" data-linenos="70 "></span></a>    <span class="p">)</span>
 </span></code></pre></div>
                   </details>
 
@@ -4850,45 +4877,21 @@ allowing filtering of rows written during a specific materialization run.</p>
 
 
 
-<h5 id="metaxy.ext.postgresql.PostgreSQLMetadataStore.conn" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">metaxy.ext.postgresql.PostgreSQLMetadataStore.conn</span>
+<h5 id="metaxy.ext.postgresql.PostgreSQLMetadataStore.engine_type" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">metaxy.ext.postgresql.PostgreSQLMetadataStore.engine_type</span>
 
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-property"><code>property</code></small>
   </span>
 
-<a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.conn" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">conn</span><span class="p">:</span> <span class="n"><span title="ibis.backends.sql.SQLBackend">SQLBackend</span></span>
+<a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.engine_type" class="headerlink" title="Permanent link">&para;</a></h5>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">engine_type</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
 </span></code></pre></div>
 
     <div class="doc doc-contents ">
 
-        <p>Get Ibis backend connection.</p>
-
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><span title="ibis.backends.sql.SQLBackend">SQLBackend</span></code>
-          –
-          <div class="doc-md-description">
-            <p>Active Ibis backend connection</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.exceptions.StoreNotOpenError&lt;/span&gt;" href="../../../../reference/api/metadata-stores/exceptions/#metaxy.metadata_store.exceptions.StoreNotOpenError">StoreNotOpenError</a></code>
-            –
-          <div class="doc-md-description">
-            <p>If store is not open</p>
-          </div>
-        </li>
-    </ul>
+        <p>Fully qualified class name of the compute engine.</p>
 
     </div>
 
@@ -4912,43 +4915,10 @@ allowing filtering of rows written during a specific materialization run.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Get SQLAlchemy-compatible connection URL for tools like Alembic.</p>
-<p>Returns the connection string if available. If the store was initialized
-with backend + connection_params instead of a connection string, raises
-an error since constructing a proper URL is backend-specific.</p>
+        <p>Return the SQLAlchemy connection URL for this store.</p>
+<p>Delegates to the compute engine. Raises ValueError if the engine
+does not support SQLAlchemy URLs (e.g. Polars-only stores).</p>
 
-
-<p><span class="doc-section-title">Returns:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>
-          –
-          <div class="doc-md-description">
-            <p>SQLAlchemy-compatible URL string</p>
-          </div>
-        </li>
-    </ul>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-              <code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError">ValueError</a></code>
-            –
-          <div class="doc-md-description">
-            <p>If connection_string is not available</p>
-          </div>
-        </li>
-    </ul>
-
-
-<details class="example" open>
-  <summary>Example</summary>
-  <!-- skip next -->
-<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">store</span> <span class="o">=</span> <span class="n">IbisMetadataStore</span><span class="p">(</span><span class="s2">&quot;postgresql://user:pass@host:5432/db&quot;</span><span class="p">)</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nb">print</span><span class="p">(</span><span class="n">store</span><span class="o">.</span><span class="n">sqlalchemy_url</span><span class="p">)</span>  <span class="c1"># postgresql://user:pass@host:5432/db</span>
-</span></code></pre></div>
-</details>
     </div>
 
 </div>
@@ -4973,119 +4943,14 @@ an error since constructing a proper URL is backend-specific.</p>
 
     <div class="doc doc-contents ">
 
-        <p>Return the config model for this metadata store.</p>
+        <p>Return the configuration model class for this store type.</p>
 
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/metaxy/ext/postgresql/metadata_store.py</code></summary>
-              <div class="language-python highlight"><pre><span></span><code><span id="__span-0-121"><a id="__codelineno-0-121" name="__codelineno-0-121"></a><a href="#__codelineno-0-121"><span class="linenos" data-linenos="121 "></span></a><span class="nd">@classmethod</span>
-</span><span id="__span-0-122"><a id="__codelineno-0-122" name="__codelineno-0-122"></a><a href="#__codelineno-0-122"><span class="linenos" data-linenos="122 "></span></a><span class="k">def</span><span class="w"> </span><span class="nf">config_model</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">type</span><span class="p">[</span><span class="n">PostgreSQLMetadataStoreConfig</span><span class="p">]:</span>
-</span><span id="__span-0-123"><a id="__codelineno-0-123" name="__codelineno-0-123"></a><a href="#__codelineno-0-123"><span class="linenos" data-linenos="123 "></span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Return the config model for this metadata store.&quot;&quot;&quot;</span>
-</span><span id="__span-0-124"><a id="__codelineno-0-124" name="__codelineno-0-124"></a><a href="#__codelineno-0-124"><span class="linenos" data-linenos="124 "></span></a>    <span class="k">return</span> <span class="n">PostgreSQLMetadataStoreConfig</span>
-</span></code></pre></div>
-            </details>
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h5 id="metaxy.ext.postgresql.PostgreSQLMetadataStore.native_implementation" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">metaxy.ext.postgresql.PostgreSQLMetadataStore.native_implementation</span>
-
-
-<a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.native_implementation" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">native_implementation</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;narwhals.Implementation&lt;/code&gt;" href="https://narwhals-dev.github.io/narwhals/api-reference/implementation/#narwhals.Implementation">Implementation</a></span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Force Polars implementation for versioning operations.</p>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>src/metaxy/ext/postgresql/metadata_store.py</code></summary>
-              <div class="language-python highlight"><pre><span></span><code><span id="__span-0-126"><a id="__codelineno-0-126" name="__codelineno-0-126"></a><a href="#__codelineno-0-126"><span class="linenos" data-linenos="126 "></span></a><span class="k">def</span><span class="w"> </span><span class="nf">native_implementation</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">nw</span><span class="o">.</span><span class="n">Implementation</span><span class="p">:</span>
-</span><span id="__span-0-127"><a id="__codelineno-0-127" name="__codelineno-0-127"></a><a href="#__codelineno-0-127"><span class="linenos" data-linenos="127 "></span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Force Polars implementation for versioning operations.&quot;&quot;&quot;</span>
-</span><span id="__span-0-128"><a id="__codelineno-0-128" name="__codelineno-0-128"></a><a href="#__codelineno-0-128"><span class="linenos" data-linenos="128 "></span></a>    <span class="k">return</span> <span class="n">nw</span><span class="o">.</span><span class="n">Implementation</span><span class="o">.</span><span class="n">POLARS</span>
-</span></code></pre></div>
-            </details>
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h5 id="metaxy.ext.postgresql.PostgreSQLMetadataStore.transform_before_write" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">metaxy.ext.postgresql.PostgreSQLMetadataStore.transform_before_write</span>
-
-
-<a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.transform_before_write" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">transform_before_write</span><span class="p">(</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">df</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;narwhals.typing.Frame&lt;/code&gt;" href="https://narwhals-dev.github.io/narwhals/api-reference/typing/#narwhals.typing.Frame">Frame</a></span><span class="p">,</span> <span class="n">feature_key</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.FeatureKey&lt;/span&gt; (&lt;code&gt;metaxy.models.types.FeatureKey&lt;/code&gt;)" href="../../../../reference/api/types/#metaxy.FeatureKey">FeatureKey</a></span><span class="p">,</span> <span class="n">table_name</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;narwhals.typing.Frame&lt;/code&gt;" href="https://narwhals-dev.github.io/narwhals/api-reference/typing/#narwhals.typing.Frame">Frame</a></span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Convert Struct columns to JSON strings using Polars.</p>
-<p>Uses Polars' struct.json_encode() to serialize structs to JSON strings.
-Stored SQL type depends on target table schema (JSON/JSONB vs TEXT).</p>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>src/metaxy/ext/postgresql/metadata_store.py</code></summary>
-              <div class="language-python highlight"><pre><span></span><code><span id="__span-0-271"><a id="__codelineno-0-271" name="__codelineno-0-271"></a><a href="#__codelineno-0-271"><span class="linenos" data-linenos="271 "></span></a><span class="k">def</span><span class="w"> </span><span class="nf">transform_before_write</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">df</span><span class="p">:</span> <span class="n">Frame</span><span class="p">,</span> <span class="n">feature_key</span><span class="p">:</span> <span class="n">FeatureKey</span><span class="p">,</span> <span class="n">table_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Frame</span><span class="p">:</span>
-</span><span id="__span-0-272"><a id="__codelineno-0-272" name="__codelineno-0-272"></a><a href="#__codelineno-0-272"><span class="linenos" data-linenos="272 "></span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert Struct columns to JSON strings using Polars.</span>
-</span><span id="__span-0-273"><a id="__codelineno-0-273" name="__codelineno-0-273"></a><a href="#__codelineno-0-273"><span class="linenos" data-linenos="273 "></span></a>
-</span><span id="__span-0-274"><a id="__codelineno-0-274" name="__codelineno-0-274"></a><a href="#__codelineno-0-274"><span class="linenos" data-linenos="274 "></span></a><span class="sd">    Uses Polars&#39; struct.json_encode() to serialize structs to JSON strings.</span>
-</span><span id="__span-0-275"><a id="__codelineno-0-275" name="__codelineno-0-275"></a><a href="#__codelineno-0-275"><span class="linenos" data-linenos="275 "></span></a><span class="sd">    Stored SQL type depends on target table schema (JSON/JSONB vs TEXT).</span>
-</span><span id="__span-0-276"><a id="__codelineno-0-276" name="__codelineno-0-276"></a><a href="#__codelineno-0-276"><span class="linenos" data-linenos="276 "></span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="__span-0-277"><a id="__codelineno-0-277" name="__codelineno-0-277"></a><a href="#__codelineno-0-277"><span class="linenos" data-linenos="277 "></span></a>    <span class="n">pl_df</span> <span class="o">=</span> <span class="n">collect_to_polars</span><span class="p">(</span><span class="n">df</span><span class="p">)</span>
-</span><span id="__span-0-278"><a id="__codelineno-0-278" name="__codelineno-0-278"></a><a href="#__codelineno-0-278"><span class="linenos" data-linenos="278 "></span></a>    <span class="k">return</span> <span class="n">nw</span><span class="o">.</span><span class="n">from_native</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_encode_struct_columns</span><span class="p">(</span><span class="n">pl_df</span><span class="p">))</span>
-</span></code></pre></div>
-            </details>
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-function">
-
-
-<h5 id="metaxy.ext.postgresql.PostgreSQLMetadataStore.transform_after_read" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-method"></code>            <span class="doc doc-object-name doc-function-name">metaxy.ext.postgresql.PostgreSQLMetadataStore.transform_after_read</span>
-
-
-<a href="#metaxy.ext.postgresql.PostgreSQLMetadataStore.transform_after_read" class="headerlink" title="Permanent link">&para;</a></h5>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">transform_after_read</span><span class="p">(</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">table</span><span class="p">:</span> <span class="n"><span title="ibis.Table">Table</span></span><span class="p">,</span> <span class="n">feature_key</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.FeatureKey&lt;/span&gt; (&lt;code&gt;metaxy.models.types.FeatureKey&lt;/code&gt;)" href="../../../../reference/api/types/#metaxy.FeatureKey">FeatureKey</a></span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><span title="ibis.Table">Table</span></span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Cast JSONB columns to String so Polars can parse them back to Structs.</p>
-<p>PostgreSQL JSONB columns appear as JSON type in Ibis. We cast to String
-so that when materialized to Polars, we can parse them back to Structs.</p>
-
-
-            <details class="mkdocstrings-source">
-              <summary>Source code in <code>src/metaxy/ext/postgresql/metadata_store.py</code></summary>
-              <div class="language-python highlight"><pre><span></span><code><span id="__span-0-332"><a id="__codelineno-0-332" name="__codelineno-0-332"></a><a href="#__codelineno-0-332"><span class="linenos" data-linenos="332 "></span></a><span class="k">def</span><span class="w"> </span><span class="nf">transform_after_read</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">table</span><span class="p">:</span> <span class="s2">&quot;ibis.Table&quot;</span><span class="p">,</span> <span class="n">feature_key</span><span class="p">:</span> <span class="n">FeatureKey</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">&quot;ibis.Table&quot;</span><span class="p">:</span>
-</span><span id="__span-0-333"><a id="__codelineno-0-333" name="__codelineno-0-333"></a><a href="#__codelineno-0-333"><span class="linenos" data-linenos="333 "></span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Cast JSONB columns to String so Polars can parse them back to Structs.</span>
-</span><span id="__span-0-334"><a id="__codelineno-0-334" name="__codelineno-0-334"></a><a href="#__codelineno-0-334"><span class="linenos" data-linenos="334 "></span></a>
-</span><span id="__span-0-335"><a id="__codelineno-0-335" name="__codelineno-0-335"></a><a href="#__codelineno-0-335"><span class="linenos" data-linenos="335 "></span></a><span class="sd">    PostgreSQL JSONB columns appear as JSON type in Ibis. We cast to String</span>
-</span><span id="__span-0-336"><a id="__codelineno-0-336" name="__codelineno-0-336"></a><a href="#__codelineno-0-336"><span class="linenos" data-linenos="336 "></span></a><span class="sd">    so that when materialized to Polars, we can parse them back to Structs.</span>
-</span><span id="__span-0-337"><a id="__codelineno-0-337" name="__codelineno-0-337"></a><a href="#__codelineno-0-337"><span class="linenos" data-linenos="337 "></span></a><span class="sd">    &quot;&quot;&quot;</span>
-</span><span id="__span-0-338"><a id="__codelineno-0-338" name="__codelineno-0-338"></a><a href="#__codelineno-0-338"><span class="linenos" data-linenos="338 "></span></a>    <span class="n">schema</span> <span class="o">=</span> <span class="n">table</span><span class="o">.</span><span class="n">schema</span><span class="p">()</span>
-</span><span id="__span-0-339"><a id="__codelineno-0-339" name="__codelineno-0-339"></a><a href="#__codelineno-0-339"><span class="linenos" data-linenos="339 "></span></a>    <span class="n">json_columns</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_json_columns_for_struct</span><span class="p">(</span><span class="n">schema</span><span class="p">)</span>
-</span><span id="__span-0-340"><a id="__codelineno-0-340" name="__codelineno-0-340"></a><a href="#__codelineno-0-340"><span class="linenos" data-linenos="340 "></span></a>
-</span><span id="__span-0-341"><a id="__codelineno-0-341" name="__codelineno-0-341"></a><a href="#__codelineno-0-341"><span class="linenos" data-linenos="341 "></span></a>    <span class="k">if</span> <span class="n">json_columns</span><span class="p">:</span>
-</span><span id="__span-0-342"><a id="__codelineno-0-342" name="__codelineno-0-342"></a><a href="#__codelineno-0-342"><span class="linenos" data-linenos="342 "></span></a>        <span class="n">mutations</span> <span class="o">=</span> <span class="p">{</span><span class="n">col_name</span><span class="p">:</span> <span class="n">table</span><span class="p">[</span><span class="n">col_name</span><span class="p">]</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="s2">&quot;string&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">col_name</span> <span class="ow">in</span> <span class="n">json_columns</span><span class="p">}</span>
-</span><span id="__span-0-343"><a id="__codelineno-0-343" name="__codelineno-0-343"></a><a href="#__codelineno-0-343"><span class="linenos" data-linenos="343 "></span></a>        <span class="k">return</span> <span class="n">table</span><span class="o">.</span><span class="n">mutate</span><span class="p">(</span><span class="o">**</span><span class="n">mutations</span><span class="p">)</span>
-</span><span id="__span-0-344"><a id="__codelineno-0-344" name="__codelineno-0-344"></a><a href="#__codelineno-0-344"><span class="linenos" data-linenos="344 "></span></a>    <span class="k">return</span> <span class="n">table</span>
+              <div class="language-python highlight"><pre><span></span><code><span id="__span-0-72"><a id="__codelineno-0-72" name="__codelineno-0-72"></a><a href="#__codelineno-0-72"><span class="linenos" data-linenos="72 "></span></a><span class="nd">@classmethod</span>
+</span><span id="__span-0-73"><a id="__codelineno-0-73" name="__codelineno-0-73"></a><a href="#__codelineno-0-73"><span class="linenos" data-linenos="73 "></span></a><span class="k">def</span><span class="w"> </span><span class="nf">config_model</span><span class="p">(</span><span class="bp">cls</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">type</span><span class="p">[</span><span class="n">PostgreSQLMetadataStoreConfig</span><span class="p">]:</span>
+</span><span id="__span-0-74"><a id="__codelineno-0-74" name="__codelineno-0-74"></a><a href="#__codelineno-0-74"><span class="linenos" data-linenos="74 "></span></a>    <span class="k">return</span> <span class="n">PostgreSQLMetadataStoreConfig</span>
 </span></code></pre></div>
             </details>
     </div>
