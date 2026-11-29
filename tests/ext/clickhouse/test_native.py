@@ -7,7 +7,8 @@ import ibis.expr.datatypes as dt
 import polars as pl
 import pytest
 from metaxy import FeatureDefinition, HashAlgorithm
-from metaxy.ext.clickhouse import ClickHouseMetadataStore
+from metaxy.ext.clickhouse import ClickHouseMetadataStore, ClickHouseSQLHandler
+from metaxy.ext.clickhouse.engine import ClickHouseEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature import FeatureGraph
 from metaxy.utils import collect_to_polars
@@ -74,7 +75,7 @@ def test_clickhouse_table_naming(
         store.write(test_features["UpstreamFeatureA"], metadata)
 
         # Check table was created with correct name using Ibis
-        table_names = store.conn.list_tables()
+        table_names = store._engine.connection.list_tables()
         assert "test_stores__upstream_a" in table_names
 
 
@@ -83,29 +84,24 @@ def test_clickhouse_uses_ibis_backend(
 ) -> None:
     """Test that ClickHouse store uses Ibis backend."""
     with clickhouse_store as store:
-        # Should have conn
-        assert hasattr(store, "conn")
-        # Backend should be clickhouse
-        assert store._conn is not None
+        assert store._engine.connection.name == "clickhouse"
 
 
-def test_clickhouse_conn_property_enforcement(
+def test_clickhouse_connection_requires_open_store(
     clickhouse_store: ClickHouseMetadataStore, test_graph: FeatureGraph, test_features: dict[str, FeatureDefinition]
 ) -> None:
-    """Test that conn property enforces store is open."""
+    """The engine connection is only available while the store is open."""
     from metaxy.metadata_store import StoreNotOpenError
 
-    # Should raise when accessing conn while closed (Ibis error message)
     with pytest.raises(StoreNotOpenError, match="Ibis connection is not open"):
-        _ = clickhouse_store.conn
+        _ = clickhouse_store._engine.connection
 
-    # Should work when open
     with clickhouse_store.open():
-        conn = clickhouse_store.conn
+        conn = clickhouse_store._engine.connection
         assert conn is not None
 
     with clickhouse_store.open("w"):
-        conn = clickhouse_store.conn
+        conn = clickhouse_store._engine.connection
         assert conn is not None
 
 
@@ -115,7 +111,7 @@ _UNMATCHED_LEFT_JOIN_SQL = "SELECT r.v FROM (SELECT 1 AS k) AS l LEFT JOIN (SELE
 def test_clickhouse_left_join_produces_nulls(clickhouse_store: ClickHouseMetadataStore) -> None:
     """Unmatched LEFT JOIN rows yield NULL instead of the column type's default value."""
     with clickhouse_store.open():
-        assert clickhouse_store.conn.con.query(_UNMATCHED_LEFT_JOIN_SQL).result_rows == [(None,)]  # ty: ignore[unresolved-attribute]
+        assert clickhouse_store._engine.connection.con.query(_UNMATCHED_LEFT_JOIN_SQL).result_rows == [(None,)]
 
 
 def test_clickhouse_left_join_produces_nulls_with_connection_params(clickhouse_server: dict[str, Any]) -> None:
@@ -124,7 +120,7 @@ def test_clickhouse_left_join_produces_nulls_with_connection_params(clickhouse_s
         connection_params={**clickhouse_server, "settings": {"join_use_nulls": 0}},
     )
     with store.open():
-        assert store.conn.con.query(_UNMATCHED_LEFT_JOIN_SQL).result_rows == [(None,)]  # ty: ignore[unresolved-attribute]
+        assert store._engine.connection.con.query(_UNMATCHED_LEFT_JOIN_SQL).result_rows == [(None,)]
 
 
 def test_clickhouse_persistence(
@@ -202,7 +198,8 @@ def test_clickhouse_xxh3_hash_functions_build_native_expressions() -> None:
     with MetaxyConfig().use():
         store = ClickHouseMetadataStore("clickhouse://localhost/default")
 
-    hash_functions = store._backcompat_ibis_engine._create_hash_functions()
+    assert isinstance(store._engine, ClickHouseEngine)
+    hash_functions = store._engine._create_hash_functions()
     sample = ibis.literal("sample")
 
     assert str(hash_functions[HashAlgorithm.XXH3_64](sample))
@@ -343,7 +340,7 @@ def test_clickhouse_json_column_type(
     feature_key = feature_cls.spec.key
 
     with clickhouse_store_no_autocreate as store:
-        conn = store.conn
+        conn = store._engine.connection
         table_name = store.get_table_name(feature_key)
 
         # Clean up if exists
@@ -351,7 +348,7 @@ def test_clickhouse_json_column_type(
             conn.drop_table(table_name)
 
         # Create table with native JSON columns (like SQLModel/Alembic would)
-        conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        conn.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid Int64,
@@ -373,7 +370,7 @@ def test_clickhouse_json_column_type(
         # UpstreamFeatureA has fields: frames, audio
         provenance_json = json.dumps({"frames": "hash1", "audio": "hash2"})
         version_json = json.dumps({"frames": "v1", "audio": "v1"})
-        conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        conn.raw_sql(
             f"""
             INSERT INTO {table_name} (
                 sample_uid,
@@ -429,7 +426,7 @@ def test_clickhouse_map_column_type(
     feature_key = feature_cls.spec.key
 
     with clickhouse_store_no_autocreate as store:
-        conn = store.conn
+        conn = store._engine.connection
         table_name = store.get_table_name(feature_key)
 
         # Clean up if exists
@@ -437,7 +434,7 @@ def test_clickhouse_map_column_type(
             conn.drop_table(table_name)
 
         # Create table with Map columns (alternative to JSON for key-value data)
-        conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        conn.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid Int64,
@@ -457,7 +454,7 @@ def test_clickhouse_map_column_type(
 
         # Insert data with Map values via SQL
         # UpstreamFeatureA has fields: frames, audio
-        conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        conn.raw_sql(
             f"""
             INSERT INTO {table_name} (
                 sample_uid,
@@ -510,7 +507,7 @@ def test_clickhouse_map_column_empty_table_read(
     feature_key = feature_cls.spec.key
 
     with clickhouse_store_no_autocreate as store:
-        conn = store.conn
+        conn = store._engine.connection
         table_name = store.get_table_name(feature_key)
 
         # Clean up if exists
@@ -518,7 +515,7 @@ def test_clickhouse_map_column_empty_table_read(
             conn.drop_table(table_name)
 
         # Create EMPTY table with Map columns (like production ClickHouse schema)
-        conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        conn.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid Int64,
@@ -568,7 +565,7 @@ def test_clickhouse_map_column_resolve_update_write(
     feature_key = feature_cls.spec.key
 
     with clickhouse_store_no_autocreate.open("w") as store:
-        conn = store.conn
+        conn = store._engine.connection
         table_name = store.get_table_name(feature_key)
 
         # Clean up if exists
@@ -576,7 +573,7 @@ def test_clickhouse_map_column_resolve_update_write(
             conn.drop_table(table_name)
 
         # Create table with Map columns (the production schema)
-        conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        conn.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid Int64,
@@ -659,7 +656,7 @@ def test_clickhouse_map_column_write_from_ibis_struct(
     plan = test_graph.get_feature_plan(feature_key)
 
     with clickhouse_store_no_autocreate.open("w") as store:
-        conn = store.conn
+        conn = store._engine.connection
         table_name = store.get_table_name(feature_key)
 
         # Clean up if exists
@@ -667,7 +664,7 @@ def test_clickhouse_map_column_write_from_ibis_struct(
             conn.drop_table(table_name)
 
         # Create table with Map columns (the production schema)
-        conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        conn.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid Int64,
@@ -761,7 +758,7 @@ def test_clickhouse_user_defined_map_column(
     feature_key = feature_cls.spec.key
 
     with clickhouse_store_no_autocreate as store:
-        conn = store.conn
+        conn = store._engine.connection
         table_name = store.get_table_name(feature_key)
 
         # Clean up if exists
@@ -769,7 +766,7 @@ def test_clickhouse_user_defined_map_column(
             conn.drop_table(table_name)
 
         # Create table with both metaxy Map columns AND a user-defined Map column
-        conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        conn.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid Int64,
@@ -789,7 +786,7 @@ def test_clickhouse_user_defined_map_column(
         )
 
         # Insert data with user Map column
-        conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        conn.raw_sql(
             f"""
             INSERT INTO {table_name} (
                 sample_uid,
@@ -834,25 +831,25 @@ def test_clickhouse_user_defined_map_column(
 
 
 @pytest.fixture
-def ch_store() -> ClickHouseMetadataStore:
-    """ClickHouseMetadataStore for type conversion tests (no connection needed)."""
-    return ClickHouseMetadataStore(connection_string="clickhouse://localhost:8443/default")
+def ch_handler() -> ClickHouseSQLHandler:
+    """ClickHouse SQL handler for type conversion tests (no connection needed)."""
+    return ClickHouseSQLHandler()
 
 
-def test_clickhouse_ibis_map_type_to_polars(ch_store: ClickHouseMetadataStore) -> None:
-    result = ch_store.ibis_type_to_polars(dt.Map(key_type=dt.String(), value_type=dt.Int64()))
+def test_clickhouse_ibis_map_type_to_polars(ch_handler: ClickHouseSQLHandler) -> None:
+    result = ch_handler.ibis_type_to_polars(dt.Map(key_type=dt.String(), value_type=dt.Int64()))
     assert result == pl.List(pl.Struct({"key": pl.String, "value": pl.Int64}))
 
 
-def test_clickhouse_ibis_type_to_polars_nested_map(ch_store: ClickHouseMetadataStore) -> None:
+def test_clickhouse_ibis_type_to_polars_nested_map(ch_handler: ClickHouseSQLHandler) -> None:
     nested = dt.Map(
         key_type=dt.String(),
         value_type=dt.Map(key_type=dt.String(), value_type=dt.Float64()),
     )
     inner = pl.List(pl.Struct({"key": pl.String, "value": pl.Float64}))
-    assert ch_store.ibis_type_to_polars(nested) == pl.List(pl.Struct({"key": pl.String, "value": inner}))
+    assert ch_handler.ibis_type_to_polars(nested) == pl.List(pl.Struct({"key": pl.String, "value": inner}))
 
 
-def test_clickhouse_ibis_type_to_polars_delegates_non_map(ch_store: ClickHouseMetadataStore) -> None:
-    assert ch_store.ibis_type_to_polars(dt.String()) == pl.String
-    assert ch_store.ibis_type_to_polars(dt.UUID()) == pl.String
+def test_clickhouse_ibis_type_to_polars_delegates_non_map(ch_handler: ClickHouseSQLHandler) -> None:
+    assert ch_handler.ibis_type_to_polars(dt.String()) == pl.String
+    assert ch_handler.ibis_type_to_polars(dt.UUID()) == pl.String

@@ -985,7 +985,7 @@ class BaseFeature(pydantic.BaseModel, metaclass=MetaxyMeta, spec=None):
         """Get SQL-like table name for this feature.
 
         Converts feature key to SQL-compatible table name by joining
-        parts with double underscores, consistent with IbisMetadataStore.
+        parts with double underscores, consistent with SQL-backed metadata stores.
 
         Returns:
             Table name string (e.g., "my_namespace__my_feature")

@@ -22,6 +22,7 @@ from metaxy.metadata_store.exceptions import (
     SystemDataNotFoundError,
     VersioningEngineMismatchError,
 )
+from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
 from metaxy.metadata_store.types import AccessMode
@@ -102,7 +103,7 @@ class MetadataStoreConfig(BaseSettings):
 
 @public
 class ComponentConfig(BaseModel):
-    """A store component (a compute engine or a storage) given by its import path and constructor arguments.
+    """A store component (a compute engine, a storage or an IO handler) given by its import path and constructor arguments.
 
     Example:
         ```toml title="metaxy.toml"
@@ -116,9 +117,9 @@ class ComponentConfig(BaseModel):
 
     type: ImportString[Callable[..., Any]] = Field(description="Full import path to the component class.")
 
-    def build(self) -> Any:
-        """Construct the component."""
-        return self.type(**(self.model_extra or {}))
+    def build(self, **kwargs: Any) -> Any:
+        """Construct the component. `kwargs` are passed to the constructor along with the configured arguments."""
+        return self.type(**(self.model_extra or {}), **kwargs)
 
 
 @public
@@ -141,9 +142,19 @@ class ComposedMetadataStoreConfig(MetadataStoreConfig):
         type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
         location = "s3://my-bucket/prod"
         ```
+
+    Example: Custom IO handler
+        ```toml title="metaxy.toml"
+        [[stores.dev.config.handlers]]
+        type = "my_project.storage.MyFormatHandler"
+        ```
     """
 
     engine: ComponentConfig = Field(description="Compute engine that runs versioning and performs I/O.")
+    handlers: list[ComponentConfig] = Field(
+        default_factory=list,
+        description="Extra IO handlers for the engine. They are tried before the engine's default handlers.",
+    )
     storage: ComponentConfig | None = Field(
         default=None,
         description="Primary storage. If not set, the engine's native storage is used.",
@@ -227,7 +238,11 @@ def _by_field_columns_to_maps(df: Frame) -> Frame:
 
 def _build_components(config: ComposedMetadataStoreConfig) -> dict[str, Any]:
     """Construct the engine and storages of `config` as `MetadataStore` arguments."""
-    engine = config.engine.build()
+    handlers = [component.build() for component in config.handlers]
+    for handler in handlers:
+        if not isinstance(handler, IOHandler):
+            raise TypeError(f"`handlers` must build IOHandlers, got {type(handler).__name__}.")
+    engine = config.engine.build(handlers=handlers) if handlers else config.engine.build()
     if not isinstance(engine, ComputeEngine):
         raise TypeError(f"`engine` must build a ComputeEngine, got {type(engine).__name__}.")
     storage = config.storage.build() if config.storage is not None else None
@@ -241,10 +256,6 @@ def _build_components(config: ComposedMetadataStoreConfig) -> dict[str, Any]:
 @public
 class MetadataStore:
     """Base class for metadata storage backends."""
-
-    # Subclasses can override this to disable auto_create_tables warning
-    # Set to False for stores where table creation is not applicable
-    _should_warn_auto_create_tables: bool = True
 
     def __init__(
         self,
@@ -1205,6 +1216,7 @@ class MetadataStore:
         config_dict = config.model_dump(exclude_unset=True)
         fallback_store_names = config_dict.pop("fallback_stores", [])
         if isinstance(config, ComposedMetadataStoreConfig):
+            config_dict.pop("handlers", None)
             config_dict |= _build_components(config)
         store = cls(**config_dict, **kwargs)
         if fallback_store_names:
@@ -1548,7 +1560,13 @@ class MetadataStore:
         **kwargs: Any,
     ) -> None:
         """Write metadata for a feature to the backend."""
-        self._engine.write(feature_key, _by_field_columns_to_maps(nw.from_native(df)), self._write_storage(), **kwargs)
+        self._engine.write(
+            feature_key,
+            _by_field_columns_to_maps(nw.from_native(df)),
+            self._write_storage(),
+            auto_create_tables=self.auto_create_tables,
+            **kwargs,
+        )
 
     def _add_system_columns(
         self,

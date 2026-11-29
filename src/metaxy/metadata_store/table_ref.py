@@ -12,7 +12,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from metaxy._decorators import public
 
+
+@public
 class TableRef(ABC):
     """Base class for table identifiers."""
 
@@ -21,14 +24,20 @@ class TableRef(ABC):
         """Return a tuple of table parts."""
 
 
+@public
+@public
 @dataclass(frozen=True, slots=True)
 class SQLTableIdentifier(TableRef):
-    """Identifies a table in a SQL database."""
+    """Identifies a table in a SQL database.
+
+    `database` is the dotted `catalog.schema` path that holds the table. If not set, the connection's default is used.
+    """
 
     table_name: str
+    database: str | None = None
 
     def table_parts(self) -> tuple[str, ...]:
-        return (self.table_name,)
+        return (*(self.database.split(".") if self.database else ()), self.table_name)
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +46,7 @@ class DeltaTableIdentifier(TableRef):
 
     uri: str | Path
     storage_options: dict[str, Any] = field(default_factory=dict, hash=False)
+    write_options: dict[str, Any] = field(default_factory=dict, hash=False)
 
     def table_parts(self) -> tuple[str, ...]:
         return (str(self.uri),)

@@ -57,7 +57,7 @@ if __name__ == "__main__":
 
     print("DuckLake pipeline")
     print(f"  Store class: {store.__class__.__name__}")
-    print(f"  Database: {store.database}")
+    print(f"  Store: {store.display()}")
 
     with store.open("w"):
         store.write(DuckLakeDemoFeature, demo_rows)

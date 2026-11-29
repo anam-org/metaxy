@@ -5,9 +5,17 @@ from unittest.mock import MagicMock, Mock, patch
 import polars as pl
 import pytest
 from metaxy.ext.bigquery import BigQueryMetadataStore
+from metaxy.ext.bigquery.engine import BigQueryEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature import FeatureGraph
 from metaxy.versioning.types import HashAlgorithm
 from metaxy_testing.models import SampleFeature
+
+
+def bigquery_engine(store: MetadataStore) -> BigQueryEngine:
+    """The BigQuery compute engine of `store`."""
+    assert isinstance(store._engine, BigQueryEngine)
+    return store._engine
 
 
 @pytest.fixture
@@ -28,8 +36,8 @@ def test_bigquery_initialization_with_project_dataset():
         dataset_id="test_dataset",
     )
 
-    assert store.project_id == "test-project"
-    assert store.dataset_id == "test_dataset"
+    assert bigquery_engine(store).project_id == "test-project"
+    assert bigquery_engine(store).dataset_id == "test_dataset"
 
 
 def test_bigquery_initialization_with_credentials_path():
@@ -85,8 +93,8 @@ def test_bigquery_initialization_with_connection_params():
         }
     )
 
-    assert store.project_id == "test-project"
-    assert store.dataset_id == "test_dataset"
+    assert bigquery_engine(store).project_id == "test-project"
+    assert bigquery_engine(store).dataset_id == "test_dataset"
 
 
 def test_bigquery_initialization_missing_project():
@@ -127,7 +135,7 @@ def test_bigquery_location_parameter():
     )
 
     # Verify location is passed to connection params
-    assert store.connection_params.get("location") == "EU"
+    assert bigquery_engine(store).connection_params.get("location") == "EU"
 
 
 def test_bigquery_config_instantiation():
@@ -148,8 +156,8 @@ def test_bigquery_config_instantiation():
 
     store = config.get_store("bigquery_store")
     assert isinstance(store, BigQueryMetadataStore)
-    assert store.project_id == "test-project"
-    assert store.dataset_id == "test_dataset"
+    assert bigquery_engine(store).project_id == "test-project"
+    assert bigquery_engine(store).dataset_id == "test_dataset"
 
 
 def test_bigquery_config_with_hash_algorithm():

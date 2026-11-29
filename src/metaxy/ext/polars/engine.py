@@ -4,6 +4,7 @@ from collections.abc import Generator, Sequence
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
+from metaxy._decorators import public
 from metaxy.metadata_store.compute_engine import ComputeEngine
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.types import AccessMode
@@ -14,6 +15,7 @@ if TYPE_CHECKING:
     from metaxy.models.plan import FeaturePlan
 
 
+@public
 class PolarsComputeEngine(ComputeEngine[None]):
     """Compute engine for backends that use Polars for versioning (e.g. Delta, Lance).
 
@@ -29,8 +31,9 @@ class PolarsComputeEngine(ComputeEngine[None]):
     def _create_default_handlers(self) -> list[IOHandler[None, Any]]:
         from metaxy.ext.polars.handlers.delta import DeltaHandler
         from metaxy.ext.polars.handlers.iceberg import IcebergHandler
+        from metaxy.ext.polars.handlers.lancedb import LanceDBHandler
 
-        return [DeltaHandler(), IcebergHandler()]
+        return [DeltaHandler(), IcebergHandler(), LanceDBHandler()]
 
     @property
     def connection(self) -> None:

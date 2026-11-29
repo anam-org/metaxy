@@ -9,17 +9,43 @@ from typing import Any
 
 import narwhals as nw
 from narwhals.typing import Frame
+from pydantic import Field
 
+from metaxy._decorators import public
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import LanceStorageConfig, StorageConfig
 from metaxy.metadata_store.table_ref import LanceTableIdentifier
 from metaxy.metadata_store.utils import is_local_path
+from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
+
+
+@public
+class LanceDBStorageConfig(StorageConfig):
+    """Storage configuration for a [LanceDB](https://lancedb.github.io/lancedb/) database at `location`.
+
+    Unlike [`LanceStorageConfig`][metaxy.metadata_store.storage_config.LanceStorageConfig], the database can be
+    a LanceDB Cloud or Enterprise database (`db://...`), so it is only accessible through the LanceDB client.
+
+    Attributes:
+        connect_kwargs: Extra keyword arguments passed to `lancedb.connect`.
+    """
+
+    connect_kwargs: dict[str, Any] = Field(default_factory=dict)
+
+    def resolve(self, key: FeatureKey) -> LanceTableIdentifier:
+        return LanceTableIdentifier(
+            uri=f"{self.location.rstrip('/')}/{key.table_name}.lance",
+            table_name=key.table_name,
+            database=self.location,
+            connect_kwargs=dict(self.connect_kwargs),
+        )
 
 
 class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
     """Reads and writes Lance tables with [LanceDB](https://lancedb.github.io/lancedb/) and Polars.
 
+    Serves both LanceDB databases and plain Lance dataset directories, which are valid LanceDB databases.
     Database connections are opened on first use and released when the engine closes.
     """
 
@@ -27,7 +53,7 @@ class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
         self._connections: dict[str, Any] = {}
 
     def can_handle(self, storage_config: StorageConfig) -> bool:
-        return isinstance(storage_config, LanceStorageConfig)
+        return isinstance(storage_config, LanceStorageConfig | LanceDBStorageConfig)
 
     def connection(self, database: str, connect_kwargs: dict[str, Any]) -> Any:
         """Return the LanceDB connection to `database`, opening it on first use."""
@@ -43,7 +69,7 @@ class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
     def _database(self, table_id: LanceTableIdentifier) -> Any:
         return self.connection(table_id.database, table_id.connect_kwargs)
 
-    def on_close(self, conn: None) -> None:  # noqa: ARG002
+    def on_close(self, conn: None, storage_config: StorageConfig) -> None:  # noqa: ARG002
         self._connections.clear()
 
     def read(
@@ -68,6 +94,8 @@ class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
         conn: None,
         table_id: LanceTableIdentifier,
         df: Frame,
+        *,
+        auto_create_tables: bool,  # noqa: ARG002
         **kwargs: Any,  # noqa: ARG002
     ) -> None:
         df_polars = collect_to_polars(df)

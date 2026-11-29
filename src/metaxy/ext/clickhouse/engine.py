@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, cast
 import narwhals as nw
 from narwhals.typing import FrameT
 
+from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisComputeEngine
 from metaxy.ext.ibis.versioning import IbisVersioningEngine
 from metaxy.metadata_store.io_handler import IOHandler
@@ -66,6 +67,7 @@ class ClickHouseVersioningEngine(IbisVersioningEngine):
         return cast(FrameT, nw.from_native(ibis_table))
 
 
+@public
 class ClickHouseEngine(IbisComputeEngine["ClickHouseBackend"]):
     """Compute engine for ClickHouse backends using Ibis."""
 
@@ -76,7 +78,6 @@ class ClickHouseEngine(IbisComputeEngine["ClickHouseBackend"]):
         connection_string: str | None = None,
         *,
         connection_params: dict[str, Any] | None = None,
-        auto_create_tables: bool = False,
         handlers: Sequence[IOHandler[ClickHouseBackend, Any]] | None = None,
     ) -> None:
         if connection_string is None and connection_params is None:
@@ -89,14 +90,13 @@ class ClickHouseEngine(IbisComputeEngine["ClickHouseBackend"]):
             connection_string=connection_string,
             backend="clickhouse" if connection_string is None else None,
             connection_params=connection_params,
-            auto_create_tables=auto_create_tables,
             handlers=handlers,
         )
 
     def _create_default_handlers(self) -> list[IOHandler[ClickHouseBackend, Any]]:
         from metaxy.ext.clickhouse.handlers.native import ClickHouseSQLHandler
 
-        return [ClickHouseSQLHandler(auto_create_tables=self._auto_create_tables)]
+        return [ClickHouseSQLHandler()]
 
     def open(self, mode: AccessMode) -> None:
         super().open(mode)

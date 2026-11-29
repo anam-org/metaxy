@@ -4,19 +4,19 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 import narwhals as nw
 import polars as pl
 from narwhals.typing import Frame
-from pydantic import Field
+from pydantic import AfterValidator, Field
 
 from metaxy._decorators import public
 from metaxy.metadata_store.base import MetadataStore, MetadataStoreConfig
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import DeltaTableIdentifier
-from metaxy.metadata_store.utils import is_local_path
+from metaxy.metadata_store.utils import normalize_location
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
 
@@ -56,28 +56,34 @@ class DeltaMetadataStoreConfig(MetadataStoreConfig):
     )
 
 
+@public
 class DeltaStorageConfig(StorageConfig):
     """Storage configuration for Delta Lake tables under `location`.
+
+    Local paths are resolved to absolute paths.
 
     Attributes:
         layout: `"nested"` stores each feature in a directory per key part, `"flat"` in one directory per feature.
         storage_options: Storage backend options passed to delta-rs.
+        write_options: Options passed to [`deltalake.write_deltalake`][deltalake.write_deltalake].
     """
 
+    location: Annotated[str, AfterValidator(normalize_location)]
     layout: Literal["flat", "nested"] = "nested"
     storage_options: dict[str, Any] = Field(default_factory=dict)
+    write_options: dict[str, Any] = Field(default_factory=dict)
 
     def resolve(self, key: FeatureKey) -> DeltaTableIdentifier:
         table_path = "/".join(part for part in key.parts if part) if self.layout == "nested" else key.table_name
-        return DeltaTableIdentifier(uri=f"{self.location}/{table_path}.delta", storage_options=self.storage_options)
+        return DeltaTableIdentifier(
+            uri=f"{self.location}/{table_path}.delta",
+            storage_options=self.storage_options,
+            write_options=self.write_options,
+        )
 
 
 class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
     """Reads and writes Delta Lake tables with delta-rs and Polars."""
-
-    def __init__(self, *, write_options: dict[str, Any] | None = None) -> None:
-        self.write_options = {"mode": "append", "schema_mode": "merge", **(write_options or {})}
-        """Options passed to [`deltalake.write_deltalake`][deltalake.write_deltalake]."""
 
     def can_handle(self, storage_config: StorageConfig) -> bool:
         return isinstance(storage_config, DeltaStorageConfig)
@@ -104,13 +110,20 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
         conn: None,  # noqa: ARG002
         table_id: DeltaTableIdentifier,
         df: Frame,
+        *,
+        auto_create_tables: bool,  # noqa: ARG002
         **kwargs: Any,  # noqa: ARG002
     ) -> None:
         import deltalake
 
         # delta-rs does not support Polars Enum columns
         frame = collect_to_polars(df).with_columns(pl.selectors.by_dtype(pl.Enum).cast(pl.Utf8))
-        options: dict[str, Any] = {"storage_options": table_id.storage_options or None, **self.write_options}
+        options: dict[str, Any] = {
+            "mode": "append",
+            "schema_mode": "merge",
+            "storage_options": table_id.storage_options or None,
+            **table_id.write_options,
+        }
         deltalake.write_deltalake(
             str(table_id.uri),
             frame.to_arrow(),
@@ -197,8 +210,6 @@ class DeltaMetadataStore(MetadataStore):
         ```
     """
 
-    _should_warn_auto_create_tables = False
-
     def __init__(
         self,
         root_path: str | Path | None = None,
@@ -217,15 +228,14 @@ class DeltaMetadataStore(MetadataStore):
         if layout not in ("flat", "nested"):
             raise ValueError(f"Invalid layout: {layout}. Must be 'flat' or 'nested'.")
 
-        root_str = str(root_path)
-        if is_local_path(root_str):
-            root_str = str(Path(root_str.removeprefix("file://").removeprefix("local://")).expanduser().resolve())
-        else:
-            root_str = root_str.rstrip("/")
-
         super().__init__(
-            engine=PolarsComputeEngine(handlers=[DeltaHandler(write_options=delta_write_options)]),
-            storage=DeltaStorageConfig(location=root_str, layout=layout, storage_options=storage_options or {}),
+            engine=PolarsComputeEngine(),
+            storage=DeltaStorageConfig(
+                location=str(root_path),
+                layout=layout,
+                storage_options=storage_options or {},
+                write_options=delta_write_options or {},
+            ),
             fallback_stores=fallback_stores,
             versioning_engine="polars",
             **kwargs,

@@ -7,7 +7,7 @@ import polars as pl
 import pytest
 from metaxy import HashAlgorithm
 from metaxy.config import MetaxyConfig, StoreConfig
-from metaxy.ext.duckdb import DuckDBMetadataStore
+from metaxy.ext.duckdb import DuckDBEngine, DuckDBMetadataStore, DuckLakeStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY, SystemTableStorage
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
@@ -26,6 +26,12 @@ from tests.metadata_stores.shared import (
     VersioningTests,
     WriteTests,
 )
+
+
+def duckdb_engine(store: MetadataStore) -> DuckDBEngine:
+    """The DuckDB compute engine of `store`."""
+    assert isinstance(store._engine, DuckDBEngine)
+    return store._engine
 
 
 @pytest.fixture
@@ -282,7 +288,7 @@ def test_duckdb_table_naming(
         store.write(test_features["UpstreamFeatureA"], metadata)
 
         # Check table was created with correct name using Ibis
-        table_names = store.conn.list_tables()
+        table_names = store._engine.connection.list_tables()
         assert "test_stores__upstream_a" in table_names
 
 
@@ -308,7 +314,7 @@ def test_duckdb_table_prefix_applied(tmp_path: Path, test_graph: FeatureGraph, t
         # Record snapshot to ensure system table is materialized
         SystemTableStorage(store).push_graph_snapshot()
 
-        table_names = set(store.conn.list_tables())
+        table_names = set(store._engine.connection.list_tables())
         assert expected_feature_table in table_names
         assert store.get_table_name(feature.spec.key) == expected_feature_table
         assert store.get_table_name(FEATURE_VERSIONS_KEY) == expected_system_table
@@ -324,7 +330,7 @@ def test_duckdb_with_custom_config(tmp_path: Path, test_graph: FeatureGraph, tes
     with DuckDBMetadataStore(tmp_path / "test.duckdb", config=config, auto_create_tables=True) as store:
         # Just verify store opens successfully with config
         assert store._is_open
-        assert store.backend == "duckdb"
+        assert duckdb_engine(store).connection_params["threads"] == "2"
 
 
 def test_duckdb_uses_ibis_backend(
@@ -332,25 +338,20 @@ def test_duckdb_uses_ibis_backend(
 ) -> None:
     """Test that DuckDB store uses Ibis backend."""
     with duckdb_store as store:
-        # Should have conn
-        assert hasattr(store, "conn")
-        # Backend should be duckdb
-        assert store.backend == "duckdb"
+        assert duckdb_engine(store).connection.name == "duckdb"
 
 
-def test_duckdb_conn_property_enforcement(
+def test_duckdb_connection_requires_open_store(
     duckdb_store_bare: DuckDBMetadataStore, test_graph: FeatureGraph, test_features: dict[str, Any]
 ) -> None:
-    """Test that conn property enforces store is open."""
+    """The engine connection is only available while the store is open."""
     from metaxy.metadata_store import StoreNotOpenError
 
-    # Should raise when accessing conn while closed (Ibis error message)
     with pytest.raises(StoreNotOpenError, match="Ibis connection is not open"):
-        _ = duckdb_store_bare.conn
+        _ = duckdb_store_bare._engine.connection
 
-    # Should work when open
     with duckdb_store_bare.open("w"):
-        assert duckdb_store_bare.conn is not None
+        assert duckdb_store_bare._engine.connection is not None
 
 
 def test_duckdb_persistence_across_instances(
@@ -372,7 +373,7 @@ def test_duckdb_persistence_across_instances(
         store1.write(test_features["UpstreamFeatureA"], metadata)
 
     # Read data in second instance with a fresh store pointing at the same database
-    with DuckDBMetadataStore(duckdb_store.database, auto_create_tables=True) as store2:
+    with DuckDBMetadataStore(duckdb_engine(duckdb_store).database, auto_create_tables=True) as store2:
         result = collect_to_polars(store2.read(test_features["UpstreamFeatureA"]))
 
         assert len(result) == 3
@@ -433,7 +434,6 @@ def test_duckdb_read_mode_read_only_selection(
 ) -> None:
     """DuckDB READ mode sets read_only for remote and existing local DBs, but not :memory: or missing files."""
     # Avoid opening a real backend connection; this test only validates the read_only flag logic in DuckDBEngine.open.
-    from metaxy.ext.duckdb.engine import DuckDBEngine
     from metaxy.ext.ibis.engine import IbisComputeEngine
 
     monkeypatch.setattr(IbisComputeEngine, "open", lambda self, mode: None)
@@ -451,26 +451,26 @@ def test_duckdb_read_mode_read_only_selection(
             database_path.touch()
         database_value = str(database_path)
 
-    store = DuckDBMetadataStore(database=database_value)
+    engine = duckdb_engine(DuckDBMetadataStore(database=database_value))
     if database is None:
-        store.connection_params["database"] = None
+        engine.connection_params["database"] = None
     # Ensure open("r") actively manages this flag, including clearing stale values.
-    store.connection_params["read_only"] = True
-    store._engine.open("r")
+    engine.connection_params["read_only"] = True
+    engine.open("r")
 
     if expected_read_only:
-        assert store.connection_params.get("read_only") is True
+        assert engine.connection_params.get("read_only") is True
     else:
-        assert "read_only" not in store.connection_params
+        assert "read_only" not in engine.connection_params
 
 
-def test_duckdb_get_filtered_lazy_does_not_require_list_tables(
+def test_duckdb_read_does_not_require_list_tables(
     duckdb_store: DuckDBMetadataStore,
     test_graph: FeatureGraph,
     test_features: dict[str, Any],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """_get_filtered_ibis_lazy should avoid metadata scans via list_tables."""
+    """Reading a feature should avoid metadata scans via list_tables."""
     feature = test_features["UpstreamFeatureA"]
 
     with duckdb_store.open("w") as store:
@@ -488,16 +488,17 @@ def test_duckdb_get_filtered_lazy_does_not_require_list_tables(
         )
 
         def _fail_list_tables(*args: Any, **kwargs: Any) -> Any:  # noqa: ARG001
-            raise AssertionError("list_tables should not be called by _get_filtered_ibis_lazy")
+            raise AssertionError("list_tables should not be called when reading a feature")
 
-        monkeypatch.setattr(type(store.conn), "list_tables", _fail_list_tables)
+        monkeypatch.setattr(type(store._engine.connection), "list_tables", _fail_list_tables)
+        assert store._storage is not None
 
-        existing = store._get_filtered_ibis_lazy(feature)
+        existing = store._engine.read(feature.spec.key, store._storage)
         assert existing is not None
         existing_df = existing.collect().to_polars().sort("sample_uid")
         assert existing_df["sample_uid"].to_list() == [1, 2]
 
-        missing = store._get_filtered_ibis_lazy(FeatureKey(["test_stores", "missing_feature"]))
+        missing = store._engine.read(FeatureKey(["test_stores", "missing_feature"]), store._storage)
         assert missing is None
 
 
@@ -524,10 +525,10 @@ def test_duckdb_ducklake_integration(tmp_path: Path, test_graph: FeatureGraph, t
     )
 
     with DuckDBMetadataStore(db_path, extensions=["json"], ducklake=ducklake_config, auto_create_tables=True) as store:
-        attachment_config = store.ducklake_attachment_config
-        assert attachment_config.alias == "lake"
+        assert isinstance(store._storage, DuckLakeStorageConfig)
+        assert store._storage.ducklake.alias == "lake"
 
-        duckdb_conn = store._duckdb_raw_connection()
+        duckdb_conn = duckdb_engine(store)._duckdb_raw_connection()
         databases = duckdb_conn.execute("PRAGMA database_list").fetchall()
         attached_names = {row[1] for row in databases}
         assert "lake" in attached_names
@@ -552,7 +553,7 @@ def test_duckdb_config_instantiation() -> None:
 
     store = config.get_store("duckdb_store")
     assert isinstance(store, DuckDBMetadataStore)
-    assert store.database == ":memory:"
+    assert duckdb_engine(store).database == ":memory:"
     assert store.hash_algorithm == HashAlgorithm.XXHASH32
 
     # Verify store can be opened
@@ -567,7 +568,7 @@ def test_duckdb_xxh3_hash_functions_build_native_expressions() -> None:
     with MetaxyConfig().use():
         store = DuckDBMetadataStore(":memory:")
 
-    hash_functions = store._backcompat_ibis_engine._create_hash_functions()
+    hash_functions = duckdb_engine(store)._create_hash_functions()
     sample = ibis.literal("sample")
 
     assert str(hash_functions[HashAlgorithm.XXH3_64](sample))
@@ -591,7 +592,7 @@ def test_duckdb_config_with_extensions() -> None:
     assert isinstance(store, DuckDBMetadataStore)
 
     # hashfuncs is auto-added, so we should have at least hashfuncs
-    assert "hashfuncs" in [ext.name for ext in store.extensions]
+    assert "hashfuncs" in [ext.name for ext in duckdb_engine(store).extensions]
 
     with store.open("w"):
         assert store._is_open

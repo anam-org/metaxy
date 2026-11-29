@@ -7,10 +7,7 @@ from typing import Any
 from pydantic import Field
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.engine import (
-    IbisStorageConfig,
-    IbisStoreBackcompat,
-)
+from metaxy.ext.ibis.engine import IbisStorageConfig
 from metaxy.ext.ibis.metadata_store import IbisMetadataStoreConfig
 from metaxy.metadata_store.base import MetadataStore
 
@@ -42,7 +39,7 @@ class BigQueryMetadataStoreConfig(IbisMetadataStoreConfig):
 
 
 @public
-class BigQueryMetadataStore(IbisStoreBackcompat):
+class BigQueryMetadataStore(MetadataStore):
     """[BigQuery](https://cloud.google.com/bigquery) metadata store using [Ibis](https://ibis-project.org/) backend.
 
     Example: Basic Connection
@@ -65,24 +62,6 @@ class BigQueryMetadataStore(IbisStoreBackcompat):
         ```
     """
 
-    @property
-    def project_id(self) -> str | None:
-        from metaxy.ext.bigquery.engine import BigQueryEngine
-        from metaxy.ext.ibis.engine import _backcompat_warn_attr
-
-        _backcompat_warn_attr("project_id")
-        assert isinstance(self._engine, BigQueryEngine)
-        return self._engine.project_id
-
-    @property
-    def dataset_id(self) -> str | None:
-        from metaxy.ext.bigquery.engine import BigQueryEngine
-        from metaxy.ext.ibis.engine import _backcompat_warn_attr
-
-        _backcompat_warn_attr("dataset_id")
-        assert isinstance(self._engine, BigQueryEngine)
-        return self._engine.dataset_id
-
     def __init__(
         self,
         project_id: str | None = None,
@@ -98,30 +77,17 @@ class BigQueryMetadataStore(IbisStoreBackcompat):
     ) -> None:
         from metaxy.ext.bigquery.engine import BigQueryEngine
 
-        auto_create_tables = kwargs.pop("auto_create_tables", None)
-        if auto_create_tables is None:
-            from metaxy.config import MetaxyConfig
-
-            auto_create_tables = MetaxyConfig.get().auto_create_tables
-
-        engine = BigQueryEngine(
-            project_id=project_id,
-            dataset_id=dataset_id,
-            credentials_path=credentials_path,
-            credentials=credentials,
-            location=location,
-            connection_params=connection_params,
-            auto_create_tables=auto_create_tables,
-        )
-
-        prefix = table_prefix or ""
-        storage = IbisStorageConfig(location=project_id or "bigquery", table_prefix=prefix)
-
         super().__init__(
-            engine=engine,
-            storage=storage,
+            engine=BigQueryEngine(
+                project_id=project_id,
+                dataset_id=dataset_id,
+                credentials_path=credentials_path,
+                credentials=credentials,
+                location=location,
+                connection_params=connection_params,
+            ),
+            storage=IbisStorageConfig(location=project_id or "bigquery", table_prefix=table_prefix or ""),
             fallback_stores=fallback_stores,
-            auto_create_tables=auto_create_tables,
             **kwargs,
         )
 

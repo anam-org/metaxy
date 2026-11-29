@@ -10,8 +10,8 @@ import pytest
 from metaxy import FeatureKey, HashAlgorithm
 from metaxy.config import MetaxyConfig
 from metaxy.ext.lancedb import LanceDBMetadataStore
-from metaxy.ext.lancedb.handler import LanceDBHandler
 from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.lancedb import LanceDBHandler
 from metaxy.metadata_store import MetadataStore, StoreNotOpenError
 from metaxy.metadata_store.storage_config import LanceStorageConfig
 from metaxy.models.feature import FeatureGraph
@@ -113,7 +113,7 @@ def test_lancedb_stores_native_map_columns(
             feature_key,
             pl.DataFrame({"sample_uid": [1], "metaxy_provenance_by_field": [{"frames": "h1", "audio": "h2"}]}),
         )
-        schema = store.conn.open_table(store._table_name(feature_key)).schema
+        schema = store.conn.open_table(feature_key.table_name).schema
 
     assert pa.types.is_map(schema.field("metaxy_provenance_by_field").type)
     assert pa.types.is_map(schema.field("metaxy_data_version_by_field").type)
@@ -161,7 +161,7 @@ def test_lancedb_remote_uri_no_mkdir(tmp_path: Path, monkeypatch: pytest.MonkeyP
             m.setattr("lancedb.connect", mock_lancedb.connect)
             with store.open():
                 assert len(mkdir_called) == 0, f"mkdir should not be called for remote URI: {uri}"
-                assert store._conn is not None
+                assert store.conn is not None
 
     monkeypatch.setattr(Path, "mkdir", original_mkdir)
 

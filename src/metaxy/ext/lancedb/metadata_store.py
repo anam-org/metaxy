@@ -9,11 +9,9 @@ from typing import Any
 from pydantic import Field
 
 from metaxy._decorators import public
-from metaxy.ext.lancedb.handler import LanceDBHandler
+from metaxy.ext.polars.handlers.lancedb import LanceDBHandler, LanceDBStorageConfig
 from metaxy.metadata_store.base import MetadataStore, MetadataStoreConfig
-from metaxy.metadata_store.storage_config import LanceStorageConfig
 from metaxy.metadata_store.utils import sanitize_uri
-from metaxy.models.types import FeatureKey
 
 logger = logging.getLogger(__name__)
 
@@ -91,8 +89,6 @@ class LanceDBMetadataStore(MetadataStore):
         ```
     """
 
-    _should_warn_auto_create_tables = False
-
     def __init__(
         self,
         uri: str | Path | None = None,
@@ -107,10 +103,9 @@ class LanceDBMetadataStore(MetadataStore):
         from metaxy.ext.polars.engine import PolarsComputeEngine
 
         super().__init__(
-            engine=PolarsComputeEngine(handlers=[LanceDBHandler()]),
-            storage=LanceStorageConfig(location=str(uri), connect_kwargs=connect_kwargs or {}),
+            engine=PolarsComputeEngine(),
+            storage=LanceDBStorageConfig(location=str(uri), connect_kwargs=connect_kwargs or {}),
             fallback_stores=fallback_stores,
-            auto_create_tables=True,
             **kwargs,
         )
 
@@ -130,17 +125,10 @@ class LanceDBMetadataStore(MetadataStore):
         if not self._is_open:
             raise StoreNotOpenError("LanceDB connection is not open. Store must be used as a context manager.")
         storage = self._write_storage()
-        assert isinstance(storage, LanceStorageConfig)
+        assert isinstance(storage, LanceDBStorageConfig)
         handler = self._engine.get_handler(storage)
         assert isinstance(handler, LanceDBHandler)
         return handler.connection(storage.location, dict(storage.connect_kwargs))
-
-    @property
-    def _conn(self) -> Any:
-        return self.conn if self._is_open else None
-
-    def _table_name(self, feature_key: FeatureKey) -> str:
-        return feature_key.table_name
 
     def display(self) -> str:
         """Human-readable representation with sanitized credentials."""

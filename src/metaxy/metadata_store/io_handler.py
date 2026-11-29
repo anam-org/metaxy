@@ -20,6 +20,7 @@ from typing import Any, Generic, Self, TypeVar
 import narwhals as nw
 from narwhals.typing import Frame
 
+from metaxy._decorators import public
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import TableRef
 from metaxy.metadata_store.types import AccessMode
@@ -28,6 +29,7 @@ ConnectionT = TypeVar("ConnectionT", contravariant=True)
 TableRefT = TypeVar("TableRefT", bound=TableRef)
 
 
+@public
 class IOHandler(ABC, Generic[ConnectionT, TableRefT]):
     """Handles I/O for a specific storage format via a specific compute engine.
 
@@ -66,9 +68,13 @@ class IOHandler(ABC, Generic[ConnectionT, TableRefT]):
         conn: ConnectionT,
         table_id: TableRefT,
         df: Frame,
+        *,
+        auto_create_tables: bool,
         **kwargs: Any,
     ) -> None:
         """Write `df` to `table_id` using `conn`.
+
+        Missing tables are created if `auto_create_tables` is set or if the storage format creates them on write.
 
         The store passes `metaxy_provenance_by_field` and `metaxy_data_version_by_field` as `Map` columns,
         except in lazy SQL frames, where they can still be `Struct` columns.
@@ -115,15 +121,14 @@ class IOHandler(ABC, Generic[ConnectionT, TableRefT]):
         """
         return {}
 
-    def on_open(self, conn: ConnectionT, mode: AccessMode) -> None:
-        """Called once after the compute engine connects.
+    def on_open(self, conn: ConnectionT, mode: AccessMode, storage_config: StorageConfig) -> None:
+        """Called after the compute engine connects, once for each storage this handler serves.
 
-        Override to prepare the connection for this handler (e.g. load extensions, attach catalogs).
-        The engine calls this only for handlers that serve one of the store's storages.
+        Override to prepare the connection for `storage_config` (e.g. load extensions, attach catalogs).
         """
 
-    def on_close(self, conn: ConnectionT) -> None:
-        """Called once before the compute engine disconnects."""
+    def on_close(self, conn: ConnectionT, storage_config: StorageConfig) -> None:
+        """Called before the compute engine disconnects, once for each storage this handler serves."""
 
     @contextmanager
     def write_scope(self, conn: ConnectionT) -> Generator[Self]:  # noqa: ARG002

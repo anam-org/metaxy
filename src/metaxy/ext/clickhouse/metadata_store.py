@@ -2,17 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any, Self
-
-from pydantic import Field
+from typing import Any
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.engine import (
-    IbisStorageConfig,
-    IbisStoreBackcompat,
-)
+from metaxy.ext.ibis.engine import IbisStorageConfig
 from metaxy.ext.ibis.metadata_store import IbisMetadataStoreConfig
-from metaxy.metadata_store.base import MetadataStore, MetadataStoreConfig
+from metaxy.metadata_store.base import MetadataStore
 
 
 @public
@@ -30,14 +25,9 @@ class ClickHouseMetadataStoreConfig(IbisMetadataStoreConfig):
         ```
     """
 
-    auto_cast_struct_for_map: bool = Field(
-        default=True,
-        description="Auto-convert DataFrame Struct columns to Map format on write when the ClickHouse column is Map type. Metaxy system columns are always converted. Ignored when enable_map_datatype is set.",
-    )
-
 
 @public
-class ClickHouseMetadataStore(IbisStoreBackcompat):
+class ClickHouseMetadataStore(MetadataStore):
     """[ClickHouse](https://clickhouse.com/) metadata store using [Ibis](https://ibis-project.org/) backend.
 
     Example: Connection String
@@ -64,72 +54,18 @@ class ClickHouseMetadataStore(IbisStoreBackcompat):
         *,
         connection_params: dict[str, Any] | None = None,
         fallback_stores: list[MetadataStore] | None = None,
-        auto_cast_struct_for_map: bool = True,
         table_prefix: str | None = None,
         **kwargs: Any,
     ) -> None:
         from metaxy.ext.clickhouse.engine import ClickHouseEngine
-        from metaxy.ext.clickhouse.handlers.native import ClickHouseSQLHandler
-
-        if connection_string is None and connection_params is None:
-            raise ValueError("Must provide either connection_string or connection_params")
-
-        auto_create_tables = kwargs.pop("auto_create_tables", None)
-        if auto_create_tables is None:
-            from metaxy.config import MetaxyConfig
-
-            auto_create_tables = MetaxyConfig.get().auto_create_tables
-
-        handler = ClickHouseSQLHandler(
-            auto_create_tables=auto_create_tables,
-            auto_cast_struct_for_map=auto_cast_struct_for_map,
-        )
-
-        engine = ClickHouseEngine(
-            connection_string=connection_string,
-            connection_params=connection_params,
-            auto_create_tables=auto_create_tables,
-            handlers=[handler],
-        )
-
-        storage = IbisStorageConfig(
-            location=connection_string or "clickhouse",
-            table_prefix=table_prefix or "",
-        )
 
         super().__init__(
-            engine=engine,
-            storage=storage,
+            engine=ClickHouseEngine(connection_string=connection_string, connection_params=connection_params),
+            storage=IbisStorageConfig(location=connection_string or "clickhouse", table_prefix=table_prefix or ""),
             fallback_stores=fallback_stores,
-            auto_create_tables=auto_create_tables,
             **kwargs,
         )
 
     @classmethod
-    def from_config(cls, config: MetadataStoreConfig, **kwargs: Any) -> Self:
-        from metaxy.config import MetaxyConfig
-        from metaxy.metadata_store.fallback import FallbackStoreList
-
-        config_dict = config.model_dump(exclude_unset=True, exclude={"fallback_stores"})
-        store = cls(**config_dict, **kwargs)
-        fallback_store_names = config.model_dump(exclude_unset=True).get("fallback_stores", [])
-        if fallback_store_names:
-            store.fallback_stores = FallbackStoreList(
-                fallback_store_names,
-                config=MetaxyConfig.get(),
-                parent_hash_algorithm=store.hash_algorithm,
-            )
-        return store
-
-    @classmethod
     def config_model(cls) -> type[ClickHouseMetadataStoreConfig]:
         return ClickHouseMetadataStoreConfig
-
-    # -- backcompat properties (deprecated, will be removed in 0.2.0) --
-
-    @property
-    def _conn(self) -> Any:
-        from metaxy.ext.ibis.engine import _backcompat_warn_attr
-
-        _backcompat_warn_attr("_conn")
-        return self._backcompat_ibis_engine._conn

@@ -33,8 +33,7 @@ _METAXY_STRUCT_COLUMNS = frozenset({METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERS
 class PostgreSQLSQLHandler(IbisSQLHandler):
     """SQL storage handler for PostgreSQL with JSON/Struct round-tripping."""
 
-    def __init__(self, *, auto_create_tables: bool = False, auto_cast_struct_for_jsonb: bool = True) -> None:
-        super().__init__(auto_create_tables=auto_create_tables)
+    def __init__(self, *, auto_cast_struct_for_jsonb: bool = True) -> None:
         self.auto_cast_struct_for_jsonb = auto_cast_struct_for_jsonb
 
     def read(
@@ -78,6 +77,8 @@ class PostgreSQLSQLHandler(IbisSQLHandler):
         conn: SQLBackend,
         table_id: SQLTableIdentifier,
         df: Frame,
+        *,
+        auto_create_tables: bool,
         **kwargs: Any,  # noqa: ARG002
     ) -> None:
         table_name = table_id.table_name
@@ -85,7 +86,7 @@ class PostgreSQLSQLHandler(IbisSQLHandler):
         transformed_pl_df = self._encode_struct_columns(original_pl_df)
 
         if table_name not in conn.list_tables():
-            if not self.auto_create_tables:
+            if not auto_create_tables:
                 raise TableNotFoundError(
                     f"Table '{table_name}' does not exist. "
                     "Enable auto_create_tables=True to automatically create tables, "
@@ -166,9 +167,6 @@ class PostgreSQLSQLHandler(IbisSQLHandler):
         )
 
     def _warn_auto_create_table(self, table_name: str) -> None:
-        if not self._should_warn_auto_create_tables:
-            return
-
         warnings.warn(
             f"AUTO_CREATE_TABLES is enabled - automatically creating table '{table_name}'. "
             "Do not use in production! "

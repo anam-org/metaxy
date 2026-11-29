@@ -11,11 +11,14 @@ from typing import TYPE_CHECKING
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from metaxy._decorators import public
+
 if TYPE_CHECKING:
     from metaxy.metadata_store.table_ref import TableRef
     from metaxy.models.types import FeatureKey
 
 
+@public
 class StorageConfig(BaseModel):
     """Base storage configuration.
 
@@ -37,14 +40,12 @@ class StorageConfig(BaseModel):
         raise NotImplementedError(f"{type(self).__name__} must implement resolve()")
 
 
+@public
 class LanceStorageConfig(StorageConfig):
-    """Storage configuration for Lance tables.
+    """Storage configuration for [Lance](https://lance.org/) datasets in the directory or object store at `location`.
 
-    Attributes:
-        connect_kwargs: Extra keyword arguments passed to `lancedb.connect`.
+    Each feature is stored in the dataset `{location}/{table_name}.lance`.
     """
-
-    connect_kwargs: dict[str, object] = Field(default_factory=dict)
 
     def resolve(self, key: FeatureKey) -> TableRef:
         from metaxy.metadata_store.table_ref import LanceTableIdentifier
@@ -53,5 +54,4 @@ class LanceStorageConfig(StorageConfig):
             uri=f"{self.location.rstrip('/')}/{key.table_name}.lance",
             table_name=key.table_name,
             database=self.location,
-            connect_kwargs=dict(self.connect_kwargs),
         )

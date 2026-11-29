@@ -23,7 +23,7 @@ def test_motherduck_direct_connection(motherduck_token: str, motherduck_database
     store = DuckDBMetadataStore(database=f"md:{motherduck_database}?motherduck_token={motherduck_token}")
 
     with store:
-        raw_conn = store._duckdb_raw_connection()
+        raw_conn = store._engine.connection.con
         tables = raw_conn.execute("SHOW TABLES").fetchall()
         assert isinstance(tables, list)
 
@@ -32,7 +32,7 @@ def test_motherduck_ducklake_attachment(
     motherduck_ducklake_database: str,
     motherduck_region: str | None,
 ) -> None:
-    """Fully managed MotherDuck DuckLake should USE the database directly."""
+    """Fully managed MotherDuck DuckLake needs no statements besides the region."""
     config = DuckLakeConfig.model_validate(
         {
             "catalog": {
@@ -48,7 +48,6 @@ def test_motherduck_ducklake_attachment(
     expected = []
     if motherduck_region is not None:
         expected.append(f"SET s3_region='{motherduck_region}';")
-    expected.append(f"USE {motherduck_ducklake_database};")
     assert commands == expected
 
 

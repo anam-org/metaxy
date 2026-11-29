@@ -7,7 +7,7 @@ import polars as pl
 import polars.testing
 import pytest
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
-from metaxy.ext.postgresql import PostgreSQLMetadataStore
+from metaxy.ext.postgresql import PostgreSQLMetadataStore, PostgreSQLSQLHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import HashAlgorithmNotSupportedError
 from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
@@ -52,9 +52,9 @@ class TestPostgreSQL(
 def clean_postgres_db(postgresql_db: str, test_graph: FeatureGraph):
     """Provide a clean PostgreSQL database for each test."""
     with PostgreSQLMetadataStore(postgresql_db) as store:
-        for table_name in store.conn.list_tables():
+        for table_name in store._engine.connection.list_tables():
             if table_name.startswith("test_stores__"):
-                store.conn.drop_table(table_name, force=True)
+                store._engine.connection.drop_table(table_name, force=True)
     yield postgresql_db
 
 
@@ -83,9 +83,9 @@ def clean_pg_store_auto_cast_off(clean_postgres_db: str) -> PostgreSQLMetadataSt
 
 
 @pytest.fixture
-def dummy_pg_store() -> PostgreSQLMetadataStore:
-    """PostgreSQL store with dummy connection params, never opened."""
-    return PostgreSQLMetadataStore(connection_params={"host": "localhost", "database": "dummy"})
+def pg_handler() -> PostgreSQLSQLHandler:
+    """PostgreSQL SQL handler for testing its pure JSON/Struct helpers (no connection needed)."""
+    return PostgreSQLSQLHandler()
 
 
 def test_postgresql_native_implementation(pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph) -> None:
@@ -160,10 +160,7 @@ def test_postgresql_struct_to_jsonb_roundtrip(
 def test_postgresql_uses_ibis_backend(pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph) -> None:
     """Test that PostgreSQL store uses Ibis backend."""
     with pg_store as store:
-        # Should have conn
-        assert hasattr(store, "conn")
-        # Backend should be postgres
-        assert store._conn is not None
+        assert store._engine.connection.name == "postgres"
 
 
 def test_postgresql_create_versioning_engine_uses_polars_without_hash_functions(
@@ -195,8 +192,12 @@ def test_postgresql_auto_cast_false_only_converts_system_columns(
                 ],
             }
         )
+        handler = store._engine.find_handler(PostgreSQLSQLHandler)
+        assert handler is not None
         transformed = collect_to_polars(
-            store.transform_before_write(nw.from_native(metadata), store.get_table_name(feature.key))
+            handler.transform_before_write(
+                store._engine.connection, nw.from_native(metadata), store.get_table_name(feature.key)
+            )
         )
 
         assert transformed.schema[METAXY_PROVENANCE_BY_FIELD] == pl.Utf8
@@ -681,13 +682,10 @@ def test_postgresql_hard_delete_with_complex_predicates(
         "user-float64-auto_off",
     ],
 )
-def test_get_json_columns_for_struct(
-    dummy_pg_store: PostgreSQLMetadataStore, col_name: str, col_dtype: dt.DataType, auto_cast: bool, expected: bool
-) -> None:
+def test_get_json_columns_for_struct(col_name: str, col_dtype: dt.DataType, auto_cast: bool, expected: bool) -> None:
     """Verify _get_json_columns_for_struct correctly identifies columns by type and auto_cast setting."""
-    dummy_pg_store.auto_cast_struct_for_jsonb = auto_cast
     schema = sch.Schema.from_tuples([(col_name, col_dtype)])
-    result = dummy_pg_store._get_json_columns_for_struct(schema)
+    result = PostgreSQLSQLHandler(auto_cast_struct_for_jsonb=auto_cast)._get_json_columns_for_struct(schema)
     assert (col_name in result) == expected
 
 
@@ -898,20 +896,19 @@ def test_postgresql_auto_cast_struct_for_jsonb_false_all_null_values(
 
 
 def test_postgresql_parse_json_user_column_all_null_values(
-    postgresql_db: str, test_graph: FeatureGraph, test_features: dict
+    pg_handler: PostgreSQLSQLHandler, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """All-NULL user JSON columns infer pl.Null when input is created without dtype hints."""
-    with PostgreSQLMetadataStore(postgresql_db, auto_cast_struct_for_jsonb=True).open(mode="w") as store:
-        pl_df = pl.DataFrame({"sample_uid": [1, 2], "user_json": [None, None]})
+    pl_df = pl.DataFrame({"sample_uid": [1, 2], "user_json": [None, None]})
 
-        result = store._parse_json_to_struct_columns(pl_df, ["user_json"])
+    result = pg_handler._parse_json_to_struct_columns(pl_df, ["user_json"])
 
-        assert result.schema["user_json"] == pl.Null
-        assert result["user_json"].null_count() == len(result)
+    assert result.schema["user_json"] == pl.Null
+    assert result["user_json"].null_count() == len(result)
 
 
 def test_postgresql_parse_json_user_utf8_column_all_null_values(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    pg_handler: PostgreSQLSQLHandler, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """All-NULL nullable UTF8 user columns should remain UTF8 (not Struct) when parsing candidates."""
     pl_df = pl.DataFrame(
@@ -921,14 +918,14 @@ def test_postgresql_parse_json_user_utf8_column_all_null_values(
         }
     )
 
-    result = dummy_pg_store._parse_json_to_struct_columns(pl_df, ["user_text"])
+    result = pg_handler._parse_json_to_struct_columns(pl_df, ["user_text"])
 
     assert result.schema["user_text"] == pl.Utf8
     assert result["user_text"].to_list() == [None, None]
 
 
 def test_postgresql_parse_json_user_utf8_literal_null_values(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    pg_handler: PostgreSQLSQLHandler, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """Literal \"null\" values in UTF8 user columns should remain UTF8 strings."""
     pl_df = pl.DataFrame(
@@ -938,7 +935,7 @@ def test_postgresql_parse_json_user_utf8_literal_null_values(
         }
     )
 
-    result = dummy_pg_store._parse_json_to_struct_columns(pl_df, ["user_text"])
+    result = pg_handler._parse_json_to_struct_columns(pl_df, ["user_text"])
 
     assert result.schema["user_text"] == pl.Utf8
     assert result["user_text"].to_list() == ["null", None]
@@ -989,7 +986,7 @@ def test_postgresql_plain_nullable_text_columns_remain_utf8_after_read(
 
 
 def test_parse_json_to_struct_columns_missing_feature_in_graph_decodes_system_structs(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph
+    pg_handler: PostgreSQLSQLHandler, test_graph
 ) -> None:
     """Missing feature definitions should still decode Metaxy system columns."""
     original_value = '{"frames":"h1","audio":"h2"}'
@@ -1001,7 +998,7 @@ def test_parse_json_to_struct_columns_missing_feature_in_graph_decodes_system_st
         }
     )
 
-    result = dummy_pg_store._parse_json_to_struct_columns(
+    result = pg_handler._parse_json_to_struct_columns(
         df,
         [METAXY_PROVENANCE_BY_FIELD],
     )
@@ -1010,7 +1007,7 @@ def test_parse_json_to_struct_columns_missing_feature_in_graph_decodes_system_st
 
 
 def test_postgresql_validate_required_system_columns_without_feature_schema(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph
+    pg_handler: PostgreSQLSQLHandler, test_graph
 ) -> None:
     """Required system columns should validate after inference-based decode despite key-order differences."""
     missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
@@ -1020,13 +1017,13 @@ def test_postgresql_validate_required_system_columns_without_feature_schema(
             METAXY_DATA_VERSION_BY_FIELD: ['{"audio":"v2","frames":"v1"}'],
         }
     )
-    parsed = dummy_pg_store._parse_json_to_struct_columns(
+    parsed = pg_handler._parse_json_to_struct_columns(
         df,
         [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
     )
-    dummy_pg_store._validate_required_system_struct_columns(
+    pg_handler._validate_required_system_struct_columns(
         parsed,
-        missing_feature_key,
+        missing_feature_key.table_name,
         [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
     )
     assert isinstance(parsed.schema[METAXY_PROVENANCE_BY_FIELD], pl.Struct)
@@ -1200,7 +1197,7 @@ def test_postgresql_read_missing_feature_schema_all_null_system_json_auto_cast_m
 
 
 def test_postgresql_validate_required_system_columns_allows_all_null_without_feature_schema(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph
+    pg_handler: PostgreSQLSQLHandler, test_graph
 ) -> None:
     """Validation should allow all-NULL required system columns without feature schema context."""
     missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
@@ -1219,9 +1216,9 @@ def test_postgresql_validate_required_system_columns_allows_all_null_without_fea
         }
     )
 
-    dummy_pg_store._validate_required_system_struct_columns(
+    pg_handler._validate_required_system_struct_columns(
         parsed,
-        missing_feature_key,
+        missing_feature_key.table_name,
         [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
     )
 
@@ -1354,7 +1351,7 @@ def test_postgresql_read_missing_required_system_columns_raises_schema_error(
 
 
 def test_parse_json_system_columns_all_null_remain_null_without_forced_schema(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    pg_handler: PostgreSQLSQLHandler, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """All-NULL required system columns should not force a Struct schema."""
     feature_key = test_features["UpstreamFeatureA"].key
@@ -1365,13 +1362,13 @@ def test_parse_json_system_columns_all_null_remain_null_without_forced_schema(
         }
     )
 
-    parsed = dummy_pg_store._parse_json_to_struct_columns(
+    parsed = pg_handler._parse_json_to_struct_columns(
         df,
         [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
     )
-    dummy_pg_store._validate_required_system_struct_columns(
+    pg_handler._validate_required_system_struct_columns(
         parsed,
-        feature_key,
+        feature_key.table_name,
         [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
     )
 
@@ -1382,7 +1379,7 @@ def test_parse_json_system_columns_all_null_remain_null_without_forced_schema(
 
 
 def test_validate_required_system_columns_allow_inferred_sparse_fields(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    pg_handler: PostgreSQLSQLHandler, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """Required system columns should rely on inferred Struct fields without backfilling missing keys."""
     feature_key = test_features["UpstreamFeatureA"].key
@@ -1392,13 +1389,13 @@ def test_validate_required_system_columns_allow_inferred_sparse_fields(
             METAXY_DATA_VERSION_BY_FIELD: ['{"frames":"v1"}'],
         }
     )
-    parsed = dummy_pg_store._parse_json_to_struct_columns(
+    parsed = pg_handler._parse_json_to_struct_columns(
         df,
         [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
     )
-    dummy_pg_store._validate_required_system_struct_columns(
+    pg_handler._validate_required_system_struct_columns(
         parsed,
-        feature_key,
+        feature_key.table_name,
         [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
     )
 
@@ -1409,7 +1406,7 @@ def test_validate_required_system_columns_allow_inferred_sparse_fields(
 
 
 def test_validate_required_system_columns_ignores_field_order_with_feature_schema(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    pg_handler: PostgreSQLSQLHandler, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """Field-name order should not matter for inferred Struct validation."""
     feature_key = test_features["UpstreamFeatureA"].key
@@ -1420,15 +1417,15 @@ def test_validate_required_system_columns_ignores_field_order_with_feature_schem
         }
     )
 
-    dummy_pg_store._validate_required_system_struct_columns(
+    pg_handler._validate_required_system_struct_columns(
         parsed,
-        feature_key,
+        feature_key.table_name,
         [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
     )
 
 
 def test_validate_required_system_columns_allows_extra_fields_with_feature_schema(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    pg_handler: PostgreSQLSQLHandler, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """Extra inferred fields should remain valid when system JSON decodes to Struct."""
     feature_key = test_features["UpstreamFeatureA"].key
@@ -1439,15 +1436,15 @@ def test_validate_required_system_columns_allows_extra_fields_with_feature_schem
         }
     )
 
-    dummy_pg_store._validate_required_system_struct_columns(
+    pg_handler._validate_required_system_struct_columns(
         parsed,
-        feature_key,
+        feature_key.table_name,
         [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
     )
 
 
 def test_validate_required_system_columns_without_feature_schema_allows_different_field_sets(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph
+    pg_handler: PostgreSQLSQLHandler, test_graph
 ) -> None:
     """Required system columns should not need matching inferred field sets."""
     missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
@@ -1458,15 +1455,15 @@ def test_validate_required_system_columns_without_feature_schema_allows_differen
         }
     )
 
-    dummy_pg_store._validate_required_system_struct_columns(
+    pg_handler._validate_required_system_struct_columns(
         parsed,
-        missing_feature_key,
+        missing_feature_key.table_name,
         [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
     )
 
 
 def test_validate_required_system_columns_without_feature_schema_ignores_field_order(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph
+    pg_handler: PostgreSQLSQLHandler, test_graph
 ) -> None:
     """Without feature schema lookup, decoded Struct validation ignores key order."""
     missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
@@ -1477,15 +1474,15 @@ def test_validate_required_system_columns_without_feature_schema_ignores_field_o
         }
     )
 
-    dummy_pg_store._validate_required_system_struct_columns(
+    pg_handler._validate_required_system_struct_columns(
         parsed,
-        missing_feature_key,
+        missing_feature_key.table_name,
         [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
     )
 
 
 def test_validate_required_system_columns_without_feature_schema_allows_consistent_extra_fields(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph
+    pg_handler: PostgreSQLSQLHandler, test_graph
 ) -> None:
     """Without feature schema lookup, extra inferred fields should remain valid."""
     missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
@@ -1496,45 +1493,43 @@ def test_validate_required_system_columns_without_feature_schema_allows_consiste
         }
     )
 
-    dummy_pg_store._validate_required_system_struct_columns(
+    pg_handler._validate_required_system_struct_columns(
         parsed,
-        missing_feature_key,
+        missing_feature_key.table_name,
         [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
     )
 
 
-def test_parse_json_user_columns_do_not_require_feature_in_graph(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph
-) -> None:
+def test_parse_json_user_columns_do_not_require_feature_in_graph(pg_handler: PostgreSQLSQLHandler, test_graph) -> None:
     """User JSON decode should not require feature definition lookup."""
     df = pl.DataFrame({"user_json": ['{"model":"resnet","version":"1"}']})
 
-    result = dummy_pg_store._parse_json_to_struct_columns(df, ["user_json"])
+    result = pg_handler._parse_json_to_struct_columns(df, ["user_json"])
 
     assert isinstance(result.schema["user_json"], pl.Struct)
     assert result["user_json"].to_list() == [{"model": "resnet", "version": "1"}]
 
 
 def test_parse_json_user_columns_infers_from_full_column(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph
+    pg_handler: PostgreSQLSQLHandler, test_graph: FeatureGraph
 ) -> None:
     """Schema inference for user JSON should include sparse keys from all rows."""
     df = pl.DataFrame({"user_json": ['{"a":1}', '{"a":2,"b":"x"}']})
 
-    result = dummy_pg_store._parse_json_to_struct_columns(df, ["user_json"])
+    result = pg_handler._parse_json_to_struct_columns(df, ["user_json"])
 
     assert isinstance(result.schema["user_json"], pl.Struct)
     assert result["user_json"].to_list() == [{"a": 1, "b": None}, {"a": 2, "b": "x"}]
 
 
 def test_parse_json_user_columns_with_incompatible_shapes_fallback_to_strings(
-    dummy_pg_store: PostgreSQLMetadataStore, test_graph
+    pg_handler: PostgreSQLSQLHandler, test_graph
 ) -> None:
     """Incompatible user JSON rows should remain strings instead of failing decode."""
     original_values = ['{"a":1}', '{"a":{"nested":2}}']
     df = pl.DataFrame({"user_json": original_values})
 
-    result = dummy_pg_store._parse_json_to_struct_columns(df, ["user_json"])
+    result = pg_handler._parse_json_to_struct_columns(df, ["user_json"])
 
     assert result.schema["user_json"] == pl.Utf8
     assert result["user_json"].to_list() == original_values

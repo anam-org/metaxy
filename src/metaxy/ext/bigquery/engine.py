@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisComputeEngine
 from metaxy.versioning.types import HashAlgorithm
 
@@ -11,6 +12,7 @@ if TYPE_CHECKING:
     from ibis.backends.bigquery import Backend as BigQueryBackend  # noqa: F401  # used in a string base-class subscript
 
 
+@public
 class BigQueryEngine(IbisComputeEngine["BigQueryBackend"]):
     """Compute engine for BigQuery backends using Ibis."""
 
@@ -23,7 +25,6 @@ class BigQueryEngine(IbisComputeEngine["BigQueryBackend"]):
         credentials: Any | None = None,
         location: str | None = None,
         connection_params: dict[str, Any] | None = None,
-        auto_create_tables: bool = False,
     ) -> None:
         if connection_params is None:
             connection_params = _build_bigquery_connection_params(
@@ -45,7 +46,6 @@ class BigQueryEngine(IbisComputeEngine["BigQueryBackend"]):
         super().__init__(
             backend="bigquery",
             connection_params=connection_params,
-            auto_create_tables=auto_create_tables,
         )
 
     def _create_hash_functions(self) -> dict:

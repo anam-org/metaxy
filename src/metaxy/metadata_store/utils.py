@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from pathlib import Path
 from typing import TYPE_CHECKING
 from urllib.parse import urlparse, urlunparse
 
@@ -19,6 +20,13 @@ def is_local_path(path: str) -> bool:
     if path.startswith(("file://", "local://")):
         return True
     return "://" not in path
+
+
+def normalize_location(location: str) -> str:
+    """Resolve a local path to an absolute POSIX path and strip the trailing slash of a remote URI."""
+    if is_local_path(location):
+        return Path(location.removeprefix("file://").removeprefix("local://")).expanduser().resolve().as_posix()
+    return location.rstrip("/")
 
 
 # Helper to create empty DataFrame with correct schema and backend

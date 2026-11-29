@@ -31,7 +31,7 @@ class DuckDBLanceHandler(DuckDBHandler, IOHandler["DuckDBBackend", LanceTableIde
     def can_handle(self, storage_config: StorageConfig) -> bool:
         return isinstance(storage_config, LanceStorageConfig)
 
-    def required_extensions(self) -> list[ExtensionSpec]:
+    def required_extensions(self, storage_config: StorageConfig) -> list[ExtensionSpec]:  # noqa: ARG002
         """DuckDB extensions this handler needs."""
         return [ExtensionSpec(name="lance", repository="core")]
 
@@ -70,6 +70,8 @@ class DuckDBLanceHandler(DuckDBHandler, IOHandler["DuckDBBackend", LanceTableIde
         conn: DuckDBBackend,
         table_id: LanceTableIdentifier,
         df: Frame,
+        *,
+        auto_create_tables: bool,  # noqa: ARG002
         **kwargs: Any,  # noqa: ARG002
     ) -> None:
         uri = table_id.uri

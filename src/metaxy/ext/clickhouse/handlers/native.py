@@ -18,9 +18,6 @@ class ClickHouseSQLHandler(IbisSQLHandler):
     are left as-is and collected to Polars `Map` by `collect_to_polars`.
     """
 
-    def __init__(self, *, auto_create_tables: bool = False, auto_cast_struct_for_map: bool = True) -> None:  # noqa: ARG002
-        super().__init__(auto_create_tables=auto_create_tables)
-
     @staticmethod
     def _is_table_not_found_error(e: Exception) -> bool:
         import ibis.common.exceptions

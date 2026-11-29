@@ -51,7 +51,7 @@ class TestHandlerRegistry:
             engine.get_handler(sc)
 
     def test_user_override_takes_priority(self) -> None:
-        custom_handler = IbisSQLHandler(auto_create_tables=True)
+        custom_handler = IbisSQLHandler()
         engine = DuckDBEngine(
             database=":memory:",
             handlers=[custom_handler],
@@ -143,7 +143,7 @@ class TestFallbackStorage:
     def make_store(self, database: Path) -> Callable[..., MetadataStore]:
         def make(storage: StorageConfig | None = None, fallback_storage: Sequence[StorageConfig] = ()) -> MetadataStore:
             return MetadataStore(
-                engine=DuckDBEngine(database=database, auto_create_tables=True),
+                engine=DuckDBEngine(database=database),
                 storage=storage,
                 fallback_storage=fallback_storage,
                 auto_create_tables=True,
@@ -235,18 +235,20 @@ class RecordingSQLHandler(IbisSQLHandler):
     """SQL handler that records its lifecycle events."""
 
     def __init__(self, events: list[str], *, storage_type: type[StorageConfig] = IbisStorageConfig) -> None:
-        super().__init__(auto_create_tables=True)
+        super().__init__()
         self.events = events
         self.storage_type = storage_type
 
     def can_handle(self, storage_config: StorageConfig) -> bool:
         return type(storage_config) is self.storage_type
 
-    def on_open(self, conn: Any, mode: AccessMode) -> None:  # noqa: ARG002
-        self.events.append(f"on_open:{mode}")
+    def on_open(self, conn: Any, mode: AccessMode, storage_config: StorageConfig) -> None:  # noqa: ARG002
+        assert isinstance(storage_config, IbisStorageConfig)
+        self.events.append(f"on_open:{mode}:{storage_config.table_prefix}")
 
-    def on_close(self, conn: Any) -> None:  # noqa: ARG002
-        self.events.append("on_close")
+    def on_close(self, conn: Any, storage_config: StorageConfig) -> None:  # noqa: ARG002
+        assert isinstance(storage_config, IbisStorageConfig)
+        self.events.append(f"on_close:{storage_config.table_prefix}")
 
     @contextmanager
     def write_scope(self, conn: Any) -> Generator[Self]:  # noqa: ARG002
@@ -259,7 +261,7 @@ class RecordingSQLHandler(IbisSQLHandler):
 @pytest.mark.duckdb
 @pytest.mark.usefixtures("test_graph")
 class TestHandlerLifecycle:
-    """The engine opens the handlers that serve the store's storages once per connection and scopes each write."""
+    """The engine opens each storage of the store once per connection with its handler and scopes each write."""
 
     @pytest.fixture
     def events(self) -> list[str]:
@@ -280,8 +282,16 @@ class TestHandlerLifecycle:
         )
 
     @pytest.fixture
-    def store(self, engine: DuckDBEngine) -> MetadataStore:
-        return MetadataStore(engine=engine, auto_create_tables=True)
+    def primary_storage(self, tmp_path: Path) -> IbisStorageConfig:
+        return IbisStorageConfig(location=str(tmp_path / "metadata.duckdb"), table_prefix="primary_")
+
+    @pytest.fixture
+    def fallback_storage(self, tmp_path: Path) -> IbisStorageConfig:
+        return IbisStorageConfig(location=str(tmp_path / "metadata.duckdb"), table_prefix="fallback_")
+
+    @pytest.fixture
+    def store(self, engine: DuckDBEngine, primary_storage: IbisStorageConfig) -> MetadataStore:
+        return MetadataStore(engine=engine, storage=primary_storage, auto_create_tables=True)
 
     def test_hooks_wrap_the_connection_and_each_write(
         self, store: MetadataStore, events: list[str], test_features: dict[str, Any]
@@ -294,9 +304,27 @@ class TestHandlerLifecycle:
             collect_to_polars(store.read(upstream))
 
         assert events == [
-            "on_open:w",
+            "on_open:w:primary_",
             *["write_scope:enter", "write_scope:exit"] * 2,
-            "on_close",
+            "on_close:primary_",
+        ]
+
+    def test_hooks_run_once_per_storage_served_by_the_handler(
+        self,
+        engine: DuckDBEngine,
+        primary_storage: IbisStorageConfig,
+        fallback_storage: IbisStorageConfig,
+        events: list[str],
+    ) -> None:
+        store = MetadataStore(engine=engine, storage=primary_storage, fallback_storage=[fallback_storage])
+        with store:
+            pass
+
+        assert events == [
+            "on_open:r:primary_",
+            "on_open:r:fallback_",
+            "on_close:fallback_",
+            "on_close:primary_",
         ]
 
     def test_handlers_without_a_storage_are_not_opened(self, store: MetadataStore, unused_events: list[str]) -> None:
@@ -307,10 +335,10 @@ class TestHandlerLifecycle:
 
     def test_handler_resolved_while_open_is_opened(self, engine: DuckDBEngine, unused_events: list[str]) -> None:
         with engine:
-            engine.get_handler(UnusedStorageConfig(location=""))
-            assert unused_events == ["on_open:r"]
+            engine.get_handler(UnusedStorageConfig(location="", table_prefix="unused_"))
+            assert unused_events == ["on_open:r:unused_"]
 
-        assert unused_events == ["on_open:r", "on_close"]
+        assert unused_events == ["on_open:r:unused_", "on_close:unused_"]
 
 
 class CapturingDeltaHandler(DeltaHandler):

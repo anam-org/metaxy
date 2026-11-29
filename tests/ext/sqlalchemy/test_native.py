@@ -9,9 +9,8 @@ This module tests the SQLAlchemy integration functionality including:
 from unittest.mock import MagicMock
 
 import pytest
-from metaxy import BaseFeature, FeatureKey, FeatureSpec, FieldKey, FieldSpec
+from metaxy import BaseFeature, FeatureKey, FeatureSpec, FieldKey, FieldSpec, MetadataStore
 from metaxy.config import MetaxyConfig
-from metaxy.ext.ibis.metadata_store import IbisMetadataStore
 from metaxy.ext.sqlalchemy import (
     filter_feature_sqla_metadata,
     get_system_slqa_metadata,
@@ -273,7 +272,7 @@ class TestProtocolParameter:
 
     def test_protocol_override_preserves_url_components(self):
         """Test that protocol override preserves host, port, database, etc."""
-        mock_store = MagicMock(spec=IbisMetadataStore)
+        mock_store = MagicMock(spec=MetadataStore)
         mock_store.sqlalchemy_url = "clickhouse://user:pass@localhost:9000/mydb?secure=true"
 
         url = _get_store_sqlalchemy_url(mock_store, protocol="clickhouse+native")
@@ -281,7 +280,7 @@ class TestProtocolParameter:
 
     def test_protocol_override_various_protocols(self):
         """Test protocol override with various protocol names."""
-        mock_store = MagicMock(spec=IbisMetadataStore)
+        mock_store = MagicMock(spec=MetadataStore)
         mock_store.sqlalchemy_url = "original://host:1234/db"
 
         test_cases = [
@@ -296,7 +295,7 @@ class TestProtocolParameter:
 
     def test_protocol_override_empty_store_url_raises(self):
         """Test that empty sqlalchemy_url raises ValueError regardless of protocol."""
-        mock_store = MagicMock(spec=IbisMetadataStore)
+        mock_store = MagicMock(spec=MetadataStore)
         mock_store.sqlalchemy_url = ""
 
         with pytest.raises(ValueError, match="empty"):
@@ -304,14 +303,14 @@ class TestProtocolParameter:
 
     def test_port_override(self):
         """Test that port parameter replaces the URL port."""
-        mock_store = MagicMock(spec=IbisMetadataStore)
+        mock_store = MagicMock(spec=MetadataStore)
         mock_store.sqlalchemy_url = "clickhouse://localhost:8443/default"
 
         assert _get_store_sqlalchemy_url(mock_store, port=9000) == "clickhouse://localhost:9000/default"
 
     def test_protocol_and_port_override_together(self):
         """Test that both protocol and port can be overridden together."""
-        mock_store = MagicMock(spec=IbisMetadataStore)
+        mock_store = MagicMock(spec=MetadataStore)
         mock_store.sqlalchemy_url = "clickhouse://user:pass@localhost:8443/mydb"
 
         url = _get_store_sqlalchemy_url(mock_store, protocol="clickhouse+native", port=9000)
@@ -319,7 +318,7 @@ class TestProtocolParameter:
 
     def test_port_override_preserves_other_components(self):
         """Test that port override preserves all other URL components."""
-        mock_store = MagicMock(spec=IbisMetadataStore)
+        mock_store = MagicMock(spec=MetadataStore)
         mock_store.sqlalchemy_url = "clickhouse://user:pass@localhost:8443/mydb?secure=true"
 
         assert (

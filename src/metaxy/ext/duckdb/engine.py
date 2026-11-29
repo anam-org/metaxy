@@ -18,6 +18,7 @@ from metaxy.ext.ibis.engine import (
     IbisStorageConfig,
 )
 from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.types import AccessMode
 from metaxy.versioning.types import HashAlgorithm
 
@@ -78,11 +79,11 @@ class DuckDBHandler:
     The extensions are loaded when the engine opens the handler.
     """
 
-    def required_extensions(self) -> list[ExtensionSpec]:
+    def required_extensions(self, storage_config: StorageConfig) -> list[ExtensionSpec]:  # noqa: ARG002
         return []
 
-    def on_open(self, conn: DuckDBBackend, mode: AccessMode) -> None:  # noqa: ARG002
-        load_extensions(conn.con, self.required_extensions())
+    def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage_config: StorageConfig) -> None:  # noqa: ARG002
+        load_extensions(conn.con, self.required_extensions(storage_config))
 
 
 def _normalise_extensions(
@@ -100,6 +101,7 @@ def _normalise_extensions(
     return normalised
 
 
+@public
 class DuckDBEngine(IbisComputeEngine["DuckDBBackend"]):
     """Compute engine for DuckDB backends using Ibis."""
 
@@ -109,7 +111,6 @@ class DuckDBEngine(IbisComputeEngine["DuckDBBackend"]):
         *,
         config: dict[str, str] | None = None,
         extensions: Sequence[str | ExtensionSpec] | None = None,
-        auto_create_tables: bool = False,
         handlers: Sequence[IOHandler[DuckDBBackend, Any]] | None = None,
     ) -> None:
         self.database = str(database)
@@ -125,7 +126,6 @@ class DuckDBEngine(IbisComputeEngine["DuckDBBackend"]):
         super().__init__(
             backend="duckdb",
             connection_params=connection_params,
-            auto_create_tables=auto_create_tables,
             handlers=handlers,
         )
 
@@ -155,10 +155,12 @@ class DuckDBEngine(IbisComputeEngine["DuckDBBackend"]):
         super().close()
 
     def _create_default_handlers(self) -> list[IOHandler[DuckDBBackend, Any]]:
+        from metaxy.ext.duckdb.handlers.ducklake import DuckDBDuckLakeHandler
         from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
 
         return [
-            IbisSQLHandler(auto_create_tables=self._auto_create_tables),
+            DuckDBDuckLakeHandler(),
+            IbisSQLHandler(),
             DuckDBLanceHandler(),
         ]
 

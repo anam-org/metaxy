@@ -166,6 +166,7 @@ depends_on = [
 path = "metaxy.metadata_store"
 layer = "core"
 depends_on = [
+  "metaxy._decorators",
   "metaxy.metadata_store.base",
   "metaxy.versioning",
   "metaxy.config",

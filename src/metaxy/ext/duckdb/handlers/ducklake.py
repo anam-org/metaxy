@@ -14,10 +14,12 @@ from pydantic import (
 )
 
 from metaxy._decorators import public
-from metaxy.ext.duckdb.engine import DuckDBHandler
-from metaxy.ext.ibis.engine import IbisSQLHandler
+from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
+from metaxy.ext.ibis.engine import IbisSQLHandler, IbisStorageConfig
 from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.metadata_store.types import AccessMode
+from metaxy.models.types import FeatureKey
 
 # ---------------------------------------------------------------------------
 # Metadata backend configs
@@ -395,6 +397,11 @@ class DuckLakeConfig(BaseModel):
         "instead of creating Parquet files.",
     )
 
+    @property
+    def database_name(self) -> str:
+        """Name of the DuckDB database that holds the DuckLake tables."""
+        return self.catalog.database if isinstance(self.catalog, MotherDuckCatalogConfig) else self.alias
+
     @model_validator(mode="after")
     def _validate_storage(self) -> Self:
         if not isinstance(self.catalog, MotherDuckCatalogConfig) and self.storage is None:
@@ -427,10 +434,9 @@ class DuckLakeConfig(BaseModel):
 class DuckLakeAttachmentManager:
     """Responsible for configuring a DuckDB connection for DuckLake usage."""
 
-    def __init__(self, config: DuckLakeConfig, *, store_name: str | None = None):
+    def __init__(self, config: DuckLakeConfig):
         self._config = config
-        self._secret_suffix = f"{store_name}_{config.alias}" if store_name else config.alias
-        self._attached: bool = False
+        self._secret_suffix = config.alias
 
     def _build_sql_statements(self) -> list[str]:
         """Build the full list of SQL statements for DuckLake attachment (secrets + ATTACH)."""
@@ -445,7 +451,7 @@ class DuckLakeAttachmentManager:
         """Build SQL statements for MotherDuck-managed DuckLake.
 
         Fully managed MotherDuck DuckLake databases are available to any
-        MotherDuck connection via ``USE``.  When a ``storage`` is
+        MotherDuck connection, so no statement is needed.  When a ``storage`` is
         provided (BYOB mode), the DuckLake database is created with a custom
         ``DATA_PATH`` and storage secrets are created ``IN MOTHERDUCK``.
         """
@@ -460,7 +466,6 @@ class DuckLakeAttachmentManager:
             statements.append(f"CREATE DATABASE IF NOT EXISTS {md.database} (TYPE DUCKLAKE, {data_path_sql});")
             if storage_secret_sql:
                 statements.append(storage_secret_sql)
-        statements.append(f"USE {md.database};")
         return statements
 
     def _build_standard_statements(self, statements: list[str]) -> list[str]:
@@ -490,79 +495,66 @@ class DuckLakeAttachmentManager:
             options["data_inlining_row_limit"] = self._config.data_inlining_row_limit
         options_clause = format_attach_options(options)
         statements.append(f"ATTACH IF NOT EXISTS 'ducklake:{ducklake_secret}' AS {self._config.alias}{options_clause};")
-        statements.append(f"USE {self._config.alias};")
         return statements
 
     def configure(self, conn: DuckDBPyConnection) -> None:
         """Execute DuckLake attachment statements on a live DuckDB connection."""
-        if self._attached:
-            return
-
         for stmt in self._build_sql_statements():
             conn.execute(stmt)
-        self._attached = True
 
     def preview_sql(self) -> list[str]:
         """Return the SQL statements that would be executed during configure()."""
         return self._build_sql_statements()
 
 
+@public
+class DuckLakeStorageConfig(IbisStorageConfig):
+    """Storage configuration for tables in a [DuckLake](https://ducklake.select/) catalog.
+
+    The catalog is attached to the DuckDB connection of the compute engine, so tables are read and written with SQL.
+    Table names are qualified with the catalog, so several DuckLake catalogs and native DuckDB tables can share
+    one engine.
+
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev.config.storage]
+        type = "metaxy.ext.duckdb.DuckLakeStorageConfig"
+
+        [stores.dev.config.storage.ducklake]
+        catalog = { type = "duckdb", uri = "catalog.duckdb" }
+        storage = { type = "local", path = "data/" }
+        ```
+    """
+
+    location: str = "ducklake"
+    ducklake: DuckLakeConfig
+
+    def resolve(self, key: FeatureKey) -> SQLTableIdentifier:
+        return SQLTableIdentifier(
+            table_name=super().resolve(key).table_name, database=f"{self.ducklake.database_name}.main"
+        )
+
+
 class DuckDBDuckLakeHandler(DuckDBHandler, IbisSQLHandler):
     """Storage handler for DuckLake tables accessed through a DuckDB connection.
 
-    The DuckLake catalog is attached when the engine opens the handler and stays attached for the lifetime of the
-    connection.
+    The DuckLake catalog of each storage is attached when the engine opens it and stays attached for the lifetime of
+    the connection.
     """
 
-    def __init__(
-        self,
-        ducklake_config: DuckLakeConfig,
-        *,
-        auto_create_tables: bool = False,
-        store_name: str | None = None,
-    ) -> None:
-        super().__init__(auto_create_tables=auto_create_tables)
-        self._config = ducklake_config
-        self._attachment = DuckLakeAttachmentManager(ducklake_config, store_name=store_name)
-
-    # -- capability: only handles DuckLakeStorageConfig -----------------------
-
     def can_handle(self, storage_config: StorageConfig) -> bool:
-        from metaxy.ext.ibis.engine import DuckLakeStorageConfig
-
         return isinstance(storage_config, DuckLakeStorageConfig)
 
-    # -- lifecycle ------------------------------------------------------------
+    def on_open(self, conn: Any, mode: AccessMode, storage_config: StorageConfig) -> None:
+        super().on_open(conn, mode, storage_config)
+        assert isinstance(storage_config, DuckLakeStorageConfig)
+        DuckLakeAttachmentManager(storage_config.ducklake).configure(conn.con)
 
-    def on_open(self, conn: Any, mode: AccessMode) -> None:
-        super().on_open(conn, mode)
-        self._attachment.configure(conn.con)
-
-    def on_close(self, conn: Any) -> None:  # noqa: ARG002
-        self._attachment._attached = False
-
-    # -- public DuckLake API -------------------------------------------------
-
-    @property
-    def ducklake_config(self) -> DuckLakeConfig:
-        return self._config
-
-    @property
-    def attachment_manager(self) -> DuckLakeAttachmentManager:
-        return self._attachment
-
-    def preview_ducklake_sql(self) -> list[str]:
-        return self._attachment.preview_sql()
-
-    def required_extensions(self) -> list:
-        """Extensions this handler needs loaded on the DuckDB connection.
-
-        The base ``ducklake`` extension is always required; each catalog and
-        storage backend contributes any additional extensions it needs.
-        """
-        from metaxy.ext.duckdb.engine import ExtensionSpec
-
-        names = ["ducklake", *self._config.catalog.required_extensions()]
-        if self._config.storage is not None:
-            names += self._config.storage.required_extensions()
+    def required_extensions(self, storage_config: StorageConfig) -> list[ExtensionSpec]:
+        """The base `ducklake` extension plus the extensions of the catalog and storage backends."""
+        assert isinstance(storage_config, DuckLakeStorageConfig)
+        config = storage_config.ducklake
+        names = ["ducklake", *config.catalog.required_extensions()]
+        if config.storage is not None:
+            names += config.storage.required_extensions()
         return [ExtensionSpec(name=name) for name in dict.fromkeys(names)]

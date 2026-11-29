@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, NewType
+from typing import TYPE_CHECKING, Annotated, Any, NewType
 
 if TYPE_CHECKING:
     from pyiceberg.catalog import Catalog
@@ -14,14 +14,14 @@ if TYPE_CHECKING:
 import narwhals as nw
 import polars as pl
 from narwhals.typing import Frame
-from pydantic import Field
+from pydantic import AfterValidator, Field
 
 from metaxy._decorators import public
 from metaxy.metadata_store.base import MetadataStore, MetadataStoreConfig
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import TableRef
-from metaxy.metadata_store.utils import is_local_path
+from metaxy.metadata_store.utils import is_local_path, normalize_location
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
 
@@ -83,8 +83,11 @@ class IcebergMetadataStoreConfig(MetadataStoreConfig):
     )
 
 
+@public
 class IcebergStorageConfig(StorageConfig):
     """Storage configuration for Apache Iceberg tables in the warehouse at `location`.
+
+    Local paths are resolved to absolute paths.
 
     Attributes:
         namespace: Iceberg namespace for feature tables.
@@ -94,6 +97,7 @@ class IcebergStorageConfig(StorageConfig):
         auto_create_namespace: Create the namespace on first write if missing.
     """
 
+    location: Annotated[str, AfterValidator(normalize_location)]
     namespace: str = "metaxy"
     catalog_name: str = "metaxy"
     catalog_properties: dict[str, str] | None = None
@@ -155,7 +159,7 @@ class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
             self._catalogs[key] = storage.load_catalog()
         return self._catalogs[key]
 
-    def on_close(self, conn: None) -> None:  # noqa: ARG002
+    def on_close(self, conn: None, storage_config: StorageConfig) -> None:  # noqa: ARG002
         for catalog in self._catalogs.values():
             catalog.close()
         self._catalogs.clear()
@@ -182,6 +186,8 @@ class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
         conn: None,  # noqa: ARG002
         table_id: IcebergTableIdentifier,
         df: Frame,
+        *,
+        auto_create_tables: bool,  # noqa: ARG002
         **kwargs: Any,
     ) -> None:
         """Append `df` to the table. `kwargs` are forwarded to `Table.append`."""
@@ -267,8 +273,6 @@ class IcebergMetadataStore(MetadataStore):
         ```
     """
 
-    _should_warn_auto_create_tables = False
-
     def __init__(
         self,
         warehouse: str | Path | None = None,
@@ -285,18 +289,10 @@ class IcebergMetadataStore(MetadataStore):
 
         from metaxy.ext.polars.engine import PolarsComputeEngine
 
-        warehouse_str = str(warehouse)
-        if is_local_path(warehouse_str):
-            location = (
-                Path(warehouse_str.removeprefix("file://").removeprefix("local://")).expanduser().resolve().as_posix()
-            )
-        else:
-            location = warehouse_str.rstrip("/")
-
         super().__init__(
             engine=PolarsComputeEngine(),
             storage=IcebergStorageConfig(
-                location=location,
+                location=str(warehouse),
                 namespace=namespace,
                 catalog_name=catalog_name,
                 catalog_properties=catalog_properties,
