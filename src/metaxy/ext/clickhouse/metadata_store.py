@@ -61,7 +61,7 @@ class ClickHouseMetadataStore(MetadataStore):
 
         super().__init__(
             engine=ClickHouseEngine(connection_string=connection_string, connection_params=connection_params),
-            storage=IbisStorageConfig(location=connection_string or "clickhouse", table_prefix=table_prefix or ""),
+            storage=IbisStorageConfig(table_prefix=table_prefix or ""),
             fallback_stores=fallback_stores,
             **kwargs,
         )

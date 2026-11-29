@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -15,8 +16,8 @@ from metaxy._decorators import public
 from metaxy.metadata_store.base import MetadataStore, MetadataStoreConfig
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
-from metaxy.metadata_store.table_ref import DeltaTableIdentifier
-from metaxy.metadata_store.utils import normalize_location
+from metaxy.metadata_store.table_ref import TableRef
+from metaxy.metadata_store.utils import normalize_location, sanitize_uri
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
 
@@ -57,6 +58,19 @@ class DeltaMetadataStoreConfig(MetadataStoreConfig):
 
 
 @public
+@dataclass(frozen=True, slots=True)
+class DeltaTableIdentifier(TableRef):
+    """Identifies a Delta Lake table by its URI."""
+
+    uri: str | Path
+    storage_options: dict[str, Any] = field(default_factory=dict, hash=False)
+    write_options: dict[str, Any] = field(default_factory=dict, hash=False)
+
+    def table_parts(self) -> tuple[str, ...]:
+        return (str(self.uri),)
+
+
+@public
 class DeltaStorageConfig(StorageConfig):
     """Storage configuration for Delta Lake tables under `location`.
 
@@ -81,7 +95,11 @@ class DeltaStorageConfig(StorageConfig):
             write_options=self.write_options,
         )
 
+    def display(self) -> str:
+        return sanitize_uri(self.location)
 
+
+@public
 class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
     """Reads and writes Delta Lake tables with delta-rs and Polars."""
 
@@ -112,7 +130,6 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
-        **kwargs: Any,  # noqa: ARG002
     ) -> None:
         import deltalake
 

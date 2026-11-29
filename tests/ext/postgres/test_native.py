@@ -6,8 +6,10 @@ import narwhals as nw
 import polars as pl
 import polars.testing
 import pytest
+from metaxy.ext.ibis.engine import IbisStorageConfig
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
 from metaxy.ext.postgresql import PostgreSQLMetadataStore, PostgreSQLSQLHandler
+from metaxy.ext.postgresql.engine import PostgreSQLEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import HashAlgorithmNotSupportedError
 from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
@@ -52,9 +54,9 @@ class TestPostgreSQL(
 def clean_postgres_db(postgresql_db: str, test_graph: FeatureGraph):
     """Provide a clean PostgreSQL database for each test."""
     with PostgreSQLMetadataStore(postgresql_db) as store:
-        for table_name in store._engine.connection.list_tables():
+        for table_name in store.engine.connection.list_tables():
             if table_name.startswith("test_stores__"):
-                store._engine.connection.drop_table(table_name, force=True)
+                store.engine.connection.drop_table(table_name, force=True)
     yield postgresql_db
 
 
@@ -102,7 +104,7 @@ def test_postgresql_connection_string_init(pg_store: PostgreSQLMetadataStore, te
 
     with pg_store.open():
         assert pg_store._is_open
-        assert pg_store._engine.connection is not None
+        assert pg_store.engine.connection is not None
 
 
 def test_postgresql_connection_params_init() -> None:
@@ -160,7 +162,7 @@ def test_postgresql_struct_to_jsonb_roundtrip(
 def test_postgresql_uses_ibis_backend(pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph) -> None:
     """Test that PostgreSQL store uses Ibis backend."""
     with pg_store as store:
-        assert store._engine.connection.name == "postgres"
+        assert store.engine.connection.name == "postgres"
 
 
 def test_postgresql_create_versioning_engine_uses_polars_without_hash_functions(
@@ -192,11 +194,11 @@ def test_postgresql_auto_cast_false_only_converts_system_columns(
                 ],
             }
         )
-        handler = store._engine.find_handler(PostgreSQLSQLHandler)
+        handler = store.engine.find_handler(PostgreSQLSQLHandler)
         assert handler is not None
         transformed = collect_to_polars(
             handler.transform_before_write(
-                store._engine.connection, nw.from_native(metadata), store.get_table_name(feature.key)
+                store.engine.connection, nw.from_native(metadata), store.get_table_identifier(feature.key)
             )
         )
 
@@ -219,8 +221,8 @@ def test_postgresql_auto_cast_false_only_decodes_system_columns_on_read(
         feature_version = current_graph().get_feature_version(feature.key)
         project_version = current_graph().project_version
 
-        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store.engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -238,7 +240,7 @@ def test_postgresql_auto_cast_false_only_decodes_system_columns_on_read(
             )
             """
         )
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (
                 sample_uid,
@@ -306,8 +308,8 @@ def test_postgresql_user_defined_jsonb_column(
         feature_version = current_graph().get_feature_version(feature.key)
         project_version = current_graph().project_version
 
-        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store.engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -325,7 +327,7 @@ def test_postgresql_user_defined_jsonb_column(
             )
             """
         )
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (
                 sample_uid,
@@ -400,8 +402,8 @@ def test_postgresql_auto_cast_struct_for_json_columns(
     with clean_pg_store_auto_cast_on.open(mode="w") as store:
         table_name = store.get_table_name(feature.key)
 
-        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store.engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -436,7 +438,7 @@ def test_postgresql_auto_cast_struct_for_json_columns(
         store.write(feature, df)
 
         result = collect_to_polars(store.read(feature)).sort("sample_uid")
-        raw_types = store._engine.connection.raw_sql(
+        raw_types = store.engine.connection.raw_sql(
             f"SELECT pg_typeof(user_tags)::text FROM {table_name} ORDER BY sample_uid"
         ).fetchall()
 
@@ -720,7 +722,7 @@ def test_postgresql_auto_create_struct_columns_use_jsonb(
         store.write(feature, df)
         result = collect_to_polars(store.read(feature))
         result_sorted = result.sort("sample_uid")
-        raw_types = store._engine.connection.raw_sql(
+        raw_types = store.engine.connection.raw_sql(
             f"SELECT pg_typeof(user_struct)::text FROM {table_name} ORDER BY sample_uid"
         ).fetchall()
 
@@ -768,7 +770,7 @@ def test_postgresql_auto_cast_struct_for_jsonb_all_null_values(
         )
         store.write(feature, df)
         result = collect_to_polars(store.read(feature)).sort("sample_uid")
-        raw_types = store._engine.connection.raw_sql(
+        raw_types = store.engine.connection.raw_sql(
             f"SELECT pg_typeof(user_struct)::text FROM {table_name} ORDER BY sample_uid"
         ).fetchall()
 
@@ -845,10 +847,10 @@ def test_postgresql_auto_cast_struct_for_jsonb_user_jsonb_all_null_values(
             }
         )
         store.write(feature, df)
-        raw_types = store._engine.connection.raw_sql(
+        raw_types = store.engine.connection.raw_sql(
             f"SELECT pg_typeof(user_struct)::text FROM {table_name} ORDER BY sample_uid"
         ).fetchall()
-        store._engine.connection.raw_sql(f"UPDATE {table_name} SET user_struct = NULL")
+        store.engine.connection.raw_sql(f"UPDATE {table_name} SET user_struct = NULL")
 
         result = collect_to_polars(store.read(feature)).sort("sample_uid")
 
@@ -1036,8 +1038,8 @@ def test_postgresql_read_missing_feature_schema_decodes_system_columns(
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store.engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1046,7 +1048,7 @@ def test_postgresql_read_missing_feature_schema_decodes_system_columns(
             )
             """
         )
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (sample_uid, {METAXY_PROVENANCE_BY_FIELD}, {METAXY_DATA_VERSION_BY_FIELD})
             VALUES
@@ -1085,8 +1087,8 @@ def test_postgresql_read_missing_feature_schema_fails_fast_on_invalid_system_jso
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store.engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1095,7 +1097,7 @@ def test_postgresql_read_missing_feature_schema_fails_fast_on_invalid_system_jso
             )
             """
         )
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (sample_uid, {METAXY_PROVENANCE_BY_FIELD}, {METAXY_DATA_VERSION_BY_FIELD})
             VALUES
@@ -1120,8 +1122,8 @@ def test_postgresql_read_missing_feature_schema_allows_all_null_system_json(
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store.engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1130,7 +1132,7 @@ def test_postgresql_read_missing_feature_schema_allows_all_null_system_json(
             )
             """
         )
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (sample_uid, {METAXY_PROVENANCE_BY_FIELD}, {METAXY_DATA_VERSION_BY_FIELD})
             VALUES
@@ -1162,8 +1164,8 @@ def test_postgresql_read_missing_feature_schema_all_null_system_json_auto_cast_m
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store.engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1172,7 +1174,7 @@ def test_postgresql_read_missing_feature_schema_all_null_system_json_auto_cast_m
             )
             """
         )
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (sample_uid, {METAXY_PROVENANCE_BY_FIELD}, {METAXY_DATA_VERSION_BY_FIELD})
             VALUES
@@ -1261,8 +1263,8 @@ def test_postgresql_read_missing_feature_schema_empty_result_returns_empty(
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store.engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1291,8 +1293,8 @@ def test_postgresql_read_missing_feature_schema_filter_to_zero_rows_returns_empt
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store.engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1301,7 +1303,7 @@ def test_postgresql_read_missing_feature_schema_filter_to_zero_rows_returns_empt
             )
             """
         )
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (sample_uid, {METAXY_PROVENANCE_BY_FIELD}, {METAXY_DATA_VERSION_BY_FIELD})
             VALUES
@@ -1329,8 +1331,8 @@ def test_postgresql_read_missing_required_system_columns_raises_schema_error(
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store.engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1562,3 +1564,38 @@ def test_postgresql_user_jsonb_infers_schema_from_all_rows(
         result = collect_to_polars(store.read(feature)).sort("sample_uid")
         assert isinstance(result.schema["user_json"], pl.Struct)
         assert result["user_json"].to_list() == [{"a": 1, "b": None}, {"a": 2, "b": "x"}]
+
+
+def test_postgresql_storage_database_keeps_tables_in_schema(
+    clean_postgres_db: str, test_graph: FeatureGraph, test_features: dict
+) -> None:
+    import psycopg
+
+    with psycopg.connect(clean_postgres_db, autocommit=True) as conn:
+        conn.execute("CREATE SCHEMA analytics")
+
+    feature = test_features["UpstreamFeatureA"]
+    store = MetadataStore(
+        engine=PostgreSQLEngine(clean_postgres_db),
+        storage=IbisStorageConfig(database="analytics"),
+        auto_create_tables=True,
+    )
+    df = pl.DataFrame(
+        {
+            "sample_uid": [1, 2],
+            METAXY_PROVENANCE_BY_FIELD: [{"frames": "h1", "audio": "h1"}, {"frames": "h2", "audio": "h2"}],
+        }
+    )
+
+    with store.open("w"):
+        store.write(feature, df)
+        table_name = store.get_table_name(feature.spec.key)
+        assert table_name in store.engine.connection.list_tables(database="analytics")
+        assert table_name not in store.engine.connection.list_tables()
+
+        store.write(feature, df.with_columns(pl.col("sample_uid") + 2))
+        store.delete(feature, filters=nw.col("sample_uid") == 1, soft=False)
+        assert sorted(collect_to_polars(store.read(feature))["sample_uid"].to_list()) == [2, 3, 4]
+
+        store.drop_feature_metadata(feature)
+        assert not store.has_feature(feature)

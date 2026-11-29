@@ -1,41 +1,71 @@
-"""DuckDB Lance storage handler — reads and writes Lance tables through DuckDB's lance extension."""
+"""DuckDB Lance storage handler — reads and writes Lance datasets through DuckDB's `lance` extension."""
 
 from __future__ import annotations
 
+import hashlib
+import warnings
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
 import narwhals as nw
 from narwhals.typing import Frame
 
+from metaxy._decorators import public
+from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
+from metaxy.ext.ibis.engine import IbisSQLHandler
+from metaxy.ext.lance import LanceStorageConfig, LanceTableIdentifier
 from metaxy.metadata_store.io_handler import IOHandler
-from metaxy.metadata_store.storage_config import LanceStorageConfig, StorageConfig
-from metaxy.metadata_store.table_ref import LanceTableIdentifier
-from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
-from metaxy.utils import collect_to_polars
-from metaxy.utils._arrow_map import convert_structs_to_maps
+from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.table_ref import SQLTableIdentifier
+from metaxy.metadata_store.types import AccessMode
 
 if TYPE_CHECKING:
     from ibis.backends.duckdb import Backend as DuckDBBackend
 
-from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
+
+def _digest(value: str) -> str:
+    return hashlib.sha256(value.encode()).hexdigest()[:12]
 
 
+def _catalog_name(location: str) -> str:
+    """Name of the DuckDB catalog that the Lance directory at `location` is attached as."""
+    return f"lance_{_digest(location)}"
+
+
+def _sql_literal(value: str) -> str:
+    return "'" + value.replace("'", "''") + "'"
+
+
+def _sql_table(table_id: LanceTableIdentifier) -> SQLTableIdentifier:
+    return SQLTableIdentifier(table_name=table_id.table_name, database=f"{_catalog_name(table_id.database)}.main")
+
+
+@public
 class DuckDBLanceHandler(DuckDBHandler, IOHandler["DuckDBBackend", LanceTableIdentifier]):
-    """Reads and writes Lance tables through DuckDB's `lance` extension.
+    """Reads and writes Lance datasets with SQL through DuckDB's `lance` extension.
 
-    Uses `__lance_scan()` for reads and `COPY TO (FORMAT LANCE)` for writes,
-    keeping all I/O inside DuckDB.
+    The directory of each storage is attached to the DuckDB connection as a Lance namespace, so every dataset in it
+    is a table that DuckDB writes and drops. Datasets are read through a temporary view over `__lance_scan`,
+    because the `lance` extension cannot plan queries that inline the same attached table twice. Rows are deleted by
+    overwriting the dataset with the remaining rows, because `DELETE` on attached Lance tables is unreliable.
     """
+
+    def __init__(self) -> None:
+        self._sql = IbisSQLHandler()
 
     def can_handle(self, storage_config: StorageConfig) -> bool:
         return isinstance(storage_config, LanceStorageConfig)
 
     def required_extensions(self, storage_config: StorageConfig) -> list[ExtensionSpec]:  # noqa: ARG002
-        """DuckDB extensions this handler needs."""
         return [ExtensionSpec(name="lance", repository="core")]
 
-    # -- CRUD -----------------------------------------------------------------
+    def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage_config: StorageConfig) -> None:
+        super().on_open(conn, mode, storage_config)
+        assert isinstance(storage_config, LanceStorageConfig)
+        conn.con.execute(
+            f"ATTACH IF NOT EXISTS {_sql_literal(storage_config.location)} "
+            f"AS {_catalog_name(storage_config.location)} (TYPE LANCE)"
+        )
 
     def read(
         self,
@@ -45,25 +75,13 @@ class DuckDBLanceHandler(DuckDBHandler, IOHandler["DuckDBBackend", LanceTableIde
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        uri = table_id.uri
-
-        raw = conn.con
-        try:
-            raw.execute(f"SELECT 1 FROM __lance_scan('{uri}') LIMIT 0")
-        except Exception:
+        if not self.has_feature(conn, table_id):
             return None
-
-        view_name = f"_lance_{table_id.table_name}"
-        raw.execute(f"CREATE OR REPLACE TEMP VIEW \"{view_name}\" AS SELECT * FROM __lance_scan('{uri}')")
-
-        ibis_table = conn.table(view_name)
-        nw_frame: nw.LazyFrame[Any] = nw.from_native(ibis_table, eager_only=False)  # type: ignore[assignment]
-
-        if filters:
-            nw_frame = nw_frame.filter(*filters)  # ty: ignore[invalid-argument-type]
-        if columns is not None:
-            nw_frame = nw_frame.select(columns)
-        return nw_frame
+        view_name = f"lance_scan_{_digest(table_id.uri)}"
+        conn.con.execute(
+            f"CREATE OR REPLACE TEMP VIEW {view_name} AS SELECT * FROM __lance_scan({_sql_literal(table_id.uri)})"
+        )
+        return self._sql.read(conn, SQLTableIdentifier(view_name), filters=filters, columns=columns)
 
     def write(
         self,
@@ -72,58 +90,34 @@ class DuckDBLanceHandler(DuckDBHandler, IOHandler["DuckDBBackend", LanceTableIde
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
-        **kwargs: Any,  # noqa: ARG002
     ) -> None:
-        uri = table_id.uri
+        # Lance datasets are created on write, like Delta tables.
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message="AUTO_CREATE_TABLES", category=UserWarning)
+            self._sql.write(conn, _sql_table(table_id), df, auto_create_tables=True)
 
-        view_name = f"_lance_write_{table_id.table_name}"
-        raw = conn.con
-        raw.register(
-            view_name,
-            convert_structs_to_maps(collect_to_polars(df), [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD]),
-        )
+    def has_feature(self, conn: DuckDBBackend, table_id: LanceTableIdentifier) -> bool:
+        return self._sql.has_feature(conn, _sql_table(table_id))
 
-        mode = "append" if self.has_feature(conn, table_id) else "create"
-        raw.execute(f"""COPY "{view_name}" TO '{uri}' (FORMAT LANCE, mode '{mode}')""")
-
-    def has_feature(
-        self,
-        conn: DuckDBBackend,
-        table_id: LanceTableIdentifier,
-    ) -> bool:
-        raw = conn.con
-        try:
-            raw.execute(f"SELECT 1 FROM __lance_scan('{table_id.uri}') LIMIT 0")
-            return True
-        except Exception:
-            return False
-
-    def drop(
-        self,
-        conn: DuckDBBackend,
-        table_id: LanceTableIdentifier,
-    ) -> None:
-        uri = table_id.uri
-        if not uri.startswith(("s3://", "gs://", "az://", "http://", "https://")):
-            import shutil
-            from pathlib import Path as _Path
-
-            path = _Path(uri)
-            if path.exists():
-                shutil.rmtree(path)
+    def drop(self, conn: DuckDBBackend, table_id: LanceTableIdentifier) -> None:
+        self._sql.drop(conn, _sql_table(table_id))
 
     def delete(
         self,
-        conn: DuckDBBackend,  # noqa: ARG002
+        conn: DuckDBBackend,
         table_id: LanceTableIdentifier,
-        filters: Sequence[nw.Expr] | None,  # noqa: ARG002
+        filters: Sequence[nw.Expr] | None,
         *,
         with_feature_history: bool,  # noqa: ARG002
     ) -> None:
-        raise NotImplementedError("Row-level deletion not yet supported for DuckDB Lance handler.")
+        if not self.has_feature(conn, table_id):
+            return
+        predicate = self._sql.filters_to_sql_predicate(conn, _sql_table(table_id), filters) if filters else "true"
+        uri = _sql_literal(table_id.uri)
+        conn.con.execute(
+            f"COPY (SELECT * FROM __lance_scan({uri}) WHERE ({predicate}) IS NOT TRUE) "
+            f"TO {uri} (FORMAT LANCE, mode 'overwrite')"
+        )
 
-    def get_store_metadata(
-        self,
-        table_id: LanceTableIdentifier,
-    ) -> dict[str, Any]:
+    def get_store_metadata(self, table_id: LanceTableIdentifier) -> dict[str, Any]:
         return {"uri": table_id.uri}

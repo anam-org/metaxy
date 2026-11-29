@@ -204,14 +204,14 @@ def test_duckdb_store_accepts_motherduck_ducklake_config() -> None:
         ),
     )
 
-    assert isinstance(store._storage, DuckLakeStorageConfig)
-    handler = store._engine.get_handler(store._storage)
+    assert isinstance(store.storage, DuckLakeStorageConfig)
+    handler = store.engine.get_handler(store.storage)
     assert isinstance(handler, DuckDBDuckLakeHandler)
-    extension_names = [ext.name for ext in handler.required_extensions(store._storage)]
+    extension_names = [ext.name for ext in handler.required_extensions(store.storage)]
     assert "ducklake" in extension_names
     assert "motherduck" in extension_names
-    assert DuckLakeAttachmentManager(store._storage.ducklake).preview_sql() == []
-    assert store._storage.resolve(FeatureKey(["a", "b"])) == SQLTableIdentifier("a__b", database="my_lake.main")
+    assert DuckLakeAttachmentManager(store.storage.ducklake).preview_sql() == []
+    assert store.storage.resolve(FeatureKey(["a", "b"])) == SQLTableIdentifier("a__b", database="my_lake.main")
 
 
 def _ducklake_config_payload() -> dict[str, object]:
@@ -244,12 +244,12 @@ def test_duckdb_store_accepts_ducklake_config() -> None:
         ducklake=DuckLakeConfig.model_validate(_ducklake_config_payload()),
     )
 
-    assert isinstance(store._storage, DuckLakeStorageConfig)
-    handler = store._engine.get_handler(store._storage)
+    assert isinstance(store.storage, DuckLakeStorageConfig)
+    handler = store.engine.get_handler(store.storage)
     assert isinstance(handler, DuckDBDuckLakeHandler)
-    assert "ducklake" in [ext.name for ext in handler.required_extensions(store._storage)]
-    assert DuckLakeAttachmentManager(store._storage.ducklake).preview_sql()[-1].startswith("ATTACH IF NOT EXISTS")
-    assert store._storage.resolve(FeatureKey(["a", "b"])) == SQLTableIdentifier("a__b", database="ducklake.main")
+    assert "ducklake" in [ext.name for ext in handler.required_extensions(store.storage)]
+    assert DuckLakeAttachmentManager(store.storage.ducklake).preview_sql()[-1].startswith("ATTACH IF NOT EXISTS")
+    assert store.storage.resolve(FeatureKey(["a", "b"])) == SQLTableIdentifier("a__b", database="ducklake.main")
 
 
 # Module-level state for tracking recorded commands in tests
@@ -445,7 +445,7 @@ def test_ducklake_e2e_with_dependencies(
                 )
 
                 # Verify DuckLake tracks data files (not plain DuckDB)
-                raw_conn = store._engine.connection.con
+                raw_conn = store.engine.connection.con
                 for feat in (upstream_a, upstream_b, downstream):
                     tbl = store.get_table_name(feat.spec.key)
                     files = raw_conn.execute(f"FROM ducklake_list_files('e2e_lake', '{tbl}')").fetchall()
@@ -610,7 +610,7 @@ def test_ducklake_s3_storage_roundtrip(
 
             # Verify DuckLake tracks data files for the written table
             table_name = store.get_table_name(feature.spec.key)
-            raw_conn = store._engine.connection.con
+            raw_conn = store.engine.connection.con
             files = raw_conn.execute(f"FROM ducklake_list_files('s3_lake', '{table_name}')").fetchall()
             assert files, f"ducklake_list_files should return data files for {table_name}"
             assert all(f[0].endswith(".parquet") for f in files), "DuckLake data files should be parquet"

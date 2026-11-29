@@ -91,7 +91,7 @@ def _read_from_store(db_path: Path, result_queue: Any) -> None:
         store = DuckDBMetadataStore(db_path)
         with store:
             # Try to list tables
-            tables = store._engine.connection.list_tables()
+            tables = store.engine.connection.list_tables()
             result_queue.put(("success", len(tables)))
     except Exception as e:
         result_queue.put(("error", str(e)))
@@ -228,16 +228,16 @@ def test_mode_parameter_passed_to_open(tmp_path: Path) -> None:
     store = DuckDBMetadataStore(db_path, auto_create_tables=False)
     with store:
         # Check that read_only flag is set in connection params (READ mode is default)
-        assert isinstance(store._engine, DuckDBEngine)
-        assert store._engine.connection_params.get("read_only") is True
+        assert isinstance(store.engine, DuckDBEngine)
+        assert store.engine.connection_params.get("read_only") is True
 
     # Open with WRITE mode
     store2 = DuckDBMetadataStore(db_path, auto_create_tables=False)
     with store2.open("w"):
         # Check that read_only flag is not set (WRITE mode)
         # Note: the flag may be removed by open() or set to False
-        assert isinstance(store2._engine, DuckDBEngine)
-        assert store2._engine.connection_params.get("read_only") in (None, False)
+        assert isinstance(store2.engine, DuckDBEngine)
+        assert store2.engine.connection_params.get("read_only") in (None, False)
 
 
 def test_store_modes(test_graph: FeatureGraph, test_features: dict[str, Any], tmp_path: Path) -> None:

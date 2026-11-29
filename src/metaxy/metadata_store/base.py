@@ -25,6 +25,7 @@ from metaxy.metadata_store.exceptions import (
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
+from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.metadata_store.types import AccessMode
 from metaxy.metadata_store.utils import (
     empty_frame_like,
@@ -316,6 +317,7 @@ class MetadataStore:
         """
         self._name = name
         self._is_open = False
+        self._engine_session: AbstractContextManager[Any] | None = None
         self._mode_stack: list[AccessMode] = []
         self._versioning_engine = versioning_engine
         self._materialization_id = materialization_id
@@ -1252,6 +1254,21 @@ class MetadataStore:
         return f"{cls.__module__}.{cls.__qualname__}"
 
     @property
+    def engine(self) -> ComputeEngine[Any]:
+        """The compute engine that runs versioning and performs I/O."""
+        return self._engine
+
+    @property
+    def storage(self) -> StorageConfig | None:
+        """The primary storage, or `None` if the engine has no native storage and none was given."""
+        return self._storage
+
+    @property
+    def fallback_storage(self) -> tuple[StorageConfig, ...]:
+        """The read-only storages, in read order after the primary storage."""
+        return self._fallback_storage
+
+    @property
     def engine_type(self) -> str:
         """Fully qualified class name of the compute engine."""
         cls = self._engine.__class__
@@ -1368,13 +1385,15 @@ class MetadataStore:
                 self._is_open = False
 
     def _open(self, mode: AccessMode) -> None:
-        """Open backend-specific connection/resources."""
-        self._engine._mode = mode
-        self._engine.__enter__()
+        """Open a session of the compute engine."""
+        self._engine_session = self._engine.session(mode)
+        self._engine_session.__enter__()
 
     def _close(self) -> None:
-        """Close backend-specific connection/resources."""
-        self._engine.__exit__(None, None, None)
+        """Close the session of the compute engine."""
+        if self._engine_session is not None:
+            self._engine_session.__exit__(None, None, None)
+            self._engine_session = None
 
     def __enter__(self) -> Self:
         """Enter context manager - opens store in READ mode by default.
@@ -1553,19 +1572,13 @@ class MetadataStore:
                 self._transaction_timestamp = None
                 self._soft_delete_in_progress = False
 
-    def _write_feature(
-        self,
-        feature_key: FeatureKey,
-        df: Frame,
-        **kwargs: Any,
-    ) -> None:
-        """Write metadata for a feature to the backend."""
+    def _write_feature(self, feature_key: FeatureKey, df: Frame) -> None:
+        """Write metadata for a feature to the primary storage."""
         self._engine.write(
             feature_key,
             _by_field_columns_to_maps(nw.from_native(df)),
             self._write_storage(),
             auto_create_tables=self.auto_create_tables,
-            **kwargs,
         )
 
     def _add_system_columns(
@@ -2080,22 +2093,30 @@ class MetadataStore:
             return str(self._engine.sqlalchemy_url)
         raise ValueError(f"{self._engine.__class__.__name__} does not provide a sqlalchemy_url")
 
-    def get_table_name(self, key: FeatureKey) -> str:
-        """Return the name of the SQL table that holds `key` in the primary storage."""
-        from metaxy.metadata_store.table_ref import SQLTableIdentifier
+    def get_table_identifier(self, key: FeatureKey) -> SQLTableIdentifier:
+        """Return the identifier of the SQL table that holds `key` in the primary storage.
 
+        Raises:
+            TypeError: If the primary storage does not store features in SQL tables.
+        """
         table_ref = self._write_storage().resolve(key)
         if not isinstance(table_ref, SQLTableIdentifier):
             raise TypeError(f"{type(self._storage).__name__} does not store features in SQL tables.")
-        return table_ref.table_name
+        return table_ref
+
+    def get_table_name(self, key: FeatureKey) -> str:
+        """Return the unqualified name of the SQL table that holds `key` in the primary storage.
+
+        Use [`get_table_identifier`][metaxy.MetadataStore.get_table_identifier] for the database that holds it.
+        """
+        return self.get_table_identifier(key).table_name
 
     def display(self) -> str:
         """Return a human-readable display string for this store."""
         from metaxy.metadata_store.utils import sanitize_uri
 
-        engine_name = self._engine.__class__.__name__
-        storage_parts = [sanitize_uri(sc.location) for sc in self._read_storages()]
-        return f"{engine_name}({', '.join(storage_parts)})"
+        storages = ", ".join(sanitize_uri(sc.display()) for sc in self._read_storages())
+        return f"{type(self).__name__}(engine={self._engine.display()}, storage=[{storages}])"
 
     def __repr__(self) -> str:
         """Return the display string with optional name prefix."""

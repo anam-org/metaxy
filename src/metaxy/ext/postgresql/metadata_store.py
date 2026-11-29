@@ -57,14 +57,15 @@ class PostgreSQLMetadataStore(MetadataStore):
         **kwargs: Any,
     ) -> None:
         from metaxy.ext.postgresql.engine import PostgreSQLEngine
+        from metaxy.ext.postgresql.handlers.native import PostgreSQLSQLHandler
 
         super().__init__(
             engine=PostgreSQLEngine(
                 connection_string=connection_string,
                 connection_params=connection_params,
-                auto_cast_struct_for_jsonb=auto_cast_struct_for_jsonb,
+                handlers=[PostgreSQLSQLHandler(auto_cast_struct_for_jsonb=auto_cast_struct_for_jsonb)],
             ),
-            storage=IbisStorageConfig(location=connection_string or "postgresql", table_prefix=table_prefix or ""),
+            storage=IbisStorageConfig(table_prefix=table_prefix or ""),
             fallback_stores=fallback_stores,
             **kwargs,
         )

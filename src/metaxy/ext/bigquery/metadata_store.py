@@ -86,7 +86,7 @@ class BigQueryMetadataStore(MetadataStore):
                 location=location,
                 connection_params=connection_params,
             ),
-            storage=IbisStorageConfig(location=project_id or "bigquery", table_prefix=table_prefix or ""),
+            storage=IbisStorageConfig(table_prefix=table_prefix or ""),
             fallback_stores=fallback_stores,
             **kwargs,
         )

@@ -11,6 +11,7 @@ import narwhals as nw
 import polars as pl
 from narwhals.typing import Frame
 
+from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisSQLHandler
 from metaxy.metadata_store.exceptions import TableNotFoundError
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
@@ -30,8 +31,16 @@ if TYPE_CHECKING:
 _METAXY_STRUCT_COLUMNS = frozenset({METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD})
 
 
+@public
 class PostgreSQLSQLHandler(IbisSQLHandler):
-    """SQL storage handler for PostgreSQL with JSON/Struct round-tripping."""
+    """SQL storage handler for PostgreSQL with JSON/Struct round-tripping.
+
+    PostgreSQL has no Map or Struct types, so Struct columns are stored as `JSONB`.
+
+    Args:
+        auto_cast_struct_for_jsonb: Whether to store all Struct columns as `JSONB`.
+            Metaxy system columns are always stored as `JSONB`.
+    """
 
     def __init__(self, *, auto_cast_struct_for_jsonb: bool = True) -> None:
         self.auto_cast_struct_for_jsonb = auto_cast_struct_for_jsonb
@@ -45,14 +54,14 @@ class PostgreSQLSQLHandler(IbisSQLHandler):
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
         table_name = table_id.table_name
-        nw_lazy = self._get_filtered_ibis_lazy(conn, table_name, filters=filters)
+        nw_lazy = self._get_filtered_ibis_lazy(conn, table_id, filters=filters)
         if nw_lazy is None:
             return None
 
         if columns is not None:
             nw_lazy = nw_lazy.select(columns)
 
-        original_schema = conn.table(table_name).schema()
+        original_schema = conn.table(table_name, database=table_id.database).schema()
         json_columns_to_parse = self._get_json_columns_for_struct(original_schema)
 
         pl_df = collect_to_polars(nw_lazy)
@@ -79,38 +88,37 @@ class PostgreSQLSQLHandler(IbisSQLHandler):
         df: Frame,
         *,
         auto_create_tables: bool,
-        **kwargs: Any,  # noqa: ARG002
     ) -> None:
-        table_name = table_id.table_name
+        table_name, database = table_id.table_name, table_id.database
         original_pl_df = self._maps_to_structs(collect_to_polars(df), table_name)
         transformed_pl_df = self._encode_struct_columns(original_pl_df)
 
-        if table_name not in conn.list_tables():
+        if not self.has_feature(conn, table_id):
             if not auto_create_tables:
                 raise TableNotFoundError(
-                    f"Table '{table_name}' does not exist. "
+                    f"Table '{table_id.qualified_name}' does not exist. "
                     "Enable auto_create_tables=True to automatically create tables, "
                     "or use proper database migration tools like Alembic to create the table first."
                 )
 
             auto_create_schema = self._build_auto_create_schema(original_pl_df, transformed_pl_df)
-            self._warn_auto_create_table(table_name)
+            self._warn_auto_create_table(table_id.qualified_name)
             if auto_create_schema is None:
-                conn.create_table(table_name, obj=transformed_pl_df)
+                conn.create_table(table_name, obj=transformed_pl_df, database=database)
                 return
 
-            conn.create_table(table_name, schema=auto_create_schema)
-            self._insert_feature_rows(conn, table_name, transformed_pl_df, auto_create_schema)
+            conn.create_table(table_name, schema=auto_create_schema, database=database)
+            self._insert_feature_rows(conn, table_id, transformed_pl_df, auto_create_schema)
             return
 
-        target_schema = conn.table(table_name).schema()
-        self._insert_feature_rows(conn, table_name, transformed_pl_df, target_schema)
+        target_schema = conn.table(table_name, database=database).schema()
+        self._insert_feature_rows(conn, table_id, transformed_pl_df, target_schema)
 
     def transform_after_read(
         self,
         conn: SQLBackend,
         table: ibis.Table,
-        table_name: str,
+        table_id: SQLTableIdentifier,
     ) -> ibis.Table:
         schema = table.schema()
         json_columns = self._get_json_columns_for_struct(schema)
@@ -124,9 +132,9 @@ class PostgreSQLSQLHandler(IbisSQLHandler):
         self,
         conn: SQLBackend,
         df: Frame,
-        table_name: str,
+        table_id: SQLTableIdentifier,
     ) -> Frame:
-        pl_df = self._maps_to_structs(collect_to_polars(df), table_name)
+        pl_df = self._maps_to_structs(collect_to_polars(df), table_id.table_name)
         return nw.from_native(self._encode_struct_columns(pl_df))
 
     def _get_struct_columns_for_jsonb(self, schema: pl.Schema) -> list[str]:
@@ -178,7 +186,7 @@ class PostgreSQLSQLHandler(IbisSQLHandler):
     def _insert_feature_rows(
         self,
         conn: SQLBackend,
-        table_name: str,
+        table_id: SQLTableIdentifier,
         pl_df: pl.DataFrame,
         target_schema: IbisSchema,
     ) -> None:
@@ -192,7 +200,7 @@ class PostgreSQLSQLHandler(IbisSQLHandler):
             if col_name in pl_df.columns and isinstance(dtype, dt.JSON)
         }
         if not json_wrappers:
-            conn.insert(table_name, obj=pl_df)  # ty: ignore[invalid-argument-type]
+            conn.insert(table_id.table_name, obj=pl_df, database=table_id.database)  # ty: ignore[invalid-argument-type]
             return
 
         column_names = list(pl_df.columns)
@@ -213,7 +221,7 @@ class PostgreSQLSQLHandler(IbisSQLHandler):
             rows.append(tuple(adapted_row))
 
         query = sql.SQL("INSERT INTO {} ({}) VALUES ({})").format(
-            sql.Identifier(table_name),
+            sql.Identifier(*table_id.table_parts()),
             sql.SQL(", ").join(sql.Identifier(col_name) for col_name in column_names),
             sql.SQL(", ").join(sql.Placeholder() for _ in column_names),
         )

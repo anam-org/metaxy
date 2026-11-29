@@ -23,7 +23,7 @@ def test_motherduck_direct_connection(motherduck_token: str, motherduck_database
     store = DuckDBMetadataStore(database=f"md:{motherduck_database}?motherduck_token={motherduck_token}")
 
     with store:
-        raw_conn = store._engine.connection.con
+        raw_conn = store.engine.connection.con
         tables = raw_conn.execute("SHOW TABLES").fetchall()
         assert isinstance(tables, list)
 

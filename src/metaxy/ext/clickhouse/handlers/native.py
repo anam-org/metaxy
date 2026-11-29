@@ -4,13 +4,16 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisSQLHandler
+from metaxy.metadata_store.table_ref import SQLTableIdentifier
 
 if TYPE_CHECKING:
     import ibis
     from ibis.backends.sql import SQLBackend
 
 
+@public
 class ClickHouseSQLHandler(IbisSQLHandler):
     """Handles ClickHouse-specific JSON type transforms.
 
@@ -19,7 +22,7 @@ class ClickHouseSQLHandler(IbisSQLHandler):
     """
 
     @staticmethod
-    def _is_table_not_found_error(e: Exception) -> bool:
+    def is_table_not_found_error(e: Exception) -> bool:
         import ibis.common.exceptions
 
         if isinstance(e, ibis.common.exceptions.TableNotFound):
@@ -36,7 +39,7 @@ class ClickHouseSQLHandler(IbisSQLHandler):
         self,
         conn: SQLBackend,
         table: ibis.Table,
-        table_name: str,
+        table_id: SQLTableIdentifier,
     ) -> ibis.Table:
         """Cast JSON columns to String for PyArrow compatibility."""
         import ibis.expr.datatypes as dt

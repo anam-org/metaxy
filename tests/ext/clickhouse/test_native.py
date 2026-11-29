@@ -75,7 +75,7 @@ def test_clickhouse_table_naming(
         store.write(test_features["UpstreamFeatureA"], metadata)
 
         # Check table was created with correct name using Ibis
-        table_names = store._engine.connection.list_tables()
+        table_names = store.engine.connection.list_tables()
         assert "test_stores__upstream_a" in table_names
 
 
@@ -84,7 +84,7 @@ def test_clickhouse_uses_ibis_backend(
 ) -> None:
     """Test that ClickHouse store uses Ibis backend."""
     with clickhouse_store as store:
-        assert store._engine.connection.name == "clickhouse"
+        assert store.engine.connection.name == "clickhouse"
 
 
 def test_clickhouse_connection_requires_open_store(
@@ -120,7 +120,7 @@ def test_clickhouse_left_join_produces_nulls_with_connection_params(clickhouse_s
         connection_params={**clickhouse_server, "settings": {"join_use_nulls": 0}},
     )
     with store.open():
-        assert store._engine.connection.con.query(_UNMATCHED_LEFT_JOIN_SQL).result_rows == [(None,)]
+        assert store.engine.connection.con.query(_UNMATCHED_LEFT_JOIN_SQL).result_rows == [(None,)]
 
 
 def test_clickhouse_persistence(
@@ -198,8 +198,8 @@ def test_clickhouse_xxh3_hash_functions_build_native_expressions() -> None:
     with MetaxyConfig().use():
         store = ClickHouseMetadataStore("clickhouse://localhost/default")
 
-    assert isinstance(store._engine, ClickHouseEngine)
-    hash_functions = store._engine._create_hash_functions()
+    assert isinstance(store.engine, ClickHouseEngine)
+    hash_functions = store.engine._create_hash_functions()
     sample = ibis.literal("sample")
 
     assert str(hash_functions[HashAlgorithm.XXH3_64](sample))
@@ -340,7 +340,7 @@ def test_clickhouse_json_column_type(
     feature_key = feature_cls.spec.key
 
     with clickhouse_store_no_autocreate as store:
-        conn = store._engine.connection
+        conn = store.engine.connection
         table_name = store.get_table_name(feature_key)
 
         # Clean up if exists
@@ -426,7 +426,7 @@ def test_clickhouse_map_column_type(
     feature_key = feature_cls.spec.key
 
     with clickhouse_store_no_autocreate as store:
-        conn = store._engine.connection
+        conn = store.engine.connection
         table_name = store.get_table_name(feature_key)
 
         # Clean up if exists
@@ -507,7 +507,7 @@ def test_clickhouse_map_column_empty_table_read(
     feature_key = feature_cls.spec.key
 
     with clickhouse_store_no_autocreate as store:
-        conn = store._engine.connection
+        conn = store.engine.connection
         table_name = store.get_table_name(feature_key)
 
         # Clean up if exists
@@ -565,7 +565,7 @@ def test_clickhouse_map_column_resolve_update_write(
     feature_key = feature_cls.spec.key
 
     with clickhouse_store_no_autocreate.open("w") as store:
-        conn = store._engine.connection
+        conn = store.engine.connection
         table_name = store.get_table_name(feature_key)
 
         # Clean up if exists
@@ -656,7 +656,7 @@ def test_clickhouse_map_column_write_from_ibis_struct(
     plan = test_graph.get_feature_plan(feature_key)
 
     with clickhouse_store_no_autocreate.open("w") as store:
-        conn = store._engine.connection
+        conn = store.engine.connection
         table_name = store.get_table_name(feature_key)
 
         # Clean up if exists
@@ -758,7 +758,7 @@ def test_clickhouse_user_defined_map_column(
     feature_key = feature_cls.spec.key
 
     with clickhouse_store_no_autocreate as store:
-        conn = store._engine.connection
+        conn = store.engine.connection
         table_name = store.get_table_name(feature_key)
 
         # Clean up if exists

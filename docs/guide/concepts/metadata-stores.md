@@ -292,6 +292,10 @@ Metaxy doesn't mix metadata from different stores: either the entire feature is 
 
 Fallback stores can be chained at arbitrary depth.
 
+!!! tip
+
+    A store can also read from [fallback storages](./custom-storage.md#composing-a-store) through its own compute engine, which keeps reads lazy.
+
 ## `Map` Datatype
 
 Metaxy uses dictionary-like columns internally for its field-level versioning columns. Most storage systems and Apache Arrow have native support for the [`Map`](https://arrow.apache.org/docs/python/generated/pyarrow.map_.html) datatype that expresses exactly that.
@@ -300,6 +304,10 @@ Metaxy uses dictionary-like columns internally for its field-level versioning co
     Stores whose storage engine has no native `Map` type still present `Map` columns to Metaxy: they convert the versioning columns to a storable representation on write and reconstruct `Map` on read.
 
     For example, the [PostgreSQL metadata store](../../integrations/metadata-stores/databases/postgresql.md) stores them as JSON.
+
+## Composition
+
+Every metadata store is composed of a compute engine, which runs versioning and performs I/O, and storages, which describe where the metadata lives. See [Custom Storage](./custom-storage.md) to compose a store yourself or to add support for a new storage format.
 
 ## Metadata Store Implementations
 

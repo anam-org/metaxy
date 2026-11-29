@@ -12,10 +12,9 @@ from metaxy.config import InvalidConfigError, MetaxyConfig, StoreConfig
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.ibis.engine import IbisStorageConfig
 from metaxy.ext.polars.engine import PolarsComputeEngine
-from metaxy.ext.polars.handlers.delta import DeltaHandler, DeltaStorageConfig
+from metaxy.ext.polars.handlers.delta import DeltaHandler, DeltaStorageConfig, DeltaTableIdentifier
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import TableNotFoundError
-from metaxy.metadata_store.table_ref import DeltaTableIdentifier
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
 from metaxy.utils import collect_to_polars
 from narwhals.typing import Frame
@@ -30,9 +29,9 @@ class RecordingDeltaHandler(DeltaHandler):
         self.label = label
         self.written: list[str] = []
 
-    def write(self, conn: None, table_id: DeltaTableIdentifier, df: Frame, **kwargs: Any) -> None:
+    def write(self, conn: None, table_id: DeltaTableIdentifier, df: Frame, *, auto_create_tables: bool) -> None:
         self.written.append(str(table_id.uri))
-        super().write(conn, table_id, df, **kwargs)
+        super().write(conn, table_id, df, auto_create_tables=auto_create_tables)
 
 
 POLARS_ENGINE = "metaxy.ext.polars.engine.PolarsComputeEngine"
@@ -75,8 +74,8 @@ def test_store_is_built_from_engine_and_storages(
         )
 
     dev_store = config.get_store("dev")
-    assert isinstance(dev_store._engine, PolarsComputeEngine)
-    assert dev_store._storage == DeltaStorageConfig(location=dev, layout="flat")
+    assert isinstance(dev_store.engine, PolarsComputeEngine)
+    assert dev_store.storage == DeltaStorageConfig(location=dev, layout="flat")
     assert dev_store._fallback_storage == (DeltaStorageConfig(location=prod),)
     with dev_store:
         assert collect_to_polars(dev_store.read(upstream))["sample_uid"].to_list() == [1]
@@ -90,8 +89,8 @@ def test_storage_defaults_to_engine_native_storage(make_config: Callable[..., Me
     store = config.get_store("dev")
 
     assert isinstance(store, MetadataStore)
-    assert isinstance(store._engine, DuckDBEngine)
-    assert store._storage == IbisStorageConfig(location=database)
+    assert isinstance(store.engine, DuckDBEngine)
+    assert store.storage == IbisStorageConfig()
 
 
 @pytest.mark.parametrize(
@@ -181,7 +180,7 @@ def test_lance_storage_on_polars_engine(
     config = make_config(
         dev={
             "engine": {"type": POLARS_ENGINE},
-            "storage": {"type": "metaxy.metadata_store.storage_config.LanceStorageConfig", "location": str(tmp_path)},
+            "storage": {"type": "metaxy.ext.lance.LanceStorageConfig", "location": str(tmp_path)},
         }
     )
 
@@ -237,7 +236,7 @@ def test_custom_handlers_take_priority_over_defaults(
     store = config.get_store("dev")
 
     assert _roundtrip(store, upstream, upstream_df) == [1]
-    handler = store._engine.get_handler(store._write_storage())
+    handler = store.engine.get_handler(store._write_storage())
     assert isinstance(handler, RecordingDeltaHandler)
     assert handler.label == "custom"
     assert handler.written == [str(store._write_storage().resolve(upstream.spec.key).table_parts()[0])]
@@ -274,9 +273,9 @@ def test_ducklake_fallback_next_to_native_tables(
     key = upstream.spec.key
     with dev_store.open("w"):
         assert collect_to_polars(dev_store.read(upstream))["sample_uid"].to_list() == [1]
-        assert not dev_store._engine.has_feature(key, dev_store._write_storage())
+        assert not dev_store.engine.has_feature(key, dev_store._write_storage())
         dev_store.write(upstream, upstream_df.with_columns(sample_uid=pl.lit(2)))
-        assert dev_store._engine.has_feature(key, dev_store._write_storage())
+        assert dev_store.engine.has_feature(key, dev_store._write_storage())
         assert collect_to_polars(dev_store.read(upstream))["sample_uid"].to_list() == [2]
 
 

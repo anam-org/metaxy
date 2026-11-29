@@ -76,9 +76,9 @@ class DuckDBMetadataStore(MetadataStore):
     ) -> None:
         prefix = table_prefix or ""
         storage = (
-            IbisStorageConfig(location=str(database), table_prefix=prefix)
+            IbisStorageConfig(table_prefix=prefix)
             if ducklake is None
-            else DuckLakeStorageConfig(location=str(database), table_prefix=prefix, ducklake=ducklake)
+            else DuckLakeStorageConfig(table_prefix=prefix, ducklake=ducklake)
         )
         super().__init__(
             engine=DuckDBEngine(database=database, config=config, extensions=extensions),

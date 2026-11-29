@@ -13,7 +13,7 @@ from metaxy.metadata_store.exceptions import (
     StoreNotOpenError,
 )
 from metaxy.metadata_store.io_handler import IOHandler
-from metaxy.metadata_store.storage_config import LanceStorageConfig, StorageConfig
+from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.system import (
     FEATURE_VERSIONS_KEY,
 )
@@ -25,7 +25,6 @@ __all__ = [
     "ComputeEngine",
     "IOHandler",
     "StorageConfig",
-    "LanceStorageConfig",
     "TableRef",
     "SQLTableIdentifier",
     "MetadataStoreError",

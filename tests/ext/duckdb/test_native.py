@@ -30,8 +30,8 @@ from tests.metadata_stores.shared import (
 
 def duckdb_engine(store: MetadataStore) -> DuckDBEngine:
     """The DuckDB compute engine of `store`."""
-    assert isinstance(store._engine, DuckDBEngine)
-    return store._engine
+    assert isinstance(store.engine, DuckDBEngine)
+    return store.engine
 
 
 @pytest.fixture
@@ -288,7 +288,7 @@ def test_duckdb_table_naming(
         store.write(test_features["UpstreamFeatureA"], metadata)
 
         # Check table was created with correct name using Ibis
-        table_names = store._engine.connection.list_tables()
+        table_names = store.engine.connection.list_tables()
         assert "test_stores__upstream_a" in table_names
 
 
@@ -314,7 +314,7 @@ def test_duckdb_table_prefix_applied(tmp_path: Path, test_graph: FeatureGraph, t
         # Record snapshot to ensure system table is materialized
         SystemTableStorage(store).push_graph_snapshot()
 
-        table_names = set(store._engine.connection.list_tables())
+        table_names = set(store.engine.connection.list_tables())
         assert expected_feature_table in table_names
         assert store.get_table_name(feature.spec.key) == expected_feature_table
         assert store.get_table_name(FEATURE_VERSIONS_KEY) == expected_system_table
@@ -490,15 +490,15 @@ def test_duckdb_read_does_not_require_list_tables(
         def _fail_list_tables(*args: Any, **kwargs: Any) -> Any:  # noqa: ARG001
             raise AssertionError("list_tables should not be called when reading a feature")
 
-        monkeypatch.setattr(type(store._engine.connection), "list_tables", _fail_list_tables)
-        assert store._storage is not None
+        monkeypatch.setattr(type(store.engine.connection), "list_tables", _fail_list_tables)
+        assert store.storage is not None
 
-        existing = store._engine.read(feature.spec.key, store._storage)
+        existing = store.engine.read(feature.spec.key, store.storage)
         assert existing is not None
         existing_df = existing.collect().to_polars().sort("sample_uid")
         assert existing_df["sample_uid"].to_list() == [1, 2]
 
-        missing = store._engine.read(FeatureKey(["test_stores", "missing_feature"]), store._storage)
+        missing = store.engine.read(FeatureKey(["test_stores", "missing_feature"]), store.storage)
         assert missing is None
 
 
@@ -525,8 +525,8 @@ def test_duckdb_ducklake_integration(tmp_path: Path, test_graph: FeatureGraph, t
     )
 
     with DuckDBMetadataStore(db_path, extensions=["json"], ducklake=ducklake_config, auto_create_tables=True) as store:
-        assert isinstance(store._storage, DuckLakeStorageConfig)
-        assert store._storage.ducklake.alias == "lake"
+        assert isinstance(store.storage, DuckLakeStorageConfig)
+        assert store.storage.ducklake.alias == "lake"
 
         duckdb_conn = duckdb_engine(store)._duckdb_raw_connection()
         databases = duckdb_conn.execute("PRAGMA database_list").fetchall()
