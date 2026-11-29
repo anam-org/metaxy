@@ -67,7 +67,7 @@
   # dagger/nix only packages stable releases; track the 1.0 betas until 1.0.0 lands there.
   dagger = inputs.dagger.packages.${pkgs.stdenv.hostPlatform.system}.dagger.overrideAttrs (_: let
     # make sure to run `dagger generate -y` after updating
-    version = "1.0.0-beta.24";
+    version = "1.0.0-beta.30";
     platform =
       {
         x86_64-linux = "linux_amd64";
@@ -83,10 +83,10 @@
       url = "https://dl.dagger.io/dagger/releases/${version}/dagger_v${version}_${platform}.tar.gz";
       sha256 =
         {
-          linux_amd64 = "648a5ffcf7d6d724526d20942066fd023cdf2b8284204d0ca3e1fcf6f0793f6e";
-          linux_arm64 = "c6fd1d9fa53ac4880a21373411a923720cd65e6b7a05a617379278a524ee078d";
-          darwin_amd64 = "16b879a083b8ba0be8db80d58701e2726645adbcdd90880417991813c5133102";
-          darwin_arm64 = "f0b5bfe032f8d245633ee03c350fcc4ad7089bf46a1f86db0a8dddf3011ca5fc";
+          linux_amd64 = "e3e2de23d5b83914ba059c248a497e6a50d82aa3b679aa0710e2969436a2d88f";
+          linux_arm64 = "130ab71fdbd6dda95aa9d6615cab3f1342250a5af132fe5a049da1ef5b530e04";
+          darwin_amd64 = "c916ebcc3a107ebd6e5f0ab04eba20b53617c0353d90ca7b65c67819c5fda3df";
+          darwin_arm64 = "5f264e494ed8ce0fde40a5fff656f0d723e0c8d96adfb81b8862b8ce9f5ddee9";
         }.${
           platform
         };

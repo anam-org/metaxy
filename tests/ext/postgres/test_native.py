@@ -102,7 +102,7 @@ def test_postgresql_connection_string_init(pg_store: PostgreSQLMetadataStore, te
 
     with pg_store.open():
         assert pg_store._is_open
-        assert pg_store._conn is not None
+        assert pg_store._engine.connection is not None
 
 
 def test_postgresql_connection_params_init() -> None:
@@ -219,8 +219,8 @@ def test_postgresql_auto_cast_false_only_decodes_system_columns_on_read(
         feature_version = current_graph().get_feature_version(feature.key)
         project_version = current_graph().project_version
 
-        store.conn.raw_sql(f"DROP TABLE IF EXISTS {table_name}")  # ty: ignore[unresolved-attribute]
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store._engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -238,7 +238,7 @@ def test_postgresql_auto_cast_false_only_decodes_system_columns_on_read(
             )
             """
         )
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (
                 sample_uid,
@@ -306,8 +306,8 @@ def test_postgresql_user_defined_jsonb_column(
         feature_version = current_graph().get_feature_version(feature.key)
         project_version = current_graph().project_version
 
-        store.conn.raw_sql(f"DROP TABLE IF EXISTS {table_name}")  # ty: ignore[unresolved-attribute]
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store._engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -325,7 +325,7 @@ def test_postgresql_user_defined_jsonb_column(
             )
             """
         )
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (
                 sample_uid,
@@ -400,8 +400,8 @@ def test_postgresql_auto_cast_struct_for_json_columns(
     with clean_pg_store_auto_cast_on.open(mode="w") as store:
         table_name = store.get_table_name(feature.key)
 
-        store.conn.raw_sql(f"DROP TABLE IF EXISTS {table_name}")  # ty: ignore[unresolved-attribute]
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store._engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -436,7 +436,7 @@ def test_postgresql_auto_cast_struct_for_json_columns(
         store.write(feature, df)
 
         result = collect_to_polars(store.read(feature)).sort("sample_uid")
-        raw_types = store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        raw_types = store._engine.connection.raw_sql(
             f"SELECT pg_typeof(user_tags)::text FROM {table_name} ORDER BY sample_uid"
         ).fetchall()
 
@@ -720,7 +720,7 @@ def test_postgresql_auto_create_struct_columns_use_jsonb(
         store.write(feature, df)
         result = collect_to_polars(store.read(feature))
         result_sorted = result.sort("sample_uid")
-        raw_types = store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        raw_types = store._engine.connection.raw_sql(
             f"SELECT pg_typeof(user_struct)::text FROM {table_name} ORDER BY sample_uid"
         ).fetchall()
 
@@ -768,7 +768,7 @@ def test_postgresql_auto_cast_struct_for_jsonb_all_null_values(
         )
         store.write(feature, df)
         result = collect_to_polars(store.read(feature)).sort("sample_uid")
-        raw_types = store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        raw_types = store._engine.connection.raw_sql(
             f"SELECT pg_typeof(user_struct)::text FROM {table_name} ORDER BY sample_uid"
         ).fetchall()
 
@@ -845,12 +845,10 @@ def test_postgresql_auto_cast_struct_for_jsonb_user_jsonb_all_null_values(
             }
         )
         store.write(feature, df)
-        raw_types = store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        raw_types = store._engine.connection.raw_sql(
             f"SELECT pg_typeof(user_struct)::text FROM {table_name} ORDER BY sample_uid"
         ).fetchall()
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
-            f"UPDATE {table_name} SET user_struct = NULL"
-        )
+        store._engine.connection.raw_sql(f"UPDATE {table_name} SET user_struct = NULL")
 
         result = collect_to_polars(store.read(feature)).sort("sample_uid")
 
@@ -1038,8 +1036,8 @@ def test_postgresql_read_missing_feature_schema_decodes_system_columns(
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store.conn.raw_sql(f"DROP TABLE IF EXISTS {table_name}")  # ty: ignore[unresolved-attribute]
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store._engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1048,7 +1046,7 @@ def test_postgresql_read_missing_feature_schema_decodes_system_columns(
             )
             """
         )
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (sample_uid, {METAXY_PROVENANCE_BY_FIELD}, {METAXY_DATA_VERSION_BY_FIELD})
             VALUES
@@ -1087,8 +1085,8 @@ def test_postgresql_read_missing_feature_schema_fails_fast_on_invalid_system_jso
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store.conn.raw_sql(f"DROP TABLE IF EXISTS {table_name}")  # ty: ignore[unresolved-attribute]
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store._engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1097,7 +1095,7 @@ def test_postgresql_read_missing_feature_schema_fails_fast_on_invalid_system_jso
             )
             """
         )
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (sample_uid, {METAXY_PROVENANCE_BY_FIELD}, {METAXY_DATA_VERSION_BY_FIELD})
             VALUES
@@ -1122,8 +1120,8 @@ def test_postgresql_read_missing_feature_schema_allows_all_null_system_json(
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store.conn.raw_sql(f"DROP TABLE IF EXISTS {table_name}")  # ty: ignore[unresolved-attribute]
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store._engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1132,7 +1130,7 @@ def test_postgresql_read_missing_feature_schema_allows_all_null_system_json(
             )
             """
         )
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (sample_uid, {METAXY_PROVENANCE_BY_FIELD}, {METAXY_DATA_VERSION_BY_FIELD})
             VALUES
@@ -1164,8 +1162,8 @@ def test_postgresql_read_missing_feature_schema_all_null_system_json_auto_cast_m
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store.conn.raw_sql(f"DROP TABLE IF EXISTS {table_name}")  # ty: ignore[unresolved-attribute]
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store._engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1174,7 +1172,7 @@ def test_postgresql_read_missing_feature_schema_all_null_system_json_auto_cast_m
             )
             """
         )
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (sample_uid, {METAXY_PROVENANCE_BY_FIELD}, {METAXY_DATA_VERSION_BY_FIELD})
             VALUES
@@ -1263,8 +1261,8 @@ def test_postgresql_read_missing_feature_schema_empty_result_returns_empty(
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store.conn.raw_sql(f"DROP TABLE IF EXISTS {table_name}")  # ty: ignore[unresolved-attribute]
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store._engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1293,8 +1291,8 @@ def test_postgresql_read_missing_feature_schema_filter_to_zero_rows_returns_empt
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store.conn.raw_sql(f"DROP TABLE IF EXISTS {table_name}")  # ty: ignore[unresolved-attribute]
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store._engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
@@ -1303,7 +1301,7 @@ def test_postgresql_read_missing_feature_schema_filter_to_zero_rows_returns_empt
             )
             """
         )
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(
             f"""
             INSERT INTO {table_name} (sample_uid, {METAXY_PROVENANCE_BY_FIELD}, {METAXY_DATA_VERSION_BY_FIELD})
             VALUES
@@ -1331,8 +1329,8 @@ def test_postgresql_read_missing_required_system_columns_raises_schema_error(
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
-        store.conn.raw_sql(f"DROP TABLE IF EXISTS {table_name}")  # ty: ignore[unresolved-attribute]
-        store.conn.raw_sql(  # ty: ignore[unresolved-attribute]
+        store._engine.connection.raw_sql(f"DROP TABLE IF EXISTS {table_name}")
+        store._engine.connection.raw_sql(
             f"""
             CREATE TABLE {table_name} (
                 sample_uid BIGINT,
