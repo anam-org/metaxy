@@ -422,9 +422,8 @@ class GraphData(FrozenBaseModel):
                 if isinstance(fc, FieldChange):
                     field_change_map[fc.field_key.to_string()] = fc
 
-            # Get all field keys (from both current fields and removed fields in changes)
-            all_field_keys = set(fields_dict.keys())
-            all_field_keys.update(field_change_map.keys())
+            # All field keys in a deterministic order: current fields in snapshot order, then removed fields
+            all_field_keys = list(fields_dict) + [key for key in field_change_map if key not in fields_dict]
 
             field_nodes: list[FieldNode] = []
             for field_key_str in all_field_keys:
