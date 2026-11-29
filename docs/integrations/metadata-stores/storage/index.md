@@ -1,6 +1,9 @@
 ---
 title: "Storage Metadata Stores"
 description: "Metadata stores using storage formats with embedded compute."
+generated:
+  child-pages:
+    kind: child-pages
 ---
 
 # Storage-Only Metadata Stores
@@ -13,4 +16,4 @@ These metadata stores only provide storage and rely on **local** (also referred 
 
 ## Available Metadata Stores
 
-{{ child_pages() }}
+--8<-- ".generated/integrations/metadata-stores/storage/index/child-pages.md"

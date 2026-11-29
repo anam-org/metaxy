@@ -1,14 +1,65 @@
 ---
 title: "Expansion Example"
 description: "Example of one-to-many expansion relationships."
+generated:
+  source-link:
+    kind: example-source-link
+    example: expansion
+  graph:
+    kind: example-graph
+    example: expansion
+    scenario: Initial pipeline run
+    direction: LR
+  graph-2:
+    kind: example-graph
+    example: expansion
+    scenario: Initial pipeline run
+    direction: LR
+    show_field_deps: true
+    features:
+    - video/raw
+    - video/chunk
+  graph-3:
+    kind: example-graph
+    example: expansion
+    scenario: Initial pipeline run
+    direction: LR
+    show_field_deps: true
+    features:
+    - video/chunk
+    - video/faces
+  pipeline:
+    kind: example-file
+    example: expansion
+    path: pipeline.py
+  initial-run:
+    kind: example-output
+    example: expansion
+    scenario: Initial pipeline run
+    step: initial_run
+  idempotent-run:
+    kind: example-output
+    example: expansion
+    scenario: Idempotent rerun
+    step: idempotent_run
+  update-audio-version:
+    kind: example-patch-with-diff
+    example: expansion
+    path: patches/01_update_video_code_version.patch
+    scenario: Code change - audio field only
+    step: update_audio_version
+  recompute-after-audio-change:
+    kind: example-output
+    example: expansion
+    scenario: Code change - audio field only
+    step: recompute_after_audio_change
 ---
 
 # Expansion
 
 ## Overview
 
-::: metaxy-example source-link
-    example: expansion
+--8<-- ".generated/examples/expansion/source-link.md"
 
 This example demonstrates how to implement expansion (`1:N`) transformations with Metaxy.
 In such relationships a single parent sample can map into multiple child samples.
@@ -21,10 +72,7 @@ We will use a hypothetical video chunking pipeline as an example.
 
 We are going to define a typical video processing pipeline with three features:
 
-::: metaxy-example graph
-    example: expansion
-    scenario: "Initial pipeline run"
-    direction: LR
+--8<-- ".generated/examples/expansion/graph.md"
 
 ### Defining features: `"video/raw"`
 
@@ -51,12 +99,7 @@ Let's set the code version of `audio` to `"1"` in order to change it in the futu
 
 We do not specify custom versions on its fields. Metaxy will automatically assign field-level lineage by [matching on field names](../reference/api/definitions/fields-mapping.md): `"video/chunk:frames"` depends on `"video/raw:frames"` and `"video/chunk:audio"` depends on `"video/raw:audio"`.
 
-::: metaxy-example graph
-    example: expansion
-    scenario: "Initial pipeline run"
-    direction: LR
-    show_field_deps: true
-    features: ["video/raw", "video/chunk"]
+--8<-- ".generated/examples/expansion/graph-2.md"
 
 ### Defining features: `"video/faces"`
 
@@ -68,12 +111,7 @@ We do not specify custom versions on its fields. Metaxy will automatically assig
 ```
 <!-- dprint-ignore-end -->
 
-::: metaxy-example graph
-    example: expansion
-    scenario: "Initial pipeline run"
-    direction: LR
-    show_field_deps: true
-    features: ["video/chunk", "video/faces"]
+--8<-- ".generated/examples/expansion/graph-3.md"
 
 This completes the feature definitions. Let's proceed to running the pipeline.
 
@@ -89,18 +127,13 @@ uv sync
 
 Here is a toy pipeline for computing the feature graph described above:
 
-::: metaxy-example file
-    example: expansion
-    path: pipeline.py
+--8<-- ".generated/examples/expansion/pipeline.md"
 
 ### Step 1: Launch Initial Run
 
 Run the pipeline to create videos, chunks, and face recognition results:
 
-::: metaxy-example output
-    example: expansion
-    scenario: "Initial pipeline run"
-    step: "initial_run"
+--8<-- ".generated/examples/expansion/initial-run.md"
 
 All three features have been materialized. Note that the `"video/chunk"` feature may dynamically create as many samples as needed: Metaxy doesn't need to know anything about this in advance, except the relationship type.
 
@@ -108,10 +141,7 @@ All three features have been materialized. Note that the `"video/chunk"` feature
 
 Run the pipeline again without any changes:
 
-::: metaxy-example output
-    example: expansion
-    scenario: "Idempotent rerun"
-    step: "idempotent_run"
+--8<-- ".generated/examples/expansion/idempotent-run.md"
 
 Nothing needs recomputation - the system correctly detects no changes.
 
@@ -119,11 +149,7 @@ Nothing needs recomputation - the system correctly detects no changes.
 
 Now let's bump the code version on the `audio` field of `"video/raw"` feature:
 
-::: metaxy-example patch-with-diff
-    example: expansion
-    path: patches/01_update_video_code_version.patch
-    scenario: "Code change - audio field only"
-    step: "update_audio_version"
+--8<-- ".generated/examples/expansion/update-audio-version.md"
 
 This represents updating the audio processing algorithm, and therefore the audio data, while frame data is kept the same.
 
@@ -131,10 +157,7 @@ This represents updating the audio processing algorithm, and therefore the audio
 
 Run the pipeline again after the code change:
 
-::: metaxy-example output
-    example: expansion
-    scenario: "Code change - audio field only"
-    step: "recompute_after_audio_change"
+--8<-- ".generated/examples/expansion/recompute-after-audio-change.md"
 
 **Key observation:**
 

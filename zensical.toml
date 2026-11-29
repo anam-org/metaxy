@@ -1,0 +1,324 @@
+[project]
+site_name = "Metaxy"
+site_description = "Pluggable metadata layer for multimodal pipelines"
+site_url = "https://docs.metaxy.io"
+repo_url = "https://github.com/anam-org/metaxy"
+repo_name = "anam-org/metaxy"
+extra_javascript = ["javascripts/telemetry.js", "javascripts/glossary-tooltips.js"]
+extra_css = ["css/code_select.css"]
+watch = ["src", "examples", "docs", "zensical.toml", "pyproject.toml", "uv.lock"]
+
+nav = [
+  { "📖 User Guide" = [
+    "guide/index.md",
+    { "🎯 Overview" = [
+      { "Introduction" = "index.md" },
+      { "Pitch" = "metaxy/pitch.md" },
+      { "Design Choices" = "metaxy/design.md" },
+    ] },
+    { "🚀 Quickstart" = "guide/quickstart/quickstart.md" },
+    { "💡 Concepts" = [
+      { "Overview" = "guide/concepts/index.md" },
+      { "Metadata Stores" = "guide/concepts/metadata-stores.md" },
+      { "Custom Storage" = "guide/concepts/custom-storage.md" },
+      { "Feature System" = [
+        { "Defining Features" = "guide/concepts/definitions/features.md" },
+        { "Optional Dependencies" = "guide/concepts/definitions/optional-dependencies.md" },
+        { "Lineage Types" = "guide/concepts/definitions/relationship.md" },
+        { "External Features" = "guide/concepts/definitions/external-features.md" },
+      ] },
+      { "Versioning" = "guide/concepts/versioning.md" },
+      { "Metaxy Projects" = "guide/concepts/projects.md" },
+      { "Filters" = "guide/concepts/filters.md" },
+      { "Syntactic Sugar" = "guide/concepts/syntactic-sugar.md" },
+    ] },
+    { "⚙️ Application Lifecycle" = [
+      { "Local Development" = "guide/concepts/lifecycle/development.md" },
+      { "Testing" = "guide/concepts/lifecycle/testing.md" },
+      { "Deployment" = "guide/concepts/lifecycle/deployment.md" },
+      { "Connecting External Consumers" = "guide/concepts/lifecycle/connecting-external-consumers.md" },
+    ] },
+    { "❓ Q&A" = "guide/qa.md" },
+  ] },
+  { "🧩 Integrations" = [
+    "integrations/index.md",
+    { "Orchestration" = [
+      "integrations/orchestration/index.md",
+      { "Dagster" = [
+        "integrations/orchestration/dagster/index.md",
+        { "@metaxify" = "integrations/orchestration/dagster/metaxify.md" },
+        { "API" = "integrations/orchestration/dagster/api.md" },
+      ] },
+    ] },
+    { "Metadata Stores" = [
+      "integrations/metadata-stores/index.md",
+      { "Databases" = [
+        "integrations/metadata-stores/databases/index.md",
+        { "BigQuery" = "integrations/metadata-stores/databases/bigquery.md" },
+        { "ClickHouse" = "integrations/metadata-stores/databases/clickhouse.md" },
+        { "DuckDB" = "integrations/metadata-stores/databases/duckdb.md" },
+        { "LanceDB" = "integrations/metadata-stores/databases/lancedb.md" },
+        { "Ibis" = "integrations/metadata-stores/databases/ibis.md" },
+        { "PostgreSQL" = "integrations/metadata-stores/databases/postgresql.md" },
+      ] },
+      { "Storage" = [
+        "integrations/metadata-stores/storage/index.md",
+        { "Apache Iceberg" = "integrations/metadata-stores/storage/iceberg.md" },
+        { "Delta Lake" = "integrations/metadata-stores/storage/delta.md" },
+        { "DuckLake" = "integrations/metadata-stores/storage/ducklake.md" },
+      ] },
+    ] },
+    { "Compute" = [
+      { "Ray" = "integrations/compute/ray.md" },
+    ] },
+    { "Plugins" = [
+      "integrations/plugins/index.md",
+      { "SQLModel" = "integrations/plugins/sqlmodel.md" },
+      { "SQLAlchemy" = "integrations/plugins/sqlalchemy.md" },
+    ] },
+    { "AI" = [
+      { "Claude Code" = "integrations/ai/claude.md" },
+      { "MCP Server" = "integrations/ai/mcp.md" },
+    ] },
+  ] },
+  { "💻 Examples" = [
+    "examples/index.md",
+    { "Basic" = "examples/basic.md" },
+    { "Aggregation" = "examples/aggregation.md" },
+    { "Expansion" = "examples/expansion.md" },
+    { "DuckLake" = "examples/ducklake.md" },
+  ] },
+  { "📚 Reference" = [
+    "reference/index.md",
+    { "API" = [
+      "reference/api/index.md",
+      { "Initialization" = "reference/api/initialization.md" },
+      { "Definitions" = [
+        "reference/api/definitions/index.md",
+        { "FeatureSpec" = "reference/api/definitions/feature-spec.md" },
+        { "BaseFeature" = "reference/api/definitions/feature.md" },
+        { "FieldSpec" = "reference/api/definitions/field.md" },
+        { "FieldsMapping" = "reference/api/definitions/fields-mapping.md" },
+        { "LineageRelationship" = "reference/api/definitions/relationship.md" },
+        { "FeatureGraph" = "reference/api/definitions/graph.md" },
+        { "Filters" = "reference/api/definitions/filters.md" },
+        { "FeatureSelection" = "reference/api/definitions/feature-selection.md" },
+      ] },
+      { "MetadataStore" = [
+        { "Base" = "reference/api/metadata-stores/base.md" },
+        { "Exceptions" = "reference/api/metadata-stores/exceptions.md" },
+      ] },
+      { "Miscellaneous" = [
+        { "Types" = "reference/api/types.md" },
+        { "Constants" = "reference/api/constants.md" },
+        { "Utils" = "reference/api/utils.md" },
+        { "MetaxyConfig" = "reference/api/config.md" },
+      ] },
+    ] },
+    { "Configuration" = "reference/configuration.md" },
+    { "CLI" = "reference/cli.md" },
+    { "System Columns" = "reference/system-columns.md" },
+    { "System Tables" = "reference/system-tables.md" },
+    { "Publications" = [
+      { "Introducing Metaxy (2026)" = "publications/2026-introducing-metaxy/paper.md" },
+    ] },
+    { "Slides" = [
+      { "Introducing Metaxy (2026)" = "slides/2026-introducing-metaxy/intro.md" },
+      { "Metaxy Applications (2026)" = "https://georgheiler.com/event/vdsg-optimizing-multimodal-ai-pipelines-with-metaxy/" },
+    ] },
+  ] },
+  { "📝 Changelog" = "changelog.md" },
+]
+
+# Links such as `/guide/index.md` resolve from the docs directory.
+[project.validation]
+absolute_links = "relative_to_docs"
+
+[project.theme]
+name = "material"
+homepage = "index.md"
+custom_dir = "docs/.overrides"
+logo = "assets/metaxy.svg"
+favicon = "assets/favicon.ico"
+icon.annotation = "fontawesome/solid/magic-wand-sparkles"
+features = [
+  # Content
+  "content.code.copy",
+  "content.code.select",
+  "content.code.annotate",
+  "content.tabs.link",
+  "content.tooltips",
+  # Navigation
+  "navigation.instant",
+  "navigation.tracking",
+  "navigation.tabs",
+  "navigation.tabs.sticky",
+  "navigation.sections",
+  "navigation.path",
+  "navigation.top",
+  "navigation.indexes",
+  # Search
+  "search.suggest",
+  "search.highlight",
+  "search.share",
+]
+
+# Auto mode, following the system preference
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "material/brightness-auto"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+scheme = "default"
+media = "(prefers-color-scheme: light)"
+primary = "indigo"
+accent = "indigo"
+toggle.icon = "material/weather-night"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+scheme = "slate"
+media = "(prefers-color-scheme: dark)"
+primary = "indigo"
+accent = "indigo"
+toggle.icon = "material/weather-sunny"
+toggle.name = "Switch to light mode"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/anam-org/metaxy"
+
+[project.extra]
+# Shows the unstable version banner. The Dagger docs deployment sets it for prereleases.
+pre_release = false
+version.provider = "mike"
+version.default = ["stable"]
+
+[project.plugins.exclude]
+glob = [
+  "snippets/*",
+  "*.py",
+  "__pycache__/*",
+  "slides/*/README.md",
+  "slides/*/introducing-metaxy.md",
+  "slides/*/node_modules/*",
+  "slides/*/.node_modules/*",
+]
+
+[project.plugins.autorefs]
+
+[project.plugins.section-index]
+
+# Check the rendered cards during local development at
+# http://localhost:8000/assets/images/social/index.png
+[project.plugins.social]
+cards_layout_dir = "docs/.overrides"
+cards_layout = "social_card"
+
+[project.plugins.mkdocstrings]
+enable_inventory = true
+custom_templates = "docs/templates"
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["src"]
+inventories = [
+  "https://docs.python.org/3/objects.inv",
+  "https://pydantic.dev/docs/validation/latest/objects.inv",
+  "https://narwhals-dev.github.io/narwhals/objects.inv",
+  "https://docs.pola.rs/api/python/stable/objects.inv",
+  "https://dagster.io/docs/objects.inv",
+  "https://docs.ray.io/en/latest/objects.inv",
+  "https://delta-io.github.io/delta-rs/latest/objects.inv",
+  "https://py.iceberg.apache.org/objects.inv",
+]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+preload_modules = ["pydantic_settings"]
+filters = ["!^_[^_]"]
+heading_level = 2
+docstring_style = "google"
+docstring_options.ignore_init_summary = true
+show_source = true
+separate_signature = true
+overloads_only = true
+modernize_annotations = true
+line_length = 60
+show_docstring_classes = true
+show_docstring_description = true
+show_docstring_examples = true
+show_docstring_parameters = true
+show_root_heading = true
+show_root_full_path = true
+show_root_members_full_path = true
+scoped_crossrefs = true
+show_category_heading = true
+show_signature_annotations = true
+merge_init_into_class = true
+docstring_section_style = "list"
+members_order = "source"
+show_submodules = false
+inherited_members = false
+show_bases = true
+show_signature = true
+signature_crossrefs = true
+annotations_path = "brief"
+unwrap_annotated = true
+show_symbol_type_heading = true
+show_symbol_type_toc = true
+extensions = [
+  "griffe_inherited_docstrings",
+  { griffe_pydantic = { schema = true, extra_bases = [
+    "sqlmodel.SQLModel",
+    "Config",
+    "dg.Config",
+    "dagster.Config",
+    "dagster.ConfigurableResource",
+  ] } },
+  "docs/.metaxy-docs/src/metaxy_docs/griffe_config.py:ConfigDiscriminatorExtension",
+  "docs/.metaxy-docs/src/metaxy_docs/griffe_public.py:PublicAPIExtension",
+  "docs/.metaxy-docs/src/metaxy_docs/griffe_experimental.py:ExperimentalAPIExtension",
+]
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.arithmatex.generic = true
+pymdownx.betterem.smart_enable = "all"
+pymdownx.caret = {}
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.emoji.options.custom_icons = ["docs/.icons"]
+pymdownx.highlight.default_lang = "python"
+pymdownx.highlight.use_pygments = true
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.linenums_style = "pymdownx-inline"
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.magiclink.normalize_issue_symbols = true
+pymdownx.magiclink.repo_url_shorthand = true
+pymdownx.magiclink.user = "danielgafni"
+pymdownx.magiclink.repo = "metaxy"
+pymdownx.mark = {}
+pymdownx.smartsymbols = {}
+pymdownx.snippets.base_path = ["examples", "docs/snippets", "docs"]
+pymdownx.snippets.dedent_subsections = true
+pymdownx.snippets.check_paths = true
+pymdownx.snippets.auto_append = [".glossary.md"]
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tabbed.combine_header_slug = true
+pymdownx.tabbed.slugify = { object = "pymdownx.slugs.slugify", kwds = { case = "lower" } }
+pymdownx.tasklist.custom_checkbox = true
+pymdownx.tilde = {}

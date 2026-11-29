@@ -259,7 +259,7 @@ _sybil_collect_file = Sybil(
         "docs/slides/**",
         "**/slides/**",
         # Internal docs
-        ".mkdocs-metaxy/*",
+        ".metaxy-docs/*",
     ],
 ).pytest()
 

@@ -1,6 +1,9 @@
 ---
 title: "Examples"
 description: "Example projects demonstrating Metaxy."
+generated:
+  child-pages:
+    kind: child-pages
 ---
 
 # Metaxy Examples
@@ -12,4 +15,4 @@ Each example is a self-contained Python project that demonstrates a specific fea
 
     Examples are continuously tested in CI and are guaranteed to work.
 
-{{ child_pages() }}
+--8<-- ".generated/examples/index/child-pages.md"

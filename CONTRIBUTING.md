@@ -108,4 +108,9 @@ All examples for this project **must bundle integration tests** placed in `tests
 
 ## Building the docs
 
-Run `uv run mkdocs serve` to start the documentation server.
+The documentation is built with [Zensical](https://zensical.org).
+Run `just docs-serve` to start the documentation server.
+
+Some content, such as configuration and CLI references and example outputs, is generated into `docs/.generated`.
+A page declares its generated blocks under the `generated` key of its front matter and includes them with snippets.
+Run `just docs-generate` or `dagger generate` after changing them, and commit the result.

@@ -1,14 +1,51 @@
 ---
 title: "Aggregation Example"
 description: "Example of many-to-one aggregation relationships."
+generated:
+  source-link:
+    kind: example-source-link
+    example: aggregation
+  graph:
+    kind: example-graph
+    example: aggregation
+    scenario: Initial pipeline run
+    direction: LR
+  pipeline:
+    kind: example-file
+    example: aggregation
+    path: pipeline.py
+  run-pipeline:
+    kind: example-output
+    example: aggregation
+    scenario: Initial pipeline run
+    step: run_pipeline
+  output:
+    kind: example-output
+    example: aggregation
+    scenario: Idempotent rerun
+  01-update-audio-provenance:
+    kind: example-patch
+    example: aggregation
+    path: patches/01_update_audio_provenance.patch
+  output-2:
+    kind: example-output
+    example: aggregation
+    scenario: Update one audio - only affected speaker recomputed
+  02-add-audio:
+    kind: example-patch
+    example: aggregation
+    path: patches/02_add_audio.patch
+  output-3:
+    kind: example-output
+    example: aggregation
+    scenario: Add new audio - only affected speaker recomputed
 ---
 
 # Aggregation
 
 ## Overview
 
-::: metaxy-example source-link
-    example: aggregation
+--8<-- ".generated/examples/aggregation/source-link.md"
 
 This example demonstrates how to implement aggregation (`N:1`) relationships with Metaxy.
 In such relationships multiple parent samples produce a single child sample.
@@ -21,10 +58,7 @@ We will use a speaker embedding pipeline as an example, where multiple audio rec
 
 Let's define a pipeline with two features:
 
-::: metaxy-example graph
-    example: aggregation
-    scenario: "Initial pipeline run"
-    direction: LR
+--8<-- ".generated/examples/aggregation/graph.md"
 
 ### Defining features: `"audio"`
 
@@ -64,18 +98,13 @@ uv sync
 
 Here is the pipeline code that processes audio and computes speaker embeddings:
 
-::: metaxy-example file
-    example: aggregation
-    path: pipeline.py
+--8<-- ".generated/examples/aggregation/pipeline.md"
 
 ### Step 1: Initial Run
 
 Run the pipeline to create audio recordings and speaker embeddings:
 
-::: metaxy-example output
-    example: aggregation
-    scenario: "Initial pipeline run"
-    step: "run_pipeline"
+--8<-- ".generated/examples/aggregation/run-pipeline.md"
 
 All features have been materialized:
 
@@ -86,9 +115,7 @@ All features have been materialized:
 
 Run the pipeline again without any changes:
 
-::: metaxy-example output
-    example: aggregation
-    scenario: "Idempotent rerun"
+--8<-- ".generated/examples/aggregation/output.md"
 
 Nothing needs recomputation - the system correctly detects no changes.
 
@@ -96,9 +123,7 @@ Nothing needs recomputation - the system correctly detects no changes.
 
 Now let's update the provenance of audio `a1` (belonging to speaker `s1`):
 
-::: metaxy-example patch
-    example: aggregation
-    path: patches/01_update_audio_provenance.patch
+--8<-- ".generated/examples/aggregation/01-update-audio-provenance.md"
 
 This represents a change to one audio recording (perhaps it was re-processed or updated).
 
@@ -106,9 +131,7 @@ This represents a change to one audio recording (perhaps it was re-processed or 
 
 Run the pipeline again after the audio change:
 
-::: metaxy-example output
-    example: aggregation
-    scenario: "Update one audio - only affected speaker recomputed"
+--8<-- ".generated/examples/aggregation/output-2.md"
 
 **Key observation:**
 
@@ -121,17 +144,13 @@ This demonstrates that Metaxy correctly tracks aggregation lineage - when any au
 
 Now let's add a new audio recording for speaker `s1`:
 
-::: metaxy-example patch
-    example: aggregation
-    path: patches/02_add_audio.patch
+--8<-- ".generated/examples/aggregation/02-add-audio.md"
 
 ### Step 6: Observe Aggregation Update
 
 Run the pipeline again:
 
-::: metaxy-example output
-    example: aggregation
-    scenario: "Add new audio - only affected speaker recomputed"
+--8<-- ".generated/examples/aggregation/output-3.md"
 
 **Key observation:**
 

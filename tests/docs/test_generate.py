@@ -1,0 +1,96 @@
+"""Tests for the documentation content generator."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from metaxy_docs.generate import generate
+
+EXAMPLES_DIR = Path("examples")
+
+
+def write_page(path: Path, front_matter: str, body: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"---\n{front_matter}---\n\n{body}")
+
+
+@pytest.fixture
+def docs_dir(tmp_path: Path) -> Path:
+    """A docs directory with a section index that lists its child pages."""
+    docs = tmp_path / "docs"
+    write_page(
+        docs / "section" / "index.md",
+        "title: Section\ngenerated:\n  children:\n    kind: child-pages\n",
+        '# Section\n\n--8<-- ".generated/section/index/children.md"\n',
+    )
+    write_page(docs / "section" / "page.md", "title: Page\n", "# A Page\n")
+    write_page(docs / "section" / "nested" / "index.md", "title: Nested\n", "# Nested Section\n")
+    write_page(docs / "other.md", "title: Other\n", "# Other\n")
+    return docs
+
+
+def test_generate_renders_blocks_to_page_paths(docs_dir: Path) -> None:
+    generate(docs_dir, EXAMPLES_DIR)
+
+    assert (docs_dir / ".generated" / "section" / "index" / "children.md").read_text() == (
+        "- [Nested Section](./nested/index.md)\n- [A Page](./page.md)\n"
+    )
+    assert sorted(p.name for p in (docs_dir / ".generated").rglob("*.md")) == ["children.md"]
+
+
+def test_generate_removes_stale_output(docs_dir: Path) -> None:
+    stale = docs_dir / ".generated" / "removed" / "block.md"
+    stale.parent.mkdir(parents=True)
+    stale.write_text("stale\n")
+
+    generate(docs_dir, EXAMPLES_DIR)
+
+    assert not stale.exists()
+
+
+def test_generate_ignores_pages_in_hidden_directories(docs_dir: Path) -> None:
+    write_page(docs_dir / ".hidden" / "page.md", "generated:\n  block:\n    kind: unknown\n", "")
+
+    generate(docs_dir, EXAMPLES_DIR)
+
+
+def test_generate_rejects_unknown_kind(docs_dir: Path) -> None:
+    write_page(docs_dir / "bad.md", "generated:\n  block:\n    kind: unknown\n", "")
+
+    with pytest.raises(ValueError, match="unknown generated block kind 'unknown'"):
+        generate(docs_dir, EXAMPLES_DIR)
+
+
+def test_generate_config_block(docs_dir: Path) -> None:
+    write_page(
+        docs_dir / "config.md",
+        "generated:\n  config:\n    kind: config\n    class: metaxy.config.MetaxyConfig\n",
+        "",
+    )
+
+    generate(docs_dir, EXAMPLES_DIR)
+
+    assert (docs_dir / ".generated" / "config" / "config.md").read_text().startswith("::: metaxy.config.MetaxyConfig\n")
+
+
+def test_generate_example_file_block_writes_patched_file(docs_dir: Path) -> None:
+    write_page(
+        docs_dir / "example.md",
+        "generated:\n"
+        "  features:\n"
+        "    kind: example-file\n"
+        "    example: aggregation\n"
+        "    path: pipeline.py\n"
+        "    patches: [patches/01_update_audio_provenance.patch]\n",
+        "",
+    )
+
+    generate(docs_dir, EXAMPLES_DIR)
+
+    patched = docs_dir / ".generated" / "example-files" / "example-aggregation" / "pipeline_v2.py"
+    assert patched.read_text() != (EXAMPLES_DIR / "example-aggregation" / "pipeline.py").read_text()
+    assert (
+        '--8<-- ".generated/example-files/example-aggregation/pipeline_v2.py"'
+        in (docs_dir / ".generated" / "example" / "features.md").read_text()
+    )

@@ -8,7 +8,8 @@
     "docs/index.md",
     ".dagger/dagger-module.toml",
     ".dagger/sdk/**",
-    ".dagger/clients/**"
+    ".dagger/clients/**",
+    "zensical.toml"
   ],
   "plugins": [
     "https://plugins.dprint.dev/toml-0.7.0.wasm",

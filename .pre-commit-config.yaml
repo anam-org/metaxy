@@ -47,16 +47,16 @@ repos:
       pass_filenames: false
     - id: build-docs
       name: Build Docs
-      entry: uv run --group docs mkdocs build --strict
+      entry: just docs-build
       language: system
       pass_filenames: false
-      files: ^(src/|docs/|pyproject\.toml|uv\.lock|mkdocs\.yml|\.pre-commit-config\.yaml)
+      files: ^(src/|docs/|pyproject\.toml|uv\.lock|zensical\.toml|\.pre-commit-config\.yaml)
     - id: test-docs
       name: Test Docs Codeblocks
       entry: uv run pytest ./docs
       language: system
       pass_filenames: false
-      files: ^(src/|docs/|pyproject\.toml|uv\.lock|mkdocs\.yml|\.pre-commit-config\.yaml)
+      files: ^(src/|docs/|pyproject\.toml|uv\.lock|zensical\.toml|\.pre-commit-config\.yaml)
 
     - id: tach
       name: Check API Boundaries with Tach

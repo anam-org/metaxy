@@ -28,19 +28,15 @@ preprocessed_configs
 # Metaxy
 .metaxy
 site/
-examples/.generated/  # mkdocs plugin generates patched files here
 
-docs/reference/configuration.md  # this is generated with `mkdocs build`
 .hypothesis/
 .claude/settings.local.json
-examples/.generated
 
 # Claude stuff
 PLAN.md
 .claude/plans
 plans/*.md
 .cache/
-docs/slides/.node_modules/
 docs/slides/
 docs/publications/
 .pg-wrappers/initdb

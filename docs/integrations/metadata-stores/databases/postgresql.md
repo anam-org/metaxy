@@ -1,6 +1,12 @@
 ---
 title: "PostgreSQL Metadata Store"
 description: "PostgreSQL as a metadata store backend."
+generated:
+  postgresql-metadata-store-config:
+    kind: config
+    class: metaxy.ext.postgresql.PostgreSQLMetadataStoreConfig
+    path_prefix: stores.dev.config
+    header_level: 3
 ---
 
 # Metaxy + PostgreSQL
@@ -39,7 +45,4 @@ This convenience for user columns can be disabled with the [`auto_cast_struct_fo
 
 ## Configuration
 
-::: metaxy-config
-    class: metaxy.ext.postgresql.PostgreSQLMetadataStoreConfig
-    path_prefix: stores.dev.config
-    header_level: 3
+--8<-- ".generated/integrations/metadata-stores/databases/postgresql/postgresql-metadata-store-config.md"

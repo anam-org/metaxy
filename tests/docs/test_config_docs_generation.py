@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from metaxy_testing.config import SamplePluginConfig
-from mkdocs_metaxy.config_generator import (
+from metaxy_docs.config_generator import (
     extract_field_info,
     format_toml_value,
     generate_config_tabs,
     get_env_var_name,
     get_toml_path,
 )
+from metaxy_testing.config import SamplePluginConfig
 
 
 def test_extract_field_info_metaxy_config() -> None:
@@ -163,28 +163,13 @@ def test_generate_config_tabs_no_commented_values() -> None:
     assert '# store = "dev"' not in tabs
 
 
-def test_plugin_directive_pattern() -> None:
-    """Test that the directive regex matches correctly."""
-    from mkdocs_metaxy.config.plugin import DIRECTIVE_PATTERN
+def test_render_config() -> None:
+    """The class docstring block comes first, followed by an attribute block with example tabs per field."""
+    from metaxy_docs.config import render_config
 
-    markdown = """::: metaxy-config
-    class: metaxy.config.MetaxyConfig
-    header_level: 3
-    exclude_fields: stores,ext
+    markdown = render_config({"class": "metaxy.config.MetaxyConfig", "header_level": 3, "exclude_fields": "theme"})
 
-Some text after.
-"""
-    match = DIRECTIVE_PATTERN.search(markdown)
-    assert match is not None
-
-    content = match.group(1)
-    assert "class: metaxy.config.MetaxyConfig" in content
-    assert "header_level: 3" in content
-
-
-def test_plugin_directive_pattern_no_match() -> None:
-    """Test that non-directive content is not matched."""
-    from mkdocs_metaxy.config.plugin import DIRECTIVE_PATTERN
-
-    assert DIRECTIVE_PATTERN.search("::: metaxy.SomeClass\n") is None
-    assert DIRECTIVE_PATTERN.search("regular text\n") is None
+    assert markdown.startswith("::: metaxy.config.MetaxyConfig\n")
+    assert "::: metaxy.config.MetaxyConfig.store\n" in markdown
+    assert "::: metaxy.config.MetaxyConfig.theme\n" not in markdown
+    assert 'store = "dev"' in markdown

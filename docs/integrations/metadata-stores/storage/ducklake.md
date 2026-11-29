@@ -1,6 +1,52 @@
 ---
 title: "Metaxy + DuckLake"
 description: "Learn how to store Metaxy metadata in DuckLake."
+generated:
+  ducklake-config:
+    kind: config
+    class: metaxy.ext.duckdb.DuckLakeConfig
+    path_prefix: stores.dev.config.ducklake
+    header_level: 3
+  duckdb-catalog-config:
+    kind: config
+    class: metaxy.ext.duckdb.DuckDBCatalogConfig
+    path_prefix: stores.dev.config.ducklake.catalog
+    header_level: 4
+  sqlite-catalog-config:
+    kind: config
+    class: metaxy.ext.duckdb.SQLiteCatalogConfig
+    path_prefix: stores.dev.config.ducklake.catalog
+    header_level: 4
+  postgres-catalog-config:
+    kind: config
+    class: metaxy.ext.duckdb.PostgresCatalogConfig
+    path_prefix: stores.dev.config.ducklake.catalog
+    header_level: 4
+  motherduck-catalog-config:
+    kind: config
+    class: metaxy.ext.duckdb.MotherDuckCatalogConfig
+    path_prefix: stores.dev.config.ducklake.catalog
+    header_level: 4
+  local-storage-config:
+    kind: config
+    class: metaxy.ext.duckdb.LocalStorageConfig
+    path_prefix: stores.dev.config.ducklake.storage
+    header_level: 4
+  s3-storage-config:
+    kind: config
+    class: metaxy.ext.duckdb.S3StorageConfig
+    path_prefix: stores.dev.config.ducklake.storage
+    header_level: 4
+  r2-storage-config:
+    kind: config
+    class: metaxy.ext.duckdb.R2StorageConfig
+    path_prefix: stores.dev.config.ducklake.storage
+    header_level: 4
+  gcs-storage-config:
+    kind: config
+    class: metaxy.ext.duckdb.GCSStorageConfig
+    path_prefix: stores.dev.config.ducklake.storage
+    header_level: 4
 ---
 
 # Metaxy + DuckLake
@@ -73,51 +119,24 @@ Each piece of configuration that manages secrets (e.g. PostgreSQL, S3, R2, GCS) 
 
 See the [DuckLake example](/examples/ducklake.md) to learn more.
 
-::: metaxy-config
-    class: metaxy.ext.duckdb.DuckLakeConfig
-    path_prefix: stores.dev.config.ducklake
-    header_level: 3
+--8<-- ".generated/integrations/metadata-stores/storage/ducklake/ducklake-config.md"
 
 ### Catalog Backends
 
-::: metaxy-config
-    class: metaxy.ext.duckdb.DuckDBCatalogConfig
-    path_prefix: stores.dev.config.ducklake.catalog
-    header_level: 4
+--8<-- ".generated/integrations/metadata-stores/storage/ducklake/duckdb-catalog-config.md"
 
-::: metaxy-config
-    class: metaxy.ext.duckdb.SQLiteCatalogConfig
-    path_prefix: stores.dev.config.ducklake.catalog
-    header_level: 4
+--8<-- ".generated/integrations/metadata-stores/storage/ducklake/sqlite-catalog-config.md"
 
-::: metaxy-config
-    class: metaxy.ext.duckdb.PostgresCatalogConfig
-    path_prefix: stores.dev.config.ducklake.catalog
-    header_level: 4
+--8<-- ".generated/integrations/metadata-stores/storage/ducklake/postgres-catalog-config.md"
 
-::: metaxy-config
-    class: metaxy.ext.duckdb.MotherDuckCatalogConfig
-    path_prefix: stores.dev.config.ducklake.catalog
-    header_level: 4
+--8<-- ".generated/integrations/metadata-stores/storage/ducklake/motherduck-catalog-config.md"
 
 ### Storage Backends
 
-::: metaxy-config
-    class: metaxy.ext.duckdb.LocalStorageConfig
-    path_prefix: stores.dev.config.ducklake.storage
-    header_level: 4
+--8<-- ".generated/integrations/metadata-stores/storage/ducklake/local-storage-config.md"
 
-::: metaxy-config
-    class: metaxy.ext.duckdb.S3StorageConfig
-    path_prefix: stores.dev.config.ducklake.storage
-    header_level: 4
+--8<-- ".generated/integrations/metadata-stores/storage/ducklake/s3-storage-config.md"
 
-::: metaxy-config
-    class: metaxy.ext.duckdb.R2StorageConfig
-    path_prefix: stores.dev.config.ducklake.storage
-    header_level: 4
+--8<-- ".generated/integrations/metadata-stores/storage/ducklake/r2-storage-config.md"
 
-::: metaxy-config
-    class: metaxy.ext.duckdb.GCSStorageConfig
-    path_prefix: stores.dev.config.ducklake.storage
-    header_level: 4
+--8<-- ".generated/integrations/metadata-stores/storage/ducklake/gcs-storage-config.md"

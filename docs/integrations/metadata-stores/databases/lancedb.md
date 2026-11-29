@@ -1,6 +1,12 @@
 ---
 title: "Metaxy + LanceDB"
 description: "Learn how to use LanceDB as a Metaxy metadata store."
+generated:
+  lancedb-metadata-store-config:
+    kind: config
+    class: metaxy.ext.lancedb.LanceDBMetadataStoreConfig
+    path_prefix: stores.dev.config
+    header_level: 3
 ---
 
 # Metaxy + LanceDB
@@ -52,8 +58,5 @@ Each feature gets its own Lance table.
 ## Configuration
 
 <!-- dprint-ignore-start -->
-::: metaxy-config
-    class: metaxy.ext.lancedb.LanceDBMetadataStoreConfig
-    path_prefix: stores.dev.config
-    header_level: 3
+--8<-- ".generated/integrations/metadata-stores/databases/lancedb/lancedb-metadata-store-config.md"
 <!-- dprint-ignore-end -->

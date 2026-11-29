@@ -1,6 +1,12 @@
 ---
 title: "Metaxy + Apache Iceberg"
 description: "Learn how to use Apache Iceberg to store Metaxy metadata."
+generated:
+  iceberg-metadata-store-config:
+    kind: config
+    class: metaxy.ext.polars.handlers.iceberg.IcebergMetadataStoreConfig
+    path_prefix: stores.dev.config
+    header_level: 3
 ---
 
 # Metaxy + Apache Iceberg
@@ -34,8 +40,5 @@ pip install 'metaxy[iceberg]'
 ## Configuration
 
 <!-- dprint-ignore-start -->
-::: metaxy-config
-    class: metaxy.ext.polars.handlers.iceberg.IcebergMetadataStoreConfig
-    path_prefix: stores.dev.config
-    header_level: 3
+--8<-- ".generated/integrations/metadata-stores/storage/iceberg/iceberg-metadata-store-config.md"
 <!-- dprint-ignore-end -->

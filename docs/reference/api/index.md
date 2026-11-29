@@ -1,6 +1,9 @@
 ---
 title: "API Reference"
 description: "Python API reference for Metaxy."
+generated:
+  child-pages:
+    kind: child-pages
 ---
 
 # API Reference
@@ -18,4 +21,4 @@ import metaxy as mx
 
 ## API Reference Sections
 
-{{ child_pages() }}
+--8<-- ".generated/reference/api/index/child-pages.md"
