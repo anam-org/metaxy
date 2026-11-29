@@ -1,6 +1,9 @@
 ---
 title: "Database Metadata Stores"
 description: "Metadata stores backed by databases for scalable external compute and versioning."
+generated:
+  child-pages:
+    kind: child-pages
 ---
 
 # Database-Backed Metadata Stores
@@ -11,4 +14,4 @@ Metaxy delegates all versioning computations and operations to external compute 
 
 ## Available Metadata Stores
 
-{{ child_pages() }}
+--8<-- ".generated/integrations/metadata-stores/databases/index/child-pages.md"

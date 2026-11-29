@@ -1,6 +1,12 @@
 ---
 title: "Metaxy + Delta Lake"
 description: "Learn how to use Delta Lake to store Metaxy metadata."
+generated:
+  delta-metadata-store-config:
+    kind: config
+    class: metaxy.ext.polars.handlers.delta.DeltaMetadataStoreConfig
+    path_prefix: stores.dev.config
+    header_level: 3
 ---
 
 # Metaxy + Delta Lake
@@ -33,8 +39,5 @@ pip install 'metaxy[delta]'
 ## Configuration
 
 <!-- dprint-ignore-start -->
-::: metaxy-config
-    class: metaxy.ext.polars.handlers.delta.DeltaMetadataStoreConfig
-    path_prefix: stores.dev.config
-    header_level: 3
+--8<-- ".generated/integrations/metadata-stores/storage/delta/delta-metadata-store-config.md"
 <!-- dprint-ignore-end -->

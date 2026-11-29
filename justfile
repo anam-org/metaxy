@@ -51,19 +51,27 @@ claude-draft-solution branch prompt:
 claude-resolve-conflicts prompt="":
     claude --dangerously-skip-permissions -p "resolve git conflicts. If really in doubt, ask the user for help. {{prompt}}"
 
-docs-build:
-    uv run --group docs mkdocs build --clean --strict
+# Regenerate docs/.generated, which pages include with snippets. `dagger generate` runs the same generator.
+docs-generate:
+    uv run --group docs metaxy-docs-generate
 
-docs-build-full:
-    METAXY_BUILD_PUBLICATIONS=1 METAXY_SYNC_DOCS_MOUNTS=1 uv run --group docs mkdocs build --clean --strict
+# Place the paper and the slides page below docs/. `dagger api call docs-site` also builds the slide deck.
+docs-mounts:
+    rm -rf docs/slides docs/publications
+    mkdir -p docs/slides/2026-introducing-metaxy docs/publications
+    cp slides/2026-introducing-metaxy/intro.md docs/slides/2026-introducing-metaxy/
+    cp -r publications/2026-introducing-metaxy docs/publications/
 
-docs-serve:
-    METAXY_SYNC_DOCS_MOUNTS=1 uv run --group docs mkdocs serve --clean --livereload
+docs-build: docs-generate docs-mounts
+    uv run --group docs zensical build --clean --strict
 
-docs-publish version:
+docs-serve: docs-generate docs-mounts
+    uv run --group docs zensical serve
+
+docs-publish version: docs-generate docs-mounts
     git branch -D gh-pages
     git fetch origin gh-pages
-    METAXY_SYNC_DOCS_MOUNTS=1 uv run --group docs --all-extras mike deploy --push --update-aliases {{version}}
+    uv run --group docs --all-extras mike deploy --push --update-aliases {{version}}
 
 test-and-submit:
     just ruff

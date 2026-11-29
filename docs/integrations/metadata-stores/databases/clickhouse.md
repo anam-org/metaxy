@@ -1,6 +1,12 @@
 ---
 title: "Metaxy + ClickHouse"
 description: "Learn how to use ClickHouse as a Metaxy metadata store."
+generated:
+  clickhouse-metadata-store-config:
+    kind: config
+    class: metaxy.ext.clickhouse.ClickHouseMetadataStoreConfig
+    path_prefix: stores.dev.config
+    header_level: 3
 ---
 
 # Metaxy + ClickHouse
@@ -91,8 +97,5 @@ pip install clickhouse-sqlalchemy
 ## Configuration
 
 <!-- dprint-ignore-start -->
-::: metaxy-config
-    class: metaxy.ext.clickhouse.ClickHouseMetadataStoreConfig
-    path_prefix: stores.dev.config
-    header_level: 3
+--8<-- ".generated/integrations/metadata-stores/databases/clickhouse/clickhouse-metadata-store-config.md"
 <!-- dprint-ignore-end -->

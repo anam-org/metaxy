@@ -2,8 +2,8 @@
 
 from typing import Annotated
 
-from dagger import Doc, check, function, object_type
-from dagger_clients.core import Container, Secret, Workspace
+from dagger import Doc, check, function, generate, object_type
+from dagger_clients.core import Changeset, Container, Directory, Secret, Workspace
 
 from metaxy_ci import docs, plugin
 from metaxy_ci.args import AptPackages, Extras, Groups, Overrides, PythonVersion
@@ -100,11 +100,22 @@ class MetaxyCi:
         """The container that builds the documentation, with the source tree."""
         return await docs.docs_container(self.ws)
 
+    @generate
+    @function
+    async def docs_content(self) -> Changeset:
+        """Generate the documentation content that pages include with snippets, in docs/.generated."""
+        return await docs.generate(self.ws)
+
+    @function
+    async def docs_site(self) -> Directory:
+        """The built documentation site, with the slides and the paper."""
+        return await docs.site(self.ws)
+
     @check
     @function
     async def docs(self) -> None:
-        """Build the documentation with `mkdocs build --strict`."""
-        await (await docs.docs_container(self.ws)).with_exec(["mkdocs", "build", "--strict"]).sync()
+        """Build the documentation with `zensical build --strict`."""
+        await (await self.docs_site()).sync()
 
     @check
     @function

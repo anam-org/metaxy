@@ -2,8 +2,9 @@
 
 import time
 
+import tomlkit
 from dagger.telemetry import get_tracer
-from dagger_clients.core import Container, Secret, Workspace, core
+from dagger_clients.core import Changeset, Container, Directory, Secret, Workspace, core
 
 from metaxy_ci.containers import dev_image, pinned_image, source, with_apt_packages
 from metaxy_ci.git import UPSTREAM
@@ -11,7 +12,6 @@ from metaxy_ci.git import UPSTREAM
 # ca-certificates: mkdocstrings fetches other projects' inventories over HTTPS.
 # The rest: what the Chromium that Slidev exports the slides with needs, from
 # Playwright's native dependency table for Debian 13 (the same for x64 and arm64).
-# It includes libcairo2, which the social plugin also renders cards with.
 _DOCS_APT_PACKAGES = [
     "ca-certificates",
     "libasound2t64",
@@ -40,6 +40,28 @@ _DOCS_APT_PACKAGES = [
 # Builds the Slidev slides that the docs embed.
 _BUN_IMAGE = pinned_image("bun")
 
+# Content that the pages include with snippets, written by `metaxy-docs-generate`.
+_GENERATED_DIR = "docs/.generated"
+
+# The slide deck and paper that the docs serve, from outside `docs/`.
+_SLIDES = "slides/2026-introducing-metaxy"
+_PUBLICATION = "publications/2026-introducing-metaxy"
+
+# Slidev builds for the site root. These make its asset and route URLs relative,
+# so the deck also works below mike's version prefixes.
+_SLIDEV_RELATIVE_URLS = (
+    ('"/assets/', '"./assets/'),
+    ('"/img/', '"./img/'),
+    ("'/assets/", "'./assets/"),
+    ("'/img/", "'./img/"),
+    ("url(/assets/", "url(./assets/"),
+    ("url(/img/", "url(./img/"),
+    ('=>"/"+', '=>"./"+'),
+    ('return"/"+', 'return"./"+'),
+    ('"/#/', '"./#/'),
+    ("'/#/", "'./#/"),
+)
+
 
 async def docs_container(ws: Workspace) -> Container:
     """A container that builds the documentation, with the source tree."""
@@ -49,20 +71,60 @@ async def docs_container(ws: Workspace) -> Container:
         # Kept across builds, so `bun install` and the Chromium download run once.
         .with_mounted_cache("/root/.bun/install/cache", core().cache_volume("bun-install-cache"))
         .with_mounted_cache("/root/.cache/ms-playwright", core().cache_volume("ms-playwright"))
-        # Silence the Material for MkDocs "MkDocs 2.0" upgrade notice.
-        .with_env_variable("NO_MKDOCS_2_WARNING", "1")
-        .with_env_variable("METAXY_SYNC_DOCS_MOUNTS", "1")
         .with_directory(".", source(ws))
     )
+
+
+async def generate(ws: Workspace) -> Changeset:
+    """The changes to the generated documentation content."""
+    before = ws.directory("/", include=[f"{_GENERATED_DIR}/**"])
+    generated = (await docs_container(ws)).with_exec(["metaxy-docs-generate"]).directory(_GENERATED_DIR)
+    return before.without_directory(_GENERATED_DIR).with_directory(_GENERATED_DIR, generated).changes(before)
+
+
+async def _slides(ctr: Container) -> Directory:
+    """The built slide deck with relative URLs."""
+    dist = (
+        ctr.with_workdir(_SLIDES)
+        .with_exec(["bun", "install", "--frozen-lockfile"])
+        .with_exec(["bun", "run", "build", "--", "introducing-metaxy.md", "--out", "dist", "--base", "/"])
+        .directory("dist")
+    )
+    for pattern in ("**/*.html", "**/*.js", "**/*.css"):
+        for path in await dist.glob(pattern):
+            text = await dist.file(path).contents()
+            for old, new in _SLIDEV_RELATIVE_URLS:
+                text = text.replace(old, new)
+            dist = dist.with_new_file(path, text)
+    return dist
+
+
+async def site_container(ws: Workspace) -> Container:
+    """The documentation container with the slides and the paper placed below `docs/`."""
+    ctr = await docs_container(ws)
+    with get_tracer().start_as_current_span("build the slides"):
+        slides = await (await _slides(ctr)).sync()
+    return (
+        ctr.with_directory(f"docs/{_SLIDES}/dist", slides)
+        .with_file(f"docs/{_SLIDES}/intro.md", ctr.file(f"{_SLIDES}/intro.md"))
+        .with_directory(f"docs/{_PUBLICATION}", ctr.directory(_PUBLICATION))
+    )
+
+
+async def site(ws: Workspace) -> Directory:
+    """The built documentation site."""
+    return (await site_container(ws)).with_exec(["zensical", "build", "--strict"]).directory("site")
 
 
 async def deploy(ws: Workspace, version: str, github_token: Secret, alias: str, default: str, prerelease: bool) -> None:
     """Build the documentation and push it to the gh-pages branch with mike."""
     tracer = get_tracer()
     with tracer.start_as_current_span("build the documentation container"):
-        ctr = await (await docs_container(ws)).with_directory(".git", ws.git().directory()).sync()
+        ctr = await (await site_container(ws)).with_directory(".git", ws.git().directory()).sync()
     if prerelease:
-        ctr = ctr.with_env_variable("DOCS_PRERELEASE", "true")
+        config = tomlkit.parse(await ctr.file("zensical.toml").contents())
+        config["project"]["extra"]["pre_release"] = True
+        ctr = ctr.with_new_file("zensical.toml", tomlkit.dumps(config))
     with tracer.start_as_current_span("fetch gh-pages"):
         ctr = await (
             ctr.with_secret_variable("GITHUB_TOKEN", github_token)

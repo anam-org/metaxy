@@ -1,0 +1,211 @@
+::: metaxy.ext.duckdb.PostgresCatalogConfig
+    options:
+        heading_level: 4
+        show_root_heading: false
+        show_source: false
+        show_bases: false
+        show_signature: false
+        members: false
+
+
+::: metaxy.ext.duckdb.PostgresCatalogConfig.database
+    options:
+        heading_level: 5
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    [stores.dev.config.ducklake.catalog]
+    database = "..."
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy.stores.dev.config.ducklake.catalog]
+    database = "..."
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__CATALOG__DATABASE=...
+    ```
+
+
+::: metaxy.ext.duckdb.PostgresCatalogConfig.user
+    options:
+        heading_level: 5
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    [stores.dev.config.ducklake.catalog]
+    user = "..."
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy.stores.dev.config.ducklake.catalog]
+    user = "..."
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__CATALOG__USER=...
+    ```
+
+
+::: metaxy.ext.duckdb.PostgresCatalogConfig.password
+    options:
+        heading_level: 5
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    [stores.dev.config.ducklake.catalog]
+    password = "..."
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy.stores.dev.config.ducklake.catalog]
+    password = "..."
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__CATALOG__PASSWORD=...
+    ```
+
+
+::: metaxy.ext.duckdb.PostgresCatalogConfig.host
+    options:
+        heading_level: 5
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    [stores.dev.config.ducklake.catalog]
+    host = "..."
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy.stores.dev.config.ducklake.catalog]
+    host = "..."
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__CATALOG__HOST=...
+    ```
+
+
+::: metaxy.ext.duckdb.PostgresCatalogConfig.port
+    options:
+        heading_level: 5
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    [stores.dev.config.ducklake.catalog]
+    port = 5432
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy.stores.dev.config.ducklake.catalog]
+    port = 5432
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__CATALOG__PORT=5432
+    ```
+
+
+::: metaxy.ext.duckdb.PostgresCatalogConfig.secret_name
+    options:
+        heading_level: 5
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    [stores.dev.config.ducklake.catalog]
+    secret_name = "..."
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy.stores.dev.config.ducklake.catalog]
+    secret_name = "..."
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__CATALOG__SECRET_NAME=...
+    ```
+
+
+::: metaxy.ext.duckdb.PostgresCatalogConfig.secret_parameters
+    options:
+        heading_level: 5
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    [stores.dev.config.ducklake.catalog]
+    secret_parameters = {}
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy.stores.dev.config.ducklake.catalog]
+    secret_parameters = {}
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__CATALOG__SECRET_PARAMETERS=...
+    ```

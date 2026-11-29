@@ -24,3 +24,6 @@ pythonVersion = "3.13"
 
 [env."python-3.14".modules.metaxy-ci.settings]
 pythonVersion = "3.14"
+
+[modules.dagger-skill]
+source = "dagger.io/skill"

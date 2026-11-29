@@ -1,6 +1,22 @@
 ---
 title: "Data Versioning"
 description: "How Metaxy calculates and tracks versions."
+generated:
+  graph:
+    kind: example-graph
+    example: overview
+    scenario: Initial feature graph
+    direction: LR
+  01-update-audio-version:
+    kind: example-patch
+    example: overview
+    path: patches/01_update_audio_version.patch
+  update-audio-version:
+    kind: example-graph-diff
+    example: overview
+    scenario: Code change - audio field
+    step: update_audio_version
+    direction: LR
 ---
 
 # Versioning
@@ -24,8 +40,9 @@ These versions can be computed from Metaxy definitions (e.g. Python code or hist
 
 **Field Code Version** is defined on the field and is provided by the user (defaults to `"__metaxy_initial__"`). Apart from [overriding data versions](#data-version), this is the only input to the versioning system that can be directly modified by the user.
 
-> [!NOTE] Code Version Value
-> The value can be an arbitrary string, but in the future we might implement something around semantic versioning.
+!!! note "Code Version Value"
+
+    The value can be an arbitrary string, but in the future we might implement something around semantic versioning.
 
 **Field Version** is computed from the code version of this field, the fully qualified field path and from the field versions of its [parent fields](./definitions/features.md#field-level-lineage) (if any exist, for example, fields on root features do not have dependencies).
 
@@ -183,10 +200,7 @@ class SpeechToText(
 
 Running `metaxy graph render --format mermaid` produces this graph:
 
-::: metaxy-example graph
-    example: overview
-    scenario: "Initial feature graph"
-    direction: LR
+--8<-- ".generated/guide/concepts/versioning/graph.md"
 
 ### Tracking Definitions Changes
 
@@ -195,17 +209,11 @@ Imagine the `audio` field of the `"example/video"` feature changes (1):
 
 1. зerhaps, something like denoising has been applied
 
-::: metaxy-example patch
-    example: overview
-    path: patches/01_update_audio_version.patch
+--8<-- ".generated/guide/concepts/versioning/01-update-audio-version.md"
 
 Here is how the change affects feature and field versions through the feature graph:
 
-::: metaxy-example graph-diff
-    example: overview
-    scenario: "Code change - audio field"
-    step: "update_audio_version"
-    direction: LR
+--8<-- ".generated/guide/concepts/versioning/update-audio-version.md"
 
 !!! info
 

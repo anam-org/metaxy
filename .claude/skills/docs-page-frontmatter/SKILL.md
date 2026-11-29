@@ -5,7 +5,7 @@ description: Write YAML front matter for documentation pages with appropriate ti
 
 # Documentation Page Front Matter
 
-This skill guides writing YAML front matter for mkdocs-material documentation pages. Front matter controls social card generation and page metadata.
+This skill guides writing YAML front matter for the Zensical documentation pages. Front matter controls social card generation and page metadata. The `generated` key declares generated content blocks, see `docs/.metaxy-docs/README.md`.
 
 ## Front Matter Format
 

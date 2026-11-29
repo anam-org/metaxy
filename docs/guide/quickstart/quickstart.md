@@ -1,12 +1,15 @@
 ---
 title: "Hello, Metaxy!"
 description: "Get started with using Metaxy."
+generated:
+  source-link:
+    kind: example-source-link
+    example: quickstart
 ---
 
 # Quickstart
 
-::: metaxy-example source-link
-    example: quickstart
+--8<-- ".generated/guide/quickstart/quickstart/source-link.md"
 
 ## First Metaxy Application
 

@@ -1,14 +1,22 @@
 ---
 title: "DuckLake Example"
 description: "Example of configuring DuckLake as an open lakehouse format for the DuckDB metadata store."
+generated:
+  source-link:
+    kind: example-source-link
+    example: ducklake
+  run-demo:
+    kind: example-output
+    example: ducklake
+    scenario: DuckLake pipeline run
+    step: run_demo
 ---
 
 # DuckLake
 
 ## Overview
 
-::: metaxy-example source-link
-    example: ducklake
+--8<-- ".generated/examples/ducklake/source-link.md"
 
 This example demonstrates how to run a small Metaxy pipeline against a [DuckLake](https://ducklake.select/) attachment on the DuckDB metadata store.
 DuckLake is an open lakehouse format that separates the metadata catalog (table definitions, schema evolution, and transaction history) from data file storage.
@@ -62,10 +70,7 @@ Let's prepare a small Metaxy pipeline using the configured DuckLake metadata sto
 
 ## Step 3: Inspect Recorded Metadata
 
-::: metaxy-example output
-    example: ducklake
-    scenario: "DuckLake pipeline run"
-    step: "run_demo"
+--8<-- ".generated/examples/ducklake/run-demo.md"
 
 You should see:
 

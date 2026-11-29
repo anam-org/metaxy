@@ -78,12 +78,21 @@ type ModuleTypes {
         )
         .withFunction(
           function("docs", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
-            .withDescription("Build the documentation with `mkdocs build --strict`.")
+            .withDescription("Build the documentation with `zensical build --strict`.")
             .withCheck
         )
         .withFunction(
           function("docs_container", typeDef.withObject("Container"))
             .withDescription("The container that builds the documentation, with the source tree.")
+        )
+        .withFunction(
+          function("docs_content", typeDef.withObject("Changeset"))
+            .withDescription("Generate the documentation content that pages include with snippets, in docs/.generated.")
+            .withGenerator
+        )
+        .withFunction(
+          function("docs_site", typeDef.withObject("Directory"))
+            .withDescription("The built documentation site, with the slides and the paper.")
         )
         .withFunction(
           function("docs_snippets", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))

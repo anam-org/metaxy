@@ -1,6 +1,9 @@
 ---
 title: "MCP Server"
 description: "MCP server for AI assistants"
+generated:
+  tools:
+    kind: mcp-tools
 ---
 
 # MCP Server
@@ -56,4 +59,4 @@ Add the MCP server to your project's `.claude/settings.json`:
 
 The MCP server provides the following tools:
 
-::: metaxy-mcp-tools
+--8<-- ".generated/integrations/ai/mcp/tools.md"

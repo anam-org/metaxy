@@ -1,6 +1,12 @@
 ---
 title: "Metaxy + BigQuery"
 description: "Learn how to use BigQuery as a Metaxy metadata store."
+generated:
+  bigquery-metadata-store-config:
+    kind: config
+    class: metaxy.ext.bigquery.BigQueryMetadataStoreConfig
+    path_prefix: stores.dev.config
+    header_level: 3
 ---
 
 # Metaxy + BigQuery
@@ -35,8 +41,5 @@ pip install 'metaxy[bigquery]'
 ## Configuration
 
 <!-- dprint-ignore-start -->
-::: metaxy-config
-    class: metaxy.ext.bigquery.BigQueryMetadataStoreConfig
-    path_prefix: stores.dev.config
-    header_level: 3
+--8<-- ".generated/integrations/metadata-stores/databases/bigquery/bigquery-metadata-store-config.md"
 <!-- dprint-ignore-end -->

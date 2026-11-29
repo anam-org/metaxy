@@ -1,6 +1,12 @@
 ---
 title: "DuckDB Metadata Store"
 description: "Learn how to use DuckDB as a Metaxy metadata store."
+generated:
+  duckdb-metadata-store-config:
+    kind: config
+    class: metaxy.ext.duckdb.DuckDBMetadataStoreConfig
+    path_prefix: stores.dev.config
+    header_level: 2
 ---
 
 # Metaxy + DuckDB
@@ -41,8 +47,5 @@ pip install 'metaxy[duckdb]'
 ## Configuration
 
 <!-- dprint-ignore-start -->
-::: metaxy-config
-    class: metaxy.ext.duckdb.DuckDBMetadataStoreConfig
-    path_prefix: stores.dev.config
-    header_level: 2
+--8<-- ".generated/integrations/metadata-stores/databases/duckdb/duckdb-metadata-store-config.md"
 <!-- dprint-ignore-end -->

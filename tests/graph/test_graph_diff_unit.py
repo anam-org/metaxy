@@ -830,6 +830,36 @@ class TestMergedGraphData:
         assert merged["nodes"]["feature/removed"]["status"] == "removed"
         assert merged["nodes"]["feature/added"]["status"] == "added"
 
+    def test_graph_data_keeps_field_order(self):
+        """Fields keep their snapshot order, followed by removed fields, independent of string hashing."""
+        from metaxy.graph.diff.models import GraphData
+
+        merged_data = {
+            "nodes": {
+                "feature/changed": {
+                    "status": "changed",
+                    "old_version": "old",
+                    "new_version": "new",
+                    "fields": {"frames": "f1", "audio": "a2", "video": "v1"},
+                    "field_changes": [
+                        FieldChange(field_key=FieldKey(["audio"]), old_version="a1", new_version="a2"),
+                        FieldChange(field_key=FieldKey(["subtitles"]), old_version="s1", new_version=None),
+                    ],
+                    "dependencies": [],
+                },
+            },
+            "edges": [],
+        }
+
+        graph_data = GraphData.from_merged_diff(merged_data)
+
+        assert [field.key.to_string() for field in graph_data.nodes["feature/changed"].fields] == [
+            "frames",
+            "audio",
+            "video",
+            "subtitles",
+        ]
+
 
 class TestMergedFormatters:
     """Test merged graph formatters."""

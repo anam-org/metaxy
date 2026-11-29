@@ -1,6 +1,17 @@
 ---
 title: "Configuration Reference"
 description: "Configuration options for Metaxy."
+generated:
+  metaxy-config:
+    kind: config
+    class: metaxy.config.MetaxyConfig
+    header_level: 3
+    exclude_fields: theme
+  store-config:
+    kind: config
+    class: metaxy.StoreConfig
+    header_level: 3
+    path_prefix: stores.dev
 ---
 
 # Configuration
@@ -60,16 +71,10 @@ When a child config extends a parent, scalar fields are replaced, dictionary fie
 
 ## Configuration Options
 
-::: metaxy-config
-    class: metaxy.config.MetaxyConfig
-    header_level: 3
-    exclude_fields: theme
+--8<-- ".generated/reference/configuration/metaxy-config.md"
 
 ---
 
 The [`stores`](#metaxy.config.MetaxyConfig.stores) field configures metadata store backends. This is a mapping of store names to their configurations. The [default store](#metaxy.config.MetaxyConfig.store) is named `"dev"`.
 
-::: metaxy-config
-    class: metaxy.StoreConfig
-    header_level: 3
-    path_prefix: stores.dev
+--8<-- ".generated/reference/configuration/store-config.md"

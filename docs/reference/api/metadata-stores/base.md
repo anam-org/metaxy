@@ -1,6 +1,12 @@
 ---
 title: "Metadata Stores API"
 description: "API reference for the MetadataStore interface."
+generated:
+  metadata-store-config:
+    kind: config
+    class: metaxy.metadata_store.base.MetadataStoreConfig
+    path_prefix: stores.dev.config
+    header_level: 3
 ---
 
 # Metadata Stores
@@ -208,7 +214,4 @@ Settings that describe the data, such as credentials or write options, belong on
 
 The base [`MetadataStoreConfig`][metaxy.metadata_store.base.MetadataStoreConfig] class injects the following configuration options:
 
-::: metaxy-config
-    class: metaxy.metadata_store.base.MetadataStoreConfig
-    path_prefix: stores.dev.config
-    header_level: 3
+--8<-- ".generated/reference/api/metadata-stores/base/metadata-store-config.md"
