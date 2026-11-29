@@ -43,16 +43,22 @@ IbisConnT = TypeVar("IbisConnT", bound="SQLBackend")
 
 @public
 class IbisStorageConfig(StorageConfig):
-    """Storage configuration for Ibis-backed SQL databases."""
+    """Storage configuration for SQL tables in the database of an Ibis compute engine.
 
+    Attributes:
+        database: Dotted `catalog.schema` path (or only a schema) that holds the tables.
+            If not set, the default of the connection is used.
+        table_prefix: Prefix added to the table name of every feature.
+    """
+
+    database: str | None = None
     table_prefix: str = ""
 
     def resolve(self, key: FeatureKey) -> SQLTableIdentifier:
-        from metaxy.metadata_store.table_ref import SQLTableIdentifier
+        return SQLTableIdentifier(table_name=f"{self.table_prefix}{key.table_name}", database=self.database)
 
-        return SQLTableIdentifier(
-            table_name=f"{self.table_prefix}{key.table_name}" if self.table_prefix else key.table_name
-        )
+    def display(self) -> str:
+        return f"{self.database or 'default'}.{self.table_prefix}*"
 
 
 # ---------------------------------------------------------------------------
@@ -70,8 +76,8 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
         return isinstance(storage_config, IbisStorageConfig)
 
     @staticmethod
-    def _is_table_not_found_error(e: Exception) -> bool:
-        """Whether `e` indicates a missing table. Override for backend-specific errors."""
+    def is_table_not_found_error(e: Exception) -> bool:
+        """Whether `e`, raised by an insert, indicates a missing table. Override for backend-specific errors."""
         import ibis.common.exceptions
 
         return isinstance(e, ibis.common.exceptions.TableNotFound)
@@ -81,19 +87,18 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
     def _get_filtered_ibis_lazy(
         self,
         conn: SQLBackend,
-        table_name: str,
+        table_id: SQLTableIdentifier,
         *,
-        database: str | None = None,
         filters: Sequence[nw.Expr] | None = None,
     ) -> nw.LazyFrame[Any] | None:
         import ibis.common.exceptions
 
         try:
-            ibis_table = conn.table(table_name, database=database)
+            ibis_table = conn.table(table_id.table_name, database=table_id.database)
         except ibis.common.exceptions.TableNotFound:
             return None
 
-        ibis_table = self.transform_after_read(conn, ibis_table, table_name)
+        ibis_table = self.transform_after_read(conn, ibis_table, table_id)
 
         nw_frame = nw.from_native(ibis_table, eager_only=False)
         if not isinstance(nw_frame, nw.LazyFrame):
@@ -115,7 +120,7 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        nw_lazy = self._get_filtered_ibis_lazy(conn, table_id.table_name, database=table_id.database, filters=filters)
+        nw_lazy = self._get_filtered_ibis_lazy(conn, table_id, filters=filters)
         if nw_lazy is None:
             return None
         if columns is not None:
@@ -129,11 +134,10 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
         df: Frame,
         *,
         auto_create_tables: bool,
-        **kwargs: Any,
     ) -> None:
         table_name, database = table_id.table_name, table_id.database
-        df = self.transform_before_write(conn, df, table_name)
-        df = self._handle_map_columns(conn, df, table_name, database=database)
+        df = self.transform_before_write(conn, df, table_id)
+        df = self._handle_map_columns(conn, df, table_id)
 
         if df.implementation == nw.Implementation.IBIS:
             df_to_insert = df.to_native()
@@ -143,13 +147,13 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
         try:
             conn.insert(table_name, obj=df_to_insert, database=database)
         except Exception as e:
-            if not self._is_table_not_found_error(e):
+            if not self.is_table_not_found_error(e):
                 raise
             if auto_create_tables:
                 import warnings
 
                 warnings.warn(
-                    f"AUTO_CREATE_TABLES is enabled - automatically creating table '{table_name}'. "
+                    f"AUTO_CREATE_TABLES is enabled - automatically creating table '{table_id.qualified_name}'. "
                     "Do not use in production! "
                     "Use proper database migration tools like Alembic for production deployments.",
                     UserWarning,
@@ -158,7 +162,7 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
                 conn.create_table(table_name, obj=df_to_insert, database=database)
             else:
                 raise TableNotFoundError(
-                    f"Table '{table_name}' does not exist. "
+                    f"Table '{table_id.qualified_name}' does not exist. "
                     f"Enable auto_create_tables=True to automatically create tables, "
                     f"or use proper database migration tools like Alembic to create the table first."
                 ) from e
@@ -188,23 +192,34 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
     ) -> None:
         from sqlglot import exp
 
-        from metaxy.metadata_store.utils import (
-            _extract_where_expression,
-            _strip_table_qualifiers,
-        )
-
         table_name, database = table_id.table_name, table_id.database
         filter_list = list(filters or [])
 
         if not filter_list:
             if not self.has_feature(conn, table_id):
-                raise TableNotFoundError(f"Table '{table_name}' does not exist.")
+                raise TableNotFoundError(f"Table '{table_id.qualified_name}' does not exist.")
             conn.truncate_table(table_name, database=database)
             return
 
-        nw_lazy = self._get_filtered_ibis_lazy(conn, table_name, database=database, filters=filter_list)
+        where_clause = self.filters_to_sql_predicate(conn, table_id, filter_list)
+        *database_parts, _ = table_id.table_parts()
+        schema = database_parts[-1] if database_parts else None
+        catalog = database_parts[-2] if len(database_parts) > 1 else None
+        qualified_name = exp.table_(table_name, db=schema, catalog=catalog).sql(dialect=conn.name)
+        conn.raw_sql(f"DELETE FROM {qualified_name} WHERE {where_clause}")  # ty: ignore[unresolved-attribute]
+
+    def filters_to_sql_predicate(
+        self, conn: SQLBackend, table_id: SQLTableIdentifier, filters: Sequence[nw.Expr]
+    ) -> str:
+        """Compile `filters` on the table `table_id` into a SQL predicate with unqualified column names."""
+        from metaxy.metadata_store.utils import (
+            _extract_where_expression,
+            _strip_table_qualifiers,
+        )
+
+        nw_lazy = self._get_filtered_ibis_lazy(conn, table_id, filters=filters)
         if nw_lazy is None:
-            raise FeatureNotFoundError(f"Table '{table_name}' not found in store")
+            raise FeatureNotFoundError(f"Table '{table_id.qualified_name}' not found in store")
 
         import ibis
 
@@ -219,24 +234,17 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
             raise ValueError(f"Cannot extract WHERE clause for DELETE on {self.__class__.__name__}")
 
         predicate = predicate.transform(_strip_table_qualifiers())
-        where_clause = predicate.sql(dialect=dialect) if dialect else predicate.sql()
-
-        catalog, schema = database.split(".") if database else (None, None)
-        qualified_name = exp.table_(table_name, db=schema, catalog=catalog).sql(dialect=dialect)
-        delete_stmt = f"DELETE FROM {qualified_name} WHERE {where_clause}"
-        conn.raw_sql(delete_stmt)  # ty: ignore[unresolved-attribute]
+        return predicate.sql(dialect=dialect) if dialect else predicate.sql()
 
     def get_store_metadata(
         self,
         table_id: SQLTableIdentifier,
     ) -> dict[str, Any]:
-        return {"table_name": table_id.table_name}
+        return {"table_name": table_id.table_name, **({"database": table_id.database} if table_id.database else {})}
 
     # --- Map column handling -------------------------------------------------
 
-    def _handle_map_columns(
-        self, conn: SQLBackend, df: Frame, table_name: str, *, database: str | None = None
-    ) -> Frame:
+    def _handle_map_columns(self, conn: SQLBackend, df: Frame, table_id: SQLTableIdentifier) -> Frame:
         """Convert metaxy system Struct columns to native Map format.
 
         Runs after ``transform_before_write``: backends that JSON-encode these
@@ -251,8 +259,8 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
 
         # Also convert any user-defined Map columns if table already exists with Map schema
         table_schema: dict[str, dt.DataType] = {}
-        if table_name in conn.list_tables(database=database):
-            schema = conn.table(table_name, database=database).schema()
+        if self.has_feature(conn, table_id):
+            schema = conn.table(table_id.table_name, database=table_id.database).schema()
             table_schema = {name: dtype for name, dtype in schema.items() if isinstance(dtype, dt.Map)}
             map_columns |= set(table_schema)
 
@@ -319,18 +327,18 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
         self,
         conn: SQLBackend,
         table: ibis.Table,
-        table_name: str,
+        table_id: SQLTableIdentifier,
     ) -> ibis.Table:
-        """Transform Ibis table after reading. Override in subclasses."""
+        """Transform the Ibis table of `table_id` after it is read, e.g. to cast unsupported column types."""
         return table
 
     def transform_before_write(
         self,
         conn: SQLBackend,
         df: Frame,
-        table_name: str,
+        table_id: SQLTableIdentifier,
     ) -> Frame:
-        """Transform DataFrame before writing. Override in subclasses."""
+        """Transform `df` before it is written to `table_id`, e.g. to encode unsupported column types."""
         return df
 
     def ibis_type_to_polars(self, ibis_type: Any) -> Any:
@@ -392,20 +400,13 @@ class IbisComputeEngine(ComputeEngine[IbisConnT], ABC):
             raise StoreNotOpenError("Ibis connection is not open. Store must be used as a context manager.")
         return self._conn
 
-    # Keep the old name as an alias for backwards compat within this module
-    @property
-    def conn(self) -> IbisConnT:
-        return self.connection
-
     # --- lifecycle -----------------------------------------------------------
 
     def _create_default_handlers(self) -> list[IOHandler[IbisConnT, Any]]:
         return [IbisSQLHandler()]
 
     def native_storage(self) -> IbisStorageConfig:
-        return IbisStorageConfig(
-            location=self.connection_string or self.backend or "",
-        )
+        return IbisStorageConfig()
 
     def open(self, mode: AccessMode) -> None:  # noqa: ARG002
         import ibis

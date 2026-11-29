@@ -11,6 +11,8 @@ MetadataStore(
     fallback_storage=[LanceStorageConfig(location="s3://bucket/prod")],
 )
 ```
+
+The store opens the engine with [`ComputeEngine.session`][metaxy.metadata_store.compute_engine.ComputeEngine.session].
 """
 
 from __future__ import annotations
@@ -18,7 +20,6 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Generator, Sequence
 from contextlib import ExitStack, contextmanager
-from types import TracebackType
 from typing import TYPE_CHECKING, Any, Generic, Self, TypeVar
 
 import narwhals as nw
@@ -60,27 +61,27 @@ class ComputeEngine(ABC, Generic[ConnT]):
         self._mode: AccessMode = "r"
         self._exit_stack: ExitStack | None = None
 
-    # --- context manager -----------------------------------------------------
+    # --- session -------------------------------------------------------------
 
-    def __enter__(self) -> Self:
+    @contextmanager
+    def session(self, mode: AccessMode) -> Generator[Self]:
+        """Open the engine in `mode` for the duration of the context.
+
+        The [`on_open`][metaxy.metadata_store.io_handler.IOHandler.on_open] hook of a handler runs once for each
+        storage it serves, and [`on_close`][metaxy.metadata_store.io_handler.IOHandler.on_close] runs before the
+        engine closes. Storages resolved while the session is open are opened on first use.
+        """
         with ExitStack() as stack:
-            self.open(self._mode)
+            self._mode = mode
+            self.open(mode)
             stack.callback(self.close)
             self._exit_stack = stack
-            for storage_config, handler in list(self._storages.values()):
-                self._open_storage(storage_config, handler)
-            self._exit_stack = stack.pop_all()
-        return self
-
-    def __exit__(
-        self,
-        exc_type: type[BaseException] | None,
-        exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
-    ) -> None:
-        if self._exit_stack is not None:
-            self._exit_stack.__exit__(exc_type, exc_val, exc_tb)
-            self._exit_stack = None
+            try:
+                for storage_config, handler in list(self._storages.values()):
+                    self._open_storage(storage_config, handler)
+                yield self
+            finally:
+                self._exit_stack = None
 
     def _open_storage(self, storage_config: StorageConfig, handler: IOHandler[ConnT, Any]) -> None:
         """Run the hooks of `handler` for `storage_config` while the engine is open."""
@@ -173,12 +174,9 @@ class ComputeEngine(ABC, Generic[ConnT]):
         storage_config: StorageConfig,
         *,
         auto_create_tables: bool,
-        **kwargs: Any,
     ) -> None:
         with self.get_handler(storage_config).write_scope(self.connection) as handler:
-            handler.write(
-                self.connection, storage_config.resolve(key), df, auto_create_tables=auto_create_tables, **kwargs
-            )
+            handler.write(self.connection, storage_config.resolve(key), df, auto_create_tables=auto_create_tables)
 
     def has_feature(
         self,

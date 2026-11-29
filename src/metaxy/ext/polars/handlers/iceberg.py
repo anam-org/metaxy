@@ -21,7 +21,7 @@ from metaxy.metadata_store.base import MetadataStore, MetadataStoreConfig
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import TableRef
-from metaxy.metadata_store.utils import is_local_path, normalize_location
+from metaxy.metadata_store.utils import is_local_path, normalize_location, sanitize_uri
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
 
@@ -106,6 +106,9 @@ class IcebergStorageConfig(StorageConfig):
     def resolve(self, key: FeatureKey) -> IcebergTableIdentifier:
         return IcebergTableIdentifier(storage=self, table_name=key.table_name)
 
+    def display(self) -> str:
+        return sanitize_uri(self.location)
+
     def load_catalog(self) -> Catalog:
         """Load the PyIceberg catalog of this storage."""
         from pyiceberg.catalog import load_catalog
@@ -125,6 +128,7 @@ class IcebergStorageConfig(StorageConfig):
         )
 
 
+@public
 @dataclass(frozen=True, slots=True)
 class IcebergTableIdentifier(TableRef):
     """Identifies an Iceberg table by its storage and name."""
@@ -140,6 +144,7 @@ class IcebergTableIdentifier(TableRef):
         return self.identifier
 
 
+@public
 class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
     """Reads and writes Apache Iceberg tables with PyIceberg and Polars.
 
@@ -188,10 +193,7 @@ class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
-        **kwargs: Any,
     ) -> None:
-        """Append `df` to the table. `kwargs` are forwarded to `Table.append`."""
-
         catalog = self.catalog(table_id.storage)
         if table_id.storage.auto_create_namespace:
             catalog.create_namespace_if_not_exists(table_id.storage.namespace)
@@ -199,7 +201,7 @@ class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
         # Arrow `Utf8View` columns from Polars Enums are not supported
         frame = collect_to_polars(df).with_columns(pl.selectors.by_dtype(pl.Enum).cast(pl.Utf8))
         arrow_table = frame.to_arrow()
-        _ensure_table(catalog, table_id.identifier, arrow_table.schema).append(arrow_table, **kwargs)
+        _ensure_table(catalog, table_id.identifier, arrow_table.schema).append(arrow_table)
 
     def has_feature(
         self,
@@ -317,7 +319,7 @@ class IcebergMetadataStore(MetadataStore):
         """Return the PyIceberg catalog instance. Raises if the store is not open."""
         if not self._is_open:
             raise RuntimeError("IcebergMetadataStore is not open. Call open() first.")
-        handler = self._engine.get_handler(self._iceberg_storage)
+        handler = self.engine.get_handler(self._iceberg_storage)
         assert isinstance(handler, IcebergHandler)
         return handler.catalog(self._iceberg_storage)
 

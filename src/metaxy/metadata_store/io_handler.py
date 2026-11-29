@@ -6,8 +6,8 @@ to each method call.
 
 Examples of concrete handlers:
 
-- `IbisSQLHandler` — Ibis engine reading/writing SQL tables
-- `DuckDBDuckLakeHandler` — DuckDB engine reading DuckLake tables
+- `IbisSQLHandler` — Ibis engines reading and writing SQL tables
+- `DuckDBDuckLakeHandler` — the DuckDB engine reading and writing DuckLake tables
 """
 
 from __future__ import annotations
@@ -70,7 +70,6 @@ class IOHandler(ABC, Generic[ConnectionT, TableRefT]):
         df: Frame,
         *,
         auto_create_tables: bool,
-        **kwargs: Any,
     ) -> None:
         """Write `df` to `table_id` using `conn`.
 

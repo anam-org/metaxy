@@ -7,22 +7,33 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Self
 
+import duckdb
 import narwhals as nw
 import polars as pl
 import pytest
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
 from metaxy.ext.ibis.engine import IbisSQLHandler, IbisStorageConfig
+from metaxy.ext.lance import LanceStorageConfig
 from metaxy.ext.polars.engine import PolarsComputeEngine
-from metaxy.ext.polars.handlers.delta import DeltaHandler, DeltaStorageConfig
+from metaxy.ext.polars.handlers.delta import DeltaHandler, DeltaStorageConfig, DeltaTableIdentifier
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import NoHandlerError
-from metaxy.metadata_store.storage_config import LanceStorageConfig, StorageConfig
-from metaxy.metadata_store.table_ref import DeltaTableIdentifier
+from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.table_ref import SQLTableIdentifier, TableRef
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
+from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
 from narwhals.typing import Frame
+from pydantic import ValidationError
+
+
+class UnhandledStorageConfig(StorageConfig):
+    """Storage that no built-in handler serves."""
+
+    def resolve(self, key: FeatureKey) -> TableRef:
+        raise NotImplementedError
 
 
 @pytest.mark.ibis
@@ -33,21 +44,21 @@ class TestHandlerRegistry:
     def test_default_handlers_loaded_lazily(self) -> None:
         engine = DuckDBEngine(database=":memory:")
         assert not engine._defaults_loaded
-        sc = IbisStorageConfig(location=":memory:")
+        sc = IbisStorageConfig()
         handler = engine.get_handler(sc)
         assert engine._defaults_loaded
         assert isinstance(handler, IbisSQLHandler)
 
     def test_get_handler_returns_capable_handler(self) -> None:
         engine = DuckDBEngine(database=":memory:")
-        sc = IbisStorageConfig(location=":memory:")
+        sc = IbisStorageConfig()
         handler = engine.get_handler(sc)
         assert isinstance(handler, IbisSQLHandler)
 
     def test_get_handler_raises_no_handler_error(self) -> None:
         engine = DuckDBEngine(database=":memory:")
-        sc = StorageConfig(location="/tmp/nope")
-        with pytest.raises(NoHandlerError, match="No handler registered for StorageConfig"):
+        sc = UnhandledStorageConfig()
+        with pytest.raises(NoHandlerError, match="No handler registered for UnhandledStorageConfig"):
             engine.get_handler(sc)
 
     def test_user_override_takes_priority(self) -> None:
@@ -56,7 +67,7 @@ class TestHandlerRegistry:
             database=":memory:",
             handlers=[custom_handler],
         )
-        sc = IbisStorageConfig(location=":memory:")
+        sc = IbisStorageConfig()
         # User-provided handler comes first
         assert engine.get_handler(sc) is custom_handler
 
@@ -84,7 +95,7 @@ class TestHandlerRegistry:
 
     def test_can_handle(self) -> None:
         engine = DuckDBEngine(database=":memory:")
-        assert engine.can_handle(IbisStorageConfig(location=":memory:"))
+        assert engine.can_handle(IbisStorageConfig())
         assert engine.can_handle(LanceStorageConfig(location="/tmp/lance"))
 
 
@@ -98,17 +109,17 @@ class TestMultiStorageHandlerResolution:
         engine = DuckDBEngine(database=":memory:")
         return MetadataStore(
             engine=engine,
-            storage=IbisStorageConfig(location=":memory:"),
+            storage=IbisStorageConfig(),
             fallback_storage=[LanceStorageConfig(location=str(tmp_path / "lance_data"))],
         )
 
     def test_handler_resolution_for_sql_storage(self, multi_store: MetadataStore) -> None:
-        assert multi_store._storage is not None
-        handler = multi_store._engine.get_handler(multi_store._storage)
+        assert multi_store.storage is not None
+        handler = multi_store.engine.get_handler(multi_store.storage)
         assert isinstance(handler, IbisSQLHandler)
 
     def test_handler_resolution_for_lance_storage(self, multi_store: MetadataStore) -> None:
-        handler = multi_store._engine.get_handler(multi_store._fallback_storage[0])
+        handler = multi_store.engine.get_handler(multi_store.fallback_storage[0])
         assert isinstance(handler, DuckDBLanceHandler)
 
 
@@ -132,12 +143,12 @@ class TestFallbackStorage:
         return tmp_path / "metadata.duckdb"
 
     @pytest.fixture
-    def prod_storage(self, database: Path) -> IbisStorageConfig:
-        return IbisStorageConfig(location=str(database), table_prefix="prod_")
+    def prod_storage(self) -> IbisStorageConfig:
+        return IbisStorageConfig(table_prefix="prod_")
 
     @pytest.fixture
-    def dev_storage(self, database: Path) -> IbisStorageConfig:
-        return IbisStorageConfig(location=str(database), table_prefix="dev_")
+    def dev_storage(self) -> IbisStorageConfig:
+        return IbisStorageConfig(table_prefix="dev_")
 
     @pytest.fixture
     def make_store(self, database: Path) -> Callable[..., MetadataStore]:
@@ -204,7 +215,7 @@ class TestFallbackStorage:
         self, make_store: Callable[..., MetadataStore], database: Path, upstream: Any
     ) -> None:
         store = make_store()
-        assert store._storage == IbisStorageConfig(location=str(database))
+        assert store.storage == IbisStorageConfig()
 
         with store.open("w"):
             store.write(upstream, _metadata([1]))
@@ -223,8 +234,8 @@ class TestFallbackStorage:
     def test_unhandled_fallback_storage_fails_at_construction(
         self, make_store: Callable[..., MetadataStore], dev_storage: IbisStorageConfig
     ) -> None:
-        with pytest.raises(NoHandlerError, match="StorageConfig"):
-            make_store(dev_storage, [StorageConfig(location="/tmp/nope")])
+        with pytest.raises(NoHandlerError, match="UnhandledStorageConfig"):
+            make_store(dev_storage, [UnhandledStorageConfig()])
 
 
 class UnusedStorageConfig(IbisStorageConfig):
@@ -283,11 +294,11 @@ class TestHandlerLifecycle:
 
     @pytest.fixture
     def primary_storage(self, tmp_path: Path) -> IbisStorageConfig:
-        return IbisStorageConfig(location=str(tmp_path / "metadata.duckdb"), table_prefix="primary_")
+        return IbisStorageConfig(table_prefix="primary_")
 
     @pytest.fixture
     def fallback_storage(self, tmp_path: Path) -> IbisStorageConfig:
-        return IbisStorageConfig(location=str(tmp_path / "metadata.duckdb"), table_prefix="fallback_")
+        return IbisStorageConfig(table_prefix="fallback_")
 
     @pytest.fixture
     def store(self, engine: DuckDBEngine, primary_storage: IbisStorageConfig) -> MetadataStore:
@@ -334,8 +345,8 @@ class TestHandlerLifecycle:
         assert unused_events == []
 
     def test_handler_resolved_while_open_is_opened(self, engine: DuckDBEngine, unused_events: list[str]) -> None:
-        with engine:
-            engine.get_handler(UnusedStorageConfig(location="", table_prefix="unused_"))
+        with engine.session("r"):
+            engine.get_handler(UnusedStorageConfig(table_prefix="unused_"))
             assert unused_events == ["on_open:r:unused_"]
 
         assert unused_events == ["on_open:r:unused_", "on_close:unused_"]
@@ -348,9 +359,9 @@ class CapturingDeltaHandler(DeltaHandler):
         super().__init__()
         self.schemas: list[nw.Schema] = []
 
-    def write(self, conn: None, table_id: DeltaTableIdentifier, df: Frame, **kwargs: Any) -> None:
+    def write(self, conn: None, table_id: DeltaTableIdentifier, df: Frame, *, auto_create_tables: bool) -> None:
         self.schemas.append(nw.from_native(df).collect_schema())
-        super().write(conn, table_id, df, **kwargs)
+        super().write(conn, table_id, df, auto_create_tables=auto_create_tables)
 
 
 @pytest.mark.delta
@@ -393,3 +404,77 @@ class TestWriteFrameContract:
         for schema in (written_schema, read_schema):
             assert isinstance(schema[METAXY_PROVENANCE_BY_FIELD], nw.Map)
             assert isinstance(schema[METAXY_DATA_VERSION_BY_FIELD], nw.Map)
+
+
+@pytest.mark.ibis
+@pytest.mark.duckdb
+@pytest.mark.usefixtures("test_graph")
+class TestQualifiedSQLStorage:
+    """An `IbisStorageConfig` with a `database` keeps every table in that schema."""
+
+    @pytest.fixture
+    def database(self, tmp_path: Path) -> Path:
+        database = tmp_path / "metadata.duckdb"
+        with duckdb.connect(database) as conn:
+            conn.execute("CREATE SCHEMA analytics")
+        return database
+
+    @pytest.fixture
+    def store(self, database: Path) -> MetadataStore:
+        return MetadataStore(
+            engine=DuckDBEngine(database=database),
+            storage=IbisStorageConfig(database="analytics", table_prefix="dev_"),
+            auto_create_tables=True,
+        )
+
+    @pytest.fixture
+    def upstream(self, test_features: dict[str, Any]) -> Any:
+        return test_features["UpstreamFeatureA"]
+
+    def test_crud_stays_in_schema(self, store: MetadataStore, upstream: Any) -> None:
+        table_id = store.get_table_identifier(upstream.spec.key)
+        assert table_id == SQLTableIdentifier(f"dev_{upstream.spec.key.table_name}", database="analytics")
+
+        with store.open("w"):
+            store.write(upstream, _metadata([1, 2]))
+            assert table_id.table_name in store.engine.connection.list_tables(database="analytics")
+            assert table_id.table_name not in store.engine.connection.list_tables()
+            assert store.has_feature(upstream)
+
+            store.delete(upstream, filters=nw.col("sample_uid") == 1, soft=False)
+            assert collect_to_polars(store.read(upstream))["sample_uid"].to_list() == [2]
+
+            store.drop_feature_metadata(upstream)
+            assert not store.has_feature(upstream)
+
+    def test_store_metadata_names_database(self, store: MetadataStore, upstream: Any) -> None:
+        with store.open("w"):
+            store.write(upstream, _metadata([1]))
+            assert store.get_store_metadata(upstream)["resolved_from"]["database"] == "analytics"
+
+    def test_display_names_database(self, store: MetadataStore) -> None:
+        assert store.display() == (f"MetadataStore(engine={store.engine.display()}, storage=[analytics.dev_*])")
+
+
+class TestStorageConfigValidation:
+    def test_unknown_fields_are_rejected(self) -> None:
+        with pytest.raises(ValidationError, match="location"):
+            IbisStorageConfig(location="metadata.duckdb")  # ty: ignore[unknown-argument]
+
+    def test_storage_config_is_abstract(self) -> None:
+        with pytest.raises(TypeError, match="abstract"):
+            StorageConfig()  # ty: ignore[call-non-callable]
+
+
+@pytest.mark.ibis
+@pytest.mark.duckdb
+class TestStoreAccessors:
+    def test_accessors_return_components(self, tmp_path: Path) -> None:
+        engine = DuckDBEngine(database=":memory:")
+        storage = IbisStorageConfig(table_prefix="dev_")
+        fallback = LanceStorageConfig(location=str(tmp_path))
+        store = MetadataStore(engine=engine, storage=storage, fallback_storage=[fallback])
+
+        assert store.engine is engine
+        assert store.storage is storage
+        assert store.fallback_storage == (fallback,)

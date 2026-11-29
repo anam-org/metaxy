@@ -14,8 +14,8 @@ from metaxy_testing.models import SampleFeature
 
 def bigquery_engine(store: MetadataStore) -> BigQueryEngine:
     """The BigQuery compute engine of `store`."""
-    assert isinstance(store._engine, BigQueryEngine)
-    return store._engine
+    assert isinstance(store.engine, BigQueryEngine)
+    return store.engine
 
 
 @pytest.fixture

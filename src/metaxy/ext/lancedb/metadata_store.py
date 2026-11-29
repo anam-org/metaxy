@@ -110,8 +110,13 @@ class LanceDBMetadataStore(MetadataStore):
         )
 
     @property
+    def _lancedb_storage(self) -> LanceDBStorageConfig:
+        assert isinstance(self._storage, LanceDBStorageConfig)
+        return self._storage
+
+    @property
     def uri(self) -> str:
-        return self._write_storage().location
+        return self._lancedb_storage.location
 
     @property
     def conn(self) -> Any:
@@ -124,9 +129,8 @@ class LanceDBMetadataStore(MetadataStore):
 
         if not self._is_open:
             raise StoreNotOpenError("LanceDB connection is not open. Store must be used as a context manager.")
-        storage = self._write_storage()
-        assert isinstance(storage, LanceDBStorageConfig)
-        handler = self._engine.get_handler(storage)
+        storage = self._lancedb_storage
+        handler = self.engine.get_handler(storage)
         assert isinstance(handler, LanceDBHandler)
         return handler.connection(storage.location, dict(storage.connect_kwargs))
 

@@ -4,44 +4,58 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import narwhals as nw
 from narwhals.typing import Frame
-from pydantic import Field
+from pydantic import AfterValidator, Field
 
 from metaxy._decorators import public
+from metaxy.ext.lance import LanceStorageConfig, LanceTableIdentifier
 from metaxy.metadata_store.io_handler import IOHandler
-from metaxy.metadata_store.storage_config import LanceStorageConfig, StorageConfig
-from metaxy.metadata_store.table_ref import LanceTableIdentifier
-from metaxy.metadata_store.utils import is_local_path
+from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.utils import is_local_path, normalize_location, sanitize_uri
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
+
+
+@public
+@dataclass(frozen=True, slots=True)
+class LanceDBTableIdentifier(LanceTableIdentifier):
+    """Identifies a table in a LanceDB database, together with the arguments to connect to the database."""
+
+    connect_kwargs: dict[str, Any] = field(default_factory=dict, hash=False)
 
 
 @public
 class LanceDBStorageConfig(StorageConfig):
     """Storage configuration for a [LanceDB](https://lancedb.github.io/lancedb/) database at `location`.
 
-    Unlike [`LanceStorageConfig`][metaxy.metadata_store.storage_config.LanceStorageConfig], the database can be
+    Unlike [`LanceStorageConfig`][metaxy.ext.lance.LanceStorageConfig], the database can be
     a LanceDB Cloud or Enterprise database (`db://...`), so it is only accessible through the LanceDB client.
 
     Attributes:
         connect_kwargs: Extra keyword arguments passed to `lancedb.connect`.
     """
 
+    location: Annotated[str, AfterValidator(normalize_location)]
     connect_kwargs: dict[str, Any] = Field(default_factory=dict)
 
-    def resolve(self, key: FeatureKey) -> LanceTableIdentifier:
-        return LanceTableIdentifier(
-            uri=f"{self.location.rstrip('/')}/{key.table_name}.lance",
+    def resolve(self, key: FeatureKey) -> LanceDBTableIdentifier:
+        return LanceDBTableIdentifier(
+            uri=f"{self.location}/{key.table_name}.lance",
             table_name=key.table_name,
             database=self.location,
             connect_kwargs=dict(self.connect_kwargs),
         )
 
+    def display(self) -> str:
+        return sanitize_uri(self.location)
 
+
+@public
 class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
     """Reads and writes Lance tables with [LanceDB](https://lancedb.github.io/lancedb/) and Polars.
 
@@ -67,7 +81,8 @@ class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
         return self._connections[key]
 
     def _database(self, table_id: LanceTableIdentifier) -> Any:
-        return self.connection(table_id.database, table_id.connect_kwargs)
+        connect_kwargs = table_id.connect_kwargs if isinstance(table_id, LanceDBTableIdentifier) else {}
+        return self.connection(table_id.database, connect_kwargs)
 
     def on_close(self, conn: None, storage_config: StorageConfig) -> None:  # noqa: ARG002
         self._connections.clear()
@@ -96,7 +111,6 @@ class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
-        **kwargs: Any,  # noqa: ARG002
     ) -> None:
         df_polars = collect_to_polars(df)
         if self.has_feature(conn, table_id):

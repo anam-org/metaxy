@@ -797,7 +797,7 @@ def test_load_all_features_from_store_warns_on_invalid_feature(tmp_path: Path):
 
     # Corrupt one feature's spec in the store
     with DuckDBMetadataStore(database=store_path).open("w") as store:
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(
             "UPDATE metaxy_system__feature_versions "
             "SET feature_spec = 'not valid json' "
             "WHERE feature_key = 'test/will_corrupt'"
@@ -1207,7 +1207,7 @@ def test_generate_lock_file_errors_on_missing_transitive_dependency(tmp_path: Pa
 
     # Now delete chain/c from the store to simulate missing transitive dep
     with DuckDBMetadataStore(database=store_path).open("w") as store:
-        store._engine.connection.raw_sql("DELETE FROM metaxy_system__feature_versions WHERE feature_key = 'chain/c'")
+        store.engine.connection.raw_sql("DELETE FROM metaxy_system__feature_versions WHERE feature_key = 'chain/c'")
 
     # Consumer graph: local feature depends on A
     consumer_graph = FeatureGraph()

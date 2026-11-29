@@ -7,7 +7,7 @@ description: "API reference for the MetadataStore interface."
 
 Metaxy abstracts interactions with metadata behind an interface called [`MetadataStore`][metaxy.metadata_store.base.MetadataStore].
 
-A `MetadataStore` is composed of a compute engine and one or more storages. The compute engine runs versioning and performs I/O, and the storages describe where and in which format the metadata lives. IO handlers connect the two: each handler knows how one engine reads and writes one kind of storage. To support a new storage format or system, implement a storage and an IO handler for it.
+A `MetadataStore` is composed of a compute engine and one or more storages. The compute engine runs versioning and performs I/O, and the storages describe where and in which format the metadata lives. IO handlers connect the two: each handler knows how one engine reads and writes one kind of storage. To support a new storage format or system, implement a storage and an IO handler for it, as explained in [Custom Storage](/guide/concepts/custom-storage.md).
 
 Learn how to use metadata stores [here](/guide/concepts/metadata-stores.md).
 
@@ -119,7 +119,7 @@ A plain [`MetadataStore`][metaxy.MetadataStore] is configured with its compute e
     options:
       heading_level: 4
 
-::: metaxy.metadata_store.storage_config.LanceStorageConfig
+::: metaxy.ext.lance.LanceStorageConfig
     options:
       heading_level: 4
 
@@ -129,30 +129,78 @@ A plain [`MetadataStore`][metaxy.MetadataStore] is configured with its compute e
 
 ### IO Handlers
 
-An IO handler reads and writes the storages it [can handle][metaxy.metadata_store.io_handler.IOHandler.can_handle] through the connection of a compute engine. Each compute engine registers default handlers for the storages it supports. Extra handlers can be passed to the engine with the `handlers` argument, or configured in `metaxy.toml`, and they are tried before the defaults:
-
-```toml title="metaxy.toml"
-[stores.dev]
-type = "metaxy.MetadataStore"
-
-[stores.dev.config.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
-
-[[stores.dev.config.handlers]]
-type = "my_project.storage.MyFormatHandler"
-
-[stores.dev.config.storage]
-type = "my_project.storage.MyFormatStorageConfig"
-location = "s3://my-bucket/dev"
-```
+An IO handler reads and writes the storages it [can handle][metaxy.metadata_store.io_handler.IOHandler.can_handle] through the connection of a compute engine. Each compute engine registers default handlers for the storages it supports. Extra handlers can be passed to the engine with the `handlers` argument, or configured in `metaxy.toml`, and they are tried before the defaults. See [Custom Storage](/guide/concepts/custom-storage.md) for an example.
 
 Settings that describe the data, such as credentials or write options, belong on the storage. The handler receives them through the [`TableRef`][metaxy.metadata_store.table_ref.TableRef] that the storage resolves for each feature, or through its lifecycle hooks.
 
 ::: metaxy.metadata_store.io_handler.IOHandler
 
+#### Built-in IO Handlers
+
+::: metaxy.ext.ibis.engine.IbisSQLHandler
+    options:
+      heading_level: 5
+
+::: metaxy.ext.clickhouse.handlers.native.ClickHouseSQLHandler
+    options:
+      members: false
+      heading_level: 5
+
+::: metaxy.ext.postgresql.handlers.native.PostgreSQLSQLHandler
+    options:
+      members: false
+      heading_level: 5
+
+::: metaxy.ext.duckdb.engine.DuckDBHandler
+    options:
+      heading_level: 5
+
+::: metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler
+    options:
+      members: false
+      heading_level: 5
+
+::: metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler
+    options:
+      members: false
+      heading_level: 5
+
+::: metaxy.ext.polars.handlers.delta.DeltaHandler
+    options:
+      members: false
+      heading_level: 5
+
+::: metaxy.ext.polars.handlers.iceberg.IcebergHandler
+    options:
+      members: false
+      heading_level: 5
+
+::: metaxy.ext.polars.handlers.lancedb.LanceDBHandler
+    options:
+      members: false
+      heading_level: 5
+
+### Table References
+
 ::: metaxy.metadata_store.table_ref.TableRef
 
 ::: metaxy.metadata_store.table_ref.SQLTableIdentifier
+
+::: metaxy.ext.polars.handlers.delta.DeltaTableIdentifier
+    options:
+      heading_level: 4
+
+::: metaxy.ext.polars.handlers.iceberg.IcebergTableIdentifier
+    options:
+      heading_level: 4
+
+::: metaxy.ext.lance.LanceTableIdentifier
+    options:
+      heading_level: 4
+
+::: metaxy.ext.polars.handlers.lancedb.LanceDBTableIdentifier
+    options:
+      heading_level: 4
 
 ---
 

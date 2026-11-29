@@ -50,7 +50,7 @@ with store.open("w"):
 !!! example
     ```py
     with store.open("w"):
-        store._engine.connection.create_view(
+        store.engine.connection.create_view(
             "my__feature__current",
             store.read(MyFeature, allow_fallback=False).to_native(),
             overwrite=True,

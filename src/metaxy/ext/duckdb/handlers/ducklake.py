@@ -15,7 +15,7 @@ from pydantic import (
 
 from metaxy._decorators import public
 from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
-from metaxy.ext.ibis.engine import IbisSQLHandler, IbisStorageConfig
+from metaxy.ext.ibis.engine import IbisSQLHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.metadata_store.types import AccessMode
@@ -508,7 +508,7 @@ class DuckLakeAttachmentManager:
 
 
 @public
-class DuckLakeStorageConfig(IbisStorageConfig):
+class DuckLakeStorageConfig(StorageConfig):
     """Storage configuration for tables in a [DuckLake](https://ducklake.select/) catalog.
 
     The catalog is attached to the DuckDB connection of the compute engine, so tables are read and written with SQL.
@@ -526,15 +526,19 @@ class DuckLakeStorageConfig(IbisStorageConfig):
         ```
     """
 
-    location: str = "ducklake"
     ducklake: DuckLakeConfig
+    table_prefix: str = ""
 
     def resolve(self, key: FeatureKey) -> SQLTableIdentifier:
         return SQLTableIdentifier(
-            table_name=super().resolve(key).table_name, database=f"{self.ducklake.database_name}.main"
+            table_name=f"{self.table_prefix}{key.table_name}", database=f"{self.ducklake.database_name}.main"
         )
 
+    def display(self) -> str:
+        return f"ducklake:{self.ducklake.database_name}"
 
+
+@public
 class DuckDBDuckLakeHandler(DuckDBHandler, IbisSQLHandler):
     """Storage handler for DuckLake tables accessed through a DuckDB connection.
 

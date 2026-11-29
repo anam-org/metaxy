@@ -15,7 +15,6 @@ from metaxy._decorators import public
 from metaxy.ext.ibis.engine import (
     IbisComputeEngine,
     IbisSQLHandler,
-    IbisStorageConfig,
 )
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
@@ -73,13 +72,17 @@ def load_extensions(conn: DuckDBPyConnection, extensions: Iterable[ExtensionSpec
             conn.execute(sql)
 
 
+@public
 class DuckDBHandler:
     """Mixin for DuckDB IO handlers that declare the DuckDB extensions they need.
 
-    The extensions are loaded when the engine opens the handler.
+    The extensions are loaded when the engine opens a storage that the handler serves. Put the mixin before
+    [`IOHandler`][metaxy.metadata_store.io_handler.IOHandler] (or a handler class) in the bases, and call
+    `super().on_open(...)` when overriding `on_open`.
     """
 
     def required_extensions(self, storage_config: StorageConfig) -> list[ExtensionSpec]:  # noqa: ARG002
+        """The DuckDB extensions needed to read and write `storage_config`."""
         return []
 
     def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage_config: StorageConfig) -> None:  # noqa: ARG002
@@ -128,9 +131,6 @@ class DuckDBEngine(IbisComputeEngine["DuckDBBackend"]):
             connection_params=connection_params,
             handlers=handlers,
         )
-
-    def native_storage(self) -> IbisStorageConfig:
-        return IbisStorageConfig(location=self.database)
 
     def open(self, mode: AccessMode) -> None:
         if mode == "r":

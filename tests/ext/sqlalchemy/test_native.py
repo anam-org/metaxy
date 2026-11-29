@@ -11,6 +11,8 @@ from unittest.mock import MagicMock
 import pytest
 from metaxy import BaseFeature, FeatureKey, FeatureSpec, FieldKey, FieldSpec, MetadataStore
 from metaxy.config import MetaxyConfig
+from metaxy.ext.duckdb.engine import DuckDBEngine
+from metaxy.ext.ibis.engine import IbisStorageConfig
 from metaxy.ext.sqlalchemy import (
     filter_feature_sqla_metadata,
     get_system_slqa_metadata,
@@ -100,6 +102,18 @@ def test_get_metaxy_system_metadata():
 
         assert "metaxy_system__feature_versions" in metadata.tables
         assert "metaxy_system__events" in metadata.tables
+
+
+def test_system_metadata_is_qualified_with_storage_database():
+    store = MetadataStore(
+        engine=DuckDBEngine(database=":memory:"), storage=IbisStorageConfig(database="analytics", table_prefix="dev_")
+    )
+
+    _, metadata = get_system_slqa_metadata(store)
+
+    table = metadata.tables["analytics.dev_metaxy_system__feature_versions"]
+    assert (table.schema, table.name) == ("analytics", "dev_metaxy_system__feature_versions")
+    assert "analytics.dev_metaxy_system__events" in metadata.tables
 
 
 def test_feature_versions_table_columns_match_polars_schema():

@@ -102,7 +102,7 @@ class ClickHouseEngine(IbisComputeEngine["ClickHouseBackend"]):
         super().open(mode)
         # Unmatched LEFT JOIN rows must produce NULLs (not type defaults) for the native
         # versioning engine to agree with the Polars engine on optional dependencies.
-        self.conn.con.set_client_setting("join_use_nulls", 1)
+        self.connection.con.set_client_setting("join_use_nulls", 1)
 
     def _create_hash_functions(self) -> dict:
         import ibis

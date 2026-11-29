@@ -9,11 +9,12 @@ import polars as pl
 import pytest
 from metaxy import FeatureKey, HashAlgorithm
 from metaxy.config import MetaxyConfig
+from metaxy.ext.lance import LanceStorageConfig
 from metaxy.ext.lancedb import LanceDBMetadataStore
 from metaxy.ext.polars.engine import PolarsComputeEngine
 from metaxy.ext.polars.handlers.lancedb import LanceDBHandler
 from metaxy.metadata_store import MetadataStore, StoreNotOpenError
-from metaxy.metadata_store.storage_config import LanceStorageConfig
+from metaxy.metadata_store.utils import normalize_location
 from metaxy.models.feature import FeatureGraph
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.utils import collect_to_polars
@@ -196,7 +197,8 @@ def test_lancedb_local_path_calls_mkdir(tmp_path: Path, monkeypatch: pytest.Monk
 
 
 def test_lancedb_connection_string_variations(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test that the uri argument is correctly passed to lancedb.connect."""
+    """Test that the uri argument is passed to lancedb.connect, with local paths resolved."""
+    monkeypatch.chdir(tmp_path)
     mock_lancedb = Mock()
     connect_calls = []
 
@@ -226,7 +228,7 @@ def test_lancedb_connection_string_variations(tmp_path: Path, monkeypatch: pytes
                 pass  # Ignore errors from mock connection
 
         assert len(connect_calls) == 1
-        assert connect_calls[0][0] == uri
+        assert connect_calls[0][0] == normalize_location(uri)
 
 
 def test_lancedb_sanitize_path() -> None:

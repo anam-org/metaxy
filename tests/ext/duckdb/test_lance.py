@@ -6,11 +6,12 @@ import pytest
 from metaxy import HashAlgorithm
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
+from metaxy.ext.lance import LanceStorageConfig
 from metaxy.metadata_store import MetadataStore
-from metaxy.metadata_store.storage_config import LanceStorageConfig
 
 from tests.metadata_stores.shared import (
     CRUDTests,
+    DeletionTests,
     DisplayTests,
     FilterTests,
     ResolveUpdateTests,
@@ -25,6 +26,7 @@ from tests.metadata_stores.shared import (
 @pytest.mark.lance
 class TestDuckDBLance(
     CRUDTests,
+    DeletionTests,
     DisplayTests,
     FilterTests,
     ResolveUpdateTests,

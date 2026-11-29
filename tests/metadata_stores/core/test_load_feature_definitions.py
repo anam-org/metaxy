@@ -1085,7 +1085,7 @@ def test_sync_external_features_warns_on_invalid_stored_feature(tmp_path: Path) 
 
     # Corrupt one feature's spec in the store
     with DuckDBMetadataStore(database=store_path).open("w") as store:
-        store._engine.connection.raw_sql(
+        store.engine.connection.raw_sql(
             "UPDATE metaxy_system__feature_versions "
             "SET feature_spec = 'not valid json' "
             "WHERE feature_key = 'sync_test/corrupt'"
