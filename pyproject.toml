@@ -27,9 +27,9 @@ classifiers = [
 ]
 dependencies = [
   "cyclopts>=4.4.0",
-  "narwhals>=2.20.0",
+  "narwhals>=2.29.0",
   "pydantic-core>=2.0.0",
-  "polars>=2.0.0",
+  "polars>=2.2.0",
   "polars-hash>=0.5.1",
   "pydantic>=2.11.9",
   "pydantic-settings>=2.16.2",
@@ -70,7 +70,7 @@ clickhouse = [
 ]
 duckdb = [
   "ibis-framework[duckdb]>=11.0.0",
-  "duckdb>=1.5.0,<2", # ibis does not support DuckDB 2 yet
+  "duckdb>=1.5.6,<2", # https://github.com/ibis-project/ibis/issues/12196
 ]
 delta = [
   "deltalake>=1.2.1",
@@ -84,11 +84,11 @@ dagster = [
 iceberg = [
   "pyiceberg[sql-sqlite]>=0.9.0",
   "ibis-framework>=11.0.0",
-  "polars>=2.0.0",
+  "polars>=2.2.0",
 ]
 lancedb = [
   "lancedb>=0.39.0",
-  "polars>=2.0.0",
+  "polars>=2.2.0",
 ]
 postgres = [
   "ibis-framework[postgres]>=11.0.0",
@@ -98,7 +98,7 @@ mcp = [
   "fastmcp>=2.0.0",
 ]
 ray = [
-  "ray>2.36.0; python_version < '3.14' and (sys_platform != 'win32' or python_version < '3.13')",
+  "ray>=2.38.0; python_version < '3.14' and (sys_platform != 'win32' or python_version < '3.13')",
 ]
 
 [project.scripts]
@@ -121,7 +121,7 @@ dev = [
   "metaxy-testing",
   "ipython>=8.37.0",
   "boto3>=1.35.0",
-  "duckdb>=1.5.0,<2", # ibis does not support DuckDB 2 yet
+  "duckdb>=1.5.6,<2", # https://github.com/ibis-project/ibis/issues/12196
   "pytest>=8.4.2",
   "pytest-cases>=3.9.1",
   "hypothesis>=6.142.4",
@@ -195,8 +195,6 @@ examples = { workspace = true }
 mkdocs-metaxy = { workspace = true }
 metaxy-testing = { workspace = true }
 griffe-pydantic = { git = "https://github.com/danielgafni/griffe-pydantic.git", branch = "feat/configurable-bases" }
-# TODO: switch to a narwhals release once https://github.com/narwhals-dev/narwhals/pull/4115 is merged
-narwhals = { git = "https://github.com/danielgafni/narwhals", branch = "10-27-feat_add_map_namespace" }
 # cyclopts = { git = "https://github.com/BrianPugh/cyclopts.git", branch = "docstring-parser-skipped-sections" }
 
 [tool.coverage.run]

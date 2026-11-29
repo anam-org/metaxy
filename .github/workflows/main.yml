@@ -19,6 +19,12 @@ permissions:
   pages: write
   id-token: write
 
+# Merging a stack pushes many commits at once. Only the newest one is tested and deployed,
+# so concurrent runs do not exhaust the Dagger Cloud compute limit.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   qa:
     uses: ./.github/workflows/_qa.yml
@@ -43,6 +49,8 @@ jobs:
       group: docs-deploy-${{ github.ref }}
       cancel-in-progress: true
     needs: qa
+    # Docs are deployed even when tests fail; `needs` only orders the jobs.
+    if: ${{ !cancelled() }}
     uses: ./.github/workflows/_docs.yml
     permissions:
       contents: write

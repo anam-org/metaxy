@@ -43,20 +43,8 @@ Obj_T = TypeVar("Obj_T", bound=Type)
 
 INDENT = "  "
 
-_SNAKE_TO_CAMEL_RE = re.compile(r"(_)([a-z\d])")
 _ENUM_NAME_RE = re.compile(r"[_A-Za-z][_0-9A-Za-z]*")
-
-
-def snake_to_camel(s: str, upper: bool = True) -> str:
-    """Convert from snake_case to CamelCase.
-
-    If upper is set, then convert to upper CamelCase, otherwise the first
-    character keeps its case.
-    """
-    s = _SNAKE_TO_CAMEL_RE.sub(lambda m: m.group(2).upper(), s)
-    if upper:
-        s = s[:1].upper() + s[1:]
-    return s
+_LONE_SURROGATE_RE = re.compile("[\ud800-\udfff]")
 
 
 class EnumName(str):
@@ -130,8 +118,11 @@ def _scalar_literal(value: Any) -> str:
     if isinstance(value, (enum.Enum, EnumName)):
         return _enum_literal(value)
     if isinstance(value, str):
-        # GraphQL string escapes are a subset of JSON's.
-        return json.dumps(value)
+        # Raw Unicode: escaped astral characters reach the engine as surrogate
+        # halves, which its parser decodes one by one into U+FFFD. Lone surrogates
+        # stay escaped: they have no UTF-8 encoding.
+        literal = json.dumps(value, ensure_ascii=False)
+        return _LONE_SURROGATE_RE.sub(lambda m: f"\\u{ord(m.group()):04x}", literal)
     if isinstance(value, int):
         return str(value)
     if isinstance(value, float) and math.isfinite(value):
@@ -151,14 +142,18 @@ def _enum_literal(value: enum.Enum | EnumName) -> str:
 
 
 def _input_literal(obj: Input) -> str:
-    # The generator records only the GraphQL names snake_to_camel can't derive.
+    # The generator records each field's GraphQL name.
     names = dict(getattr(type(obj), "_graphql_names", ()))
     fields = []
     for f in dataclasses.fields(obj):
         value = getattr(obj, f.name)
         if f.default is not MISSING and value == f.default:
             continue
-        name = names.get(f.name) or snake_to_camel(f.name, upper=False)
+        try:
+            name = names[f.name]
+        except KeyError:
+            msg = f"{type(obj).__name__} records no GraphQL name for {f.name!r}"
+            raise InvalidQueryError(msg) from None
         fields.append(f"{name}: {to_literal(value)}")
     return "{" + ", ".join(fields) + "}"
 

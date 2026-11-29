@@ -69,7 +69,7 @@ type ModuleTypes {
         .withFunction(
           function("deploy_docs", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
             .withDescription("Build the documentation and push it to the gh-pages branch with mike.")
-            .withCachePolicy(FunctionCachePolicy.Never)
+            .withCachePolicy(FunctionCachePolicy.NEVER)
             .withArg("version", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Documentation version, e.g. v1.0.0 or main.")
             .withArg("github_token", typeDef.withObject("Secret"), description: "GitHub token that can push to the gh-pages branch.")
             .withArg("alias", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Alias to point at this version, e.g. latest.", defaultValue: ("\"\"" :: Dagger.JSON!))
