@@ -76,7 +76,7 @@ class DuckDBLanceHandler(DuckDBHandler, IOHandler["DuckDBBackend", LanceTableIde
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        if not self.has_feature(conn, table_id):
+        if not self.has_table(conn, table_id):
             return None
         view_name = f"lance_scan_{_digest(table_id.uri)}"
         conn.con.execute(
@@ -98,8 +98,8 @@ class DuckDBLanceHandler(DuckDBHandler, IOHandler["DuckDBBackend", LanceTableIde
             warnings.filterwarnings("ignore", message="AUTO_CREATE_TABLES", category=UserWarning)
             self._sql.write(conn, _sql_table(table_id), df, auto_create_tables=True, partitions=partitions)
 
-    def has_feature(self, conn: DuckDBBackend, table_id: LanceTableIdentifier) -> bool:
-        return self._sql.has_feature(conn, _sql_table(table_id))
+    def has_table(self, conn: DuckDBBackend, table_id: LanceTableIdentifier) -> bool:
+        return self._sql.has_table(conn, _sql_table(table_id))
 
     def drop(self, conn: DuckDBBackend, table_id: LanceTableIdentifier) -> None:
         self._sql.drop(conn, _sql_table(table_id))
@@ -109,10 +109,8 @@ class DuckDBLanceHandler(DuckDBHandler, IOHandler["DuckDBBackend", LanceTableIde
         conn: DuckDBBackend,
         table_id: LanceTableIdentifier,
         filters: Sequence[nw.Expr] | None,
-        *,
-        with_feature_history: bool,  # noqa: ARG002
     ) -> None:
-        if not self.has_feature(conn, table_id):
+        if not self.has_table(conn, table_id):
             return
         predicate = self._sql.filters_to_sql_predicate(conn, _sql_table(table_id), filters) if filters else "true"
         uri = _sql_literal(table_id.uri)
