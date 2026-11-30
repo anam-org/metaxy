@@ -27,3 +27,13 @@ pythonVersion = "3.14"
 
 [modules.dagger-skill]
 source = "dagger.io/skill"
+
+[modules.ty]
+source = "github.com/typesafe-ai/daggerverse/ty@main"
+
+[modules.tach]
+source = "github.com/typesafe-ai/daggerverse/tach@main"
+
+# ty resolves imports of every extra and dependency group, like the dev environment.
+[modules.ty.settings]
+groups = ["docs", "examples"]

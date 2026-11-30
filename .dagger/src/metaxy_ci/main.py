@@ -67,18 +67,6 @@ class MetaxyCi:
 
     @check
     @function
-    async def ty(self) -> None:
-        """Type check with ty."""
-        await (await dev_container(self.ws)).with_exec(["ty", "check"]).sync()
-
-    @check
-    @function
-    async def tach(self) -> None:
-        """Check module boundaries with tach."""
-        await (await dev_container(self.ws)).with_exec(["tach", "check"]).sync()
-
-    @check
-    @function
     async def deadcode(self) -> None:
         """Find unused code in src with deadcode."""
         await (await dev_container(self.ws)).with_exec(["deadcode", "src"]).sync()

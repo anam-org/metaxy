@@ -118,18 +118,8 @@ type ModuleTypes {
             .withArg("apt_packages", typeDef.withOptional(true).withListOf(typeDef.withKind(TypeDefKind.STRING_KIND)).withOptional(true), description: "Debian packages to install, e.g. libpq5.", defaultValue: ("null" :: Dagger.JSON!))
         )
         .withFunction(
-          function("tach", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
-            .withDescription("Check module boundaries with tach.")
-            .withCheck
-        )
-        .withFunction(
           function("tests", typeDef.withObject("TestSuites"))
             .withDescription("The test suites in tests.toml that `dagger check` runs.")
-        )
-        .withFunction(
-          function("ty", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
-            .withDescription("Type check with ty.")
-            .withCheck
         )
         .withConstructor(
           function("", typeDef.withObject("MetaxyCi"))

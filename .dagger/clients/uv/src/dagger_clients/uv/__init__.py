@@ -28,14 +28,44 @@ from ._target import CORE_DIGEST, NAME, PIN, REF
 _check_core(NAME, CORE_DIGEST, _installed_core)
 
 from dagger_clients.core import (  # noqa: E402
-    Check,
+    CacheVolume,
+    Changeset,
     Container,
     Directory,
+    File,
     Workspace,
 )
 
 _TARGET = _Target(name=NAME, ref=REF, pin=PIN)
 """The module that this client loads on first use."""
+
+
+class UvCooldownPolicy(_Enum):
+    """ What `audit` does when the workspace's cooldown (`exclude-newer`)
+    holds back a fix.  """
+
+    EXEMPT = 'exempt'
+    """Exempt just the fix: pin the package's `exclude-newer-package` cutoff to the fixing
+    version's upload time. The exemption is removed once the cooldown catches up with it.
+    """
+
+    RESPECT = 'respect'
+    """Leave the cooldown alone: a fix newer than the cutoff stays unapplied and the audit fails."""
+
+
+class UvUpgradeStrategy(_Enum):
+    """ How far `audit` upgrades a vulnerable package, if at all.  """
+
+    LATEST = 'latest'
+    """The newest version the workspace's constraints (and cooldown) allow."""
+
+    MINIMAL = 'minimal'
+    """The lowest version that fixes every advisory against the package."""
+
+    SKIP = 'skip'
+    """No upgrade: `audit` only reports the vulnerabilities and fails on them. It never
+    relocks, so it needs no access to the package indexes.
+    """
 
 
 @_runtime_checkable
@@ -411,6 +441,54 @@ class Uv(_Type):
         _ctx = self._select("id", _args)
         return await _ctx.execute(str)
 
+    def pip_venv(self, *, base_container: Container | None = None, python: str | None = None, path: str = '/venv', compile_bytecode: bool = False,) -> "UvPipVenv":
+        """
+        An empty relocatable venv to fill with `uv pip install`
+        (`with_pip_install`), outside any uv workspace.
+
+        Every install uses this module's uv cache, or the `uv_cache` it was
+        created with, mounted
+        at `/mnt/cache/uv` whatever cache the base sets up.
+
+        Learn more in the
+        [docs](https://daggerverse.docs.typesafe.ai/uv/virtual-environments/).
+
+        Parameters
+        ----------
+        base_container:
+            Container with uv on `$PATH` to build on, e.g. one with registry
+            auth. Defaults to the Debian uv image, where uv provisions Python
+            on demand.
+        python:
+            uv-managed Python to create the venv with (`uv venv --python`),
+            e.g. `3.13`.
+        path:
+            Absolute path to create the venv at.
+        compile_bytecode:
+            Compile installed packages to bytecode (`UV_COMPILE_BYTECODE`), so
+            the environment imports without compiling at runtime. Sets
+            `PYC_INVALIDATION_MODE=UNCHECKED_HASH`, which makes the `.pyc`
+            files hash-based (unchecked) rather than stamped with install-time
+            mtimes: reproducible, and never revalidated against their source,
+            as suits an immutable image.
+        """
+        if not (base_container is None or isinstance(base_container, Container)):
+            raise _type_error("Uv.pip_venv", "base_container", base_container, "Container | None")
+        if not (python is None or isinstance(python, str)):
+            raise _type_error("Uv.pip_venv", "python", python, "str | None")
+        if not (isinstance(path, str)):
+            raise _type_error("Uv.pip_venv", "path", path, "str")
+        if not (isinstance(compile_bytecode, bool)):
+            raise _type_error("Uv.pip_venv", "compile_bytecode", compile_bytecode, "bool")
+        _args = [
+            _Arg("baseContainer", base_container, None),
+            _Arg("python", python, None),
+            _Arg("path", path, '/venv'),
+            _Arg("compileBytecode", compile_bytecode, False),
+        ]
+        _ctx = self._select("pipVenv", _args)
+        return UvPipVenv(_ctx)
+
     def with_build_backend_handlers(self, handlers: list[UvBuildBackendHandler],) -> _Self:
         """
         These workspaces with `handlers` added to their build backend
@@ -440,8 +518,8 @@ class Uv(_Type):
         """
         A single uv workspace at `path`, relative to the workspace root.
 
-        The returned `UvWorkspaceSource` can `audit` its locked dependencies
-        or
+        The returned `UvWorkspaceSource` can `audit` (and upgrade) its locked
+        dependencies or
         get a `builder` for its packages.
 
         Parameters
@@ -463,7 +541,8 @@ class Uv(_Type):
         Every uv workspace in the source tree (one per uv.lock), less those
         matching `exclude`.
 
-        Each loads only when `workspace` gets it.
+        Each loads only when `workspace` gets it, from the root inputs
+        resolved here for every workspace at once.
         """
         _args: list[_Arg] = []
         _ctx = self._select("workspaces", _args)
@@ -1654,6 +1733,27 @@ class UvLocalPackage(_Type):
         _ctx = self._select("pyprojectContents", _args)
         return await _ctx.execute(str)
 
+    async def root(self) -> str:
+        """Path relative to the Dagger workspace root
+
+        Returns
+        -------
+        str
+            The `String` scalar type represents textual data, represented as
+            UTF-8 character sequences. The String type is most often used by
+            GraphQL to represent free-form human-readable text.
+
+        Raises
+        ------
+        ExecuteTimeoutError
+            If the time to execute the query exceeds the configured timeout.
+        QueryError
+            If the API returns an error.
+        """
+        _args: list[_Arg] = []
+        _ctx = self._select("root", _args)
+        return await _ctx.execute(str)
+
     def source(self) -> Directory:
         """The package's files and those of its local dependencies, at workspace-
         root-relative paths
@@ -1737,6 +1837,15 @@ class UvMaturinHandler(_Type):
         ]
         _ctx = self._select("editableWritesSource", _args)
         return await _ctx.execute(bool)
+
+    def home_cache(self) -> CacheVolume:
+        """The volume for `CARGO_HOME` (downloaded crates, git dependencies'
+        checkouts), e.g. to mount where other Cargo commands run. Mount it
+        with `SHARED` sharing and point `CARGO_HOME` at it.
+        """
+        _args: list[_Arg] = []
+        _ctx = self._select("homeCache", _args)
+        return CacheVolume(_ctx)
 
     async def id(self) -> str:
         """A unique identifier for this UvMaturinHandler.
@@ -1871,6 +1980,31 @@ class UvMaturinHandler(_Type):
         ]
         _ctx = self._select("teardown", _args)
         return Container(_ctx)
+
+    def with_cache_volumes(self, *, home: CacheVolume | None = None, target: CacheVolume | None = None,) -> _Self:
+        """
+        Use these Cargo cache volumes, e.g. ones shared with another module,
+        instead of this module's own.
+
+        Parameters
+        ----------
+        home:
+            Volume for `CARGO_HOME`: downloaded crates and git dependencies'
+            checkouts
+        target:
+            Volume for the Cargo target dir: compiled crates, mounted private
+            to each build
+        """
+        if not (home is None or isinstance(home, CacheVolume)):
+            raise _type_error("UvMaturinHandler.with_cache_volumes", "home", home, "CacheVolume | None")
+        if not (target is None or isinstance(target, CacheVolume)):
+            raise _type_error("UvMaturinHandler.with_cache_volumes", "target", target, "CacheVolume | None")
+        _args = [
+            _Arg("home", home, None),
+            _Arg("target", target, None),
+        ]
+        _ctx = self._select("withCacheVolumes", _args)
+        return UvMaturinHandler(_ctx)
 
     def with_max_target_size(self, max_target_size: int) -> _Self:
         """
@@ -2237,6 +2371,123 @@ class UvPdmBackendHandler(_Type):
         ]
         _ctx = self._select("teardown", _args)
         return Container(_ctx)
+
+
+class UvPipVenv(_Type):
+    """ A relocatable virtual environment filled with `uv pip install`,
+    from packages or requirements files rather than a uv workspace's lock:
+    for example a released application's pinned closure, as `uv export`
+    writes it.  Its `venv` is a `UvVenv`, to copy into another container
+    with `into`.  Learn more in the
+    [docs](https://daggerverse.docs.typesafe.ai/uv/virtual-environments/).
+    """
+
+    def container(self) -> Container:
+        """The container holding the venv, with uv and its cache."""
+        _args: list[_Arg] = []
+        _ctx = self._select("container", _args)
+        return Container(_ctx)
+
+    async def id(self) -> str:
+        """A unique identifier for this UvPipVenv.
+
+        Note
+        ----
+        This is lazily evaluated, no operation is actually run.
+
+        Returns
+        -------
+        str
+            The `ID` scalar type represents a unique identifier, often used to
+            refetch an object or as key for a cache. The ID type appears in a
+            JSON response as a String; however, it is not intended to be
+            human-readable. When expected as an input type, any string (such
+            as `"4"`) or integer (such as `4`) input value will be accepted as
+            an ID.
+
+        Raises
+        ------
+        ExecuteTimeoutError
+            If the time to execute the query exceeds the configured timeout.
+        QueryError
+            If the API returns an error.
+        """
+        _args: list[_Arg] = []
+        _ctx = self._select("id", _args)
+        return await _ctx.execute(str)
+
+    async def path(self) -> str:
+        """Absolute path of the venv in `container`.
+
+        Returns
+        -------
+        str
+            The `String` scalar type represents textual data, represented as
+            UTF-8 character sequences. The String type is most often used by
+            GraphQL to represent free-form human-readable text.
+
+        Raises
+        ------
+        ExecuteTimeoutError
+            If the time to execute the query exceeds the configured timeout.
+        QueryError
+            If the API returns an error.
+        """
+        _args: list[_Arg] = []
+        _ctx = self._select("path", _args)
+        return await _ctx.execute(str)
+
+    def venv(self) -> "UvVenv":
+        """
+        The venv, with the uv-managed Python it links against, to copy into
+        another container.
+        """
+        _args: list[_Arg] = []
+        _ctx = self._select("venv", _args)
+        return UvVenv(_ctx)
+
+    def with_pip_install(self, *, packages: list[str] | None = None, requirements: list[File] | None = None, no_deps: bool = False, args: list[str] | None = None,) -> _Self:
+        """
+        Install `packages` and `requirements` into the venv, in one `uv pip
+        install`.
+
+        Parameters
+        ----------
+        packages:
+            Requirement specifiers, e.g. `tabulate==0.9.0`.
+        requirements:
+            Requirements files, passed as repeated `-r`, e.g. `uv export`
+            output.
+        no_deps:
+            Install exactly what is listed (`--no-deps`), as for a complete
+            pinned closure.
+        args:
+            More `uv pip install` arguments, e.g. `--index-url`.
+        """
+        if not (packages is None or (isinstance(packages, list) and all(isinstance(_v0, str) for _v0 in packages))):
+            raise _type_error("UvPipVenv.with_pip_install", "packages", packages, "list[str] | None")
+        if not (requirements is None or (isinstance(requirements, list) and all(isinstance(_v0, File) for _v0 in requirements))):
+            raise _type_error("UvPipVenv.with_pip_install", "requirements", requirements, "list[File] | None")
+        if not (isinstance(no_deps, bool)):
+            raise _type_error("UvPipVenv.with_pip_install", "no_deps", no_deps, "bool")
+        if not (args is None or (isinstance(args, list) and all(isinstance(_v0, str) for _v0 in args))):
+            raise _type_error("UvPipVenv.with_pip_install", "args", args, "list[str] | None")
+        _args = [
+            _Arg("packages", packages, None),
+            _Arg("requirements", requirements, None),
+            _Arg("noDeps", no_deps, False),
+            _Arg("args", args, None),
+        ]
+        _ctx = self._select("withPipInstall", _args)
+        return UvPipVenv(_ctx)
+
+    def with_(self, cb: _Callable[["UvPipVenv"], "UvPipVenv"]) -> "UvPipVenv":
+        """Call the provided callable with current UvPipVenv.
+
+        This is useful for reusability and readability by not breaking the calling chain.
+        """
+        return cb(self)
+
 
 
 class UvPoetryCoreHandler(_Type):
@@ -2650,8 +2901,8 @@ class UvSyncPlan(_Type):
         return Directory(_ctx)
 
     def source_dir(self) -> Directory:
-        """Every member's files; read only for files outside the needed packages,
-        e.g. symlink targets
+        """Every member's files; the needed packages' source directories copy
+        from it, with their symlink targets
         """
         _args: list[_Arg] = []
         _ctx = self._select("sourceDir", _args)
@@ -2676,6 +2927,29 @@ class UvSyncPlan(_Type):
         """
         _args: list[_Arg] = []
         _ctx = self._select("uvSyncArgs", _args)
+        return await _ctx.execute(list[str])
+
+    async def wheel_packages(self) -> list[str]:
+        """Local packages uv installs as built wheels, not path links: `path`
+        sources without `editable = true` (`directory` in uv.lock). Their
+        source must be in place before the sync.
+
+        Returns
+        -------
+        list[str]
+            The `String` scalar type represents textual data, represented as
+            UTF-8 character sequences. The String type is most often used by
+            GraphQL to represent free-form human-readable text.
+
+        Raises
+        ------
+        ExecuteTimeoutError
+            If the time to execute the query exceeds the configured timeout.
+        QueryError
+            If the API returns an error.
+        """
+        _args: list[_Arg] = []
+        _ctx = self._select("wheelPackages", _args)
         return await _ctx.execute(list[str])
 
     async def workspace_path(self) -> str:
@@ -2898,9 +3172,10 @@ class UvVenv(_Type):
 
 class UvWorkspaceBuilder(_Type):
     """ Builds a workspace's packages: a container, the package selection,
-    and its sync plan.  Select the packages with `with_packages` (default:
-    the workspace root's), `with_extras` and `with_groups`. Then drive the
-    install pipeline: `with_remote_dependencies` to install remote deps,
+    and its sync plan.  The selection comes from `builder`'s arguments
+    (default: the workspace root's package); `with_packages`,
+    `with_extras`, `with_groups`, ... add to it. Then drive the install
+    pipeline: `with_remote_dependencies` to install remote deps,
     `with_workspace_files` to scaffold local packages, then
     `with_local_dependencies` to install them, or `with_dependencies` for
     all three. Every step returns the builder; finish with `container`,
@@ -2968,6 +3243,10 @@ class UvWorkspaceBuilder(_Type):
         the builds, as for `with_local_dependencies` (e.g. maturin's Cargo
         target cache).
 
+        A selected package with `tool.uv.package = false` is built too, if it
+        names a
+        build backend: uv keeps it out of environments, not out of `uv build`.
+
         Parameters
         ----------
         python_version:
@@ -3022,6 +3301,23 @@ class UvWorkspaceBuilder(_Type):
         ]
         _ctx = self._select("copyVenv", _args)
         return Container(_ctx)
+
+    async def exact(self) -> bool:
+        """Returns
+        -------
+        bool
+            The `Boolean` scalar type represents `true` or `false`.
+
+        Raises
+        ------
+        ExecuteTimeoutError
+            If the time to execute the query exceeds the configured timeout.
+        QueryError
+            If the API returns an error.
+        """
+        _args: list[_Arg] = []
+        _ctx = self._select("exact", _args)
+        return await _ctx.execute(bool)
 
     async def extras(self) -> list[str] | None:
         """Returns
@@ -3122,6 +3418,25 @@ class UvWorkspaceBuilder(_Type):
         _args: list[_Arg] = []
         _ctx = self._select("noEditable", _args)
         return await _ctx.execute(bool)
+
+    async def no_install_packages(self) -> list[str]:
+        """Returns
+        -------
+        list[str]
+            The `String` scalar type represents textual data, represented as
+            UTF-8 character sequences. The String type is most often used by
+            GraphQL to represent free-form human-readable text.
+
+        Raises
+        ------
+        ExecuteTimeoutError
+            If the time to execute the query exceeds the configured timeout.
+        QueryError
+            If the API returns an error.
+        """
+        _args: list[_Arg] = []
+        _ctx = self._select("noInstallPackages", _args)
+        return await _ctx.execute(list[str])
 
     async def packages(self) -> list[str]:
         """Returns
@@ -3269,8 +3584,7 @@ class UvWorkspaceBuilder(_Type):
         Install every dependency: `with_remote_dependencies`,
         `with_workspace_files`, then `with_local_dependencies`.
 
-        Run the steps individually to do something between them, e.g. `pulumi
-        install` between the remote dependencies and the local source.
+        Run the steps individually to do something between them.
 
         Parameters
         ----------
@@ -3297,6 +3611,19 @@ class UvWorkspaceBuilder(_Type):
             _Arg("lockTimeout", lock_timeout, 600),
         ]
         _ctx = self._select("withDependencies", _args)
+        return UvWorkspaceBuilder(_ctx)
+
+    def with_exact(self) -> _Self:
+        """
+        This builder syncing exactly: `uv sync` removes packages the selection
+        doesn't install.
+
+        By default the sync is inexact (`uv sync --inexact`), so packages
+        already in the
+        environment, such as ones installed on the base container, stay.
+        """
+        _args: list[_Arg] = []
+        _ctx = self._select("withExact", _args)
         return UvWorkspaceBuilder(_ctx)
 
     def with_extras(self, extras: list[str]) -> _Self:
@@ -3355,9 +3682,40 @@ class UvWorkspaceBuilder(_Type):
         for a
         copy-last to make live, and syncing against the stubs would bake empty
         modules.
+
+        A `path` dependency without `editable = true` (`directory` in uv.lock)
+        is always
+        installed as a built wheel, even in an editable build, so its real
+        source is
+        copied in before the sync too.
         """
         _args: list[_Arg] = []
         _ctx = self._select("withLocalDependencies", _args)
+        return UvWorkspaceBuilder(_ctx)
+
+    def with_no_install_packages(self, packages: list[str]) -> _Self:
+        """
+        This builder leaving `packages` uninstalled (`uv sync --no-install-
+        package`), though they stay locked.
+
+        E.g. to use a different build of a package, such as CPU-only torch in
+        place
+        of the locked CUDA one. The sync is inexact unless `with_exact`, so a
+        build
+        installed on the base container before the sync stays.
+
+        Parameters
+        ----------
+        packages:
+            Packages to leave uninstalled; passed to `uv sync` as repeated
+            `--no-install-package`
+        """
+        if not (isinstance(packages, list) and all(isinstance(_v0, str) for _v0 in packages)):
+            raise _type_error("UvWorkspaceBuilder.with_no_install_packages", "packages", packages, "list[str]")
+        _args = [
+            _Arg("packages", packages),
+        ]
+        _ctx = self._select("withNoInstallPackages", _args)
         return UvWorkspaceBuilder(_ctx)
 
     def with_packages(self, packages: list[str]) -> _Self:
@@ -3528,80 +3886,89 @@ class UvWorkspaceSource(_Type):
     avoid colliding with the top-level `Uv` constructor when composed in a
     parent module.  """
 
-    def audit(self, *, uv_version: str | None = None, image: str | None = None,) -> Check:
+    def audit(self, *, uv_version: str | None = None) -> Changeset:
         """
-        Run `uv audit --frozen` on this workspace's locked dependencies.
+        Audit this workspace's locked dependencies and upgrade the vulnerable
+        ones.
 
-        Audits straight from the committed uv.lock without re-resolving
-        against
-        package indexes (`--frozen`); vulnerability data comes from the public
-        OSV service, so no index credentials are required. Only `manifests` is
-        mounted, so a source edit leaves the audit cached.
+        Runs `uv audit --frozen` on the committed uv.lock (vulnerability data
+        comes
+        from the public OSV service), then relocks each vulnerable package
+        that has a
+        fix with `uv lock --upgrade-package`, per `upgrade_strategy` and
+        `audit_cooldown`. Returns
+        the uv.lock (and, for cooldown exemptions, uv settings) changes.
 
-        The image is resolved here: explicit `image` > `image_ref(uv_version)`
-        >
-        the version detected from the workspace.
+        With `upgrade_strategy=SKIP` it only audits, and fails on any
+        vulnerability.
+
+        Keeps a relock only when it fixes some advisory, and fails with uv's
+        report when
+        vulnerabilities remain and none could be fixed, so its staleness check
+        (`dagger check --generated`) passes only for a clean workspace.
+
+        The audit mounts only `manifests`, so a source edit leaves a clean
+        workspace's
+        audit cached. Relocking mounts `inputs`: uv builds members with
+        dynamic metadata.
+        Results are cached for an hour at most, as the vulnerability data and
+        the
+        package indexes change under an unchanged uv.lock.
 
         Parameters
         ----------
         uv_version:
-            uv version (image tag) to audit with. Defaults to the version
-            detected from the workspace; ignored when `image` is set.
-        image:
-            Full uv image reference to audit with. Overrides `uv_version`.
+            uv version (Debian image tag) to audit and relock with. Defaults
+            to the version detected from the workspace; ignored when the
+            `audit_base_container` setting is set.
         """
         if not (uv_version is None or isinstance(uv_version, str)):
             raise _type_error("UvWorkspaceSource.audit", "uv_version", uv_version, "str | None")
-        if not (image is None or isinstance(image, str)):
-            raise _type_error("UvWorkspaceSource.audit", "image", image, "str | None")
         _args = [
             _Arg("uvVersion", uv_version, None),
-            _Arg("image", image, None),
         ]
         _ctx = self._select("audit", _args)
-        return Check(_ctx)
+        return Changeset(_ctx)
 
-    def builder(self, *, base_container: Container | None = None, no_editable: bool = False, venv_relocatable: bool = False, activate_venv: bool = True, auto_install_uv: bool = True,) -> UvWorkspaceBuilder:
+    async def audit_cooldown(self) -> UvCooldownPolicy:
+        """What `audit` does when the cooldown (`exclude-newer`) holds back a
+        fix.
+
+        Returns
+        -------
+        UvCooldownPolicy
+             What `audit` does when the workspace's cooldown (`exclude-newer`)
+            holds back a fix.
+
+        Raises
+        ------
+        ExecuteTimeoutError
+            If the time to execute the query exceeds the configured timeout.
+        QueryError
+            If the API returns an error.
+        """
+        _args: list[_Arg] = []
+        _ctx = self._select("auditCooldown", _args)
+        return await _ctx.execute(UvCooldownPolicy)
+
+    def builder(self, *, base_container: Container | None = None, venv_relocatable: bool = False, activate_venv: bool = True, compile_bytecode: bool = False, auto_install_uv: bool = True, extras: list[str] | None = None, all_extras: bool = False, groups: list[str] | None = None, no_default_groups: bool = False, all_groups: bool = False, no_editable: bool = False, exact: bool = False, no_install_packages: list[str] | None = None, all_packages: bool = False, packages: list[str] | None = None,) -> UvWorkspaceBuilder:
         """
         A builder for this workspace's packages, with nothing installed yet.
 
-        Mounts the uv cache, prepares the environment uv installs into, and
-        copies the root pyproject.toml and uv.lock into the container.
+        The selection arguments are `uv sync` flags, and the builder's
+        `with_*`
+        functions add to them. The selection defaults to the workspace root's
+        package.
 
-        The environment follows `UV_PROJECT_ENVIRONMENT` when the base sets
-        it.
-        Otherwise the default base, or one without a suitable Python, gets a
-        uv-managed Python that packages install into directly, and a base with
-        a suitable Python gets a `.venv` (activated unless
-        `activate_venv=False`). Set
-        `UV_PROJECT_ENVIRONMENT` on the base to its Python's prefix to avoid a
-        redundant `.venv`.
-
-        Select what to build on the returned `UvWorkspaceBuilder`
-        (`with_packages`,
-        `with_extras`, `with_groups`, ...); it defaults to the workspace
-        root's
-        package. Then `with_dependencies()` installs everything, or run its
-        steps
-        individually: `with_remote_dependencies()`, `with_workspace_files()`,
-        then `with_local_dependencies()`. Skip `with_remote_dependencies()`
-        when
-        another tool (e.g. `pulumi install`) handles dependency installation.
-        Finish with `container()`, `venv()` (with `venv_relocatable=True`), or
-        `build()` for the packages' sdists and wheels.
+        Learn more in the
+        [docs](https://daggerverse.docs.typesafe.ai/uv/building/).
 
         Parameters
         ----------
         base_container:
-            Container to build on top of (auth, system packages, etc.).
-            Defaults to a Debian-based uv image at the workspace's uv version
-            (uv provisions Python on demand).
-        no_editable:
-            Install local/workspace packages non-editable (`uv sync --no-
-            editable`), baking their source into site-packages instead of
-            linking it. Makes the resulting venv self-contained, so it can be
-            exported/copied (e.g. via `copy_venv`) without also carrying the
-            workspace source.
+            Container to build on, e.g. one with registry auth or system
+            packages. Defaults to a Debian-based uv image at the workspace's
+            uv version, where uv provisions Python on demand.
         venv_relocatable:
             Create a relocatable `.venv` (`uv venv --relocatable`) before
             installing, even when the base sets `UV_PROJECT_ENVIRONMENT`.
@@ -3610,26 +3977,94 @@ class UvWorkspaceSource(_Type):
             When the build uses a `.venv`, activate it in the container: set
             `VIRTUAL_ENV` and put its `bin/` first on `PATH`, so a plain
             `python` runs the installed environment.
+        compile_bytecode:
+            Compile installed packages to bytecode (`UV_COMPILE_BYTECODE`), so
+            the environment imports without compiling at runtime. Sets
+            `PYC_INVALIDATION_MODE=UNCHECKED_HASH`, which makes the `.pyc`
+            files hash-based (unchecked) rather than stamped with install-time
+            mtimes: reproducible, and never revalidated against their source,
+            as suits an immutable image.
         auto_install_uv:
-            Automatically install the uv binary if it is not already on $PATH.
-            Set to False if your base_container already ships uv.
+            Install the uv binary unless it is already on `$PATH`. Set to
+            false to skip the check when `base_container` ships uv.
+        extras:
+            Extras to install; passed to `uv sync` as repeated `--extra`
+        all_extras:
+            Install every extra; maps to `uv sync --all-extras`
+        groups:
+            Dependency groups to install; passed to `uv sync` as repeated
+            `--group`
+        no_default_groups:
+            Skip the default dependency groups (`[tool.uv] default-groups`,
+            `dev` unless set); maps to `uv sync --no-default-groups`. Groups
+            passed with `group` are still installed.
+        all_groups:
+            Install every dependency group; maps to `uv sync --all-groups`
+        no_editable:
+            Install local/workspace packages non-editable (`uv sync --no-
+            editable`), baking their source into site-packages instead of
+            linking it. Makes the resulting venv self-contained, so it can be
+            exported/copied (e.g. via `copy_venv`) without also carrying the
+            workspace source.
+        exact:
+            Remove packages the selection doesn't install, as a bare `uv sync`
+            does. By default the builder passes `--inexact`.
+        no_install_packages:
+            Packages to leave uninstalled; passed to `uv sync` as repeated
+            `--no-install-package`
+        all_packages:
+            Install every workspace member; maps to `uv sync --all-packages`
+        packages:
+            Packages to select; passed to `uv sync` as repeated `--package`.
+            Defaults to the workspace root's package, as a bare `uv sync`
+            does.
         """
         if not (base_container is None or isinstance(base_container, Container)):
             raise _type_error("UvWorkspaceSource.builder", "base_container", base_container, "Container | None")
-        if not (isinstance(no_editable, bool)):
-            raise _type_error("UvWorkspaceSource.builder", "no_editable", no_editable, "bool")
         if not (isinstance(venv_relocatable, bool)):
             raise _type_error("UvWorkspaceSource.builder", "venv_relocatable", venv_relocatable, "bool")
         if not (isinstance(activate_venv, bool)):
             raise _type_error("UvWorkspaceSource.builder", "activate_venv", activate_venv, "bool")
+        if not (isinstance(compile_bytecode, bool)):
+            raise _type_error("UvWorkspaceSource.builder", "compile_bytecode", compile_bytecode, "bool")
         if not (isinstance(auto_install_uv, bool)):
             raise _type_error("UvWorkspaceSource.builder", "auto_install_uv", auto_install_uv, "bool")
+        if not (extras is None or (isinstance(extras, list) and all(isinstance(_v0, str) for _v0 in extras))):
+            raise _type_error("UvWorkspaceSource.builder", "extras", extras, "list[str] | None")
+        if not (isinstance(all_extras, bool)):
+            raise _type_error("UvWorkspaceSource.builder", "all_extras", all_extras, "bool")
+        if not (groups is None or (isinstance(groups, list) and all(isinstance(_v0, str) for _v0 in groups))):
+            raise _type_error("UvWorkspaceSource.builder", "groups", groups, "list[str] | None")
+        if not (isinstance(no_default_groups, bool)):
+            raise _type_error("UvWorkspaceSource.builder", "no_default_groups", no_default_groups, "bool")
+        if not (isinstance(all_groups, bool)):
+            raise _type_error("UvWorkspaceSource.builder", "all_groups", all_groups, "bool")
+        if not (isinstance(no_editable, bool)):
+            raise _type_error("UvWorkspaceSource.builder", "no_editable", no_editable, "bool")
+        if not (isinstance(exact, bool)):
+            raise _type_error("UvWorkspaceSource.builder", "exact", exact, "bool")
+        if not (no_install_packages is None or (isinstance(no_install_packages, list) and all(isinstance(_v0, str) for _v0 in no_install_packages))):
+            raise _type_error("UvWorkspaceSource.builder", "no_install_packages", no_install_packages, "list[str] | None")
+        if not (isinstance(all_packages, bool)):
+            raise _type_error("UvWorkspaceSource.builder", "all_packages", all_packages, "bool")
+        if not (packages is None or (isinstance(packages, list) and all(isinstance(_v0, str) for _v0 in packages))):
+            raise _type_error("UvWorkspaceSource.builder", "packages", packages, "list[str] | None")
         _args = [
             _Arg("baseContainer", base_container, None),
-            _Arg("noEditable", no_editable, False),
             _Arg("venvRelocatable", venv_relocatable, False),
             _Arg("activateVenv", activate_venv, True),
+            _Arg("compileBytecode", compile_bytecode, False),
             _Arg("autoInstallUv", auto_install_uv, True),
+            _Arg("extras", extras, None),
+            _Arg("allExtras", all_extras, False),
+            _Arg("groups", groups, None),
+            _Arg("noDefaultGroups", no_default_groups, False),
+            _Arg("allGroups", all_groups, False),
+            _Arg("noEditable", no_editable, False),
+            _Arg("exact", exact, False),
+            _Arg("noInstallPackages", no_install_packages, None),
+            _Arg("allPackages", all_packages, False),
+            _Arg("packages", packages, None),
         ]
         _ctx = self._select("builder", _args)
         return UvWorkspaceBuilder(_ctx)
@@ -3690,17 +4125,37 @@ class UvWorkspaceSource(_Type):
         return await _ctx.execute_object_list(UvIndex)
 
     def inputs(self) -> Directory:
-        """
-        Every file a `builder` reads, at workspace-root-relative paths.
-
+        """Every file a `builder` reads, at workspace-root-relative paths.
         `Uv.workspace` loads the workspace's directories from just these
-        files.
-        A module that reads more of the workspace can merge its own files into
-        them and hand the result on with `as_workspace()`.
+        files. A module that reads more of the workspace can merge its own
+        files into them and hand the result on with `as_workspace()`.
         """
         _args: list[_Arg] = []
         _ctx = self._select("inputs", _args)
         return Directory(_ctx)
+
+    async def locked_packages(self) -> list[str]:
+        """
+        The names of every package in the workspace's `uv.lock`, sorted, its
+        members included.
+
+        Returns
+        -------
+        list[str]
+            The `String` scalar type represents textual data, represented as
+            UTF-8 character sequences. The String type is most often used by
+            GraphQL to represent free-form human-readable text.
+
+        Raises
+        ------
+        ExecuteTimeoutError
+            If the time to execute the query exceeds the configured timeout.
+        QueryError
+            If the API returns an error.
+        """
+        _args: list[_Arg] = []
+        _ctx = self._select("lockedPackages", _args)
+        return await _ctx.execute(list[str])
 
     def manifests(self) -> Directory:
         """Only what resolving the workspace reads: uv.lock, uv.toml and the
@@ -3786,6 +4241,25 @@ class UvWorkspaceSource(_Type):
         _ctx = self._select("source", _args)
         return Directory(_ctx)
 
+    async def upgrade_strategy(self) -> UvUpgradeStrategy:
+        """How far `audit` upgrades a vulnerable package.
+
+        Returns
+        -------
+        UvUpgradeStrategy
+             How far `audit` upgrades a vulnerable package, if at all.
+
+        Raises
+        ------
+        ExecuteTimeoutError
+            If the time to execute the query exceeds the configured timeout.
+        QueryError
+            If the API returns an error.
+        """
+        _args: list[_Arg] = []
+        _ctx = self._select("upgradeStrategy", _args)
+        return await _ctx.execute(UvUpgradeStrategy)
+
     async def uv_version(self) -> str:
         """
         The uv version this workspace requires, as a concrete image tag.
@@ -3819,7 +4293,26 @@ class UvWorkspaceSource(_Type):
 class UvWorkspaces(_Type):
     """ Every uv workspace in the source tree (one per uv.lock), keyed by
     its path.  `audit` runs once per selected workspace, so each workspace
-    is its own check that can be selected or skipped on its own.  """
+    is its own generator that can be selected or skipped on its own.  """
+
+    def filter(self, *, has_packages: list[str] | None = None,) -> _Self:
+        """
+        The workspaces matching every given criterion, read from their uv.lock
+        files alone.
+
+        Parameters
+        ----------
+        has_packages:
+            Keep the workspaces whose uv.lock locks every one of these
+            packages, e.g. a tool to run in them.
+        """
+        if not (has_packages is None or (isinstance(has_packages, list) and all(isinstance(_v0, str) for _v0 in has_packages))):
+            raise _type_error("UvWorkspaces.filter", "has_packages", has_packages, "list[str] | None")
+        _args = [
+            _Arg("hasPackages", has_packages, None),
+        ]
+        _ctx = self._select("filter", _args)
+        return UvWorkspaces(_ctx)
 
     def get(self, key: str) -> UvWorkspaceSource:
         """
@@ -3907,7 +4400,7 @@ class UvWorkspaces(_Type):
 
 
 
-def uv(ws: Workspace, *, exclude: list[str] | None = None, session: _Session | None = None,) -> Uv:
+def uv(ws: Workspace, *, exclude: list[str] | None = None, upgrade_strategy: UvUpgradeStrategy = UvUpgradeStrategy.LATEST, audit_cooldown: UvCooldownPolicy = UvCooldownPolicy.RESPECT, audit_concurrency: int = 10, audit_exclude: list[str] | None = None, audit_base_container: Container | None = None, uv_cache: CacheVolume | None = None, session: _Session | None = None,) -> Uv:
     """
     Entrypoint for the `uv` module.
 
@@ -3934,14 +4427,50 @@ def uv(ws: Workspace, *, exclude: list[str] | None = None, session: _Session | N
     exclude:
         Glob patterns of workspace paths to leave out of workspaces, e.g.
         **/tests/_packages/**.
+    upgrade_strategy:
+        How far `audit` upgrades a vulnerable package.
+    audit_cooldown:
+        What `audit` does when the cooldown (`exclude-newer`) holds back a
+        fix.
+    audit_concurrency:
+        How many `uv lock` runs `audit` has in flight at once in each
+        workspace.
+    audit_exclude:
+        Glob patterns of workspace paths `audit` leaves unaudited, e.g.
+        examples/**. They stay buildable.
+    audit_base_container:
+        Container with uv on PATH that `audit` audits and relocks in, e.g.
+        one carrying private index credentials. Defaults to the Debian uv
+        image at each workspace's uv version.
+    uv_cache:
+        Cache volume for uv's cache, e.g. one shared with another module.
+        Defaults to this module's `uv-cache`.
     """
     if not (isinstance(ws, Workspace)):
         raise _type_error("uv", "ws", ws, "Workspace")
     if not (exclude is None or (isinstance(exclude, list) and all(isinstance(_v0, str) for _v0 in exclude))):
         raise _type_error("uv", "exclude", exclude, "list[str] | None")
+    if not (isinstance(upgrade_strategy, UvUpgradeStrategy)):
+        raise _type_error("uv", "upgrade_strategy", upgrade_strategy, "UvUpgradeStrategy")
+    if not (isinstance(audit_cooldown, UvCooldownPolicy)):
+        raise _type_error("uv", "audit_cooldown", audit_cooldown, "UvCooldownPolicy")
+    if not (isinstance(audit_concurrency, int)):
+        raise _type_error("uv", "audit_concurrency", audit_concurrency, "int")
+    if not (audit_exclude is None or (isinstance(audit_exclude, list) and all(isinstance(_v0, str) for _v0 in audit_exclude))):
+        raise _type_error("uv", "audit_exclude", audit_exclude, "list[str] | None")
+    if not (audit_base_container is None or isinstance(audit_base_container, Container)):
+        raise _type_error("uv", "audit_base_container", audit_base_container, "Container | None")
+    if not (uv_cache is None or isinstance(uv_cache, CacheVolume)):
+        raise _type_error("uv", "uv_cache", uv_cache, "CacheVolume | None")
     _args = [
         _Arg("ws", ws),
         _Arg("exclude", exclude, None),
+        _Arg("upgradeStrategy", upgrade_strategy, UvUpgradeStrategy.LATEST),
+        _Arg("auditCooldown", audit_cooldown, UvCooldownPolicy.RESPECT),
+        _Arg("auditConcurrency", audit_concurrency, 10),
+        _Arg("auditExclude", audit_exclude, None),
+        _Arg("auditBaseContainer", audit_base_container, None),
+        _Arg("uvCache", uv_cache, None),
     ]
     return _client_root(Uv, _TARGET, "uv", _args, session=session)
 
@@ -3952,6 +4481,7 @@ __all__ = [
     "UvBuildBackendHandlers",
     "UvBuildBackendLayout",
     "UvBuildHandler",
+    "UvCooldownPolicy",
     "UvFlitCoreHandler",
     "UvHatchlingHandler",
     "UvIndex",
@@ -3959,10 +4489,12 @@ __all__ = [
     "UvMaturinHandler",
     "UvPackageSource",
     "UvPdmBackendHandler",
+    "UvPipVenv",
     "UvPoetryCoreHandler",
     "UvProjectSource",
     "UvSyncPlan",
     "UvSyncPlanner",
+    "UvUpgradeStrategy",
     "UvVenv",
     "UvWorkspaceBuilder",
     "UvWorkspaceSource",
