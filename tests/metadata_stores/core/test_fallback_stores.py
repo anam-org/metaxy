@@ -855,3 +855,38 @@ def test_read_with_store_info(tmp_path: Path, graph: FeatureGraph) -> None:
         assert hasattr(df, "collect")
         collected = df.collect()
         assert len(collected) == 3
+
+
+def test_store_info_of_a_resolved_fallback_store(tmp_path: Path, graph: FeatureGraph) -> None:
+    """A fallback store returned by `read(with_store_info=True)` reports its store info after the read closed it."""
+    from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
+    from metaxy.ext.duckdb import DuckDBMetadataStore
+    from metaxy_testing.models import SampleFeatureSpec
+
+    class TestFeature(
+        BaseFeature,
+        spec=SampleFeatureSpec(
+            key=FeatureKey(["fallback_store_info_test", "feature"]),
+            fields=[FieldSpec(key=FieldKey(["default"]), code_version="1")],
+        ),
+    ):
+        pass
+
+    fallback_store = DuckDBMetadataStore(
+        database=tmp_path / "fallback.duckdb", name="fallback", auto_create_tables=True
+    )
+    primary_store = DuckDBMetadataStore(
+        database=tmp_path / "primary.duckdb", name="primary", fallback_stores=[fallback_store]
+    )
+    with fallback_store.open(mode="w"):
+        fallback_store.write(
+            TestFeature, pl.DataFrame({"sample_uid": [1], "metaxy_provenance_by_field": [{"default": "h1"}]})
+        )
+
+    with primary_store:
+        _, resolved_store = primary_store.read(TestFeature, with_store_info=True)
+        store_info = resolved_store.get_store_info(TestFeature)
+
+    assert resolved_store is fallback_store
+    assert store_info["name"] == "fallback"
+    assert store_info["table_name"] == TestFeature.spec().key.table_name

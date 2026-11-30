@@ -2190,8 +2190,11 @@ class MetadataStore:
     def _get_store_metadata_impl(self, feature_key: CoercibleToFeatureKey) -> dict[str, Any]:
         """Return store-specific metadata for a feature."""
         resolved_key = self._resolve_feature_key(feature_key)
-        storage = self._find_read_storage(resolved_key) or self._write_storage()
-        return self._engine.get_store_metadata(resolved_key, storage)
+        # Finding the storage that holds the feature needs a connection. A fallback store returned by
+        # `read(with_store_info=True)` is already closed, so the store opens itself for the lookup.
+        with self:
+            storage = self._find_read_storage(resolved_key) or self._write_storage()
+            return self._engine.get_store_metadata(resolved_key, storage)
 
     def get_store_info(self, feature_key: CoercibleToFeatureKey) -> dict[str, Any]:
         """Build a dictionary with store identification and feature-specific metadata.
