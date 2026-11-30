@@ -1792,11 +1792,9 @@ class MetadataStore:
         self,
         feature_key: FeatureKey,
         filters: Sequence[nw.Expr] | None,
-        *,
-        with_feature_history: bool,
     ) -> None:
         """Hard-delete metadata matching filters."""
-        self._engine.delete(feature_key, self._write_storage(), filters, with_feature_history=with_feature_history)
+        self._engine.delete(feature_key, self._write_storage(), filters)
 
     def drop_feature_metadata(self, feature: CoercibleToFeatureKey) -> None:
         """Drop all metadata for a feature.
@@ -1882,7 +1880,7 @@ class MetadataStore:
                 version_filter = nw.col(METAXY_FEATURE_VERSION) == current_graph().get_feature_version(feature_key)
                 filter_list = [version_filter, *filter_list]
 
-            self._delete_feature(feature_key, filter_list, with_feature_history=with_feature_history)
+            self._delete_feature(feature_key, filter_list)
 
     @public
     def rebase(

@@ -115,7 +115,7 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        if not self.has_feature(None, table_id):
+        if not self.has_table(None, table_id):
             return None
         lazy = nw.from_native(pl.scan_delta(str(table_id.uri), storage_options=table_id.storage_options or None))
         if filters:
@@ -153,7 +153,7 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
             **options,
         )
 
-    def has_feature(
+    def has_table(
         self,
         conn: None,  # noqa: ARG002
         table_id: DeltaTableIdentifier,
@@ -173,7 +173,7 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
         conn: None,  # noqa: ARG002
         table_id: DeltaTableIdentifier,
     ) -> None:
-        if self.has_feature(None, table_id):
+        if self.has_table(None, table_id):
             self._open_table(table_id, without_files=True).delete()
 
     def delete(
@@ -181,8 +181,6 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
         conn: None,
         table_id: DeltaTableIdentifier,
         filters: Sequence[nw.Expr] | None,
-        *,
-        with_feature_history: bool,  # noqa: ARG002
     ) -> None:
         """Hard-delete rows with the native Delta `DELETE` operation.
 

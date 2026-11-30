@@ -84,7 +84,7 @@ class IOHandler(ABC, Generic[ConnectionT, TableRefT]):
         ...
 
     @abstractmethod
-    def has_feature(
+    def has_table(
         self,
         conn: ConnectionT,
         table_id: TableRefT,
@@ -107,8 +107,6 @@ class IOHandler(ABC, Generic[ConnectionT, TableRefT]):
         conn: ConnectionT,
         table_id: TableRefT,
         filters: Sequence[nw.Expr] | None,
-        *,
-        with_feature_history: bool,
     ) -> None:
         """Hard-delete rows matching `filters` from `table_id`."""
         ...

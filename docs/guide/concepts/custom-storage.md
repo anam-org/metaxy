@@ -123,7 +123,7 @@ class ParquetHandler(IOHandler[None, ParquetFile]):
         table_id.path.parent.mkdir(parents=True, exist_ok=True)
         frame.write_parquet(table_id.path)
 
-    def has_feature(self, conn: None, table_id: ParquetFile) -> bool:
+    def has_table(self, conn: None, table_id: ParquetFile) -> bool:
         return table_id.path.exists()
 
     def drop(self, conn: None, table_id: ParquetFile) -> None:
@@ -134,8 +134,6 @@ class ParquetHandler(IOHandler[None, ParquetFile]):
         conn: None,
         table_id: ParquetFile,
         filters: Sequence[nw.Expr] | None,
-        *,
-        with_feature_history: bool,
     ) -> None:
         if not table_id.path.exists():
             return

@@ -191,7 +191,7 @@ class ComputeEngine(ABC, Generic[ConnT]):
         key: FeatureKey,
         storage_config: StorageConfig,
     ) -> bool:
-        return self.get_handler(storage_config).has_feature(self.connection, storage_config.resolve(key))
+        return self.get_handler(storage_config).has_table(self.connection, storage_config.resolve(key))
 
     def drop(
         self,
@@ -205,15 +205,8 @@ class ComputeEngine(ABC, Generic[ConnT]):
         key: FeatureKey,
         storage_config: StorageConfig,
         filters: Sequence[nw.Expr] | None,
-        *,
-        with_feature_history: bool,
     ) -> None:
-        self.get_handler(storage_config).delete(
-            self.connection,
-            storage_config.resolve(key),
-            filters,
-            with_feature_history=with_feature_history,
-        )
+        self.get_handler(storage_config).delete(self.connection, storage_config.resolve(key), filters)
 
     def get_store_metadata(
         self,

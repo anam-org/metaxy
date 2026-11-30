@@ -183,7 +183,7 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
         """
         conn.create_table(table_id.table_name, obj=obj, database=table_id.database)
 
-    def has_feature(
+    def has_table(
         self,
         conn: SQLBackend,
         table_id: SQLTableIdentifier,
@@ -195,7 +195,7 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
         conn: SQLBackend,
         table_id: SQLTableIdentifier,
     ) -> None:
-        if self.has_feature(conn, table_id):
+        if self.has_table(conn, table_id):
             conn.drop_table(table_id.table_name, database=table_id.database)
 
     def delete(
@@ -203,8 +203,6 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
         conn: SQLBackend,
         table_id: SQLTableIdentifier,
         filters: Sequence[nw.Expr] | None,
-        *,
-        with_feature_history: bool,  # noqa: ARG002
     ) -> None:
         from sqlglot import exp
 
@@ -212,7 +210,7 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
         filter_list = list(filters or [])
 
         if not filter_list:
-            if not self.has_feature(conn, table_id):
+            if not self.has_table(conn, table_id):
                 raise TableNotFoundError(f"Table '{table_id.qualified_name}' does not exist.")
             conn.truncate_table(table_name, database=database)
             return
@@ -275,7 +273,7 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
 
         # Also convert any user-defined Map columns if table already exists with Map schema
         table_schema: dict[str, dt.DataType] = {}
-        if self.has_feature(conn, table_id):
+        if self.has_table(conn, table_id):
             schema = conn.table(table_id.table_name, database=table_id.database).schema()
             table_schema = {name: dtype for name, dtype in schema.items() if isinstance(dtype, dt.Map)}
             map_columns |= set(table_schema)

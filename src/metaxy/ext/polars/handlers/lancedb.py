@@ -96,7 +96,7 @@ class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        if not self.has_feature(conn, table_id):
+        if not self.has_table(conn, table_id):
             return None
         lazy = nw.from_native(self._database(table_id).open_table(table_id.table_name).to_polars())
         if filters:
@@ -115,12 +115,12 @@ class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
         partitions: Sequence[Partition] | None = None,  # noqa: ARG002
     ) -> None:
         df_polars = collect_to_polars(df)
-        if self.has_feature(conn, table_id):
+        if self.has_table(conn, table_id):
             self._database(table_id).open_table(table_id.table_name).add(df_polars)
         else:
             self._database(table_id).create_table(table_id.table_name, data=df_polars)
 
-    def has_feature(
+    def has_table(
         self,
         conn: None,  # noqa: ARG002
         table_id: LanceTableIdentifier,
@@ -137,7 +137,7 @@ class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
         conn: None,
         table_id: LanceTableIdentifier,
     ) -> None:
-        if self.has_feature(conn, table_id):
+        if self.has_table(conn, table_id):
             self._database(table_id).drop_table(table_id.table_name)
 
     def delete(
@@ -145,8 +145,6 @@ class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
         conn: None,
         table_id: LanceTableIdentifier,
         filters: Sequence[nw.Expr] | None,
-        *,
-        with_feature_history: bool,  # noqa: ARG002
     ) -> None:
         lazy = self.read(conn, table_id)
         if lazy is None:

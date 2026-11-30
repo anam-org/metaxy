@@ -178,7 +178,7 @@ class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        if not self.has_feature(conn, table_id):
+        if not self.has_table(conn, table_id):
             return None
         lazy = nw.from_native(pl.scan_iceberg(self.catalog(table_id.storage).load_table(table_id.identifier)))
         if filters:
@@ -205,7 +205,7 @@ class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
         arrow_table = frame.to_arrow()
         _ensure_table(catalog, table_id.identifier, arrow_table.schema, partitions).append(arrow_table)
 
-    def has_feature(
+    def has_table(
         self,
         conn: None,  # noqa: ARG002
         table_id: IcebergTableIdentifier,
@@ -217,7 +217,7 @@ class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
         conn: None,
         table_id: IcebergTableIdentifier,
     ) -> None:
-        if self.has_feature(conn, table_id):
+        if self.has_table(conn, table_id):
             self.catalog(table_id.storage).drop_table(table_id.identifier)
 
     def delete(
@@ -225,8 +225,6 @@ class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
         conn: None,
         table_id: IcebergTableIdentifier,
         filters: Sequence[nw.Expr] | None,
-        *,
-        with_feature_history: bool,  # noqa: ARG002
     ) -> None:
         """Delete rows with PyIceberg's `row filter syntax <https://py.iceberg.apache.org/row-filter-syntax/>`_."""
         lazy = self.read(conn, table_id)

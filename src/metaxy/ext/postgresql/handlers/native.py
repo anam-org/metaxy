@@ -95,7 +95,7 @@ class PostgreSQLSQLHandler(IbisSQLHandler):
         original_pl_df = self._maps_to_structs(collect_to_polars(df), table_name)
         transformed_pl_df = self._encode_struct_columns(original_pl_df)
 
-        if not self.has_feature(conn, table_id):
+        if not self.has_table(conn, table_id):
             if not auto_create_tables:
                 raise TableNotFoundError(
                     f"Table '{table_id.qualified_name}' does not exist. "
