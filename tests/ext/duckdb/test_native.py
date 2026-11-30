@@ -3,6 +3,7 @@
 from pathlib import Path
 from typing import Any
 
+import narwhals as nw
 import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
@@ -15,6 +16,7 @@ from metaxy.models.feature import FeatureGraph
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
 
+from tests.ext.partition_filters import PARTITION_FILTER_CASES
 from tests.metadata_stores.shared import (
     CRUDTests,
     DeletionTests,
@@ -651,19 +653,29 @@ def test_duckdb_config_with_fallback_stores() -> None:
         assert dev_store._is_open
 
 
+# DuckDB also pushes `is_in`. ClickHouse cannot prune with the `CASE` that Narwhals generates for it.
+DUCKDB_PARTITION_FILTER_CASES = {
+    **PARTITION_FILTER_CASES,
+    "is_in": ("partitioned", [nw.col("dataset").is_in(["needle"])], 1),
+}
+
+
+@pytest.mark.parametrize("case", DUCKDB_PARTITION_FILTER_CASES)
 def test_duckdb_pushes_partition_filters_into_the_scans(
-    duckdb_store: DuckDBMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+    duckdb_store: DuckDBMetadataStore, request: pytest.FixtureRequest, case: str
 ) -> None:
-    """A read's filter on a partition column reaches the table scans below the deduplication."""
+    """A read's filter on partition columns reaches the table scans below the deduplication."""
     import json
 
     import ibis
-    import narwhals as nw
 
+    fixtures, filters, expected_rows = DUCKDB_PARTITION_FILTER_CASES[case]
+    feature: type[BaseFeature] = request.getfixturevalue(f"{fixtures}_feature")
+    rows: pl.DataFrame = request.getfixturevalue(f"{fixtures}_rows")
     with duckdb_store.open("w"):
-        duckdb_store.write(partitioned_feature, partitioned_rows)
-        lazy = duckdb_store.read(partitioned_feature, filters=[nw.col("dataset") == "needle"])
-        assert collect_to_polars(lazy)["chunk_id"].to_list() == ["c1"]
+        duckdb_store.write(feature, rows)
+        lazy = duckdb_store.read(feature, filters=filters)
+        assert collect_to_polars(lazy).height == expected_rows
         sql = ibis.to_sql(lazy.to_native(), dialect="duckdb")
         plan = json.loads(
             duckdb_engine(duckdb_store).connection.con.execute(f"EXPLAIN (FORMAT json) {sql}").fetchall()[0][1]
@@ -674,5 +686,9 @@ def test_duckdb_pushes_partition_filters_into_the_scans(
         return own + [scan for child in node["children"] for scan in scans(child)]
 
     table_scans = scans(plan[0])
+    partition_columns = {"dataset", "recorded_at"}
     assert table_scans
-    assert all("needle" in json.dumps(scan["extra_info"]) for scan in table_scans), json.dumps(plan)
+    assert all(
+        any(column in json.dumps(scan["extra_info"].get("Filters")) for column in partition_columns)
+        for scan in table_scans
+    ), json.dumps(plan)
