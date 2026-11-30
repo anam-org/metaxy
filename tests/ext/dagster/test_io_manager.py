@@ -1238,6 +1238,80 @@ class TestMetaxyIOManagerFeaturePartitions:
 
         assert received["ids"] == ["2026-11-27_0", "2026-11-27_1"]
 
+    def test_partition_by_overrides_the_feature_partitions(
+        self, resources: dict[str, Any], instance: dg.DagsterInstance
+    ) -> None:
+        from datetime import date
+
+        class Session(
+            mx.BaseFeature,
+            spec=mx.FeatureSpec(
+                key=["features", "session"],
+                id_columns=["id"],
+                fields=["value"],
+                partitions=["dataset", "recorded_on"],
+            ),
+        ):
+            id: str
+            dataset: str
+            recorded_on: date
+
+        datasets = dg.StaticPartitionsDefinition(["a", "b"])
+        metadata = {"metaxy/feature": "features/session", "partition_by": "dataset"}
+        received: dict[str, Any] = {}
+
+        @dg.asset(metadata=metadata, io_manager_key="metaxy_io_manager", partitions_def=datasets)
+        def session(context: dg.AssetExecutionContext) -> pl.DataFrame:
+            return pl.DataFrame(
+                {
+                    "id": [f"{context.partition_key}_{month}" for month in (1, 2)],
+                    "dataset": [context.partition_key] * 2,
+                    "recorded_on": [date(2026, 1, 1), date(2026, 2, 1)],
+                    "metaxy_provenance_by_field": [{"value": "v"}] * 2,
+                }
+            )
+
+        @dg.asset(io_manager_key="metaxy_io_manager", partitions_def=datasets)
+        def session_report(session: nw.LazyFrame) -> None:
+            received["ids"] = sorted(session.collect()["id"].to_list())
+
+        for partition in ["a", "b"]:
+            assert dg.materialize([session], resources=resources, instance=instance, partition_key=partition).success
+
+        assert dg.materialize(
+            [session, session_report],
+            resources=resources,
+            instance=instance,
+            partition_key="b",
+            selection=[session_report],
+        ).success
+
+        assert received["ids"] == ["b_1", "b_2"]
+
+    def test_unpartitioned_asset_reads_all_feature_partitions(
+        self,
+        upstream: type[mx.BaseFeature],
+        upstream_asset: dg.AssetsDefinition,
+        resources: dict[str, Any],
+        instance: dg.DagsterInstance,
+    ) -> None:
+        received: dict[str, Any] = {}
+
+        @dg.asset(io_manager_key="metaxy_io_manager")
+        def all_partitions(partitioned_upstream: nw.LazyFrame) -> None:
+            received["partitions"] = set(partitioned_upstream.collect()["partition"].to_list())
+
+        for partition in ["a", "b"]:
+            assert dg.materialize(
+                [upstream_asset], resources=resources, instance=instance, partition_key=partition
+            ).success
+
+        assert dg.materialize(
+            [upstream_asset, all_partitions], resources=resources, instance=instance, selection=[all_partitions]
+        ).success
+
+        assert received["partitions"] == {"a", "b"}
+
 
 class TestMultipleAssetsPerFeature:
     """Test multiple Dagster assets contributing to the same Metaxy feature."""

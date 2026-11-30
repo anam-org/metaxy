@@ -87,14 +87,16 @@ def _partitions_by_dimension(
         if missing := [d.name for d in partitions_def.partitions_defs if d.name not in partitions_by_name]:
             raise ValueError(
                 f"Dagster partition dimensions {missing} have no feature partitions with the same names. "
-                f"Feature partitions: {[partition.name for partition in partitions]}."
+                f"Feature partitions: {[partition.name for partition in partitions]}. "
+                'Rename the dimensions, or set the "partition_by" asset metadata to the column to filter.'
             )
         return {d.name: (partitions_by_name[d.name], d.partitions_def) for d in partitions_def.partitions_defs}
     if len(partitions) != 1:
         raise ValueError(
             f"A single-dimension Dagster partitions definition needs a feature with one partition, "
             f"got {[partition.name for partition in partitions]}. Use a MultiPartitionsDefinition with dimensions "
-            "named after the feature partitions."
+            "named after the feature partitions, "
+            'or set the "partition_by" asset metadata to the column to filter.'
         )
     return {None: (partitions[0], partitions_def)}
 
@@ -131,11 +133,13 @@ def _partition_filters(
     partition_keys: Sequence[str],
     partition_col: str | None,
 ) -> list[nw.Expr]:
-    """Filters for Dagster partition keys: on the feature's partitions if it has any, else on `partition_by`."""
-    if feature_key is not None and mx.get_feature_by_key(feature_key).spec.partitions:
-        return build_feature_partition_filters(feature_key, partitions_def, partition_keys)
-    if partition_col is None or not partition_keys:
+    """Filters for Dagster partition keys: on the `partition_by` column if it is set, else on the feature's partitions."""
+    if not partition_keys:
         return []
+    if partition_col is None:
+        return (
+            [] if feature_key is None else build_feature_partition_filters(feature_key, partitions_def, partition_keys)
+        )
     if len(partition_keys) == 1:
         return [nw.col(partition_col) == partition_keys[0]]
     return [nw.col(partition_col).is_in(partition_keys)]
@@ -150,8 +154,8 @@ def build_partition_filter_from_input_context(
     current partition context to build appropriate filter expressions.
 
     Handles:
-    - the upstream feature's [partitions][metaxy.Partition]: filters them by the partition key(s)
-    - `partition_by` metadata: filters by the specified column using partition key(s), for features without partitions
+    - `partition_by` metadata: filters the specified column by the partition key(s)
+    - the upstream feature's [partitions][metaxy.Partition]: filters them by the partition key(s), without `partition_by`
     - `metaxy/partition` metadata: additional static filters as {column: value} dict
     - `AllPartitionMapping`: skips partition filters (loading all partitions anyway)
 
@@ -268,7 +272,7 @@ def get_partition_filter(
 ) -> list[nw.Expr]:
     """Get partition filter expressions for a partitioned asset.
 
-    Filters the feature's [partitions][metaxy.Partition] if it has any, else the `partition_by` metadata column.
+    Filters the `partition_by` metadata column if it is set, else the feature's [partitions][metaxy.Partition].
 
     Args:
         context: The Dagster asset execution context.

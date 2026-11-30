@@ -148,7 +148,39 @@ Give a Dagster asset a `partitions_def`, and give its feature [partitions](/guid
     ```
 <!-- dprint-ignore-end -->
 
-The partition filters run before Metaxy deduplicates the feature's metadata, so the query engine reads only the selected partitions. Features without partitions can still set the `"partition_by"` asset metadata to the column that holds the partition key.
+The partition filters run before Metaxy deduplicates the feature's metadata, so the query engine reads only the selected partitions.
+
+### Assets partitioned differently from their features
+
+An asset does not have to be partitioned like its feature:
+
+| Asset | Feature | Result |
+| --- | --- | --- |
+| Not partitioned | Partitioned | Metaxy reads all partitions of the feature. |
+| Partitioned | Not partitioned | Metaxy reads all rows, unless the asset sets `"partition_by"`. |
+| `MultiPartitionsDefinition` with fewer dimensions than the feature has partitions | Partitioned | Metaxy filters only the partitions that match a dimension. |
+| Single-dimension `partitions_def` | More than one partition | Metaxy raises an error, unless the asset sets `"partition_by"`. |
+| A dimension without a feature partition of the same name | Partitioned | Metaxy raises an error, unless the asset sets `"partition_by"`. |
+
+An input that loads all partitions of an upstream asset is not filtered. For example, an unpartitioned asset can combine all datasets of a feature partitioned by `dataset`.
+
+### Filter a column with `partition_by`
+
+Set the `"partition_by"` asset metadata to a column, and Metaxy filters that column instead of the feature's partitions. Metaxy selects the rows where the column equals the partition key, so use `"partition_by"` with single-dimension partitions.
+
+<!-- dprint-ignore-start -->
+!!! example
+
+    The `Recording` feature above has the partitions `dataset` and `day`. This asset runs once per dataset:
+
+    ```python
+    @dg.asset(
+        metadata={"metaxy/feature": "recording", "partition_by": "dataset"},
+        partitions_def=dg.StaticPartitionsDefinition(["a", "b"]),
+    )
+    def recording(): ...
+    ```
+<!-- dprint-ignore-end -->
 
 ## Observable Source Assets
 
