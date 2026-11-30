@@ -143,7 +143,10 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
             "mode": "append",
             "schema_mode": "merge",
             "storage_options": table_id.storage_options or None,
-            "partition_by": [p.column for p in partitions] if partitions else None,
+            # The partitioning of an existing table cannot change, so only a new table is partitioned.
+            "partition_by": [p.column for p in partitions]
+            if partitions and not self.has_feature(None, table_id)
+            else None,
             **table_id.write_options,
         }
         deltalake.write_deltalake(

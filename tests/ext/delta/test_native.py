@@ -255,6 +255,31 @@ def test_delta_partitions_tables(
     assert table.metadata().partition_columns == ["dataset"]
 
 
+def test_delta_keeps_the_layout_of_an_existing_table(
+    delta_store: DeltaMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+) -> None:
+    """Partitions added to a feature with an existing unpartitioned table do not change or break the table."""
+    import deltalake
+    from metaxy import FeatureSpec
+    from metaxy.models.feature import FeatureGraph
+
+    with FeatureGraph().use():
+
+        class Unpartitioned(BaseFeature, spec=FeatureSpec(key=partitioned_feature.spec().key, id_columns=["chunk_id"])):
+            chunk_id: str
+            dataset: str
+
+        with delta_store.open("w"):
+            delta_store.write(Unpartitioned, partitioned_rows)
+
+    with delta_store.open("w"):
+        delta_store.write(partitioned_feature, partitioned_rows)
+
+    table = deltalake.DeltaTable(delta_store._feature_uri(partitioned_feature.spec().key))
+    assert table.metadata().partition_columns == []
+    assert table.to_pyarrow_table().num_rows == 2 * partitioned_rows.height
+
+
 def test_delta_rejects_partition_transforms(
     delta_store: DeltaMetadataStore,
     transform_partitioned_feature: type[BaseFeature],
