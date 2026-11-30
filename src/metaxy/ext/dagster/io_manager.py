@@ -198,6 +198,7 @@ class MetaxyIOManager(dg.ConfigurableIOManager):
                     key,
                     self.metadata_store,
                     context,
+                    partitions_def=context.asset_partitions_def if context.has_asset_partitions else None,
                     partition_col=partition_col,
                     metaxy_partition=metaxy_partition,
                 )

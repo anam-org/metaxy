@@ -88,6 +88,10 @@ description: "API reference for the Metaxy Dagster integration."
     options:
       heading_level: 3
 
+::: metaxy.ext.dagster.utils.build_feature_partition_filters
+    options:
+      heading_level: 3
+
 ::: metaxy.ext.dagster.selection.select_metaxy_assets
     options:
       heading_level: 3

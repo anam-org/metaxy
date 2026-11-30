@@ -25,6 +25,7 @@ from metaxy.ext.dagster.table_metadata import (
 )
 from metaxy.ext.dagster.utils import (
     FeatureStats,
+    build_feature_partition_filters,
     build_partition_filter,
     compute_feature_stats,
     compute_stats_from_lazy_frame,
@@ -56,6 +57,7 @@ __all__ = [
     "compute_feature_stats",
     "compute_stats_from_lazy_frame",
     "get_partition_filter",
+    "build_feature_partition_filters",
     "build_partition_filter",
     "FeatureStats",
     "MetaxyStoreFromConfigResource",

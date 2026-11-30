@@ -110,6 +110,46 @@ dg dev -f defs.py
 
 Materialize your assets and let Metaxy take care of state and versioning!
 
+## Partitions
+
+Give a Dagster asset a `partitions_def`, and give its feature [partitions](/guide/concepts/metadata-stores.md#partitioning). Metaxy then reads and reports only the asset's current partition.
+
+- A single-dimension `partitions_def` maps to the feature's only partition.
+- Each dimension of a `MultiPartitionsDefinition` maps to the feature partition with the same name.
+- A static partition key selects rows whose partition column equals the key.
+- A time window partition key selects rows whose partition column is in the window. The column must be a date or a timezone-aware timestamp.
+
+<!-- dprint-ignore-start -->
+!!! example
+
+    ```python
+    from datetime import datetime
+
+
+    class Recording(
+        mx.BaseFeature,
+        spec=mx.FeatureSpec(
+            key="recording",
+            id_columns=["recording_id"],
+            partitions=["dataset", mx.Partition(name="day", column="recorded_at", transform="day")],
+        ),
+    ):
+        recording_id: str
+        dataset: str
+        recorded_at: datetime
+
+
+    partitions_def = dg.MultiPartitionsDefinition(
+        {
+            "dataset": dg.StaticPartitionsDefinition(["a", "b"]),
+            "day": dg.DailyPartitionsDefinition("2026-01-01"),
+        }
+    )
+    ```
+<!-- dprint-ignore-end -->
+
+The partition filters run before Metaxy deduplicates the feature's metadata, so the query engine reads only the selected partitions. Features without partitions can still set the `"partition_by"` asset metadata to the column that holds the partition key.
+
 ## Observable Source Assets
 
 Use [`observable_metaxy_asset`][metaxy.ext.dagster.observable.observable_metaxy_asset] to create observable source assets that monitor external Metaxy features.

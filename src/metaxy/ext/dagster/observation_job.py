@@ -15,9 +15,9 @@ from metaxy.ext.dagster.constants import (
 )
 from metaxy.ext.dagster.resources import MetaxyStoreFromConfigResource
 from metaxy.ext.dagster.utils import (
+    _partition_filters,
     build_feature_event_tags,
     build_metaxy_partition_filter,
-    build_partition_filter,
     compute_row_count,
 )
 from metaxy.metadata_store.exceptions import FeatureNotFoundError
@@ -416,7 +416,9 @@ def _build_observation_op_for_specs(
         # Build partition filters:
         # 1. Dagster partition filter (for time/date partitions)
         partition_key = context.partition_key if context.has_partition_key else None
-        dagster_partition_filters = build_partition_filter(partition_col, partition_key)
+        dagster_partition_filters = _partition_filters(
+            feature_key, spec.partitions_def, [] if partition_key is None else [partition_key], partition_col
+        )
         # 2. Metaxy partition filter (for multi-asset logical partitions)
         metaxy_partition_filters = build_metaxy_partition_filter(metaxy_partition)
         # Combine both filter types
