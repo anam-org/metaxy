@@ -22,7 +22,7 @@ clickhouse = "clickhouse/clickhouse-server:26.6@sha256:2c870d77ea76e955fb1c8dad5
 postgres = "postgres:18-alpine@sha256:10a5c69a83035ab5239f5620d708520e8b28f5aa1f2b20143e6024532edadfb5"
 
 [suites.core]
-extras = ["duckdb", "delta", "clickhouse"]
+extras = ["duckdb", "delta", "clickhouse", "lancedb"]
 pytest-args = ["--ignore=tests/ext"]
 
 [suites.duckdb]
