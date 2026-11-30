@@ -175,7 +175,7 @@ PartitionTransform: TypeAlias = Literal["identity", "year", "month", "day", "hou
 class Partition(FrozenBaseModel):
     """A partition of a feature's metadata.
 
-    A row's partition value is `transform` applied to `column`. All rows of a sample must have the same partition values.
+    A row's partition value is `transform` applied to `column`. All rows of a sample must have the same `column` value.
 
     Attributes:
         name: Partition name.

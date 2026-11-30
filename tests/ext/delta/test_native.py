@@ -262,3 +262,17 @@ def test_delta_rejects_partition_transforms(
 ) -> None:
     with delta_store.open("w"), pytest.raises(ValueError, match="only identity partitions"):
         delta_store.write(transform_partitioned_feature, transform_partitioned_rows)
+
+
+def test_delta_prunes_partitions_on_read(
+    delta_store: DeltaMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+) -> None:
+    """A read's filter on a partition column scans only that partition's files."""
+    import narwhals as nw
+
+    with delta_store.open("w"):
+        delta_store.write(partitioned_feature, partitioned_rows)
+        plan = delta_store.read(partitioned_feature, filters=[nw.col("dataset") == "needle"]).to_native().explain()
+
+    assert "dataset=needle" in plan
+    assert "dataset=other" not in plan

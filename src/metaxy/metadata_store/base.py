@@ -972,12 +972,17 @@ class MetadataStore:
         if lazy_frame is not None and not is_system_table:
             # Deduplicate first, then filter soft-deleted rows
             if not with_sample_history:
-                id_cols = list(self._resolve_feature_plan(feature_key).feature.id_columns)
+                spec = self._resolve_feature_plan(feature_key).feature
+                # All rows of a sample share their partition column values, so grouping by the partition columns as
+                # well keeps the same rows, and lets query engines push filters on partition columns into the scans.
+                group_columns = list(
+                    dict.fromkeys([*spec.id_columns, *(partition.column for partition in spec.partitions)])
+                )
                 # Treat soft-deletes like hard deletes by ordering on the
                 # most recent lifecycle timestamp.
                 lazy_frame = self.versioning_engine_cls.keep_latest_by_group(
                     df=lazy_frame,
-                    group_columns=id_cols,
+                    group_columns=group_columns,
                     timestamp_columns=[METAXY_DELETED_AT, METAXY_UPDATED_AT],
                 )
 

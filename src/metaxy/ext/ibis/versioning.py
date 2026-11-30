@@ -4,6 +4,7 @@ CRITICAL: This implementation NEVER materializes lazy expressions.
 All operations stay in the lazy Ibis world for SQL execution.
 """
 
+from datetime import datetime
 from typing import TYPE_CHECKING, Protocol, cast
 
 import narwhals as nw
@@ -159,8 +160,8 @@ class IbisVersioningEngine(VersioningEngine):
     ) -> FrameT:
         """Keep only the latest row per group based on timestamp columns.
 
-        Selects rows matching each group's latest timestamp, then keeps one
-        whole row when timestamps tie. All operations remain lazy Ibis expressions.
+        Keeps one whole row with each group's latest timestamp. Filters on the result's
+        group columns can be pushed into the table scan. All operations remain lazy Ibis expressions.
 
         Args:
             df: Narwhals DataFrame/LazyFrame backed by Ibis
@@ -179,16 +180,20 @@ class IbisVersioningEngine(VersioningEngine):
 
         ibis_table: ibis.expr.types.Table = cast(ibis.expr.types.Table, df.to_native())
 
-        ordering_expr = cast(ibis.expr.types.Column, ibis.coalesce(*[ibis_table[col] for col in timestamp_columns]))
-        # Aggregate only keys and timestamps, keeping wide historical rows out of the aggregate state.
-        latest = ibis_table.group_by(group_columns).aggregate(**{TEMP_TABLE_NAME: ordering_expr.max()})
-        latest_rows = ibis_table.semi_join(
-            latest,
-            [ibis_table[col].identical_to(latest[col]) for col in group_columns]
-            + [ordering_expr.identical_to(latest[TEMP_TABLE_NAME])],
+        timestamps = [ibis_table[col] for col in timestamp_columns]
+        # `argmax` skips null orderings, so rows without timestamps get the earliest timestamp every backend supports.
+        earliest = ibis.literal(datetime(1970, 1, 1), type=timestamps[0].type())
+        ordering_expr = cast(ibis.expr.types.Column, ibis.coalesce(*timestamps, earliest))
+        # One aggregation keeps a whole row per group; per-column aggregates can mix tied rows and skip nulls.
+        # The group columns stay plain aggregation keys, so engines can push filters on them into the table scan.
+        other_columns = [col for col in ibis_table.columns if col not in group_columns]
+        row = cast(ibis.expr.types.StructColumn, ibis.struct({col: ibis_table[col] for col in other_columns}))
+        result_table = (
+            ibis_table.group_by(group_columns)
+            .aggregate(**{TEMP_TABLE_NAME: row.argmax(ordering_expr)})
+            .unpack(TEMP_TABLE_NAME)
+            .select(*ibis_table.columns)
         )
-        # Rank only the latest candidates; per-column aggregates can mix tied rows and skip nulls.
-        result_table = latest_rows.filter(ibis.row_number().over(group_by=group_columns) == 0)
 
         # Convert back to Narwhals
         return cast(FrameT, nw.from_native(result_table))

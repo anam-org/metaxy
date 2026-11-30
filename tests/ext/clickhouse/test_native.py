@@ -13,6 +13,7 @@ from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature import FeatureGraph
 from metaxy.utils import collect_to_polars
 
+from tests.ext.partition_filters import PARTITION_FILTER_CASES
 from tests.metadata_stores.shared import (
     CRUDTests,
     DeletionTests,
@@ -888,3 +889,29 @@ def test_clickhouse_partitions_tables_with_transforms(
         assert collect_to_polars(clickhouse_store.read(transform_partitioned_feature)).height == 2
 
     assert partition_key == "(dataset, toDate(recorded_at))"
+
+
+@pytest.mark.parametrize("case", PARTITION_FILTER_CASES)
+def test_clickhouse_pushes_partition_filters_into_the_scans(
+    clickhouse_store: ClickHouseMetadataStore, request: pytest.FixtureRequest, case: str
+) -> None:
+    """A read's filter on partition columns prunes the other partitions in the scans below the deduplication."""
+    import ibis
+
+    fixtures, filters, expected_rows = PARTITION_FILTER_CASES[case]
+    feature: type[BaseFeature] = request.getfixturevalue(f"{fixtures}_feature")
+    rows: pl.DataFrame = request.getfixturevalue(f"{fixtures}_rows")
+    with clickhouse_store.open("w"):
+        clickhouse_store.write(feature, rows)
+        lazy = clickhouse_store.read(feature, filters=filters)
+        assert collect_to_polars(lazy).height == expected_rows
+        sql = ibis.to_sql(lazy.to_native(), dialect="clickhouse")
+        plan = [
+            row[0].strip()
+            for row in clickhouse_store._engine.connection.con.query(f"EXPLAIN indexes = 1 {sql}").result_rows
+        ]
+
+    # The rows are in two parts, one for each partition. Every scan's min-max index selects one of them.
+    scans = sum(line.startswith("ReadFromMergeTree") for line in plan)
+    assert scans > 0, "\n".join(plan)
+    assert plan.count("Parts: 1/2") == scans, "\n".join(plan)
