@@ -23,6 +23,10 @@ generated:
 pip install 'metaxy[bigquery]'
 ```
 
+## Partitioning
+
+BigQuery partitions a table by one date or timestamp expression. A feature stored in BigQuery can have at most one [partition](../../../guide/concepts/metadata-stores.md#partitioning), and its column must be a `DATE`, `DATETIME`, or `TIMESTAMP` column. `DATE` columns support the `"identity"`, `"day"`, `"month"`, and `"year"` transforms. Timestamp columns support every transform except `"identity"`.
+
 ## API Reference
 
 <!-- dprint-ignore-start -->

@@ -4,7 +4,7 @@ import hashlib
 import json
 from collections.abc import Mapping, Sequence
 from functools import cached_property
-from typing import TYPE_CHECKING, Annotated, Any, Self, TypeAlias, overload
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Self, TypeAlias, overload
 
 import narwhals as nw
 import pydantic
@@ -13,6 +13,7 @@ from pydantic import BeforeValidator
 from metaxy._decorators import public
 from metaxy._hashing import truncate_hash
 from metaxy.models.bases import FrozenBaseModel
+from metaxy.models.constants import SYSTEM_COLUMN_PREFIX
 from metaxy.models.field import CoersibleToFieldSpecsTypeAdapter, FieldSpec
 from metaxy.models.fields_mapping import FieldsMapping
 from metaxy.models.filter_expression import parse_filter_string
@@ -167,6 +168,41 @@ class FeatureDep(FrozenBaseModel):
         return self.feature.table_name
 
 
+PartitionTransform: TypeAlias = Literal["identity", "year", "month", "day", "hour"]
+
+
+@public
+class Partition(FrozenBaseModel):
+    """A partition of a feature's metadata.
+
+    A row's partition value is `transform` applied to `column`. All rows of a sample must have the same partition values.
+
+    Attributes:
+        name: Partition name.
+        column: Source column. Defaults to `name`.
+        transform: `"identity"` uses the column value. `"year"`, `"month"`, `"day"`, and `"hour"` truncate a date or timestamp.
+    """
+
+    name: str
+    column: str = pydantic.Field(default_factory=lambda data: data["name"])
+    transform: PartitionTransform = "identity"
+
+    @pydantic.model_validator(mode="after")
+    def validate_column(self) -> Self:
+        """Validate that the partition column is a user column."""
+        if self.column.startswith(SYSTEM_COLUMN_PREFIX):
+            raise ValueError(f"Partition column must not be a Metaxy system column, got {self.column!r}.")
+        return self
+
+
+CoercibleToPartition: TypeAlias = str | Partition
+
+
+def _validate_partitions(value: Any) -> tuple[Any, ...]:
+    """Coerce partition names to `Partition` instances."""
+    return tuple(Partition(name=item) if isinstance(item, str) else item for item in value)
+
+
 IDColumns: TypeAlias = Sequence[str]  # non-bound, should be used for feature specs with arbitrary id columns
 
 CoercibleToFeatureDep: TypeAlias = FeatureDep | type["BaseFeature"] | str | Sequence[str] | FeatureKey
@@ -231,6 +267,10 @@ class FeatureSpec(FrozenBaseModel):
         default=None,
         description="Human-readable description of this feature.",
     )
+    partitions: Annotated[tuple[Partition, ...], BeforeValidator(_validate_partitions)] = pydantic.Field(
+        default=(),
+        description="Partitions of the feature's tables. A string is an identity partition on that column.",
+    )
 
     if TYPE_CHECKING:
         # Overload for common case: list of FeatureDep instances
@@ -244,6 +284,7 @@ class FeatureSpec(FrozenBaseModel):
             fields: Sequence[str | FieldSpec] | None = None,
             metadata: dict[str, Any] | None = None,
             description: str | None = None,
+            partitions: Sequence[CoercibleToPartition] = (),
         ) -> None: ...
 
         # Overload for flexible case: list of coercible types
@@ -257,6 +298,7 @@ class FeatureSpec(FrozenBaseModel):
             fields: Sequence[str | FieldSpec] | None = None,
             metadata: dict[str, Any] | None = None,
             description: str | None = None,
+            partitions: Sequence[CoercibleToPartition] = (),
         ) -> None: ...
 
         # Implementation signature
@@ -269,6 +311,7 @@ class FeatureSpec(FrozenBaseModel):
             fields: Sequence[str | FieldSpec] | None = None,
             metadata: dict[str, Any] | None = None,
             description: str | None = None,
+            partitions: Sequence[CoercibleToPartition] = (),
         ) -> None: ...
 
     @cached_property
@@ -315,6 +358,17 @@ class FeatureSpec(FrozenBaseModel):
         """Validate that id_columns is non-empty if specified."""
         if self.id_columns is not None and len(self.id_columns) == 0:
             raise ValueError("id_columns must be non-empty if specified. Use None for default.")
+        return self
+
+    @pydantic.model_validator(mode="after")
+    def validate_partitions(self) -> Self:
+        """Validate that partitions have unique names and unique column transforms."""
+        names = [partition.name for partition in self.partitions]
+        if len(set(names)) != len(names):
+            raise ValueError(f"Partition names must be unique, got {names}.")
+        sources = [(partition.column, partition.transform) for partition in self.partitions]
+        if len(set(sources)) != len(sources):
+            raise ValueError(f"Partitions must not repeat a column with the same transform, got {sources}.")
         return self
 
     @property

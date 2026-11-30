@@ -18,6 +18,7 @@ from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.metadata_store.types import AccessMode
+from metaxy.models.feature_spec import Partition
 
 if TYPE_CHECKING:
     from ibis.backends.duckdb import Backend as DuckDBBackend
@@ -90,11 +91,12 @@ class DuckDBLanceHandler(DuckDBHandler, IOHandler["DuckDBBackend", LanceTableIde
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
+        partitions: Sequence[Partition] | None = None,
     ) -> None:
         # Lance datasets are created on write, like Delta tables.
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message="AUTO_CREATE_TABLES", category=UserWarning)
-            self._sql.write(conn, _sql_table(table_id), df, auto_create_tables=True)
+            self._sql.write(conn, _sql_table(table_id), df, auto_create_tables=True, partitions=partitions)
 
     def has_feature(self, conn: DuckDBBackend, table_id: LanceTableIdentifier) -> bool:
         return self._sql.has_feature(conn, _sql_table(table_id))

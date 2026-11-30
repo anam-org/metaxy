@@ -1,7 +1,7 @@
 """Tests for SampleFeatureSpec validation, especially duplicate field keys."""
 
 import pytest
-from metaxy import BaseFeature
+from metaxy import BaseFeature, FeatureSpec, Partition
 from metaxy.models.field import FieldSpec
 from metaxy.models.types import FieldKey
 from metaxy_testing.models import SampleFeatureSpec
@@ -209,3 +209,64 @@ def test_feature_spec_deps_mixed_types():
     assert spec.deps[1].feature == FeatureKey(["my", "feature", "key"])
     assert spec.deps[2].feature == FeatureKey(["another", "key"])
     assert spec.deps[3].feature == FeatureKey(["very", "nice"])
+
+
+def test_partitions_coerce_strings() -> None:
+    spec = FeatureSpec(
+        key="test/feature", id_columns=["id"], partitions=["dataset", Partition(name="day", column="date")]
+    )
+
+    assert spec.partitions == (Partition(name="dataset", column="dataset"), Partition(name="day", column="date"))
+
+
+def test_partitions_reject_duplicate_names() -> None:
+    with pytest.raises(ValueError, match="names must be unique"):
+        FeatureSpec(
+            key="test/feature",
+            id_columns=["id"],
+            partitions=[Partition(name="p", column="a"), Partition(name="p", column="b")],
+        )
+
+
+def test_partitions_reject_repeated_column_transforms() -> None:
+    with pytest.raises(ValueError, match="must not repeat a column with the same transform"):
+        FeatureSpec(
+            key="test/feature",
+            id_columns=["id"],
+            partitions=["dataset", Partition(name="other", column="dataset")],
+        )
+
+
+def test_partitions_default_to_identity_transform() -> None:
+    assert Partition(name="dataset").transform == "identity"
+
+
+def test_partitions_allow_several_transforms_of_one_column() -> None:
+    spec = FeatureSpec(
+        key="test/feature",
+        id_columns=["id"],
+        partitions=[
+            Partition(name="year", column="ts", transform="year"),
+            Partition(name="day", column="ts", transform="day"),
+        ],
+    )
+
+    assert [p.transform for p in spec.partitions] == ["year", "day"]
+
+
+def test_partitions_reject_unknown_transforms() -> None:
+    with pytest.raises(ValueError, match="transform"):
+        Partition(name="ts", transform="week")  # ty: ignore[invalid-argument-type]
+
+
+def test_partitions_reject_system_columns() -> None:
+    with pytest.raises(ValueError, match="system column"):
+        FeatureSpec(key="test/feature", id_columns=["id"], partitions=["metaxy_feature_version"])
+
+
+def test_partitions_round_trip_and_change_spec_version() -> None:
+    plain = FeatureSpec(key="test/feature", id_columns=["id"])
+    partitioned = FeatureSpec(key="test/feature", id_columns=["id"], partitions=["dataset"])
+
+    assert FeatureSpec.model_validate(partitioned.model_dump(mode="json")) == partitioned
+    assert partitioned.feature_spec_version != plain.feature_spec_version

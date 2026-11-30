@@ -7,7 +7,7 @@ from pathlib import Path
 
 import polars as pl
 import pytest
-from metaxy import HashAlgorithm
+from metaxy import BaseFeature, HashAlgorithm
 from metaxy.ext.polars.engine import PolarsComputeEngine
 from metaxy.ext.polars.handlers.delta import DeltaMetadataStore, DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
@@ -240,3 +240,25 @@ def test_delta_sink_lazyframe_s3(
         result = store.read(feature_cls)
         assert result is not None
         assert result.collect().to_native().height == 3
+
+
+def test_delta_partitions_tables(
+    delta_store: DeltaMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+) -> None:
+    """A partitioned feature's Delta table is partitioned by the partition columns."""
+    import deltalake
+
+    with delta_store.open("w"):
+        delta_store.write(partitioned_feature, partitioned_rows)
+
+    table = deltalake.DeltaTable(delta_store._feature_uri(partitioned_feature.spec().key))
+    assert table.metadata().partition_columns == ["dataset"]
+
+
+def test_delta_rejects_partition_transforms(
+    delta_store: DeltaMetadataStore,
+    transform_partitioned_feature: type[BaseFeature],
+    transform_partitioned_rows: pl.DataFrame,
+) -> None:
+    with delta_store.open("w"), pytest.raises(ValueError, match="only identity partitions"):
+        delta_store.write(transform_partitioned_feature, transform_partitioned_rows)

@@ -6,10 +6,11 @@ from typing import TYPE_CHECKING, Any
 
 from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisComputeEngine
+from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.versioning.types import HashAlgorithm
 
 if TYPE_CHECKING:
-    from ibis.backends.bigquery import Backend as BigQueryBackend  # noqa: F401  # used in a string base-class subscript
+    from ibis.backends.bigquery import Backend as BigQueryBackend
 
 
 @public
@@ -85,6 +86,11 @@ class BigQueryEngine(IbisComputeEngine["BigQueryBackend"]):
             HashAlgorithm.FARMHASH: farmhash_hash,
             HashAlgorithm.SHA256: sha256_hash,
         }
+
+    def _create_default_handlers(self) -> list[IOHandler[BigQueryBackend, Any]]:
+        from metaxy.ext.bigquery.handlers.native import BigQuerySQLHandler
+
+        return [BigQuerySQLHandler()]
 
     def get_default_hash_algorithm(self) -> HashAlgorithm:
         return HashAlgorithm.MD5

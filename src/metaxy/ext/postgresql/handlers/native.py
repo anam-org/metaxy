@@ -21,6 +21,7 @@ from metaxy.models.constants import (
     METAXY_PROVENANCE_BY_FIELD,
 )
 from metaxy.models.feature import current_graph
+from metaxy.models.feature_spec import Partition
 from metaxy.utils import collect_to_polars
 
 if TYPE_CHECKING:
@@ -88,6 +89,7 @@ class PostgreSQLSQLHandler(IbisSQLHandler):
         df: Frame,
         *,
         auto_create_tables: bool,
+        partitions: Sequence[Partition] | None = None,  # noqa: ARG002
     ) -> None:
         table_name, database = table_id.table_name, table_id.database
         original_pl_df = self._maps_to_structs(collect_to_polars(df), table_name)

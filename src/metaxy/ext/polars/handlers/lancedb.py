@@ -17,6 +17,7 @@ from metaxy.ext.lance import LanceStorageConfig, LanceTableIdentifier
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.utils import is_local_path, normalize_location, sanitize_uri
+from metaxy.models.feature_spec import Partition
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
 
@@ -111,6 +112,7 @@ class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
+        partitions: Sequence[Partition] | None = None,  # noqa: ARG002
     ) -> None:
         df_polars = collect_to_polars(df)
         if self.has_feature(conn, table_id):

@@ -2,16 +2,16 @@
 # name: test_feature_definition_version_recorded_in_metadata_store
   dict({
     'feature_key': 'recorded/feature',
-    'metaxy_definition_version': '2770c11d',
+    'metaxy_definition_version': '6ae82168',
     'metaxy_feature_version': '3599b5f9',
-    'metaxy_project_version': 'd99f5c77',
+    'metaxy_project_version': '95274cd2',
   })
 # ---
 # name: test_feature_spec_version_deterministic
-  'a5eea973'
+  'f1ed3a4a'
 # ---
 # name: test_feature_spec_version_includes_all_properties
-  '6d18d012'
+  'e8687379'
 # ---
 # name: test_feature_spec_version_stored_in_snapshot
   dict({
@@ -144,15 +144,17 @@
       'key': 'snapshot/test',
       'metadata': dict({
       }),
+      'partitions': list([
+      ]),
     }),
-    'metaxy_definition_version': 'c4763fb4',
+    'metaxy_definition_version': 'b67e504d',
     'metaxy_feature_version': 'd22026d5',
     'project': 'test_spec_version',
   })
 # ---
 # name: test_feature_spec_version_with_column_selection_and_rename
-  '64c42b1b'
+  '431e555f'
 # ---
 # name: test_feature_spec_version_with_multiple_complex_deps
-  '8d025e6b'
+  'e5b1c24e'
 # ---

@@ -23,6 +23,7 @@ from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import SQLTableIdentifier, TableRef
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
+from metaxy.models.feature_spec import Partition
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
 from narwhals.typing import Frame
@@ -359,9 +360,17 @@ class CapturingDeltaHandler(DeltaHandler):
         super().__init__()
         self.schemas: list[nw.Schema] = []
 
-    def write(self, conn: None, table_id: DeltaTableIdentifier, df: Frame, *, auto_create_tables: bool) -> None:
+    def write(
+        self,
+        conn: None,
+        table_id: DeltaTableIdentifier,
+        df: Frame,
+        *,
+        auto_create_tables: bool,
+        partitions: Sequence[Partition] | None = None,
+    ) -> None:
         self.schemas.append(nw.from_native(df).collect_schema())
-        super().write(conn, table_id, df, auto_create_tables=auto_create_tables)
+        super().write(conn, table_id, df, auto_create_tables=auto_create_tables, partitions=partitions)
 
 
 @pytest.mark.delta

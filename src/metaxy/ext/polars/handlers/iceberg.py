@@ -22,6 +22,7 @@ from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import TableRef
 from metaxy.metadata_store.utils import is_local_path, normalize_location, sanitize_uri
+from metaxy.models.feature_spec import Partition
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
 
@@ -193,6 +194,7 @@ class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
+        partitions: Sequence[Partition] | None = None,
     ) -> None:
         catalog = self.catalog(table_id.storage)
         if table_id.storage.auto_create_namespace:
@@ -201,7 +203,7 @@ class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
         # Arrow `Utf8View` columns from Polars Enums are not supported
         frame = collect_to_polars(df).with_columns(pl.selectors.by_dtype(pl.Enum).cast(pl.Utf8))
         arrow_table = frame.to_arrow()
-        _ensure_table(catalog, table_id.identifier, arrow_table.schema).append(arrow_table)
+        _ensure_table(catalog, table_id.identifier, arrow_table.schema, partitions).append(arrow_table)
 
     def has_feature(
         self,
@@ -246,12 +248,30 @@ class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
         return {"identifier": ".".join(table_id.identifier)}
 
 
-def _ensure_table(catalog: Catalog, identifier: TableIdentifier, arrow_schema: Any) -> Table:
-    """Create or evolve an Iceberg table to match the given Arrow schema."""
+def _ensure_table(
+    catalog: Catalog, identifier: TableIdentifier, arrow_schema: Any, partitions: Sequence[Partition] | None
+) -> Table:
+    """Create or evolve an Iceberg table to match the given Arrow schema.
+
+    Unpartitioned tables are partitioned by `partitions`.
+    """
+    from pyiceberg.transforms import DayTransform, HourTransform, IdentityTransform, MonthTransform, YearTransform
+
+    transforms = {
+        "identity": IdentityTransform,
+        "year": YearTransform,
+        "month": MonthTransform,
+        "day": DayTransform,
+        "hour": HourTransform,
+    }
     table = catalog.create_table_if_not_exists(identifier, schema=arrow_schema)
     if table.schema().as_arrow() != arrow_schema:
         with table.update_schema() as update:
             update.union_by_name(arrow_schema)
+    if partitions and table.spec().is_unpartitioned():
+        with table.update_spec() as update:
+            for partition in partitions:
+                update.add_field(partition.column, transforms[partition.transform]())
     return table
 
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +16,7 @@ from metaxy.ext.polars.handlers.delta import DeltaHandler, DeltaStorageConfig, D
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import TableNotFoundError
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
+from metaxy.models.feature_spec import Partition
 from metaxy.utils import collect_to_polars
 from narwhals.typing import Frame
 
@@ -29,9 +30,17 @@ class RecordingDeltaHandler(DeltaHandler):
         self.label = label
         self.written: list[str] = []
 
-    def write(self, conn: None, table_id: DeltaTableIdentifier, df: Frame, *, auto_create_tables: bool) -> None:
+    def write(
+        self,
+        conn: None,
+        table_id: DeltaTableIdentifier,
+        df: Frame,
+        *,
+        auto_create_tables: bool,
+        partitions: Sequence[Partition] | None = None,
+    ) -> None:
         self.written.append(str(table_id.uri))
-        super().write(conn, table_id, df, auto_create_tables=auto_create_tables)
+        super().write(conn, table_id, df, auto_create_tables=auto_create_tables, partitions=partitions)
 
 
 POLARS_ENGINE = "metaxy.ext.polars.engine.PolarsComputeEngine"

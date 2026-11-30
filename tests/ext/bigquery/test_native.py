@@ -3,10 +3,15 @@
 from unittest.mock import MagicMock, Mock, patch
 
 import polars as pl
+import pyarrow as pa
 import pytest
+import sqlglot
+from metaxy import Partition
 from metaxy.ext.bigquery import BigQueryMetadataStore
 from metaxy.ext.bigquery.engine import BigQueryEngine
+from metaxy.ext.bigquery.handlers.native import BigQuerySQLHandler
 from metaxy.metadata_store import MetadataStore
+from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.models.feature import FeatureGraph
 from metaxy.versioning.types import HashAlgorithm
 from metaxy_testing.models import SampleFeature
@@ -279,3 +284,73 @@ def test_bigquery_table_operations(
             assert store._write_feature.called
             call_args = store._write_feature.call_args[0]
             assert call_args[0].table_name == "test_stores__upstream_a"
+
+
+@pytest.fixture
+def bigquery_handler() -> BigQuerySQLHandler:
+    return BigQuerySQLHandler()
+
+
+@pytest.fixture
+def time_rows() -> pa.Table:
+    """Rows with a date, a timestamp with a time zone, a naive timestamp, and a string column."""
+    from datetime import UTC, date, datetime
+
+    return pa.table(
+        {
+            "day": pa.array([date(2026, 11, 30)]),
+            "at": pa.array([datetime(2026, 11, 30, 10, tzinfo=UTC)]),
+            "local": pa.array([datetime(2026, 11, 30, 10)]),
+            "dataset": pa.array(["a"]),
+        }
+    )
+
+
+def test_bigquery_engine_uses_bigquery_handler() -> None:
+    engine = BigQueryEngine(project_id="test-project", dataset_id="test_dataset")
+
+    assert isinstance(engine.get_handler(engine.native_storage()), BigQuerySQLHandler)
+
+
+@pytest.mark.parametrize(
+    ("partition", "key"),
+    [
+        (Partition(name="day"), "`day`"),
+        (Partition(name="day", transform="day"), "`day`"),
+        (Partition(name="day", transform="month"), "DATE_TRUNC(`day`, MONTH)"),
+        (Partition(name="at", transform="hour"), "TIMESTAMP_TRUNC(`at`, HOUR)"),
+        (Partition(name="local", transform="year"), "DATETIME_TRUNC(`local`, YEAR)"),
+    ],
+)
+def test_bigquery_creates_partitioned_tables(
+    bigquery_handler: BigQuerySQLHandler, time_rows: pa.Table, partition: Partition, key: str
+) -> None:
+    conn = MagicMock()
+    table_id = SQLTableIdentifier(table_name="chunk", database="test-project.test_dataset")
+
+    bigquery_handler.create_table(conn, table_id, time_rows, partitions=[partition])
+
+    [sql] = conn.raw_sql.call_args.args
+    assert sql.startswith("CREATE TABLE `test-project`.`test_dataset`.`chunk` (`day` DATE, ")
+    assert sql.endswith(f") PARTITION BY {key}")
+    sqlglot.parse_one(sql, read="bigquery")
+    conn.insert.assert_called_once_with("chunk", obj=time_rows, database="test-project.test_dataset")
+
+
+@pytest.mark.parametrize(
+    ("partitions", "match"),
+    [
+        ([Partition(name="day"), Partition(name="dataset")], "support one partition"),
+        ([Partition(name="dataset")], "cannot partition by the identity of column 'dataset'"),
+        ([Partition(name="at")], "cannot partition by the identity of column 'at'"),
+        ([Partition(name="day", transform="hour")], "cannot partition by the hour of column 'day'"),
+    ],
+)
+def test_bigquery_rejects_unsupported_partitions(
+    bigquery_handler: BigQuerySQLHandler, time_rows: pa.Table, partitions: list[Partition], match: str
+) -> None:
+    conn = MagicMock()
+
+    with pytest.raises(ValueError, match=match):
+        bigquery_handler.create_table(conn, SQLTableIdentifier(table_name="chunk"), time_rows, partitions=partitions)
+    conn.raw_sql.assert_not_called()

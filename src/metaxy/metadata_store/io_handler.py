@@ -24,6 +24,7 @@ from metaxy._decorators import public
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import TableRef
 from metaxy.metadata_store.types import AccessMode
+from metaxy.models.feature_spec import Partition
 
 ConnectionT = TypeVar("ConnectionT", contravariant=True)
 TableRefT = TypeVar("TableRefT", bound=TableRef)
@@ -70,10 +71,12 @@ class IOHandler(ABC, Generic[ConnectionT, TableRefT]):
         df: Frame,
         *,
         auto_create_tables: bool,
+        partitions: Sequence[Partition] | None = None,
     ) -> None:
         """Write `df` to `table_id` using `conn`.
 
         Missing tables are created if `auto_create_tables` is set or if the storage format creates them on write.
+        Storage formats with native partitioning partition the tables they create by `partitions`.
 
         The store passes `metaxy_provenance_by_field` and `metaxy_data_version_by_field` as `Map` columns,
         except in lazy SQL frames, where they can still be `Struct` columns.

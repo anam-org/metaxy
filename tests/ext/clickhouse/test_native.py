@@ -6,7 +6,7 @@ import ibis.backends.clickhouse  # noqa: F401
 import ibis.expr.datatypes as dt
 import polars as pl
 import pytest
-from metaxy import FeatureDefinition, HashAlgorithm
+from metaxy import BaseFeature, FeatureDefinition, HashAlgorithm
 from metaxy.ext.clickhouse import ClickHouseMetadataStore, ClickHouseSQLHandler
 from metaxy.ext.clickhouse.engine import ClickHouseEngine
 from metaxy.metadata_store import MetadataStore
@@ -853,3 +853,38 @@ def test_clickhouse_ibis_type_to_polars_nested_map(ch_handler: ClickHouseSQLHand
 def test_clickhouse_ibis_type_to_polars_delegates_non_map(ch_handler: ClickHouseSQLHandler) -> None:
     assert ch_handler.ibis_type_to_polars(dt.String()) == pl.String
     assert ch_handler.ibis_type_to_polars(dt.UUID()) == pl.String
+
+
+def clickhouse_partition_key(store: ClickHouseMetadataStore, feature: type[BaseFeature]) -> str:
+    """The `PARTITION BY` expression of the table of `feature`."""
+    [(partition_key,)] = store._engine.connection.con.query(
+        "SELECT partition_key FROM system.tables WHERE database = currentDatabase() AND name = %(name)s",
+        parameters={"name": feature.spec().key.table_name},
+    ).result_rows
+    return partition_key
+
+
+def test_clickhouse_partitions_tables(
+    clickhouse_store: ClickHouseMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+) -> None:
+    """A partitioned feature's table is a MergeTree with `PARTITION BY` on the partition columns."""
+    with clickhouse_store.open("w"):
+        clickhouse_store.write(partitioned_feature, partitioned_rows)
+        partition_key = clickhouse_partition_key(clickhouse_store, partitioned_feature)
+        assert collect_to_polars(clickhouse_store.read(partitioned_feature)).height == 2
+
+    assert partition_key == "dataset"
+
+
+def test_clickhouse_partitions_tables_with_transforms(
+    clickhouse_store: ClickHouseMetadataStore,
+    transform_partitioned_feature: type[BaseFeature],
+    transform_partitioned_rows: pl.DataFrame,
+) -> None:
+    """Partition transforms become ClickHouse functions in `PARTITION BY`."""
+    with clickhouse_store.open("w"):
+        clickhouse_store.write(transform_partitioned_feature, transform_partitioned_rows)
+        partition_key = clickhouse_partition_key(clickhouse_store, transform_partitioned_feature)
+        assert collect_to_polars(clickhouse_store.read(transform_partitioned_feature)).height == 2
+
+    assert partition_key == "(dataset, toDate(recorded_at))"

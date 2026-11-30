@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any, cast
 
 from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisSQLHandler
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
+from metaxy.models.feature_spec import Partition
 
 if TYPE_CHECKING:
     import ibis
+    import ibis.backends.clickhouse
     from ibis.backends.sql import SQLBackend
 
 
@@ -32,6 +35,36 @@ class ClickHouseSQLHandler(IbisSQLHandler):
         except ImportError:
             return False
         return isinstance(e, DatabaseError) and "UNKNOWN_TABLE" in str(e)
+
+    def create_table(
+        self,
+        conn: SQLBackend,
+        table_id: SQLTableIdentifier,
+        obj: Any,
+        *,
+        partitions: Sequence[Partition] | None = None,
+    ) -> None:
+        """Create a MergeTree table with `PARTITION BY` on `partitions`, before any rows are written."""
+        if not partitions:
+            super().create_table(conn, table_id, obj, partitions=partitions)
+            return
+
+        import ibis
+        import sqlglot as sg
+
+        # Ibis quotes `PARTITION BY` items as identifiers, so transforms such as `toDate(ts)` need custom DDL.
+        schema = obj.schema() if isinstance(obj, ibis.Table) else ibis.Schema.from_pyarrow(obj.schema)
+        columns = ", ".join(column.sql("clickhouse") for column in schema.to_sqlglot_column_defs("clickhouse"))
+        table = ".".join(sg.to_identifier(part, quoted=True).sql("clickhouse") for part in table_id.table_parts())
+        keys = [_clickhouse_partition_key(partition) for partition in partitions]
+        # A single key without a tuple, so that every ClickHouse version reports the same `partition_key`.
+        partition_by = keys[0] if len(keys) == 1 else f"({', '.join(keys)})"
+        cast("ibis.backends.clickhouse.Backend", conn).raw_sql(
+            f"CREATE TABLE {table} ({columns}) ENGINE = MergeTree PARTITION BY {partition_by} ORDER BY tuple() "
+            # Columns inferred from the written frame are nullable.
+            "SETTINGS allow_nullable_key = 1"
+        )
+        conn.insert(table_id.table_name, obj=obj, database=table_id.database)
 
     # --- transform hooks -----------------------------------------------------
 
@@ -67,3 +100,14 @@ class ClickHouseSQLHandler(IbisSQLHandler):
             return pl.List(pl.Struct({"key": key_pl, "value": value_pl}))
 
         return super().ibis_type_to_polars(ibis_type)
+
+
+_CLICKHOUSE_TRANSFORMS = {"year": "toYear", "month": "toYYYYMM", "day": "toDate", "hour": "toStartOfHour"}
+
+
+def _clickhouse_partition_key(partition: Partition) -> str:
+    """The ClickHouse partition key of `partition`: its quoted column, wrapped in the transform function."""
+    import sqlglot as sg
+
+    column = sg.to_identifier(partition.column, quoted=True).sql("clickhouse")
+    return column if partition.transform == "identity" else f"{_CLICKHOUSE_TRANSFORMS[partition.transform]}({column})"

@@ -25,6 +25,7 @@ from metaxy.metadata_store.exceptions import (
 )
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.models.feature_spec import Partition
 from metaxy.models.types import FeatureKey
 from metaxy.versioning.types import HashAlgorithm
 
@@ -134,6 +135,7 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
         df: Frame,
         *,
         auto_create_tables: bool,
+        partitions: Sequence[Partition] | None = None,
     ) -> None:
         table_name, database = table_id.table_name, table_id.database
         df = self.transform_before_write(conn, df, table_id)
@@ -159,13 +161,27 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
                     UserWarning,
                     stacklevel=4,
                 )
-                conn.create_table(table_name, obj=df_to_insert, database=database)
+                self.create_table(conn, table_id, df_to_insert, partitions=partitions)
             else:
                 raise TableNotFoundError(
                     f"Table '{table_id.qualified_name}' does not exist. "
                     f"Enable auto_create_tables=True to automatically create tables, "
                     f"or use proper database migration tools like Alembic to create the table first."
                 ) from e
+
+    def create_table(
+        self,
+        conn: SQLBackend,
+        table_id: SQLTableIdentifier,
+        obj: Any,
+        *,
+        partitions: Sequence[Partition] | None = None,  # noqa: ARG002
+    ) -> None:
+        """Create `table_id` with the rows of `obj`.
+
+        Override to partition the table by `partitions`.
+        """
+        conn.create_table(table_id.table_name, obj=obj, database=table_id.database)
 
     def has_feature(
         self,
