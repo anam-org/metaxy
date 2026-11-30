@@ -4493,9 +4493,10 @@ This ensures the pipeline can resume processing after a failure and no data is l
 <p class="admonition-title">Store support</p>
 <p>Stores with native partitioning create partitioned tables. For example, Iceberg supports every transform, Delta Lake supports only <code>"identity"</code>, and LanceDB has no partitioned tables.</p>
 </div>
+<p>Filters on partition columns in <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;metaxy.MetadataStore.read&lt;/span&gt;" href="../../../reference/api/metadata-stores/base/#metaxy.MetadataStore.read"><code>MetadataStore.read</code></a> read only the matching partitions. For example, <code>store.read(Recording, filters=[nw.col("dataset") == "a"])</code> skips the tables' other <code>dataset</code> partitions.</p>
 <div class="admonition warning">
-<p class="admonition-title">Partition values must not change</p>
-<p>All rows of a sample must have the same partition values. Metaxy does not check this.</p>
+<p class="admonition-title">Partition columns must not change</p>
+<p>All rows of a sample must have the same values in the partition columns. Metaxy does not check this. If a sample's partition column changes, reads return one row of the sample for each value.</p>
 </div>
 <h2 id="resolving-incremental-updates">Resolving Incremental Updates<a class="headerlink" href="#resolving-incremental-updates" title="Permanent link">&para;</a></h2>
 <p>Increments can be computed using the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;metaxy.MetadataStore.resolve_update&lt;/span&gt;" href="../../../reference/api/metadata-stores/base/#metaxy.MetadataStore.resolve_update"><code>MetadataStore.resolve_update</code></a> method:</p>
