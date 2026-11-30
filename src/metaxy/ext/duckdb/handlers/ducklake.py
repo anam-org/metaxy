@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Annotated, Any, Literal, Self
 
 from duckdb import DuckDBPyConnection  # noqa: TID253
@@ -19,6 +19,7 @@ from metaxy.ext.ibis.engine import IbisSQLHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.metadata_store.types import AccessMode
+from metaxy.models.feature_spec import Partition
 from metaxy.models.types import FeatureKey
 
 # ---------------------------------------------------------------------------
@@ -554,6 +555,29 @@ class DuckDBDuckLakeHandler(DuckDBHandler, IbisSQLHandler):
         assert isinstance(storage_config, DuckLakeStorageConfig)
         DuckLakeAttachmentManager(storage_config.ducklake).configure(conn.con)
 
+    def create_table(
+        self,
+        conn: Any,
+        table_id: SQLTableIdentifier,
+        obj: Any,
+        *,
+        partitions: Sequence[Partition] | None = None,
+    ) -> None:
+        """Create the table, partitioned by `partitions` before any rows are written."""
+        if not partitions:
+            super().create_table(conn, table_id, obj, partitions=partitions)
+            return
+
+        import ibis
+        import sqlglot as sg
+
+        schema = obj.schema() if isinstance(obj, ibis.Table) else ibis.Schema.from_pyarrow(obj.schema)
+        conn.create_table(table_id.table_name, schema=schema, database=table_id.database)
+        table = ".".join(sg.to_identifier(part, quoted=True).sql("duckdb") for part in table_id.table_parts())
+        keys = ", ".join(_ducklake_partition_key(partition) for partition in partitions)
+        conn.raw_sql(f"ALTER TABLE {table} SET PARTITIONED BY ({keys})")
+        conn.insert(table_id.table_name, obj=obj, database=table_id.database)
+
     def required_extensions(self, storage_config: StorageConfig) -> list[ExtensionSpec]:
         """The base `ducklake` extension plus the extensions of the catalog and storage backends."""
         assert isinstance(storage_config, DuckLakeStorageConfig)
@@ -562,3 +586,11 @@ class DuckDBDuckLakeHandler(DuckDBHandler, IbisSQLHandler):
         if config.storage is not None:
             names += config.storage.required_extensions()
         return [ExtensionSpec(name=name) for name in dict.fromkeys(names)]
+
+
+def _ducklake_partition_key(partition: Partition) -> str:
+    """The DuckLake partition key of `partition`: its quoted column, wrapped in the transform function."""
+    import sqlglot as sg
+
+    column = sg.to_identifier(partition.column, quoted=True).sql("duckdb")
+    return column if partition.transform == "identity" else f"{partition.transform}({column})"

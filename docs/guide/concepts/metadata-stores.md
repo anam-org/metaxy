@@ -98,6 +98,37 @@ Metadata can be retrieved using the [`MetadataStore.read`][metaxy.MetadataStore.
 
 By default, Metaxy drops historical records with the same feature version, which makes the `write`-`read` sequence idempotent for an outside observer.
 
+## Partitioning
+
+Set `partitions` in a [`FeatureSpec`][metaxy.FeatureSpec] to store the feature in partitioned tables.
+
+Each [`Partition`][metaxy.Partition] has a `name`, a `column`, and a `transform`. The transform derives the partition value from the column. `"identity"` uses the value as it is. `"year"`, `"month"`, `"day"`, and `"hour"` truncate a date or timestamp. A string is an identity partition on the column with that name.
+
+!!! example
+
+    <!-- skip next -->
+    ```py
+    class Recording(
+        mx.BaseFeature,
+        spec=mx.FeatureSpec(
+            key="recording",
+            id_columns=["recording_id"],
+            partitions=["dataset", mx.Partition(name="day", column="recorded_at", transform="day")],
+        ),
+    ):
+        recording_id: str
+        dataset: str
+        recorded_at: datetime
+    ```
+
+!!! note "Store support"
+
+    Stores with native partitioning create partitioned tables. For example, Iceberg supports every transform, Delta Lake supports only `"identity"`, and LanceDB has no partitioned tables.
+
+!!! warning "Partition values must not change"
+
+    All rows of a sample must have the same partition values. Metaxy does not check this.
+
 ## Resolving Incremental Updates
 
 Increments can be computed using the [`MetadataStore.resolve_update`][metaxy.MetadataStore.resolve_update] method:

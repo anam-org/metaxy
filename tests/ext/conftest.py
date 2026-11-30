@@ -6,12 +6,15 @@ import sys
 import time
 import uuid
 from collections.abc import Generator
+from datetime import datetime
 from typing import Any
 
 import boto3
+import polars as pl
 import pytest
-from metaxy import BaseFeature
+from metaxy import BaseFeature, FeatureSpec, Partition
 from metaxy.config import MetaxyConfig
+from metaxy.models.feature import FeatureGraph
 from pytest_cases import fixture, parametrize_with_cases
 
 from tests.metadata_stores.shared.resolve_update import (
@@ -133,3 +136,63 @@ def feature_plan_sequence(feature_plan_sequence: FeaturePlanSequence) -> Feature
 @parametrize_with_cases("optional_dep_config", cases=OptionalDependencyCases)
 def optional_dep_config(optional_dep_config: FeaturePlanOutput) -> FeaturePlanOutput:
     return optional_dep_config
+
+
+@pytest.fixture
+def partitioned_feature() -> Generator[type[BaseFeature], None, None]:
+    """A feature partitioned by `dataset`, registered in an active graph."""
+    with FeatureGraph().use():
+
+        class Partitioned(
+            BaseFeature,
+            spec=FeatureSpec(key=["test_partitions", "chunk"], id_columns=["chunk_id"], partitions=["dataset"]),
+        ):
+            chunk_id: str
+            dataset: str
+
+        yield Partitioned
+
+
+@pytest.fixture
+def partitioned_rows() -> pl.DataFrame:
+    """Rows of `partitioned_feature` in the `needle` and `other` partitions."""
+    return pl.DataFrame(
+        {
+            "chunk_id": ["c1", "c2"],
+            "dataset": ["needle", "other"],
+            "metaxy_provenance_by_field": [{"default": "h1"}, {"default": "h2"}],
+        }
+    )
+
+
+@pytest.fixture
+def transform_partitioned_feature() -> Generator[type[BaseFeature], None, None]:
+    """A feature partitioned by `dataset` and by the day of `recorded_at`, registered in an active graph."""
+    with FeatureGraph().use():
+
+        class TransformPartitioned(
+            BaseFeature,
+            spec=FeatureSpec(
+                key=["test_partitions", "recording"],
+                id_columns=["chunk_id"],
+                partitions=["dataset", Partition(name="day", column="recorded_at", transform="day")],
+            ),
+        ):
+            chunk_id: str
+            dataset: str
+            recorded_at: datetime
+
+        yield TransformPartitioned
+
+
+@pytest.fixture
+def transform_partitioned_rows() -> pl.DataFrame:
+    """Rows of `transform_partitioned_feature` on two days."""
+    return pl.DataFrame(
+        {
+            "chunk_id": ["c1", "c2"],
+            "dataset": ["needle", "needle"],
+            "recorded_at": [datetime(2026, 11, 29, 10), datetime(2026, 11, 30, 10)],
+            "metaxy_provenance_by_field": [{"default": "h1"}, {"default": "h2"}],
+        }
+    )

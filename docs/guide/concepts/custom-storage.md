@@ -69,6 +69,7 @@ import narwhals as nw
 import polars as pl
 from narwhals.typing import Frame
 
+from metaxy import Partition
 from metaxy.metadata_store import IOHandler, StorageConfig, TableRef
 from metaxy.utils import collect_to_polars
 
@@ -107,7 +108,15 @@ class ParquetHandler(IOHandler[None, ParquetFile]):
             lazy = lazy.filter(*filters)
         return lazy if columns is None else lazy.select(columns)
 
-    def write(self, conn: None, table_id: ParquetFile, df: Frame, *, auto_create_tables: bool) -> None:
+    def write(
+        self,
+        conn: None,
+        table_id: ParquetFile,
+        df: Frame,
+        *,
+        auto_create_tables: bool,
+        partitions: Sequence[Partition] | None = None,
+    ) -> None:
         frame = collect_to_polars(df)
         if table_id.path.exists():
             frame = pl.concat([pl.read_parquet(table_id.path), frame], how="diagonal_relaxed")
@@ -176,6 +185,7 @@ directory = "/data/metaxy"
 - Settings that describe the data, such as credentials, paths or write options, belong on the storage. The handler receives them through the table reference. A handler holds only state that is shared by all its storages, such as open client connections.
 - `write` receives `metaxy_provenance_by_field` and `metaxy_data_version_by_field` as `Map` columns, except in lazy SQL frames, where they can still be `Struct` columns. `read` must return them in the form they were written.
 - `auto_create_tables` tells the handler whether it may create a missing table. Formats that create tables on write, such as Delta and Lance, can ignore it.
+- `partitions` lists the feature's [`Partition`][metaxy.Partition] objects. A format with native partitioning partitions the tables it creates and fails on transforms it does not support. Other formats ignore `partitions`.
 - The engine calls [`on_open`][metaxy.metadata_store.io_handler.IOHandler.on_open] once for each storage after it connects, and [`on_close`][metaxy.metadata_store.io_handler.IOHandler.on_close] before it disconnects. Use them to attach catalogs or to release clients. [`write_scope`][metaxy.metadata_store.io_handler.IOHandler.write_scope] wraps every write, for example in a transaction.
 
 ### Extending Built-in Handlers

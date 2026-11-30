@@ -30,6 +30,8 @@ from metaxy.models.feature_spec import (
     FeatureSpec,
     FeatureSpecWithIDColumns,
     IDColumns,
+    Partition,
+    PartitionTransform,
 )
 from metaxy.models.field import (
     FieldDep,
@@ -158,6 +160,8 @@ __all__ = [
     "FeatureDepMetadata",
     "FeatureSpec",
     "FeatureSpecWithIDColumns",
+    "Partition",
+    "PartitionTransform",
     "AllFieldsMapping",
     "DefaultFieldsMapping",
     "FieldsMapping",

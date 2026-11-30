@@ -29,6 +29,7 @@ from metaxy._decorators import public
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.types import AccessMode
+from metaxy.models.feature_spec import Partition
 from metaxy.models.types import FeatureKey
 from metaxy.versioning import VersioningEngine
 from metaxy.versioning.types import HashAlgorithm
@@ -174,9 +175,16 @@ class ComputeEngine(ABC, Generic[ConnT]):
         storage_config: StorageConfig,
         *,
         auto_create_tables: bool,
+        partitions: Sequence[Partition] | None = None,
     ) -> None:
         with self.get_handler(storage_config).write_scope(self.connection) as handler:
-            handler.write(self.connection, storage_config.resolve(key), df, auto_create_tables=auto_create_tables)
+            handler.write(
+                self.connection,
+                storage_config.resolve(key),
+                df,
+                auto_create_tables=auto_create_tables,
+                partitions=partitions,
+            )
 
     def has_feature(
         self,

@@ -1,15 +1,15 @@
 # serializer version: 1
 # name: test_graph_push_already_recorded
-  'c4fbc1f3'
+  '63d49d8f'
 # ---
 # name: test_graph_push_first_time
-  'c4fbc1f3'
+  '63d49d8f'
 # ---
 # name: test_graph_render_graphviz_format
   '''
   strict digraph {
       rankdir=TB;
-      label="Graph (snapshot: 26a25556)";
+      label="Graph (snapshot: 6efe2f0f)";
       labelloc=t;
       fontsize=14;
       fontname=helvetica;

@@ -1,8 +1,8 @@
 # serializer version: 1
 # name: TestFeatureDepOptional.test_feature_spec_version_changes_when_optional_changes
   dict({
-    'optional': 'ba903fd5',
-    'required': 'b8c272b4',
+    'optional': 'aba18793',
+    'required': '3a9f0bc1',
   })
 # ---
 # name: TestFeatureDepOptional.test_optional_false_serializes_correctly

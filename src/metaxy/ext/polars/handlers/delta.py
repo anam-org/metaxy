@@ -18,6 +18,7 @@ from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import TableRef
 from metaxy.metadata_store.utils import normalize_location, sanitize_uri
+from metaxy.models.feature_spec import Partition
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
 
@@ -130,15 +131,19 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
+        partitions: Sequence[Partition] | None = None,
     ) -> None:
         import deltalake
 
+        if partitions and (transformed := [p.name for p in partitions if p.transform != "identity"]):
+            raise ValueError(f"Delta Lake tables support only identity partitions, got transforms for {transformed}.")
         # delta-rs does not support Polars Enum columns
         frame = collect_to_polars(df).with_columns(pl.selectors.by_dtype(pl.Enum).cast(pl.Utf8))
         options: dict[str, Any] = {
             "mode": "append",
             "schema_mode": "merge",
             "storage_options": table_id.storage_options or None,
+            "partition_by": [p.column for p in partitions] if partitions else None,
             **table_id.write_options,
         }
         deltalake.write_deltalake(

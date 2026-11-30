@@ -6,7 +6,7 @@ from pathlib import Path
 
 import polars as pl
 import pytest
-from metaxy import HashAlgorithm
+from metaxy import BaseFeature, HashAlgorithm
 from metaxy.ext.polars.engine import PolarsComputeEngine
 from metaxy.ext.polars.handlers.iceberg import IcebergMetadataStore, IcebergStorageConfig
 from metaxy.metadata_store import MetadataStore
@@ -164,3 +164,40 @@ def test_iceberg_write_lazyframe(
         assert result is not None
         df = collect_to_polars(result).sort("sample_uid")
         assert df["sample_uid"].to_list() == [1, 2, 3]
+
+
+def test_iceberg_partitions_tables(
+    iceberg_store: IcebergMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+) -> None:
+    """A partitioned feature's table has an identity partition on each partition column."""
+    from pyiceberg.transforms import IdentityTransform
+
+    with iceberg_store.open("w"):
+        iceberg_store.write(partitioned_feature, partitioned_rows)
+        iceberg_store.write(partitioned_feature, partitioned_rows)
+        table = iceberg_store.catalog.load_table(iceberg_store._table_identifier(partitioned_feature.spec().key))
+
+    spec = table.spec()
+    assert [(table.schema().find_column_name(f.source_id), f.transform) for f in spec.fields] == [
+        ("dataset", IdentityTransform())
+    ]
+
+
+def test_iceberg_partitions_tables_with_transforms(
+    iceberg_store: IcebergMetadataStore,
+    transform_partitioned_feature: type[BaseFeature],
+    transform_partitioned_rows: pl.DataFrame,
+) -> None:
+    """Partition transforms become Iceberg partition transforms."""
+    from pyiceberg.transforms import DayTransform, IdentityTransform
+
+    with iceberg_store.open("w"):
+        iceberg_store.write(transform_partitioned_feature, transform_partitioned_rows)
+        table = iceberg_store.catalog.load_table(
+            iceberg_store._table_identifier(transform_partitioned_feature.spec().key)
+        )
+
+    assert [(table.schema().find_column_name(f.source_id), f.transform) for f in table.spec().fields] == [
+        ("dataset", IdentityTransform()),
+        ("recorded_at", DayTransform()),
+    ]

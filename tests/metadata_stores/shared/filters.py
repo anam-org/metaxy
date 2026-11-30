@@ -617,3 +617,52 @@ class FilterTests:
                 # Verify the age values are correct
                 ages = result_df.sort("sample_uid")["age"].to_list()
                 assert ages == [25, 30]
+
+    def test_read_partitioned_feature(self, store: MetadataStore) -> None:
+        """A partitioned feature is written to the store and read back like any other feature."""
+        with FeatureGraph().use():
+
+            class Partitioned(
+                BaseFeature,
+                spec=FeatureSpec(
+                    key=FeatureKey(["test_partitions", "partitioned"]), id_columns=["chunk_id"], partitions=["dataset"]
+                ),
+            ):
+                chunk_id: str
+                dataset: str
+                size: int
+
+            with store.open("w"):
+                store.write(
+                    Partitioned,
+                    pl.DataFrame(
+                        {
+                            "chunk_id": ["c1", "c2", "c3"],
+                            "dataset": ["a", "a", "b"],
+                            "size": [1, 2, 3],
+                            "metaxy_provenance_by_field": [{"default": f"h{i}"} for i in range(3)],
+                        }
+                    ),
+                )
+                time.sleep(0.01)
+                store.write(
+                    Partitioned,
+                    pl.DataFrame(
+                        {
+                            "chunk_id": ["c1"],
+                            "dataset": ["a"],
+                            "size": [10],
+                            "metaxy_provenance_by_field": [{"default": "h0_v2"}],
+                        }
+                    ),
+                )
+
+                rows = sorted(
+                    store.read(Partitioned, filters=[nw.col("dataset") == "a"])
+                    .collect()
+                    .to_polars()
+                    .select("chunk_id", "size")
+                    .rows()
+                )
+
+        assert rows == [("c1", 10), ("c2", 2)]

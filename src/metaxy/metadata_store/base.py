@@ -1579,6 +1579,9 @@ class MetadataStore:
             _by_field_columns_to_maps(nw.from_native(df)),
             self._write_storage(),
             auto_create_tables=self.auto_create_tables,
+            partitions=None
+            if self._is_system_table(feature_key)
+            else self._resolve_feature_plan(feature_key).feature.partitions,
         )
 
     def _add_system_columns(
