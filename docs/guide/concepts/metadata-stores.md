@@ -125,9 +125,11 @@ Each [`Partition`][metaxy.Partition] has a `name`, a `column`, and a `transform`
 
     Stores with native partitioning create partitioned tables. For example, Iceberg supports every transform, Delta Lake supports only `"identity"`, and LanceDB has no partitioned tables.
 
-!!! warning "Partition values must not change"
+Filters on partition columns in [`MetadataStore.read`][metaxy.MetadataStore.read] read only the matching partitions. For example, `store.read(Recording, filters=[nw.col("dataset") == "a"])` skips the tables' other `dataset` partitions.
 
-    All rows of a sample must have the same partition values. Metaxy does not check this.
+!!! warning "Partition columns must not change"
+
+    All rows of a sample must have the same values in the partition columns. Metaxy does not check this. If a sample's partition column changes, reads return one row of the sample for each value.
 
 ## Resolving Incremental Updates
 

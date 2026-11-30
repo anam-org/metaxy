@@ -888,3 +888,26 @@ def test_clickhouse_partitions_tables_with_transforms(
         assert collect_to_polars(clickhouse_store.read(transform_partitioned_feature)).height == 2
 
     assert partition_key == "(dataset, toDate(recorded_at))"
+
+
+def test_clickhouse_pushes_partition_filters_into_the_scans(
+    clickhouse_store: ClickHouseMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+) -> None:
+    """A read's filter on a partition column prunes the other partitions in the scans below the deduplication."""
+    import ibis
+    import narwhals as nw
+
+    with clickhouse_store.open("w"):
+        clickhouse_store.write(partitioned_feature, partitioned_rows)
+        lazy = clickhouse_store.read(partitioned_feature, filters=[nw.col("dataset") == "needle"])
+        assert collect_to_polars(lazy)["chunk_id"].to_list() == ["c1"]
+        sql = ibis.to_sql(lazy.to_native(), dialect="clickhouse")
+        plan = [
+            row[0].strip()
+            for row in clickhouse_store._engine.connection.con.query(f"EXPLAIN indexes = 1 {sql}").result_rows
+        ]
+
+    scans = sum(line.startswith("ReadFromMergeTree") for line in plan)
+    assert scans > 0, "\n".join(plan)
+    # Each scan reads only the part of the `needle` partition, out of two.
+    assert plan.count("Parts: 1/2") == scans, "\n".join(plan)

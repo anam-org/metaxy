@@ -5,7 +5,7 @@ from typing import Any
 
 import polars as pl
 import pytest
-from metaxy import HashAlgorithm
+from metaxy import BaseFeature, HashAlgorithm
 from metaxy.config import MetaxyConfig, StoreConfig
 from metaxy.ext.duckdb import DuckDBEngine, DuckDBMetadataStore, DuckLakeStorageConfig
 from metaxy.metadata_store import MetadataStore
@@ -649,3 +649,30 @@ def test_duckdb_config_with_fallback_stores() -> None:
 
     with dev_store.open("w"):
         assert dev_store._is_open
+
+
+def test_duckdb_pushes_partition_filters_into_the_scans(
+    duckdb_store: DuckDBMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+) -> None:
+    """A read's filter on a partition column reaches the table scans below the deduplication."""
+    import json
+
+    import ibis
+    import narwhals as nw
+
+    with duckdb_store.open("w"):
+        duckdb_store.write(partitioned_feature, partitioned_rows)
+        lazy = duckdb_store.read(partitioned_feature, filters=[nw.col("dataset") == "needle"])
+        assert collect_to_polars(lazy)["chunk_id"].to_list() == ["c1"]
+        sql = ibis.to_sql(lazy.to_native(), dialect="duckdb")
+        plan = json.loads(
+            duckdb_engine(duckdb_store).connection.con.execute(f"EXPLAIN (FORMAT json) {sql}").fetchall()[0][1]
+        )
+
+    def scans(node: dict[str, Any]) -> list[dict[str, Any]]:
+        own = [node] if node["name"] == "SEQ_SCAN" else []
+        return own + [scan for child in node["children"] for scan in scans(child)]
+
+    table_scans = scans(plan[0])
+    assert table_scans
+    assert all("needle" in json.dumps(scan["extra_info"]) for scan in table_scans), json.dumps(plan)
