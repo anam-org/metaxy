@@ -1865,6 +1865,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#partitioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Partitioning
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#api-reference" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4144,6 +4155,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#partitioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Partitioning
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#api-reference" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4500,6 +4522,8 @@
 <h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;metaxy[bigquery]&#39;</span>
 </span></code></pre></div>
+<h2 id="partitioning">Partitioning<a class="headerlink" href="#partitioning" title="Permanent link">&para;</a></h2>
+<p>BigQuery partitions a table by one date or timestamp expression. A feature stored in BigQuery can have at most one <a href="../../../../guide/concepts/metadata-stores/#partitioning">partition</a>, and its column must be a <code>DATE</code>, <code>DATETIME</code>, or <code>TIMESTAMP</code> column. <code>DATE</code> columns support the <code>"identity"</code>, <code>"day"</code>, <code>"month"</code>, and <code>"year"</code> transforms. Timestamp columns support every transform except <code>"identity"</code>.</p>
 <h2 id="api-reference">API Reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h2>
 <!-- dprint-ignore-start -->
 
@@ -5037,11 +5061,6 @@ to Polars and <code>versioning_engine</code> is set to <code>native</code>.</p>
 </span></code></pre></div>
       </details>
     
-      <p>Config:</p>
-      <ul>
-          <li><code>frozen</code>: <code class="highlight language-python"><span class="kc">True</span></code></li>
-          <li><code>extra</code>: <code class="highlight language-python"><span class="n">forbid</span></code></li>
-      </ul>
 
 
 

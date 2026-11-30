@@ -4555,7 +4555,7 @@
 <p class="admonition-title">Table Design</p>
 <p>For optimal query performance, create your ClickHouse tables with:</p>
 <ul>
-<li><strong>Partitioning</strong>: Partition your tables!</li>
+<li><strong>Partitioning</strong>: Declare <a href="../../../../guide/concepts/metadata-stores/#partitioning">partitions</a> on the feature, and Metaxy creates the table with <code>PARTITION BY</code>.</li>
 <li><strong>Ordering</strong>: It's probably a good idea to use <code>(metaxy_feature_version, &lt;id_columns&gt;, metaxy_updated_at)</code></li>
 </ul>
 </div>
