@@ -6,10 +6,10 @@ from zoneinfo import ZoneInfo
 import dagster as dg
 import ibis
 import metaxy as mx
-import metaxy.ext.dagster as mxd
 import narwhals as nw
 import polars as pl
 import pytest
+from metaxy.ext.dagster.utils import _feature_partition_filters
 
 
 @pytest.fixture
@@ -65,13 +65,13 @@ def selected_ids(rows: pl.DataFrame, filters: list[nw.Expr]) -> list[str]:
 
 
 def test_static_partition_key_selects_the_column_value(chunk: type[mx.BaseFeature], rows: pl.DataFrame) -> None:
-    filters = mxd.build_feature_partition_filters(chunk, dg.StaticPartitionsDefinition(["a", "b"]), ["a"])
+    filters = _feature_partition_filters(chunk, dg.StaticPartitionsDefinition(["a", "b"]), ["a"])
 
     assert selected_ids(rows, filters) == ["a1", "a2"]
 
 
 def test_several_partition_keys_select_any_of_them(chunk: type[mx.BaseFeature], rows: pl.DataFrame) -> None:
-    filters = mxd.build_feature_partition_filters(chunk, dg.StaticPartitionsDefinition(["a", "b"]), ["a", "b"])
+    filters = _feature_partition_filters(chunk, dg.StaticPartitionsDefinition(["a", "b"]), ["a", "b"])
 
     assert selected_ids(rows, filters) == ["a1", "a2", "b1"]
 
@@ -88,7 +88,7 @@ def test_time_window_partition_key_selects_the_window(rows: pl.DataFrame) -> Non
         id: str
         recorded_at: datetime
 
-    filters = mxd.build_feature_partition_filters(
+    filters = _feature_partition_filters(
         Daily, dg.DailyPartitionsDefinition("2026-11-01"), ["2026-11-30"], schema=nw.from_native(rows).collect_schema()
     )
 
@@ -101,9 +101,7 @@ def test_dimensions_match_partitions_by_name(recording: type[mx.BaseFeature], ro
     )
     key = dg.MultiPartitionKey({"dataset": "a", "day": "2026-11-30"})
 
-    filters = mxd.build_feature_partition_filters(
-        recording, partitions_def, [key], schema=nw.from_native(rows).collect_schema()
-    )
+    filters = _feature_partition_filters(recording, partitions_def, [key], schema=nw.from_native(rows).collect_schema())
 
     assert selected_ids(rows, filters) == ["a2"]
 
@@ -114,21 +112,19 @@ def test_dimension_without_a_feature_partition_is_rejected(recording: type[mx.Ba
     )
 
     with pytest.raises(ValueError, match=r"dimensions \['region'\] have no feature partitions"):
-        mxd.build_feature_partition_filters(
-            recording, partitions_def, [dg.MultiPartitionKey({"dataset": "a", "region": "eu"})]
-        )
+        _feature_partition_filters(recording, partitions_def, [dg.MultiPartitionKey({"dataset": "a", "region": "eu"})])
 
 
 def test_single_dimension_needs_a_single_partition(recording: type[mx.BaseFeature]) -> None:
     with pytest.raises(ValueError, match="needs a feature with one partition"):
-        mxd.build_feature_partition_filters(recording, dg.StaticPartitionsDefinition(["a"]), ["a"])
+        _feature_partition_filters(recording, dg.StaticPartitionsDefinition(["a"]), ["a"])
 
 
 def test_feature_without_partitions_has_no_filters() -> None:
     class Plain(mx.BaseFeature, spec=mx.FeatureSpec(key=["dagster_partitions", "plain"], id_columns=["id"])):
         id: str
 
-    assert mxd.build_feature_partition_filters(Plain, dg.StaticPartitionsDefinition(["a"]), ["a"]) == []
+    assert _feature_partition_filters(Plain, dg.StaticPartitionsDefinition(["a"]), ["a"]) == []
 
 
 @pytest.fixture
@@ -159,7 +155,7 @@ def test_time_window_matches_the_column_type(wall_clock_rows: pl.DataFrame, colu
     frame = nw.from_native(
         wall_clock_rows.lazy() if engine == "polars" else ibis.duckdb.connect().create_table("t", wall_clock_rows)
     )
-    filters = mxd.build_feature_partition_filters(
+    filters = _feature_partition_filters(
         Event,
         dg.DailyPartitionsDefinition("2026-11-01", timezone="America/New_York"),
         ["2026-11-30"],
@@ -178,7 +174,7 @@ def test_date_column_rejects_hourly_windows() -> None:
         day: date
 
     with pytest.raises(ValueError, match="needs time windows of whole days"):
-        mxd.build_feature_partition_filters(
+        _feature_partition_filters(
             Event,
             dg.HourlyPartitionsDefinition("2026-11-01-00:00"),
             ["2026-11-30-10:00"],
@@ -194,4 +190,4 @@ def test_time_window_needs_the_schema() -> None:
         id: str
 
     with pytest.raises(ValueError, match="need the feature's schema"):
-        mxd.build_feature_partition_filters(Daily, dg.DailyPartitionsDefinition("2026-11-01"), ["2026-11-30"])
+        _feature_partition_filters(Daily, dg.DailyPartitionsDefinition("2026-11-01"), ["2026-11-30"])

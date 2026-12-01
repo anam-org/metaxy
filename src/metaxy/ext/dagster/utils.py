@@ -47,8 +47,7 @@ def _is_all_partitions_subset(context: dg.InputContext) -> bool:
     return isinstance(subset, AllPartitionsSubset)
 
 
-@public
-def build_feature_partition_filters(
+def _feature_partition_filters(
     feature: mx.CoercibleToFeatureKey,
     partitions_def: dg.PartitionsDefinition | None,
     partition_keys: Sequence[str],
@@ -170,7 +169,7 @@ def _partition_filters(
     partitions_def: dg.PartitionsDefinition | None,
     partition_keys: Sequence[str],
     partition_col: str | None,
-    store: mx.MetadataStore | MetaxyStoreFromConfigResource | None,
+    store: mx.MetadataStore | MetaxyStoreFromConfigResource,
 ) -> list[nw.Expr]:
     """Filters for Dagster partition keys: on the `partition_by` column if it is set, else on the feature's partitions.
 
@@ -183,10 +182,10 @@ def _partition_filters(
             return []
         schema = (
             store.read(feature_key).collect_schema()  # ty: ignore[unresolved-attribute]
-            if store is not None and _needs_schema(partitions_def)
+            if _needs_schema(partitions_def)
             else None
         )
-        return build_feature_partition_filters(feature_key, partitions_def, partition_keys, schema)
+        return _feature_partition_filters(feature_key, partitions_def, partition_keys, schema)
     if len(partition_keys) == 1:
         return [nw.col(partition_col) == partition_keys[0]]
     return [nw.col(partition_col).is_in(partition_keys)]
@@ -319,7 +318,7 @@ def build_feature_event_tags(feature: mx.CoercibleToFeatureKey) -> dict[str, str
 def get_partition_filter(
     context: dg.AssetExecutionContext,
     spec: dg.AssetSpec,
-    store: mx.MetadataStore | None = None,
+    store: mx.MetadataStore,
 ) -> list[nw.Expr]:
     """Get partition filter expressions for a partitioned asset.
 
@@ -328,7 +327,7 @@ def get_partition_filter(
     Args:
         context: The Dagster asset execution context.
         spec: The AssetSpec of the feature.
-        store: The open metadata store to read the feature's schema from. Time window partitions need it.
+        store: The open metadata store to read the feature's schema from.
 
     Returns:
         List of filter expressions. Empty if not partitioned.
