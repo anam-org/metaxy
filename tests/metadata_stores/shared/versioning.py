@@ -1275,7 +1275,7 @@ class VersioningTests:
         truncation_length = config_with_truncation.hash_truncation_length
 
         # Generate test data
-        upstream_data, _ = downstream_metadata_strategy(
+        upstream_data, expected = downstream_metadata_strategy(
             child_plan,
             feature_versions=feature_versions,
             project_version=graph.project_version,
@@ -1299,9 +1299,6 @@ class VersioningTests:
 
             result = increment.new.lazy().collect().to_polars()
 
-            # Verify all hashes are exactly 16 characters
-            hash_col = result["metaxy_provenance"]
-            for hash_val in hash_col:
-                assert len(hash_val) == truncation_length, (
-                    f"Expected hash length {truncation_length}, got {len(hash_val)} in {type(store).__name__}"
-                )
+            columns = [*ChildFeature.spec().id_columns, "metaxy_provenance"]
+            assert_metadata_frame_equal(result.select(columns), expected.select(columns), check_row_order=False)
+            assert all(0 < len(value) <= truncation_length for value in result["metaxy_provenance"])
