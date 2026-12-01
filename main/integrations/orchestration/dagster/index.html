@@ -3942,6 +3942,56 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#partitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Partitions
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Partitions">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#partition-keys-select-rows-of-the-matching-feature-partition" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Partition keys select rows of the matching feature partition
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#assets-can-be-partitioned-differently-from-their-features" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Assets can be partitioned differently from their features
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filter-a-column-with-partition_by" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Filter a column with <code>partition_by</code>
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#observable-source-assets" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4302,23 +4352,121 @@ Learn more about <code>@metaxify</code> (with example screenshots) <a href="meta
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dg<span class="w"> </span>dev<span class="w"> </span>-f<span class="w"> </span>defs.py
 </span></code></pre></div>
 <p>Materialize your assets and let Metaxy take care of state and versioning!</p>
+<h2 id="partitions">Partitions<a class="headerlink" href="#partitions" title="Permanent link">&para;</a></h2>
+<p>Give a Dagster asset a <code>partitions_def</code>, and give its feature <a href="../../../guide/concepts/metadata-stores/#partitioning">partitions</a>. Metaxy then reads and reports only the partitions of the current run.</p>
+<h3 id="partition-keys-select-rows-of-the-matching-feature-partition">Partition keys select rows of the matching feature partition<a class="headerlink" href="#partition-keys-select-rows-of-the-matching-feature-partition" title="Permanent link">&para;</a></h3>
+<p>Metaxy matches each Dagster partition dimension to a feature partition:</p>
+<ul>
+<li>A single-dimension <code>partitions_def</code> matches the feature's only partition.</li>
+<li>Each dimension of a <code>MultiPartitionsDefinition</code> matches the feature partition with the same name.</li>
+</ul>
+<p>A static partition key selects the rows whose partition column equals the key. A time window partition key selects the rows whose partition column is in the window. Metaxy converts the window to the type of the column:</p>
+<ul>
+<li>A date column selects the dates of the window in the time zone of the partitions definition. A window that is not whole days raises an error.</li>
+<li>A timestamp column with a time zone selects the same instants in that time zone.</li>
+<li>A timestamp column without a time zone holds local times in the time zone of the partitions definition.</li>
+</ul>
+<!-- dprint-ignore-start -->
+<div class="admonition example">
+<p class="admonition-title">Example</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">Recording</span><span class="p">(</span>
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">mx</span><span class="o">.</span><span class="n">BaseFeature</span><span class="p">,</span>
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">spec</span><span class="o">=</span><span class="n">mx</span><span class="o">.</span><span class="n">FeatureSpec</span><span class="p">(</span>
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>        <span class="n">key</span><span class="o">=</span><span class="s2">&quot;recording&quot;</span><span class="p">,</span>
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>        <span class="n">id_columns</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;recording_id&quot;</span><span class="p">],</span>
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>        <span class="n">partitions</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;dataset&quot;</span><span class="p">,</span> <span class="n">mx</span><span class="o">.</span><span class="n">Partition</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;day&quot;</span><span class="p">,</span> <span class="n">column</span><span class="o">=</span><span class="s2">&quot;recorded_at&quot;</span><span class="p">,</span> <span class="n">transform</span><span class="o">=</span><span class="s2">&quot;day&quot;</span><span class="p">)],</span>
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="p">),</span>
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a><span class="p">):</span>
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="n">recording_id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    <span class="n">dataset</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>    <span class="n">recorded_at</span><span class="p">:</span> <span class="n">datetime</span>
+</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>
+</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>
+</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a><span class="n">partitions_def</span> <span class="o">=</span> <span class="n">dg</span><span class="o">.</span><span class="n">MultiPartitionsDefinition</span><span class="p">(</span>
+</span><span id="__span-7-18"><a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>    <span class="p">{</span>
+</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>        <span class="s2">&quot;dataset&quot;</span><span class="p">:</span> <span class="n">dg</span><span class="o">.</span><span class="n">StaticPartitionsDefinition</span><span class="p">([</span><span class="s2">&quot;a&quot;</span><span class="p">,</span> <span class="s2">&quot;b&quot;</span><span class="p">]),</span>
+</span><span id="__span-7-20"><a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>        <span class="s2">&quot;day&quot;</span><span class="p">:</span> <span class="n">dg</span><span class="o">.</span><span class="n">DailyPartitionsDefinition</span><span class="p">(</span><span class="s2">&quot;2026-01-01&quot;</span><span class="p">),</span>
+</span><span id="__span-7-21"><a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>    <span class="p">}</span>
+</span><span id="__span-7-22"><a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a><span class="p">)</span>
+</span></code></pre></div>
+</div>
+<!-- dprint-ignore-end -->
+
+<p>Metaxy applies the filters before it deduplicates the feature's metadata. The query engine then reads only the selected partitions.</p>
+<h3 id="assets-can-be-partitioned-differently-from-their-features">Assets can be partitioned differently from their features<a class="headerlink" href="#assets-can-be-partitioned-differently-from-their-features" title="Permanent link">&para;</a></h3>
+<p>The table shows what Metaxy reads for each combination:</p>
+<table>
+<thead>
+<tr>
+<th>Asset <code>partitions_def</code></th>
+<th>Feature partitions</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>None</td>
+<td>Any</td>
+<td>All rows</td>
+</tr>
+<tr>
+<td>Any</td>
+<td>None</td>
+<td>All rows, or the rows that <code>"partition_by"</code> selects</td>
+</tr>
+<tr>
+<td><code>MultiPartitionsDefinition</code> with fewer dimensions than the feature has partitions</td>
+<td>Several</td>
+<td>The rows that the matching partitions select</td>
+</tr>
+<tr>
+<td>Single dimension</td>
+<td>Several</td>
+<td>An error, unless the asset sets <code>"partition_by"</code></td>
+</tr>
+<tr>
+<td>A dimension with no feature partition of the same name</td>
+<td>One or more</td>
+<td>An error, unless the asset sets <code>"partition_by"</code></td>
+</tr>
+</tbody>
+</table>
+<p>Metaxy does not filter an input that loads all partitions of an upstream asset. For example, an asset without partitions can combine all datasets of a feature partitioned by <code>dataset</code>.</p>
+<h3 id="filter-a-column-with-partition_by">Filter a column with <code>partition_by</code><a class="headerlink" href="#filter-a-column-with-partition_by" title="Permanent link">&para;</a></h3>
+<p>To filter a column instead of the feature's partitions, set the <code>"partition_by"</code> asset metadata to the column name. Metaxy selects the rows where the column equals the partition key. Use <code>"partition_by"</code> only with single-dimension partitions, because a multi-dimension partition key holds all dimensions in one string.</p>
+<!-- dprint-ignore-start -->
+<div class="admonition example">
+<p class="admonition-title">Example</p>
+<p>The <code>Recording</code> feature above has the partitions <code>dataset</code> and <code>day</code>. This asset runs once per dataset:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nd">@dg</span><span class="o">.</span><span class="n">asset</span><span class="p">(</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>    <span class="n">metadata</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;metaxy/feature&quot;</span><span class="p">:</span> <span class="s2">&quot;recording&quot;</span><span class="p">,</span> <span class="s2">&quot;partition_by&quot;</span><span class="p">:</span> <span class="s2">&quot;dataset&quot;</span><span class="p">},</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="n">partitions_def</span><span class="o">=</span><span class="n">dg</span><span class="o">.</span><span class="n">StaticPartitionsDefinition</span><span class="p">([</span><span class="s2">&quot;a&quot;</span><span class="p">,</span> <span class="s2">&quot;b&quot;</span><span class="p">]),</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="p">)</span>
+</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">recording</span><span class="p">():</span> <span class="o">...</span>
+</span></code></pre></div>
+</div>
+<!-- dprint-ignore-end -->
+
 <h2 id="observable-source-assets">Observable Source Assets<a class="headerlink" href="#observable-source-assets" title="Permanent link">&para;</a></h2>
 <p>Use <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-function&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;metaxy.ext.dagster.observable.observable_metaxy_asset&lt;/span&gt;" href="api/#metaxy.ext.dagster.observable.observable_metaxy_asset"><code>observable_metaxy_asset</code></a> to create observable source assets that monitor external Metaxy features.
 This is useful when Metaxy features are populated outside of Dagster (e.g., by external pipelines) and you want Dagster to track their data versions.</p>
 <!-- dprint-ignore-start -->
 <div class="admonition example">
 <p class="admonition-title">Basic Observable Asset</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">narwhals</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nw</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">ExternalFeature</span><span class="p">(</span><span class="n">mx</span><span class="o">.</span><span class="n">BaseFeature</span><span class="p">,</span> <span class="n">spec</span><span class="o">=</span><span class="n">mx</span><span class="o">.</span><span class="n">FeatureSpec</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="s2">&quot;external/feature&quot;</span><span class="p">,</span> <span class="n">id_columns</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">])):</span>
-</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span>
-</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
-</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="nd">@mxd</span><span class="o">.</span><span class="n">observable_metaxy_asset</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="s2">&quot;dagster/asset/key&quot;</span><span class="p">,</span> <span class="n">feature</span><span class="o">=</span><span class="s2">&quot;external/feature&quot;</span><span class="p">)</span>
-</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">external_data</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="n">store</span><span class="p">:</span> <span class="n">dg</span><span class="o">.</span><span class="n">ResourceParam</span><span class="p">[</span><span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">],</span> <span class="n">lazy_df</span><span class="p">:</span> <span class="n">nw</span><span class="o">.</span><span class="n">LazyFrame</span><span class="p">):</span>
-</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="c1"># build a custom metadata dict</span>
-</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="n">metadata</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;row_count&quot;</span><span class="p">:</span> <span class="n">lazy_df</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]}</span>
-</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="k">return</span> <span class="n">metadata</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">narwhals</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nw</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="k">class</span><span class="w"> </span><span class="nc">ExternalFeature</span><span class="p">(</span><span class="n">mx</span><span class="o">.</span><span class="n">BaseFeature</span><span class="p">,</span> <span class="n">spec</span><span class="o">=</span><span class="n">mx</span><span class="o">.</span><span class="n">FeatureSpec</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="s2">&quot;external/feature&quot;</span><span class="p">,</span> <span class="n">id_columns</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;id&quot;</span><span class="p">])):</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    <span class="nb">id</span><span class="p">:</span> <span class="nb">str</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="nd">@mxd</span><span class="o">.</span><span class="n">observable_metaxy_asset</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="s2">&quot;dagster/asset/key&quot;</span><span class="p">,</span> <span class="n">feature</span><span class="o">=</span><span class="s2">&quot;external/feature&quot;</span><span class="p">)</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="k">def</span><span class="w"> </span><span class="nf">external_data</span><span class="p">(</span><span class="n">context</span><span class="p">,</span> <span class="n">store</span><span class="p">:</span> <span class="n">dg</span><span class="o">.</span><span class="n">ResourceParam</span><span class="p">[</span><span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">],</span> <span class="n">lazy_df</span><span class="p">:</span> <span class="n">nw</span><span class="o">.</span><span class="n">LazyFrame</span><span class="p">):</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>    <span class="c1"># build a custom metadata dict</span>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>    <span class="n">metadata</span> <span class="o">=</span> <span class="p">{</span><span class="s2">&quot;row_count&quot;</span><span class="p">:</span> <span class="n">lazy_df</span><span class="o">.</span><span class="n">collect</span><span class="p">()</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]}</span>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>    <span class="k">return</span> <span class="n">metadata</span>
 </span></code></pre></div>
 </div>
 <!-- dprint-ignore-end -->
@@ -4330,18 +4478,18 @@ This is useful when Metaxy features are populated outside of Dagster (e.g., by e
 </ul>
 <h2 id="deletion-workflows-with-dagster-ops">Deletion workflows with Dagster ops<a class="headerlink" href="#deletion-workflows-with-dagster-ops" title="Permanent link">&para;</a></h2>
 <p>The Dagster integration provides a <code>delete</code> op:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mxd</span><span class="o">.</span><span class="n">MetaxyStoreFromConfigResource</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;default&quot;</span><span class="p">)</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="c1"># Define a job with the delete op</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="nd">@dg</span><span class="o">.</span><span class="n">job</span>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">cleanup_job</span><span class="p">():</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    <span class="n">mxd</span><span class="o">.</span><span class="n">delete</span><span class="p">()</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>
-</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="n">defs</span> <span class="o">=</span> <span class="n">dg</span><span class="o">.</span><span class="n">Definitions</span><span class="p">(</span>
-</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>    <span class="n">jobs</span><span class="o">=</span><span class="p">[</span><span class="n">cleanup_job</span><span class="p">],</span>
-</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>    <span class="n">resources</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;metaxy_store&quot;</span><span class="p">:</span> <span class="n">store</span><span class="p">},</span>
-</span><span id="__span-8-12"><a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mxd</span><span class="o">.</span><span class="n">MetaxyStoreFromConfigResource</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">&quot;default&quot;</span><span class="p">)</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="c1"># Define a job with the delete op</span>
+</span><span id="__span-10-4"><a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="nd">@dg</span><span class="o">.</span><span class="n">job</span>
+</span><span id="__span-10-5"><a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">cleanup_job</span><span class="p">():</span>
+</span><span id="__span-10-6"><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a>    <span class="n">mxd</span><span class="o">.</span><span class="n">delete</span><span class="p">()</span>
+</span><span id="__span-10-7"><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a>
+</span><span id="__span-10-8"><a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a>
+</span><span id="__span-10-9"><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="n">defs</span> <span class="o">=</span> <span class="n">dg</span><span class="o">.</span><span class="n">Definitions</span><span class="p">(</span>
+</span><span id="__span-10-10"><a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a>    <span class="n">jobs</span><span class="o">=</span><span class="p">[</span><span class="n">cleanup_job</span><span class="p">],</span>
+</span><span id="__span-10-11"><a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a>    <span class="n">resources</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;metaxy_store&quot;</span><span class="p">:</span> <span class="n">store</span><span class="p">},</span>
+</span><span id="__span-10-12"><a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="p">)</span>
 </span></code></pre></div>
 <p><code>filters</code> is a list of SQL WHERE clause strings (e.g., <code>["status = 'inactive'", "age &gt; 18"]</code>) that are parsed into Narwhals expressions. Multiple filters are combined with AND logic. See the <a href="../../../guide/concepts/filters/">filter expressions guide</a> for supported syntax.
 Set <code>soft=False</code> to physically remove rows.</p>
