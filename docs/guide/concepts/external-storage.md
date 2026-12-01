@@ -11,7 +11,7 @@ This is useful in several ways:
 
 - **Open formats on cheap storage.** The metadata stays in an object store, in a format that other tools can read, and versioning still runs in a fast engine.
 - **One engine for many locations.** A single store can read from several storages. For example, a development store can write to a local database and read production metadata from an object store. The engine processes all of it lazily.
-- **Any storage format.** If Metaxy does not support your storage yet, you can [add support for it](./custom-storage.md).
+- **Any storage format.** If Metaxy does not support your storage yet, you can [add support for it](../../examples/custom-metadata-store.md).
 
 ## How It Works
 
@@ -19,7 +19,7 @@ A metadata store in Metaxy is built from three parts:
 
 - A **compute engine** ([`ComputeEngine`][metaxy.metadata_store.compute_engine.ComputeEngine]) owns the connection, runs versioning and performs I/O. For example, [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] runs everything in DuckDB, and [`PolarsComputeEngine`][metaxy.ext.polars.engine.PolarsComputeEngine] runs everything in memory with Polars.
 - A **storage** ([`StorageConfig`][metaxy.metadata_store.storage_config.StorageConfig]) describes where the metadata lives and in which format, for example [Lance datasets in an object store][metaxy.ext.lance.LanceStorageConfig] or [SQL tables in a database schema][metaxy.ext.ibis.engine.IbisStorageConfig].
-- An **IO handler** ([`IOHandler`][metaxy.metadata_store.io_handler.IOHandler]) knows how one compute engine reads and writes one kind of storage. The compute engines include handlers for the built-in storages, so you only deal with handlers when you [add a storage format](./custom-storage.md).
+- An **IO handler** ([`IOHandler`][metaxy.metadata_store.io_handler.IOHandler]) knows how one compute engine reads and writes one kind of storage. The compute engines include handlers for the built-in storages, so you only deal with handlers when you [add a storage format](../../examples/custom-metadata-store.md).
 
 The built-in metadata stores, such as `DeltaMetadataStore`, select these parts for you. A plain [`MetadataStore`][metaxy.MetadataStore] lets you select them yourself.
 

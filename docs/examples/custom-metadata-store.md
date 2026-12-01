@@ -1,15 +1,18 @@
 ---
-title: "Custom Storage"
-description: "Add support for a new storage format by writing a storage and an IO handler."
+title: "Implementing a Custom Metadata Store"
+description: "Add support for a new storage format with an IO handler, or for a new system with a compute engine."
 ---
 
-# Custom Storage
+# Implementing a Custom Metadata Store
 
-Metaxy can keep metadata in [external storage](./external-storage.md) of many formats. If your format or system is not supported yet, you can add it with a storage and an IO handler. The handler connects your storage to a compute engine, and the store then works with it like with any built-in storage.
+A metadata store pairs a compute engine with [external storage](../guide/concepts/external-storage.md). To support a system that Metaxy does not support yet, implement only the part that is missing:
 
-## Writing a Storage and a Handler
+- If an existing compute engine can process the data, implement a storage and an IO handler. For example, the Polars engine can process any format that Polars can read.
+- If the system must run the computations itself, for example a database that Metaxy does not support, also implement a compute engine.
 
-To support a new storage format, implement three classes: a `TableRef` that identifies one table, a `StorageConfig` that resolves feature keys into table references, and an `IOHandler` that reads and writes those tables. The example below stores each feature in a Parquet file and uses the Polars compute engine, which has no connection, so the handler receives `None` as `conn`.
+## Adding a Storage Format
+
+Implement three classes: a `TableRef` that identifies one table, a `StorageConfig` that resolves feature keys into table references, and an `IOHandler` that reads and writes those tables. The example below stores each feature in a Parquet file and uses the Polars compute engine. This engine has no connection, so the handler receives `None` as `conn`.
 
 ```py
 from collections.abc import Sequence
@@ -130,20 +133,43 @@ type = "my_project.storage.ParquetStorageConfig"
 directory = "/data/metaxy"
 ```
 
-### Handler Contract
+!!! info "Handler contract"
 
-- Settings that describe the data, such as credentials, paths or write options, belong on the storage. The handler receives them through the table reference. A handler holds only state that is shared by all its storages, such as open client connections.
-- `write` receives `metaxy_provenance_by_field` and `metaxy_data_version_by_field` as `Map` columns, except in lazy SQL frames, where they can still be `Struct` columns. `read` must return them in the form they were written.
-- `auto_create_tables` tells the handler whether it may create a missing table. Formats that create tables on write, such as Delta and Lance, can ignore it.
-- `partitions` lists the feature's [`Partition`][metaxy.Partition] objects. A format with native partitioning partitions the tables it creates and fails on transforms it does not support. Other formats ignore `partitions`.
-- The engine calls [`on_open`][metaxy.metadata_store.io_handler.IOHandler.on_open] once for each storage after it connects, and [`on_close`][metaxy.metadata_store.io_handler.IOHandler.on_close] before it disconnects. Use them to attach catalogs or to release clients. [`write_scope`][metaxy.metadata_store.io_handler.IOHandler.write_scope] wraps every write, for example in a transaction.
+    - Settings that describe the data, such as credentials, paths or write options, belong on the storage. A handler holds only state that all its storages share, such as open clients.
+    - `write` receives the `metaxy_provenance_by_field` and `metaxy_data_version_by_field` columns as `Map` columns, and `read` must return them in the same form.
+    - Override [`on_open`][metaxy.metadata_store.io_handler.IOHandler.on_open], [`on_close`][metaxy.metadata_store.io_handler.IOHandler.on_close] and [`write_scope`][metaxy.metadata_store.io_handler.IOHandler.write_scope] to attach catalogs, release clients or wrap writes in transactions.
 
-### Extending Built-in Handlers
+!!! tip
 
-The built-in handlers are public and can be subclassed:
+    The built-in handlers, such as [`IbisSQLHandler`][metaxy.ext.ibis.engine.IbisSQLHandler] and [`DeltaHandler`][metaxy.ext.polars.handlers.delta.DeltaHandler], are public. Subclass one of them to change how a built-in storage is read or written, and pass it to the engine like any other handler.
 
-- [`IbisSQLHandler`][metaxy.ext.ibis.engine.IbisSQLHandler] reads and writes SQL tables through any Ibis engine. Override [`transform_after_read`][metaxy.ext.ibis.engine.IbisSQLHandler.transform_after_read] and [`transform_before_write`][metaxy.ext.ibis.engine.IbisSQLHandler.transform_before_write] to convert column types that a database does not support, and [`is_table_not_found_error`][metaxy.ext.ibis.engine.IbisSQLHandler.is_table_not_found_error] to recognize the "missing table" error of a database.
-- [`DuckDBHandler`][metaxy.ext.duckdb.engine.DuckDBHandler] is a mixin for DuckDB handlers that need DuckDB extensions. The extensions it returns from `required_extensions` are loaded when the storage is opened.
-- [`DeltaHandler`][metaxy.ext.polars.handlers.delta.DeltaHandler], [`IcebergHandler`][metaxy.ext.polars.handlers.iceberg.IcebergHandler], [`LanceDBHandler`][metaxy.ext.polars.handlers.lancedb.LanceDBHandler], [`DuckDBLanceHandler`][metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler], [`DuckDBDuckLakeHandler`][metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler], [`ClickHouseSQLHandler`][metaxy.ext.clickhouse.handlers.native.ClickHouseSQLHandler] and [`PostgreSQLSQLHandler`][metaxy.ext.postgresql.handlers.native.PostgreSQLSQLHandler] serve the built-in storages.
+## Adding a Compute Engine
 
-The [API reference](../../reference/api/metadata-stores/base.md#composition) lists every compute engine, storage and handler.
+A compute engine owns the connection to a system, runs the versioning computations and provides the default IO handlers for the storages that the system can access. Subclass [`ComputeEngine`][metaxy.metadata_store.compute_engine.ComputeEngine] and implement its abstract methods: the connection lifecycle, the default handlers, the default hash algorithm and a versioning engine.
+
+For a database that [Ibis](https://ibis-project.org/) supports, subclass [`IbisComputeEngine`][metaxy.ext.ibis.engine.IbisComputeEngine] instead. It provides the connection, the SQL handler and the versioning engine, so you only describe how the database computes hashes:
+
+<!-- skip next -->
+```py
+from metaxy.ext.ibis.engine import IbisComputeEngine
+from metaxy.versioning.types import HashAlgorithm
+
+
+class TrinoEngine(IbisComputeEngine):
+    def __init__(self, connection_string: str) -> None:
+        super().__init__(connection_string=connection_string)
+
+    def _create_hash_functions(self) -> dict:
+        # Map each supported hash algorithm to a function
+        # that builds the hash expression for an Ibis column.
+        return {HashAlgorithm.MD5: ...}
+```
+
+The new engine works with every storage that its handlers can handle, like the built-in engines:
+
+<!-- skip next -->
+```py
+trino_store = mx.MetadataStore(engine=TrinoEngine("trino://localhost:8080/hive"))
+```
+
+The built-in engines, for example [`ClickHouseEngine`][metaxy.ext.clickhouse.engine.ClickHouseEngine], are complete references. The [API reference](../reference/api/metadata-stores/base.md#composition) lists every compute engine, storage and handler.
