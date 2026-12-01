@@ -86,6 +86,11 @@ layer = "ext"
 depends_on = ["metaxy.ext.ibis", "metaxy._decorators", "metaxy.ext.lance"]
 
 [[modules]]
+path = "metaxy.ext.datafusion"
+layer = "ext"
+depends_on = ["metaxy.ext.ibis", "metaxy._decorators"]
+
+[[modules]]
 path = "metaxy.ext.ibis"
 layer = "ext"
 depends_on = ["metaxy._decorators"]

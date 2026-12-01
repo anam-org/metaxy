@@ -2112,6 +2112,15 @@ clickhouse = [
     { name = "pyarrow-hotfix" },
     { name = "rich" },
 ]
+datafusion = [
+    { name = "datafusion" },
+    { name = "numpy" },
+    { name = "packaging" },
+    { name = "pandas" },
+    { name = "pyarrow" },
+    { name = "pyarrow-hotfix" },
+    { name = "rich" },
+]
 duckdb = [
     { name = "duckdb" },
     { name = "numpy" },
@@ -2938,6 +2947,10 @@ clickhouse = [
 dagster = [
     { name = "dagster" },
     { name = "dagster-shared" },
+]
+datafusion = [
+    { name = "datafusion" },
+    { name = "ibis-framework", extra = ["datafusion"] },
 ]
 delta = [
     { name = "deltalake" },
