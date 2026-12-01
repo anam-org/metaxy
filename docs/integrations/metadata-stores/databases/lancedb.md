@@ -38,7 +38,7 @@ Each feature gets its own Lance table.
 
 !!! info "Lance datasets and LanceDB databases"
 
-    A composed [`MetadataStore`][metaxy.MetadataStore] can use two kinds of Lance storage. A [`LanceStorageConfig`][metaxy.ext.lance.LanceStorageConfig] is a directory of Lance datasets on a filesystem or object store. Both the Polars and the DuckDB compute engines can read and write it. A [`LanceDBStorageConfig`][metaxy.ext.polars.handlers.lancedb.LanceDBStorageConfig] is a LanceDB database, which can also be a LanceDB Cloud or Enterprise database. Only the LanceDB client can access it, so it requires the Polars compute engine. `LanceDBMetadataStore` uses a `LanceDBStorageConfig`.
+    A [`MetadataStore`][metaxy.MetadataStore] with [external storage](../../../guide/concepts/external-storage.md) can use two kinds of Lance storage. A [`LanceStorageConfig`][metaxy.ext.lance.LanceStorageConfig] is a directory of Lance datasets on a filesystem or object store. Both the Polars and the DuckDB compute engines can read and write it. A [`LanceDBStorageConfig`][metaxy.ext.polars.handlers.lancedb.LanceDBStorageConfig] is a LanceDB database, which can also be a LanceDB Cloud or Enterprise database. Only the LanceDB client can access it, so it requires the Polars compute engine. `LanceDBMetadataStore` uses a `LanceDBStorageConfig`.
 
 ## API Reference
 

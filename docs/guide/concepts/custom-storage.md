@@ -1,59 +1,11 @@
 ---
 title: "Custom Storage"
-description: "Compose a metadata store from a compute engine and storages, and plug in your own storage format."
+description: "Add support for a new storage format by writing a storage and an IO handler."
 ---
 
 # Custom Storage
 
-A [`MetadataStore`][metaxy.MetadataStore] is composed of three kinds of components:
-
-- A **compute engine** ([`ComputeEngine`][metaxy.metadata_store.compute_engine.ComputeEngine]) owns the connection, runs versioning and performs I/O. For example, [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] runs everything in DuckDB, and [`PolarsComputeEngine`][metaxy.ext.polars.engine.PolarsComputeEngine] runs everything in memory with Polars.
-- A **storage** ([`StorageConfig`][metaxy.metadata_store.storage_config.StorageConfig]) describes where the metadata lives and in which format, for example [Delta tables under a directory][metaxy.ext.polars.handlers.delta.DeltaStorageConfig] or [SQL tables in a database schema][metaxy.ext.ibis.engine.IbisStorageConfig]. A storage has no behavior: it only translates each feature key into a [`TableRef`][metaxy.metadata_store.table_ref.TableRef].
-- An **IO handler** ([`IOHandler`][metaxy.metadata_store.io_handler.IOHandler]) knows how one compute engine reads and writes one kind of storage.
-
-The built-in metadata stores, such as `DeltaMetadataStore`, are shortcuts that compose these components for you.
-
-## Composing a Store
-
-A store has one primary storage and any number of fallback storages. All writes, deletes and drops go to the primary storage. A feature is read from the first storage that has it, starting with the primary storage. If no primary storage is given, the native storage of the engine is used, for example the database that `DuckDBEngine` connects to.
-
-```py
-from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.ibis.engine import IbisStorageConfig
-from metaxy.ext.lance import LanceStorageConfig
-
-composed = mx.MetadataStore(
-    engine=DuckDBEngine(database="metadata.duckdb"),
-    storage=IbisStorageConfig(database="dev", table_prefix="my_"),
-    fallback_storage=[LanceStorageConfig(location="s3://my-bucket/prod")],
-)
-```
-
-The same store can be configured in `metaxy.toml`. Each component is given by its import path in `type`, and the other keys are passed to its constructor:
-
-```toml title="metaxy.toml"
-[stores.dev]
-type = "metaxy.MetadataStore"
-
-[stores.dev.config.engine]
-type = "metaxy.ext.duckdb.engine.DuckDBEngine"
-database = "metadata.duckdb"
-
-[stores.dev.config.storage]
-type = "metaxy.ext.ibis.engine.IbisStorageConfig"
-database = "dev"
-table_prefix = "my_"
-
-[[stores.dev.config.fallback_storage]]
-type = "metaxy.ext.lance.LanceStorageConfig"
-location = "s3://my-bucket/prod"
-```
-
-!!! tip "Fallback storages and fallback stores"
-
-    [Fallback stores](./metadata-stores.md#fallback-stores) are separate metadata stores, each with its own engine. Fallback storages share the engine of the store, so data from them stays lazy and can be joined in the engine without being collected first.
-
-The compute engine must have a handler for every storage, or the store fails at construction with [`NoHandlerError`][metaxy.metadata_store.exceptions.NoHandlerError]. For example, the DuckDB engine can read and write SQL tables, DuckLake catalogs and Lance datasets, and the Polars engine can read and write Delta, Iceberg, Lance and LanceDB.
+Metaxy can keep metadata in [external storage](./external-storage.md) of many formats. If your format or system is not supported yet, you can add it with a storage and an IO handler. The handler connects your storage to a compute engine, and the store then works with it like with any built-in storage.
 
 ## Writing a Storage and a Handler
 
@@ -194,4 +146,4 @@ The built-in handlers are public and can be subclassed:
 - [`DuckDBHandler`][metaxy.ext.duckdb.engine.DuckDBHandler] is a mixin for DuckDB handlers that need DuckDB extensions. The extensions it returns from `required_extensions` are loaded when the storage is opened.
 - [`DeltaHandler`][metaxy.ext.polars.handlers.delta.DeltaHandler], [`IcebergHandler`][metaxy.ext.polars.handlers.iceberg.IcebergHandler], [`LanceDBHandler`][metaxy.ext.polars.handlers.lancedb.LanceDBHandler], [`DuckDBLanceHandler`][metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler], [`DuckDBDuckLakeHandler`][metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler], [`ClickHouseSQLHandler`][metaxy.ext.clickhouse.handlers.native.ClickHouseSQLHandler] and [`PostgreSQLSQLHandler`][metaxy.ext.postgresql.handlers.native.PostgreSQLSQLHandler] serve the built-in storages.
 
-The [API reference](../../reference/api/metadata-stores/base.md#composition) lists every component.
+The [API reference](../../reference/api/metadata-stores/base.md#composition) lists every compute engine, storage and handler.
