@@ -220,7 +220,7 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
         schema = database_parts[-1] if database_parts else None
         catalog = database_parts[-2] if len(database_parts) > 1 else None
         qualified_name = exp.table_(table_name, db=schema, catalog=catalog).sql(dialect=conn.name)
-        conn.raw_sql(f"DELETE FROM {qualified_name} WHERE {where_clause}")  # ty: ignore[unresolved-attribute]
+        conn.raw_sql(f"DELETE FROM {qualified_name} WHERE {where_clause}")  # ty: ignore[missing-attribute]
 
     def filters_to_sql_predicate(
         self, conn: SQLBackend, table_id: SQLTableIdentifier, filters: Sequence[nw.Expr]

@@ -22,12 +22,12 @@ class PolarsVersioningEngine(VersioningEngine):
 
     # Map HashAlgorithm enum to polars-hash functions
     _HASH_FUNCTION_MAP: dict[HashAlgorithm, Callable[[pl.Expr], pl.Expr]] = {
-        HashAlgorithm.XXH3_64: lambda expr: expr.nchash.xxh3_64(),  # ty: ignore[unresolved-attribute]
-        HashAlgorithm.XXHASH64: lambda expr: expr.nchash.xxhash64(),  # ty: ignore[unresolved-attribute]
-        HashAlgorithm.XXHASH32: lambda expr: expr.nchash.xxhash32(),  # ty: ignore[unresolved-attribute]
-        HashAlgorithm.WYHASH: lambda expr: expr.nchash.wyhash(),  # ty: ignore[unresolved-attribute]
-        HashAlgorithm.SHA256: lambda expr: expr.chash.sha2_256(),  # ty: ignore[unresolved-attribute]
-        HashAlgorithm.MD5: lambda expr: expr.nchash.md5(),  # ty: ignore[unresolved-attribute]
+        HashAlgorithm.XXH3_64: lambda expr: expr.nchash.xxh3_64(),  # ty: ignore[missing-attribute]
+        HashAlgorithm.XXHASH64: lambda expr: expr.nchash.xxhash64(),  # ty: ignore[missing-attribute]
+        HashAlgorithm.XXHASH32: lambda expr: expr.nchash.xxhash32(),  # ty: ignore[missing-attribute]
+        HashAlgorithm.WYHASH: lambda expr: expr.nchash.wyhash(),  # ty: ignore[missing-attribute]
+        HashAlgorithm.SHA256: lambda expr: expr.chash.sha2_256(),  # ty: ignore[missing-attribute]
+        HashAlgorithm.MD5: lambda expr: expr.nchash.md5(),  # ty: ignore[missing-attribute]
     }
 
     @classmethod

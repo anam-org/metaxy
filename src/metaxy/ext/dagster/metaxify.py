@@ -237,7 +237,7 @@ class metaxify:
     ) -> _T:
         """Transform an AssetsDefinition or AssetSpec with Metaxy metadata."""
         if isinstance(asset, dg.AssetSpec):
-            return _metaxify_spec(  # ty: ignore[invalid-return-type]
+            return _metaxify_spec(  # ty: ignore[invalid-explicit-return]
                 asset,
                 key=key,
                 key_prefix=key_prefix,
@@ -275,7 +275,7 @@ class metaxify:
                 keys_to_replace[orig_key] = new_spec.key
             transformed_specs.append(new_spec)
 
-        return _replace_specs_on_assets_definition(  # ty: ignore[invalid-return-type]
+        return _replace_specs_on_assets_definition(  # ty: ignore[invalid-explicit-return]
             asset, transformed_specs, keys_to_replace
         )
 

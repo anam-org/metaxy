@@ -53,23 +53,23 @@ class BigQueryEngine(IbisComputeEngine["BigQueryBackend"]):
         import ibis
 
         @ibis.udf.scalar.builtin
-        def MD5(x: str) -> str:  # ty: ignore[empty-body]
+        def MD5(x: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
         @ibis.udf.scalar.builtin
-        def FARM_FINGERPRINT(x: str) -> str:  # ty: ignore[empty-body]
+        def FARM_FINGERPRINT(x: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
         @ibis.udf.scalar.builtin
-        def SHA256(x: str) -> str:  # ty: ignore[empty-body]
+        def SHA256(x: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
         @ibis.udf.scalar.builtin
-        def TO_HEX(x: str) -> str:  # ty: ignore[empty-body]
+        def TO_HEX(x: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
         @ibis.udf.scalar.builtin
-        def LOWER(x: str) -> str:  # ty: ignore[empty-body]
+        def LOWER(x: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
         def md5_hash(col_expr):  # noqa: ANN001, ANN202

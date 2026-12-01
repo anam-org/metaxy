@@ -282,7 +282,7 @@ def feature_metadata_strategy(
     df = draw(df_strategy)
 
     # Add constant version columns
-    df = df.with_columns(  # ty: ignore[unresolved-attribute]
+    df = df.with_columns(  # ty: ignore[missing-attribute]
         pl.lit(feature_version).alias(METAXY_FEATURE_VERSION),
         pl.lit(project_version).alias(METAXY_PROJECT_VERSION),
     )

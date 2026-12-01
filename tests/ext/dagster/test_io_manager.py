@@ -1444,8 +1444,8 @@ class TestMultipleAssetsPerFeature:
             )
 
         # Both assets use the same feature key as asset key
-        assert dg.AssetKey(["features", "shared"]) in producer_one.keys  # ty: ignore[unresolved-attribute]
-        assert dg.AssetKey(["features", "shared"]) in producer_two.keys  # ty: ignore[unresolved-attribute]
+        assert dg.AssetKey(["features", "shared"]) in producer_one.keys  # ty: ignore[missing-attribute]
+        assert dg.AssetKey(["features", "shared"]) in producer_two.keys  # ty: ignore[missing-attribute]
 
         # Materialize both assets
         result1 = dg.materialize(

@@ -170,15 +170,15 @@ class DuckDBEngine(IbisComputeEngine["DuckDBBackend"]):
         hash_functions = {}
 
         @ibis.udf.scalar.builtin
-        def MD5(x: str) -> str:  # ty: ignore[empty-body]  # noqa: N802
+        def MD5(x: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]  # noqa: N802
             ...
 
         @ibis.udf.scalar.builtin
-        def HEX(x: str) -> str:  # ty: ignore[empty-body]  # noqa: N802
+        def HEX(x: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]  # noqa: N802
             ...
 
         @ibis.udf.scalar.builtin
-        def LOWER(x: str) -> str:  # ty: ignore[empty-body]  # noqa: N802
+        def LOWER(x: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]  # noqa: N802
             ...
 
         def md5_hash(col_expr):  # noqa: ANN001, ANN202
@@ -189,15 +189,15 @@ class DuckDBEngine(IbisComputeEngine["DuckDBBackend"]):
         if "hashfuncs" in {ext.name for ext in self.extensions}:
 
             @ibis.udf.scalar.builtin
-            def xxh3_64(x: str) -> int:  # ty: ignore[empty-body]
+            def xxh3_64(x: str) -> int:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
                 ...
 
             @ibis.udf.scalar.builtin
-            def xxh32(x: str) -> int:  # ty: ignore[empty-body]
+            def xxh32(x: str) -> int:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
                 ...
 
             @ibis.udf.scalar.builtin
-            def xxh64(x: str) -> int:  # ty: ignore[empty-body]
+            def xxh64(x: str) -> int:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
                 ...
 
             def xxh3_64_hash(col_expr):  # noqa: ANN001, ANN202

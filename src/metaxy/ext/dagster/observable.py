@@ -78,7 +78,7 @@ def observable_metaxy_asset(
         # Merge user metadata with metaxy/feature
         user_metadata = observable_kwargs.pop("metadata", None) or {}
         spec = dg.AssetSpec(
-            key=observable_kwargs.pop("key", None) or fn.__name__,  # ty: ignore[unresolved-attribute]
+            key=observable_kwargs.pop("key", None) or fn.__name__,  # ty: ignore[missing-attribute]
             group_name=observable_kwargs.pop("group_name", None),
             tags=observable_kwargs.pop("tags", None),
             metadata={
