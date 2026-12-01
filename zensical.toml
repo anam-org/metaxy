@@ -19,8 +19,10 @@ nav = [
     { "🚀 Quickstart" = "guide/quickstart/quickstart.md" },
     { "💡 Concepts" = [
       { "Overview" = "guide/concepts/index.md" },
-      { "Metadata Stores" = "guide/concepts/metadata-stores.md" },
-      { "Custom Storage" = "guide/concepts/custom-storage.md" },
+      { "Metadata Stores" = [
+        { "Overview" = "guide/concepts/metadata-stores.md" },
+        { "External Storage" = "guide/concepts/external-storage.md" },
+      ] },
       { "Feature System" = [
         { "Defining Features" = "guide/concepts/definitions/features.md" },
         { "Optional Dependencies" = "guide/concepts/definitions/optional-dependencies.md" },
@@ -87,6 +89,7 @@ nav = [
     { "Aggregation" = "examples/aggregation.md" },
     { "Expansion" = "examples/expansion.md" },
     { "DuckLake" = "examples/ducklake.md" },
+    { "Custom Metadata Store" = "examples/custom-metadata-store.md" },
   ] },
   { "📚 Reference" = [
     "reference/index.md",

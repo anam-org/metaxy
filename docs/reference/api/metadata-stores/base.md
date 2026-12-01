@@ -13,7 +13,7 @@ generated:
 
 Metaxy abstracts interactions with metadata behind an interface called [`MetadataStore`][metaxy.metadata_store.base.MetadataStore].
 
-A `MetadataStore` is composed of a compute engine and one or more storages. The compute engine runs versioning and performs I/O, and the storages describe where and in which format the metadata lives. IO handlers connect the two: each handler knows how one engine reads and writes one kind of storage. To support a new storage format or system, implement a storage and an IO handler for it, as explained in [Custom Storage](/guide/concepts/custom-storage.md).
+A `MetadataStore` is composed of a compute engine and one or more storages. The compute engine runs versioning and performs I/O, and the storages describe where and in which format the metadata lives. IO handlers connect the two: each handler knows how one engine reads and writes one kind of storage. To support a new storage format or system, implement a storage and an IO handler for it, as explained in [Implementing a Custom Metadata Store](/examples/custom-metadata-store.md).
 
 Learn how to use metadata stores [here](/guide/concepts/metadata-stores.md).
 
@@ -135,7 +135,7 @@ A plain [`MetadataStore`][metaxy.MetadataStore] is configured with its compute e
 
 ### IO Handlers
 
-An IO handler reads and writes the storages it [can handle][metaxy.metadata_store.io_handler.IOHandler.can_handle] through the connection of a compute engine. Each compute engine registers default handlers for the storages it supports. Extra handlers can be passed to the engine with the `handlers` argument, or configured in `metaxy.toml`, and they are tried before the defaults. See [Custom Storage](/guide/concepts/custom-storage.md) for an example.
+An IO handler reads and writes the storages it [can handle][metaxy.metadata_store.io_handler.IOHandler.can_handle] through the connection of a compute engine. Each compute engine registers default handlers for the storages it supports. Extra handlers can be passed to the engine with the `handlers` argument, or configured in `metaxy.toml`, and they are tried before the defaults. See [Implementing a Custom Metadata Store](/examples/custom-metadata-store.md) for an example.
 
 Settings that describe the data, such as credentials or write options, belong on the storage. The handler receives them through the [`TableRef`][metaxy.metadata_store.table_ref.TableRef] that the storage resolves for each feature, or through its lifecycle hooks.
 
