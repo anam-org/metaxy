@@ -23,6 +23,8 @@
               'key': 'audio',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'default': '80200592',
@@ -76,6 +78,8 @@
               'key': 'speaker/embedding',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'embedding': '27a15391',
@@ -83,7 +87,7 @@
             'metaxy_feature_version': 'a485fa5b',
           }),
         }),
-        'project_version': '1661b8b7',
+        'project_version': 'b6678bb6',
         'scenario_name': 'Initial pipeline run',
         'step_name': None,
         'type': 'graph_pushed',
@@ -123,6 +127,8 @@
               'key': 'audio',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'default': '80200592',
@@ -176,6 +182,8 @@
               'key': 'speaker/embedding',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'embedding': '27a15391',
@@ -183,7 +191,7 @@
             'metaxy_feature_version': 'a485fa5b',
           }),
         }),
-        'project_version': '1661b8b7',
+        'project_version': 'b6678bb6',
         'scenario_name': 'Update one audio - only affected speaker recomputed',
         'step_name': None,
         'type': 'graph_pushed',
@@ -209,6 +217,8 @@
               'key': 'audio',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'default': '80200592',
@@ -262,6 +272,8 @@
               'key': 'speaker/embedding',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'embedding': '27a15391',
@@ -269,7 +281,7 @@
             'metaxy_feature_version': 'a485fa5b',
           }),
         }),
-        'after_snapshot': '1661b8b7',
+        'after_snapshot': 'b6678bb6',
         'before_graph': dict({
           'audio': dict({
             'feature_spec': dict({
@@ -290,6 +302,8 @@
               'key': 'audio',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'default': '80200592',
@@ -343,6 +357,8 @@
               'key': 'speaker/embedding',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'embedding': '27a15391',
@@ -350,7 +366,7 @@
             'metaxy_feature_version': 'a485fa5b',
           }),
         }),
-        'before_snapshot': '1661b8b7',
+        'before_snapshot': 'b6678bb6',
         'patch_path': 'patches/01_update_audio_provenance.patch',
         'scenario_name': 'Update one audio - only affected speaker recomputed',
         'step_name': None,
@@ -384,6 +400,8 @@
               'key': 'audio',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'default': '80200592',
@@ -437,6 +455,8 @@
               'key': 'speaker/embedding',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'embedding': '27a15391',
@@ -444,7 +464,7 @@
             'metaxy_feature_version': 'a485fa5b',
           }),
         }),
-        'project_version': '1661b8b7',
+        'project_version': 'b6678bb6',
         'scenario_name': 'Add new audio - only affected speaker recomputed',
         'step_name': None,
         'type': 'graph_pushed',
@@ -470,6 +490,8 @@
               'key': 'audio',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'default': '80200592',
@@ -523,6 +545,8 @@
               'key': 'speaker/embedding',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'embedding': '27a15391',
@@ -530,7 +554,7 @@
             'metaxy_feature_version': 'a485fa5b',
           }),
         }),
-        'after_snapshot': '1661b8b7',
+        'after_snapshot': 'b6678bb6',
         'before_graph': dict({
           'audio': dict({
             'feature_spec': dict({
@@ -551,6 +575,8 @@
               'key': 'audio',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'default': '80200592',
@@ -604,6 +630,8 @@
               'key': 'speaker/embedding',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'embedding': '27a15391',
@@ -611,7 +639,7 @@
             'metaxy_feature_version': 'a485fa5b',
           }),
         }),
-        'before_snapshot': '1661b8b7',
+        'before_snapshot': 'b6678bb6',
         'patch_path': 'patches/02_add_audio.patch',
         'scenario_name': 'Add new audio - only affected speaker recomputed',
         'step_name': None,
@@ -678,6 +706,8 @@
               'key': 'examples/child',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'predictions': '9cd1c608',
@@ -703,6 +733,8 @@
               'key': 'examples/parent',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'embeddings': '05e66510',
@@ -710,7 +742,7 @@
             'metaxy_feature_version': '7de0f5e8',
           }),
         }),
-        'project_version': '490f2c18',
+        'project_version': '65c50755',
         'scenario_name': 'Setup upstream data',
         'step_name': None,
         'type': 'graph_pushed',
@@ -777,6 +809,8 @@
               'key': 'examples/child',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'predictions': '7cef6acb',
@@ -802,6 +836,8 @@
               'key': 'examples/parent',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'embeddings': '3c8d3e9b',
@@ -809,7 +845,7 @@
             'metaxy_feature_version': '68827f3e',
           }),
         }),
-        'project_version': 'c423d51a',
+        'project_version': 'eaded8ec',
         'scenario_name': 'Code evolution',
         'step_name': 'update_parent_version',
         'type': 'graph_pushed',
@@ -855,6 +891,8 @@
               'key': 'examples/child',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'predictions': '7cef6acb',
@@ -880,6 +918,8 @@
               'key': 'examples/parent',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'embeddings': '3c8d3e9b',
@@ -887,7 +927,7 @@
             'metaxy_feature_version': '68827f3e',
           }),
         }),
-        'after_snapshot': 'c423d51a',
+        'after_snapshot': 'eaded8ec',
         'before_graph': dict({
           'examples/child': dict({
             'feature_spec': dict({
@@ -928,6 +968,8 @@
               'key': 'examples/child',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'predictions': '9cd1c608',
@@ -953,6 +995,8 @@
               'key': 'examples/parent',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'embeddings': '05e66510',
@@ -960,7 +1004,7 @@
             'metaxy_feature_version': '7de0f5e8',
           }),
         }),
-        'before_snapshot': '490f2c18',
+        'before_snapshot': '65c50755',
         'patch_path': 'patches/01_update_parent_algorithm.patch',
         'scenario_name': 'Code evolution',
         'step_name': 'update_parent_version',
@@ -1030,6 +1074,8 @@
               'key': 'video/chunk',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': '1549b1fa',
@@ -1082,6 +1128,8 @@
               'key': 'video/faces',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'faces': '0561bd8c',
@@ -1113,6 +1161,8 @@
               'key': 'video/raw',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': '7132721c',
@@ -1121,7 +1171,7 @@
             'metaxy_feature_version': 'd842b740',
           }),
         }),
-        'project_version': 'e4f2187a',
+        'project_version': 'a9dc040f',
         'scenario_name': 'Initial pipeline run',
         'step_name': None,
         'type': 'graph_pushed',
@@ -1191,6 +1241,8 @@
               'key': 'video/chunk',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': '7948d163',
@@ -1243,6 +1295,8 @@
               'key': 'video/faces',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'faces': '0561bd8c',
@@ -1274,6 +1328,8 @@
               'key': 'video/raw',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': 'f8e35296',
@@ -1282,7 +1338,7 @@
             'metaxy_feature_version': '6e5a4ab8',
           }),
         }),
-        'project_version': '9de76627',
+        'project_version': '7772da88',
         'scenario_name': 'Code change - audio field only',
         'step_name': 'update_audio_version',
         'type': 'graph_pushed',
@@ -1338,6 +1394,8 @@
               'key': 'video/chunk',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': '7948d163',
@@ -1390,6 +1448,8 @@
               'key': 'video/faces',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'faces': '0561bd8c',
@@ -1421,6 +1481,8 @@
               'key': 'video/raw',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': 'f8e35296',
@@ -1429,7 +1491,7 @@
             'metaxy_feature_version': '6e5a4ab8',
           }),
         }),
-        'after_snapshot': '9de76627',
+        'after_snapshot': '7772da88',
         'before_graph': dict({
           'video/chunk': dict({
             'feature_spec': dict({
@@ -1480,6 +1542,8 @@
               'key': 'video/chunk',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': '1549b1fa',
@@ -1532,6 +1596,8 @@
               'key': 'video/faces',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'faces': '0561bd8c',
@@ -1563,6 +1629,8 @@
               'key': 'video/raw',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': '7132721c',
@@ -1571,7 +1639,7 @@
             'metaxy_feature_version': 'd842b740',
           }),
         }),
-        'before_snapshot': 'e4f2187a',
+        'before_snapshot': 'a9dc040f',
         'patch_path': 'patches/01_update_video_code_version.patch',
         'scenario_name': 'Code change - audio field only',
         'step_name': 'update_audio_version',
@@ -1656,6 +1724,8 @@
               'key': 'example/crop',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': '4c726c4b',
@@ -1708,6 +1778,8 @@
               'key': 'example/face_detection',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'faces': '006efeef',
@@ -1759,6 +1831,8 @@
               'key': 'example/stt',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'transcription': '3ec3826d',
@@ -1790,6 +1864,8 @@
               'key': 'example/video',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': '22742381',
@@ -1798,7 +1874,7 @@
             'metaxy_feature_version': 'c2ac395f',
           }),
         }),
-        'project_version': '2f02765d',
+        'project_version': 'cb9c9b30',
         'scenario_name': 'Initial feature graph',
         'step_name': None,
         'type': 'graph_pushed',
@@ -1876,6 +1952,8 @@
               'key': 'example/crop',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': 'e2b6ce39',
@@ -1928,6 +2006,8 @@
               'key': 'example/face_detection',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'faces': '006efeef',
@@ -1979,6 +2059,8 @@
               'key': 'example/stt',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'transcription': '9f7ea40c',
@@ -2010,6 +2092,8 @@
               'key': 'example/video',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': '09c8398b',
@@ -2018,7 +2102,7 @@
             'metaxy_feature_version': '2faffb98',
           }),
         }),
-        'project_version': '904994fe',
+        'project_version': '8547403b',
         'scenario_name': 'Code change - audio field',
         'step_name': 'update_audio_version',
         'type': 'graph_pushed',
@@ -2082,6 +2166,8 @@
               'key': 'example/crop',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': 'e2b6ce39',
@@ -2134,6 +2220,8 @@
               'key': 'example/face_detection',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'faces': '006efeef',
@@ -2185,6 +2273,8 @@
               'key': 'example/stt',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'transcription': '9f7ea40c',
@@ -2216,6 +2306,8 @@
               'key': 'example/video',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': '09c8398b',
@@ -2224,7 +2316,7 @@
             'metaxy_feature_version': '2faffb98',
           }),
         }),
-        'after_snapshot': '904994fe',
+        'after_snapshot': '8547403b',
         'before_graph': dict({
           'example/crop': dict({
             'feature_spec': dict({
@@ -2283,6 +2375,8 @@
               'key': 'example/crop',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': '4c726c4b',
@@ -2335,6 +2429,8 @@
               'key': 'example/face_detection',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'faces': '006efeef',
@@ -2386,6 +2482,8 @@
               'key': 'example/stt',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'transcription': '3ec3826d',
@@ -2417,6 +2515,8 @@
               'key': 'example/video',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'audio': '22742381',
@@ -2425,7 +2525,7 @@
             'metaxy_feature_version': 'c2ac395f',
           }),
         }),
-        'before_snapshot': '2f02765d',
+        'before_snapshot': 'cb9c9b30',
         'patch_path': 'patches/01_update_audio_version.patch',
         'scenario_name': 'Code change - audio field',
         'step_name': 'update_audio_version',
@@ -2485,6 +2585,8 @@
               'key': 'audio',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'default': '91af2f82',
@@ -2510,6 +2612,8 @@
               'key': 'video',
               'metadata': dict({
               }),
+              'partitions': list([
+              ]),
             }),
             'fields': dict({
               'default': 'c675833f',
@@ -2517,7 +2621,7 @@
             'metaxy_feature_version': '4c78e5e2',
           }),
         }),
-        'project_version': 'e5cdf3ba',
+        'project_version': 'e95ec6fa',
         'scenario_name': 'Initial pipeline run',
         'step_name': None,
         'type': 'graph_pushed',
