@@ -330,7 +330,7 @@ class VersioningEngine(ABC):
             aggregated_cols[field_name] = aggregated_col
 
             df = self.concat_strings_over_groups(
-                df,  # ty: ignore[invalid-argument-type]
+                df,
                 source_column=extracted_col,
                 target_column=aggregated_col,
                 group_by_columns=group_columns,
@@ -347,7 +347,7 @@ class VersioningEngine(ABC):
             hashed_field_cols[field_name] = hash_col
 
             df = self.hash_string_column(
-                df,  # ty: ignore[invalid-argument-type]
+                df,
                 aggregated_col,
                 hash_col,
                 hash_algorithm,
@@ -365,7 +365,7 @@ class VersioningEngine(ABC):
         )
 
         # Build new Map columns from hashed fields
-        df = self.build_map_column(df, renamed_data_version_by_field_col, hashed_field_cols)  # ty: ignore[invalid-argument-type]
+        df = self.build_map_column(df, renamed_data_version_by_field_col, hashed_field_cols)
         df = self.build_map_column(
             df,
             renamed_prov_by_field_col,
@@ -427,7 +427,7 @@ class VersioningEngine(ABC):
                 parent_field_col_map[fq_key] = temp_col
                 pre_extracted_temp_cols.append(temp_col)
 
-                df = self._extract_metadata_fields(df, col_name, {struct_key: temp_col})  # ty: ignore[invalid-argument-type]
+                df = self._extract_metadata_fields(df, col_name, {struct_key: temp_col})
 
         for field_spec in self.plan.feature.fields:
             field_key_str = field_spec.key.to_struct_key()
@@ -463,7 +463,7 @@ class VersioningEngine(ABC):
 
             # Hash the concatenated string column into a new column
             df = self.hash_string_column(
-                df,  # ty: ignore[invalid-argument-type]
+                df,
                 concat_col,
                 hash_col_name,
                 hash_algo,
@@ -471,7 +471,7 @@ class VersioningEngine(ABC):
             )
 
         # Build provenance_by_field Map column
-        df = self.build_map_column(df, METAXY_PROVENANCE_BY_FIELD, temp_hash_cols)  # ty: ignore[invalid-argument-type]
+        df = self.build_map_column(df, METAXY_PROVENANCE_BY_FIELD, temp_hash_cols)
 
         # Compute sample-level provenance hash
         df = self.hash_struct_version_column(df, hash_algorithm=hash_algo)

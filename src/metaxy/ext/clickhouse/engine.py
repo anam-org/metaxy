@@ -49,7 +49,7 @@ class ClickHouseVersioningEngine(IbisVersioningEngine):
         ibis_table: ibis.expr.types.Table = cast(ibis.expr.types.Table, df.to_native())
 
         @ibis.udf.scalar.builtin
-        def arrayStringConcat(arr: list[str], sep: str) -> str:  # ty: ignore[empty-body]
+        def arrayStringConcat(arr: list[str], sep: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             """ClickHouse arrayStringConcat() function."""
             ...
 
@@ -110,15 +110,15 @@ class ClickHouseEngine(IbisComputeEngine["ClickHouseBackend"]):
         hash_functions = {}
 
         @ibis.udf.scalar.builtin
-        def MD5(x: str) -> str:  # ty: ignore[empty-body]
+        def MD5(x: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
         @ibis.udf.scalar.builtin
-        def HEX(x: str) -> str:  # ty: ignore[empty-body]
+        def HEX(x: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
         @ibis.udf.scalar.builtin
-        def lower(x: str) -> str:  # ty: ignore[empty-body]
+        def lower(x: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
         def md5_hash(col_expr):  # noqa: ANN001, ANN202
@@ -127,19 +127,19 @@ class ClickHouseEngine(IbisComputeEngine["ClickHouseBackend"]):
         hash_functions[HashAlgorithm.MD5] = md5_hash
 
         @ibis.udf.scalar.builtin
-        def xxh3(x: str) -> int:  # ty: ignore[empty-body]
+        def xxh3(x: str) -> int:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
         @ibis.udf.scalar.builtin
-        def xxHash32(x: str) -> int:  # ty: ignore[empty-body]
+        def xxHash32(x: str) -> int:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
         @ibis.udf.scalar.builtin
-        def xxHash64(x: str) -> int:  # ty: ignore[empty-body]
+        def xxHash64(x: str) -> int:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
         @ibis.udf.scalar.builtin
-        def toString(x: int) -> str:  # ty: ignore[empty-body]
+        def toString(x: int) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
         def xxh3_64_hash(col_expr):  # noqa: ANN001, ANN202

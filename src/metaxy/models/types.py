@@ -64,13 +64,10 @@ class _Key(RootModel[tuple[str, ...]]):
              String format is split on "/" separator.
     """
 
-    model_config = ConfigDict(
-        frozen=True,
-        repr=False,  # ty: ignore[invalid-key]
-    )  # Make immutable for hashability, use custom __repr__
+    model_config = ConfigDict(frozen=True)  # Make immutable for hashability
 
     # Frozen, so the override of RootModel's writable `root` is never written to.
-    root: tuple[str, ...]  # ty: ignore[invalid-mutable-override]
+    root: tuple[str, ...]  # ty: ignore[incompatible-mutable-override]
 
     if TYPE_CHECKING:
 
@@ -244,7 +241,7 @@ class _Key(RootModel[tuple[str, ...]]):
             return self.parts >= other.parts
         return NotImplemented
 
-    def __iter__(self) -> Iterator[str]:  # ty: ignore[invalid-method-override]
+    def __iter__(self) -> Iterator[str]:  # ty: ignore[incompatible-method-override]
         """Return iterator over parts."""
         return iter(self.parts)
 

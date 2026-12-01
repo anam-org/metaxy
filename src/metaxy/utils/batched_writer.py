@@ -211,7 +211,7 @@ class BufferedMetadataWriter:
         """Convert input to Narwhals Frame."""
         if isinstance(batch, (nw.DataFrame, nw.LazyFrame)):
             return cast("Frame", batch)
-        return cast("Frame", nw.from_native(batch))
+        return nw.from_native(batch)
 
     def _run(self) -> None:
         """Background thread that processes the queue and flushes batches."""

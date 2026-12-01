@@ -45,7 +45,7 @@ class SampleFeatureSpec(FeatureSpec):
     """A testing implementation of FeatureSpec that has a `sample_uid` ID column. Has to be moved to tests."""
 
     # A list, unlike FeatureSpec's tuple.
-    id_columns: Annotated[  # ty: ignore[invalid-attribute-override]
+    id_columns: Annotated[  # ty: ignore[incompatible-attribute-override]
         pydantic.SkipValidation[list[str]],
         BeforeValidator(_validate_sample_feature_spec_id_columns),
     ] = pydantic.Field(

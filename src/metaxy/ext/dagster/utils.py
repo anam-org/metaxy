@@ -18,7 +18,6 @@ from metaxy.ext.dagster.constants import (
     DAGSTER_METAXY_PARTITION_METADATA_KEY,
     METAXY_DAGSTER_METADATA_KEY,
 )
-from metaxy.ext.dagster.resources import MetaxyStoreFromConfigResource
 from metaxy.metadata_store.exceptions import FeatureNotFoundError
 from metaxy.models.constants import METAXY_CREATED_AT, METAXY_MATERIALIZATION_ID
 
@@ -169,7 +168,7 @@ def _partition_filters(
     partitions_def: dg.PartitionsDefinition | None,
     partition_keys: Sequence[str],
     partition_col: str | None,
-    store: mx.MetadataStore | MetaxyStoreFromConfigResource,
+    store: mx.MetadataStore,
 ) -> list[nw.Expr]:
     """Filters for Dagster partition keys: on the `partition_by` column if it is set, else on the feature's partitions.
 
@@ -180,11 +179,7 @@ def _partition_filters(
     if partition_col is None:
         if feature_key is None:
             return []
-        schema = (
-            store.read(feature_key).collect_schema()  # ty: ignore[unresolved-attribute]
-            if _needs_schema(partitions_def)
-            else None
-        )
+        schema = store.read(feature_key).collect_schema() if _needs_schema(partitions_def) else None
         return _feature_partition_filters(feature_key, partitions_def, partition_keys, schema)
     if len(partition_keys) == 1:
         return [nw.col(partition_col) == partition_keys[0]]
@@ -433,7 +428,7 @@ def get_asset_key_for_metaxy_feature_spec(
 @public
 def generate_materialize_results(
     context: dg.AssetExecutionContext | dg.OpExecutionContext,
-    store: mx.MetadataStore | MetaxyStoreFromConfigResource,
+    store: mx.MetadataStore,
     specs: Iterable[dg.AssetSpec] | None = None,
 ) -> Iterator[dg.MaterializeResult[None]]:
     """Generate `dagster.MaterializeResult` events for assets in topological order.
@@ -508,7 +503,7 @@ def generate_materialize_results(
         partition_col = asset_spec.metadata.get(DAGSTER_METAXY_PARTITION_KEY)
         metaxy_partition = asset_spec.metadata.get(DAGSTER_METAXY_PARTITION_METADATA_KEY)
 
-        with store:  # ty: ignore[invalid-context-manager]
+        with store:
             try:
                 # Build runtime metadata (handles reading, filtering, and stats internally)
                 metadata, stats = build_runtime_feature_metadata(
@@ -524,12 +519,10 @@ def generate_materialize_results(
                 continue
 
             # Get materialized-in-run count if materialization_id is set
-            if store.materialization_id is not None:  # ty: ignore[unresolved-attribute]
-                mat_df = store.read(  # ty: ignore[unresolved-attribute]
+            if store.materialization_id is not None:
+                mat_df = store.read(
                     key,
-                    filters=[
-                        nw.col(METAXY_MATERIALIZATION_ID) == store.materialization_id  # ty: ignore[unresolved-attribute]
-                    ],
+                    filters=[nw.col(METAXY_MATERIALIZATION_ID) == store.materialization_id],
                 )
                 metadata["metaxy/materialized_in_run"] = mat_df.select(nw.len()).collect().item(0, 0)
 
@@ -606,7 +599,7 @@ def build_feature_info_metadata(
 
 def build_runtime_feature_metadata(
     feature_key: mx.FeatureKey,
-    store: mx.MetadataStore | MetaxyStoreFromConfigResource,
+    store: mx.MetadataStore,
     context: dg.AssetExecutionContext | dg.OpExecutionContext | dg.OutputContext,
     *,
     partitions_def: dg.PartitionsDefinition | None = None,
@@ -687,9 +680,7 @@ def build_runtime_feature_metadata(
     all_filters = dagster_partition_filters + metaxy_partition_filters
 
     # Read metadata with store info in a single call (avoids extra network round-trip)
-    lazy_df, resolved_store = store.read(  # ty: ignore[unresolved-attribute]
-        feature_key, filters=all_filters, with_store_info=True
-    )
+    lazy_df, resolved_store = store.read(feature_key, filters=all_filters, with_store_info=True)
 
     try:
         # Compute stats from filtered data (includes data_version for callers)
@@ -704,9 +695,9 @@ def build_runtime_feature_metadata(
             "metaxy/info": build_feature_info_metadata(feature_key),
             "metaxy/store": {
                 "name": store.name,
-                "type": store.qualified_class_name,  # ty: ignore[unresolved-attribute]
-                "display": store.display(),  # ty: ignore[unresolved-attribute]
-                "versioning_engine": store._versioning_engine,  # ty: ignore[unresolved-attribute]
+                "type": store.qualified_class_name,
+                "display": store.display(),
+                "versioning_engine": store._versioning_engine,
                 "resolved_from": resolved_from,
             },
         }
@@ -715,9 +706,7 @@ def build_runtime_feature_metadata(
         # with only Dagster partition filters (not metaxy partition)
         if context.has_partition_key:
             # Read with only dagster partition filter for total count
-            full_lazy_df = store.read(  # ty: ignore[unresolved-attribute]
-                feature_key, filters=metaxy_partition_filters
-            )
+            full_lazy_df = store.read(feature_key, filters=metaxy_partition_filters)
             metadata["dagster/row_count"] = compute_row_count(full_lazy_df)
             metadata["dagster/partition_row_count"] = stats.row_count
         else:
@@ -750,7 +739,7 @@ def build_runtime_feature_metadata(
 @public
 def generate_observe_results(
     context: dg.AssetExecutionContext | dg.OpExecutionContext,
-    store: mx.MetadataStore | MetaxyStoreFromConfigResource,
+    store: mx.MetadataStore,
     specs: Iterable[dg.AssetSpec] | None = None,
 ) -> Iterator[dg.ObserveResult]:
     """Generate `dagster.ObserveResult` events for assets in topological order.
@@ -826,7 +815,7 @@ def generate_observe_results(
         partition_col = asset_spec.metadata.get(DAGSTER_METAXY_PARTITION_KEY)
         metaxy_partition = asset_spec.metadata.get(DAGSTER_METAXY_PARTITION_METADATA_KEY)
 
-        with store:  # ty: ignore[invalid-context-manager]
+        with store:
             try:
                 # Build runtime metadata (handles reading, filtering, and stats internally)
                 # For observers with no metaxy_partition, this reads all data

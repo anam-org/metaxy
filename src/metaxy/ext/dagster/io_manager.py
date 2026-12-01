@@ -74,7 +74,7 @@ class MetaxyIOManager(dg.ConfigurableIOManager):
     def metadata_store(
         self,
     ) -> mx.MetadataStore:  # this property mostly exists to fix the type annotation
-        return self.store  # ty: ignore[invalid-return-type]
+        return self.store  # ty: ignore[invalid-explicit-return]
 
     def _feature_key_from_context(self, context: dg.InputContext | dg.OutputContext) -> ValidatedFeatureKey:
         if isinstance(context, dg.InputContext):

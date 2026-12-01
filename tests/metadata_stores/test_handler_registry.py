@@ -472,7 +472,7 @@ class TestStorageConfigValidation:
 
     def test_storage_config_is_abstract(self) -> None:
         with pytest.raises(TypeError, match="abstract"):
-            StorageConfig()  # ty: ignore[call-non-callable]
+            StorageConfig()  # ty: ignore[abstract-class-instantiation]
 
 
 @pytest.mark.ibis
