@@ -169,6 +169,7 @@ class FeatureDep(FrozenBaseModel):
 
 
 PartitionTransform: TypeAlias = Literal["identity", "year", "month", "day", "hour"]
+"""How a [`Partition`][metaxy.Partition] derives the partition value from its column."""
 
 
 @public
