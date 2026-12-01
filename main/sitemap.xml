@@ -16,6 +16,9 @@
         <loc>https://docs.metaxy.io/main/examples/basic/</loc>
       </url>
       <url>
+        <loc>https://docs.metaxy.io/main/examples/custom-metadata-store/</loc>
+      </url>
+      <url>
         <loc>https://docs.metaxy.io/main/examples/ducklake/</loc>
       </url>
       <url>
@@ -28,9 +31,6 @@
         <loc>https://docs.metaxy.io/main/guide/concepts/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/guide/concepts/custom-storage/</loc>
-      </url>
-      <url>
         <loc>https://docs.metaxy.io/main/guide/concepts/definitions/external-features/</loc>
       </url>
       <url>
@@ -41,6 +41,9 @@
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/guide/concepts/definitions/relationship/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/guide/concepts/external-storage/</loc>
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/guide/concepts/filters/</loc>
