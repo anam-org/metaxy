@@ -413,20 +413,24 @@ def _build_observation_op_for_specs(
 
         store: mx.MetadataStore | MetaxyStoreFromConfigResource = getattr(context.resources, store_resource_key)
 
-        # Build partition filters:
-        # 1. Dagster partition filter (for time/date partitions)
         partition_key = context.partition_key if context.has_partition_key else None
-        dagster_partition_filters = _partition_filters(
-            feature_key, spec.partitions_def, [] if partition_key is None else [partition_key], partition_col
-        )
-        # 2. Metaxy partition filter (for multi-asset logical partitions)
-        metaxy_partition_filters = build_metaxy_partition_filter(metaxy_partition)
-        # Combine both filter types
-        all_filters = dagster_partition_filters + metaxy_partition_filters
 
         with store:  # ty: ignore[invalid-context-manager]
             try:
-                lazy_df = store.read(feature_key, filters=all_filters)  # ty: ignore[unresolved-attribute]
+                # Build partition filters:
+                # 1. Dagster partition filter (for time/date partitions)
+                dagster_partition_filters = _partition_filters(
+                    feature_key,
+                    spec.partitions_def,
+                    [] if partition_key is None else [partition_key],
+                    partition_col,
+                    store,
+                )
+                # 2. Metaxy partition filter (for multi-asset logical partitions)
+                metaxy_partition_filters = build_metaxy_partition_filter(metaxy_partition)
+                lazy_df = store.read(  # ty: ignore[unresolved-attribute]
+                    feature_key, filters=dagster_partition_filters + metaxy_partition_filters
+                )
             except FeatureNotFoundError:
                 context.log.warning(
                     f"Feature {feature_key.to_string()} not found in store, returning empty observation"

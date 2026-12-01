@@ -107,7 +107,7 @@ class MetaxyIOManager(dg.ConfigurableIOManager):
             feature_key = self._feature_key_from_context(context)
 
             # Build partition filters from context (handles partition_by and metaxy/partition)
-            filters = build_partition_filter_from_input_context(context)
+            filters = build_partition_filter_from_input_context(context, self.metadata_store)
 
             # Read metadata with store info in a single call (avoids extra network round-trip)
             lazy_frame, resolved_store = self.metadata_store.read(
