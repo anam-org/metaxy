@@ -14844,6 +14844,11 @@ one engine.</p>
 </span></code></pre></div>
       </details>
     
+      <p>Config:</p>
+      <ul>
+          <li><code>frozen</code>: <code class="highlight language-python"><span class="kc">True</span></code></li>
+          <li><code>extra</code>: <code class="highlight language-python"><span class="n">forbid</span></code></li>
+      </ul>
 
 
 
@@ -15212,11 +15217,6 @@ Defaults to a SQLite catalog inside the warehouse.</p>
 </span></code></pre></div>
       </details>
     
-      <p>Config:</p>
-      <ul>
-          <li><code>frozen</code>: <code class="highlight language-python"><span class="kc">True</span></code></li>
-          <li><code>extra</code>: <code class="highlight language-python"><span class="n">forbid</span></code></li>
-      </ul>
 
 
 
@@ -16352,7 +16352,7 @@ except in lazy SQL frames, where they can still be <code>Struct</code> columns.<
 </span><span id="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__span-0-220"><a id="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-220" name="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-220"></a><a href="#metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-220"><span class="linenos" data-linenos="220 "></span></a>    <span class="n">schema</span> <span class="o">=</span> <span class="n">database_parts</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">database_parts</span> <span class="k">else</span> <span class="kc">None</span>
 </span><span id="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__span-0-221"><a id="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-221" name="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-221"></a><a href="#metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-221"><span class="linenos" data-linenos="221 "></span></a>    <span class="n">catalog</span> <span class="o">=</span> <span class="n">database_parts</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">database_parts</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span>
 </span><span id="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__span-0-222"><a id="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-222" name="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-222"></a><a href="#metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-222"><span class="linenos" data-linenos="222 "></span></a>    <span class="n">qualified_name</span> <span class="o">=</span> <span class="n">exp</span><span class="o">.</span><span class="n">table_</span><span class="p">(</span><span class="n">table_name</span><span class="p">,</span> <span class="n">db</span><span class="o">=</span><span class="n">schema</span><span class="p">,</span> <span class="n">catalog</span><span class="o">=</span><span class="n">catalog</span><span class="p">)</span><span class="o">.</span><span class="n">sql</span><span class="p">(</span><span class="n">dialect</span><span class="o">=</span><span class="n">conn</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
-</span><span id="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__span-0-223"><a id="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-223" name="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-223"></a><a href="#metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-223"><span class="linenos" data-linenos="223 "></span></a>    <span class="n">conn</span><span class="o">.</span><span class="n">raw_sql</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;DELETE FROM </span><span class="si">{</span><span class="n">qualified_name</span><span class="si">}</span><span class="s2"> WHERE </span><span class="si">{</span><span class="n">where_clause</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>  <span class="c1"># ty: ignore[unresolved-attribute]</span>
+</span><span id="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__span-0-223"><a id="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-223" name="metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-223"></a><a href="#metaxy.ext.ibis.engine.IbisSQLHandler.delete--source--__codelineno-0-223"><span class="linenos" data-linenos="223 "></span></a>    <span class="n">conn</span><span class="o">.</span><span class="n">raw_sql</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;DELETE FROM </span><span class="si">{</span><span class="n">qualified_name</span><span class="si">}</span><span class="s2"> WHERE </span><span class="si">{</span><span class="n">where_clause</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>  <span class="c1"># ty: ignore[missing-attribute]</span>
 </span></code></pre></div>
             </details>
     </div>
