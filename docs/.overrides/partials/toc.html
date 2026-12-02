@@ -1,8 +1,9 @@
 {#-
   Copy of the theme's partials/toc.html. With `toc.integrate`, API reference
   entries (rendered by mkdocstrings with a `doc-symbol` badge) are split out of
-  the integrated table of contents into the right sidebar. Set `toc_api` to
-  render only the API entries; otherwise only the remaining entries render.
+  the integrated table of contents into the right sidebar, at any depth. Set
+  `toc_api` to render only the API entries; otherwise only the remaining entries
+  render, and `partials/toc-item.html` drops their API children.
 -#}
 {% import "partials/language.html" as lang with context %}
 {% set title = lang.t("toc") %}
@@ -19,13 +20,23 @@
     {% set toc = first.children %}
   {% endif %}
   {% if "toc.integrate" in features %}
-    {% set want_api = toc_api is defined and toc_api %}
     {% set ns = namespace(items=[]) %}
-    {% for toc_item in toc %}
-      {% if ("doc-symbol" in toc_item.content) == want_api %}
-        {% set ns.items = ns.items + [toc_item] %}
-      {% endif %}
-    {% endfor %}
+    {% if toc_api is defined and toc_api %}
+      {#- API entries can be nested under prose headings, so collect them at any depth. -#}
+      {% for toc_item in toc recursive %}
+        {% if "doc-symbol" in toc_item.content %}
+          {% set ns.items = ns.items + [toc_item] %}
+        {% elif toc_item.children %}
+          {{- loop(toc_item.children) -}}
+        {% endif %}
+      {% endfor %}
+    {% else %}
+      {% for toc_item in toc %}
+        {% if "doc-symbol" not in toc_item.content %}
+          {% set ns.items = ns.items + [toc_item] %}
+        {% endif %}
+      {% endfor %}
+    {% endif %}
     {% set toc = ns.items %}
   {% endif %}
   {% if toc %}
