@@ -618,7 +618,7 @@ class MetadataStore:
             switched_to_polars = False
 
             for upstream_key, df in upstream_by_key.items():
-                if df.implementation != implementation:
+                if not self._versioning_engine_cls._supports_frame(df):
                     switched_to_polars = True
                     # Only raise error in "native" mode if no fallback stores configured.
                     # If fallback stores exist, the implementation mismatch indicates data came
@@ -638,7 +638,7 @@ class MetadataStore:
                     implementation = nw.Implementation.POLARS
                     break
 
-            if samples_nw is not None and samples_nw.implementation != self.native_implementation():
+            if samples_nw is not None and not self._versioning_engine_cls._supports_frame(samples_nw):
                 if not switched_to_polars:
                     if engine_mode == "native":
                         # Always raise error for samples with wrong implementation, regardless
@@ -788,7 +788,7 @@ class MetadataStore:
 
         # Use native implementation if DataFrame matches, otherwise fall back to Polars
         implementation = self.native_implementation()
-        if df.implementation != implementation:
+        if not self._versioning_engine_cls._supports_frame(df):
             implementation = nw.Implementation.POLARS
             df = switch_implementation_to_polars(df)  # ty: ignore[no-matching-overload]
 
@@ -1344,7 +1344,12 @@ class MetadataStore:
         struct_column: str,
         hash_column: str,
     ) -> Frame:
-        with self._create_versioning_engine(plan, df.implementation) as engine:
+        implementation = (
+            self.native_implementation()
+            if self._versioning_engine_cls._supports_frame(df)
+            else nw.Implementation.POLARS
+        )
+        with self._create_versioning_engine(plan, implementation) as engine:
             from metaxy.ext.polars.versioning import PolarsVersioningEngine
 
             if isinstance(engine, PolarsVersioningEngine) and df.implementation != nw.Implementation.POLARS:

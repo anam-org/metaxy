@@ -91,7 +91,7 @@ pytest-args = ["tests/ext/mcp"]
 
 [suites.ibis-11]
 extras = ["duckdb", "clickhouse", "bigquery", "postgres", "datafusion"]
-overrides = ["ibis-framework[duckdb,clickhouse,bigquery,postgres,datafusion]==11.*"]
+overrides = ["ibis-framework[duckdb,clickhouse,bigquery,postgres]==11.*"]
 compat = true
 # Without their extras, pytest cannot import the test modules of these integrations.
 pytest-args = ["-m", "ibis", "--ignore=tests/ext/mcp", "--ignore=tests/ext/ray", "--ignore=tests/ext/sqlmodel"]

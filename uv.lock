@@ -2127,15 +2127,6 @@ clickhouse = [
     { name = "pyarrow-hotfix" },
     { name = "rich" },
 ]
-datafusion = [
-    { name = "datafusion" },
-    { name = "numpy" },
-    { name = "packaging" },
-    { name = "pandas" },
-    { name = "pyarrow" },
-    { name = "pyarrow-hotfix" },
-    { name = "rich" },
-]
 duckdb = [
     { name = "duckdb" },
     { name = "numpy" },
@@ -2965,7 +2956,8 @@ dagster = [
 ]
 datafusion = [
     { name = "datafusion" },
-    { name = "ibis-framework", extra = ["datafusion"] },
+    { name = "narwhals-datafusion" },
+    { name = "pyarrow" },
 ]
 delta = [
     { name = "deltalake" },
@@ -3013,7 +3005,6 @@ sqlmodel = [
 dev = [
     { name = "boto3" },
     { name = "dagger-pytest-otel" },
-    { name = "datafusion" },
     { name = "deadcode" },
     { name = "deltalake" },
     { name = "deptry" },
@@ -3025,6 +3016,7 @@ dev = [
     { name = "ipython" },
     { name = "matplotlib" },
     { name = "mermaid-py" },
+    { name = "metaxy", extra = ["datafusion"] },
     { name = "metaxy-docs" },
     { name = "metaxy-testing" },
     { name = "mistune" },
@@ -3536,6 +3528,20 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/c4/20/e2cce41bfa17909205b39c8a4aa3ec730d87f1c4e77453efd3f5aaf50b81/narwhals-2.29.0.tar.gz", hash = "sha256:eb19c877d9a705300bcc9414499a07b32a52db703369414e57e474ca5fc63c42", size = 773295, upload-time = "2026-11-17T15:30:43.03Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/9e/2b/20b4b463c3795dc390db8fa6ec2b5c3e0aea90a760f813305da4c33dd814/narwhals-2.29.0-py3-none-any.whl", hash = "sha256:1c69b3dc30240f6e848c5a673cafc86affa44184ecce721e25b7194663ad10dc", size = 501718, upload-time = "2026-11-17T15:30:41.263Z" },
+]
+
+[[package]]
+name = "narwhals-datafusion"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "datafusion" },
+    { name = "narwhals" },
+    { name = "pyarrow" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/12/fc/a4ba1ac0c416e9730c42a03697f5491440e7c33939c4d04c0a43cd9fb57f/narwhals_datafusion-0.2.0.tar.gz", hash = "sha256:482d5ae2f563d9dfe811021f74db96c62e50a9d23fd002868bfee42c1d75031c", size = 26698, upload-time = "2026-11-07T11:57:00.3Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/91/e3/81b8f7f7f5765124bd9608fa0445bed52684f15a6e3fe430ba86bb63773a/narwhals_datafusion-0.2.0-py3-none-any.whl", hash = "sha256:2d50fcd7468bfe1bebf9d87bf0e3d39d193f94a06b31d2a5c648d1a7840d9e98", size = 30934, upload-time = "2026-11-07T11:56:58.813Z" },
 ]
 
 [[package]]

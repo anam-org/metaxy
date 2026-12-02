@@ -26,6 +26,8 @@ from metaxy.versioning.validation import validate_column_configuration
 
 # Lazy imports to avoid circular dependencies
 if TYPE_CHECKING:
+    from narwhals.typing import Frame
+
     from metaxy.versioning.increment_resolver import IncrementResolver
     from metaxy.versioning.upstream_preparer import UpstreamPreparer
 
@@ -53,6 +55,10 @@ class VersioningEngine(ABC):
     @classmethod
     @abstractmethod
     def implementation(cls) -> nw.Implementation: ...
+
+    @classmethod
+    def _supports_frame(cls, frame: Frame) -> bool:
+        return frame.implementation == cls.implementation()
 
     @cached_property
     def key(self) -> FeatureKey:
