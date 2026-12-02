@@ -19,6 +19,7 @@ from metaxy.ext.duckdb.handlers.ducklake import (
     format_attach_options,
 )
 from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
+from metaxy.ext.duckdb.handlers.quack import DuckDBQuackHandler, QuackStorageConfig
 
 __all__ = [
     "DuckDBCatalogConfig",
@@ -26,6 +27,7 @@ __all__ = [
     "DuckDBEngine",
     "DuckDBLanceHandler",
     "DuckDBPyConnection",
+    "DuckDBQuackHandler",
     "DuckLakeAttachmentManager",
     "DuckLakeConfig",
     "DuckLakeStorageConfig",
@@ -34,6 +36,7 @@ __all__ = [
     "LocalStorageConfig",
     "MotherDuckCatalogConfig",
     "PostgresCatalogConfig",
+    "QuackStorageConfig",
     "R2StorageConfig",
     "S3StorageConfig",
     "SQLiteCatalogConfig",

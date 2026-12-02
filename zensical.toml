@@ -98,6 +98,7 @@ nav = [
         { "DuckLake" = "integrations/metadata-stores/storage/ducklake.md" },
         { "Lance" = "integrations/metadata-stores/storage/lance.md" },
         { "LanceDB" = "integrations/metadata-stores/storage/lancedb.md" },
+        { "Quack" = "integrations/metadata-stores/storage/quack.md" },
       ] },
     ] },
     { "Compute" = [

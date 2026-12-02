@@ -3,3 +3,4 @@
 - [Metaxy + Apache Iceberg](./iceberg.md)
 - [Metaxy + Lance](./lance.md)
 - [Metaxy + LanceDB](./lancedb.md)
+- [Metaxy + Quack](./quack.md)
