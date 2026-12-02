@@ -5,6 +5,12 @@ generated:
   storages:
     kind: engine-storages
     engine: metaxy.ext.bigquery.engine.BigQueryEngine
+  engine-config:
+    kind: config
+    class: metaxy.ext.bigquery.engine.BigQueryEngine
+    path_prefix: stores.dev.engine
+    header_level: 3
+    exclude_fields: [credentials]
 ---
 
 # Metaxy + BigQuery
@@ -73,5 +79,7 @@ project_id = "my-project"
 dataset_id = "my_dataset"
 credentials_path = "/path/to/service-account.json"
 ```
+
+--8<-- ".generated/integrations/metadata-stores/compute-engines/databases/bigquery/index/engine-config.md"
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

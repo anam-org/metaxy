@@ -5,6 +5,11 @@ generated:
   storages:
     kind: engine-storages
     engine: metaxy.ext.duckdb.engine.DuckDBEngine
+  engine-config:
+    kind: config
+    class: metaxy.ext.duckdb.engine.DuckDBEngine
+    path_prefix: stores.dev.engine
+    header_level: 3
 ---
 
 # Metaxy + DuckDB
@@ -85,5 +90,7 @@ extensions = ["spatial"]
 [stores.dev.engine.config]
 threads = "4"
 ```
+
+--8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/duckdb/index/engine-config.md"
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

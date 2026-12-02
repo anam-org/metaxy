@@ -69,7 +69,13 @@ class ClickHouseVersioningEngine(IbisVersioningEngine):
 
 @public
 class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
-    """Compute engine for ClickHouse backends using Ibis."""
+    """Compute engine for ClickHouse backends using Ibis.
+
+    Args:
+        connection_string: ClickHouse connection string, for example `clickhouse://localhost:8443/default`.
+        connection_params: Ibis connection parameters, used if `connection_string` is not set.
+        handlers: Extra IO handlers, tried before the default ones.
+    """
 
     _versioning_engine_cls = ClickHouseVersioningEngine
 

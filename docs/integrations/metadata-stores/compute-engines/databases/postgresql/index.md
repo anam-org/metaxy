@@ -5,6 +5,16 @@ generated:
   storages:
     kind: engine-storages
     engine: metaxy.ext.postgresql.engine.PostgreSQLEngine
+  engine-config:
+    kind: config
+    class: metaxy.ext.postgresql.engine.PostgreSQLEngine
+    path_prefix: stores.dev.engine
+    header_level: 4
+  handler-config:
+    kind: config
+    class: metaxy.ext.postgresql.PostgreSQLTableHandler
+    path_prefix: stores.dev.handlers
+    header_level: 4
 ---
 
 # Metaxy + PostgreSQL
@@ -71,5 +81,13 @@ connection_string = "postgresql://user:pass@localhost:5432/metaxy"
 type = "metaxy.ext.postgresql.PostgreSQLTableHandler"
 auto_cast_struct_for_jsonb = false
 ```
+
+### `PostgreSQLEngine`
+
+--8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/engine-config.md"
+
+### `PostgreSQLTableHandler`
+
+--8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/handler-config.md"
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

@@ -5,6 +5,11 @@ generated:
   storages:
     kind: engine-storages
     engine: metaxy.ext.clickhouse.engine.ClickHouseEngine
+  engine-config:
+    kind: config
+    class: metaxy.ext.clickhouse.engine.ClickHouseEngine
+    path_prefix: stores.dev.engine
+    header_level: 3
 ---
 
 # Metaxy + ClickHouse
@@ -116,5 +121,7 @@ pip install clickhouse-sqlalchemy
 type = "metaxy.ext.clickhouse.engine.ClickHouseEngine"
 connection_string = "clickhouse://localhost:8443/default"
 ```
+
+--8<-- ".generated/integrations/metadata-stores/compute-engines/databases/clickhouse/index/engine-config.md"
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

@@ -3,10 +3,18 @@
 from __future__ import annotations
 
 import importlib
+import inspect
+import sys
 from typing import Any
+
+from griffe import Docstring, DocstringSectionKind
+from pydantic import BaseModel
+from pydantic.fields import FieldInfo
+from pydantic_core import PydanticUndefined
 
 from metaxy_docs.config_generator import (
     extract_field_info,
+    generate_field_doc,
     generate_field_tabs,
 )
 
@@ -16,6 +24,9 @@ def render_config(params: dict[str, Any]) -> str:
 
     The output has a class docstring block (via mkdocstrings) and, for each top-level field,
     an attribute block followed by TOML, pyproject.toml and environment variable example tabs.
+
+    A class that is not a Pydantic model is a store component (a compute engine or an IO handler)
+    configured with its constructor arguments, see `render_constructor_config`.
     """
     class_path = params.get("class")
     if not class_path:
@@ -30,6 +41,9 @@ def render_config(params: dict[str, Any]) -> str:
     module_path, class_name = class_path.rsplit(".", 1)
     module = importlib.import_module(module_path)
     config_class = getattr(module, class_name)
+
+    if not issubclass(config_class, BaseModel):
+        return render_constructor_config(config_class, class_path, path_prefix, header_level, exclude_fields)
 
     # Extract env_prefix from model_config
     model_config = getattr(config_class, "model_config", {})
@@ -85,6 +99,68 @@ def render_config(params: dict[str, Any]) -> str:
                 parts.append(tabs)
                 parts.append("")
 
+    return "\n".join(parts)
+
+
+def render_constructor_config(
+    component_class: type,
+    class_path: str,
+    path_prefix: list[str],
+    header_level: int,
+    exclude_fields: list[str],
+) -> str:
+    """Render the reference of the constructor arguments of a store component.
+
+    Arguments are described by the `Args` sections of the class and `__init__` docstrings.
+    The `handlers` argument of compute engines is left out: handlers have their own
+    `stores.<name>.handlers` configuration. IO handlers are entries of that array of tables,
+    so their examples select the handler by its `type`.
+    """
+    from metaxy.metadata_store.io_handler import IOReader
+
+    init = component_class.__init__  # ty: ignore[unresolved-attribute]
+    namespace = vars(sys.modules[init.__module__])
+    descriptions = {
+        parameter.name: parameter.description
+        for doc in (component_class.__doc__, init.__doc__)
+        if doc
+        for section in Docstring(inspect.cleandoc(doc)).parse("google")
+        if section.kind is DocstringSectionKind.parameters
+        for parameter in section.value
+    }
+    component_type = class_path if issubclass(component_class, IOReader) else None
+
+    parts: list[str] = []
+    for parameter in list(inspect.signature(init).parameters.values())[1:]:
+        if parameter.name in {"handlers", *exclude_fields}:
+            continue
+        required = parameter.default is inspect.Parameter.empty
+        annotation = (
+            eval(parameter.annotation, namespace)  # noqa: S307
+            if isinstance(parameter.annotation, str)
+            else parameter.annotation
+        )
+        field = {
+            "name": parameter.name,
+            "path": [parameter.name],
+            "field_info": FieldInfo(
+                annotation=annotation, default=PydanticUndefined if required else parameter.default
+            ),
+            "default": None if required else parameter.default,
+            "type": parameter.annotation if isinstance(parameter.annotation, str) else None,
+            "description": descriptions.get(parameter.name, ""),
+            "required": required,
+            "is_nested": False,
+        }
+        parts.append(
+            generate_field_doc(
+                field,
+                path_prefix,
+                header_level=header_level,
+                class_path=class_path,
+                component_type=component_type,
+            )
+        )
     return "\n".join(parts)
 
 

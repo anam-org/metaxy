@@ -173,3 +173,35 @@ def test_render_config() -> None:
     assert "::: metaxy.config.MetaxyConfig.store\n" in markdown
     assert "::: metaxy.config.MetaxyConfig.theme\n" not in markdown
     assert 'store = "dev"' in markdown
+
+
+def test_render_config_documents_engine_constructor_arguments() -> None:
+    from metaxy_docs.config import render_config
+
+    rendered = render_config(
+        {"class": "metaxy.ext.duckdb.engine.DuckDBEngine", "path_prefix": "stores.dev.engine", "header_level": 3}
+    )
+
+    assert "### `database`" in rendered
+    assert "**Type:** `str | Path` | **Required**" in rendered
+    assert "Database path:" in rendered
+    assert "[stores.dev.engine]\n    database = " in rendered
+    assert "export METAXY_STORES__DEV__ENGINE__DATABASE=" in rendered
+    assert "### `handlers`" not in rendered
+
+
+def test_render_config_documents_handler_constructor_arguments() -> None:
+    from metaxy_docs.config import render_config
+
+    rendered = render_config(
+        {"class": "metaxy.ext.postgresql.PostgreSQLTableHandler", "path_prefix": "stores.dev.handlers"}
+    )
+
+    assert "### `auto_cast_struct_for_jsonb`" in rendered
+    assert "Whether to store all Struct columns as `JSONB`." in rendered
+    assert (
+        "[[stores.dev.handlers]]\n"
+        '    type = "metaxy.ext.postgresql.PostgreSQLTableHandler"\n'
+        "    auto_cast_struct_for_jsonb = true"
+    ) in rendered
+    assert "Environment Variable" not in rendered

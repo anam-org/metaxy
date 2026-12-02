@@ -107,7 +107,16 @@ def _normalise_extensions(
 
 @public
 class DuckDBEngine(IbisEngine["DuckDBBackend"]):
-    """Compute engine for DuckDB backends using Ibis."""
+    """Compute engine for DuckDB backends using Ibis.
+
+    Args:
+        database: Database path: `:memory:`, a file path, or a remote database such as `md:my_database`.
+        config: [DuckDB configuration settings](https://duckdb.org/docs/stable/configuration/overview),
+            for example `{"threads": "4"}`.
+        extensions: DuckDB extensions to install and load on open. A string names an extension
+            from the `core` repository.
+        handlers: Extra IO handlers, tried before the default ones.
+    """
 
     def __init__(
         self,
