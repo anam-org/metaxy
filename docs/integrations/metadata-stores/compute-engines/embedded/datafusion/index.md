@@ -57,17 +57,3 @@ Native tables live in memory for the lifetime of the engine's DataFusion session
       members: false
       heading_level: 3
 <!-- dprint-ignore-end -->
-
-## Configuration
-
-The engine is configured under `engine` in the store configuration:
-
-```toml title="metaxy.toml"
-[stores.dev]
-auto_create_tables = true
-
-[stores.dev.engine]
-type = "metaxy.ext.datafusion.DataFusionEngine"
-```
-
-See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

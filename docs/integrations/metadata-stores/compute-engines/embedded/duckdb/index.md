@@ -5,6 +5,11 @@ generated:
   storages:
     kind: engine-storages
     engine: metaxy.ext.duckdb.engine.DuckDBEngine
+  engine-config:
+    kind: config
+    class: metaxy.ext.duckdb.engine.DuckDBEngine
+    path_prefix: stores.dev.engine
+    header_level: 3
 ---
 
 # Metaxy + DuckDB
@@ -60,10 +65,7 @@ DuckDB can also store features in a [DuckLake](../../../storage-formats/ducklake
       show_root_heading: true
       heading_level: 2
 
-::: metaxy.ext.duckdb.engine.DuckDBEngine
-    options:
-      members: false
-      heading_level: 3
+--8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/duckdb/index/engine-config.md"
 
 ::: metaxy.ext.duckdb.ExtensionSpec
     options:
@@ -71,19 +73,3 @@ DuckDB can also store features in a [DuckLake](../../../storage-formats/ducklake
       heading_level: 3
 
 <!-- dprint-ignore-end -->
-
-## Configuration
-
-The engine is configured under `engine` in the store configuration. Keyword arguments of the engine's constructor are given next to its `type`:
-
-```toml title="metaxy.toml"
-[stores.dev.engine]
-type = "metaxy.ext.duckdb.engine.DuckDBEngine"
-database = "metadata.db"
-extensions = ["spatial"]
-
-[stores.dev.engine.config]
-threads = "4"
-```
-
-See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

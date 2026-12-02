@@ -173,3 +173,52 @@ def test_render_config() -> None:
     assert "::: metaxy.config.MetaxyConfig.store\n" in markdown
     assert "::: metaxy.config.MetaxyConfig.theme\n" not in markdown
     assert 'store = "dev"' in markdown
+
+
+def test_render_config_documents_engine_constructor_arguments() -> None:
+    from metaxy_docs.config import render_config
+
+    rendered = render_config(
+        {"class": "metaxy.ext.duckdb.engine.DuckDBEngine", "path_prefix": "stores.dev.engine", "header_level": 3}
+    )
+
+    assert rendered.startswith("::: metaxy.ext.duckdb.engine.DuckDBEngine\n")
+    assert "show_docstring_parameters: false" in rendered
+    assert "::: metaxy.ext.duckdb.engine.DuckDBEngine.database\n    options:\n        heading_level: 4" in rendered
+    assert "[stores.dev.engine]\n    database = " in rendered
+    assert "export METAXY_STORES__DEV__ENGINE__DATABASE=" in rendered
+    assert "DuckDBEngine.handlers" not in rendered
+
+
+def test_render_config_documents_handler_constructor_arguments() -> None:
+    from metaxy_docs.config import render_config
+
+    rendered = render_config(
+        {
+            "class": "metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler",
+            "path_prefix": "stores.dev.handlers",
+        }
+    )
+
+    assert "::: metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler.auto_cast_struct_for_jsonb" in rendered
+    assert (
+        "[[stores.dev.handlers]]\n"
+        '    type = "metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler"\n'
+        "    auto_cast_struct_for_jsonb = true"
+    ) in rendered
+    assert "Environment Variable" not in rendered
+
+
+def test_constructor_arguments_extension_adds_documented_arguments() -> None:
+    import griffe
+    from metaxy_docs.griffe_constructor import ConstructorArgumentsExtension
+
+    package = griffe.load("metaxy", extensions=griffe.load_extensions(ConstructorArgumentsExtension))
+    engine = package["ext.duckdb.engine.DuckDBEngine"]
+
+    database = engine.members["database"]
+    assert isinstance(database, griffe.Attribute)
+    assert str(database.annotation) == "str | Path"
+    assert database.docstring is not None
+    assert database.docstring.value.startswith("Database path:")
+    assert str(engine.members["config"].value) == "None"

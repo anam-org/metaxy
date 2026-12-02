@@ -10,6 +10,7 @@ generated:
     class: metaxy.ext.iceberg.IcebergStorageConfig
     path_prefix: stores.dev.storage
     header_level: 3
+    show_root_heading: true
 ---
 
 # Metaxy + Apache Iceberg
@@ -50,29 +51,5 @@ store = mx.MetadataStore(
       show_root_heading: true
       heading_level: 2
 
-::: metaxy.ext.iceberg.IcebergStorageConfig
-    options:
-      members: false
-      heading_level: 3
-<!-- dprint-ignore-end -->
-
-## Configuration
-
-The storage is configured under `storage` in the store configuration:
-
-```toml title="metaxy.toml"
-[stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsEngine"
-
-[stores.dev.storage]
-type = "metaxy.ext.iceberg.IcebergStorageConfig"
-location = "/path/to/warehouse"
-namespace = "metaxy"
-
-[stores.dev.storage.catalog_properties]
-type = "sql"
-```
-
-<!-- dprint-ignore-start -->
 --8<-- ".generated/integrations/metadata-stores/storage-formats/iceberg/iceberg-storage-config.md"
 <!-- dprint-ignore-end -->

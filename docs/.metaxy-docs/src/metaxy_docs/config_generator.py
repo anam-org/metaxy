@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import collections.abc
 import typing
 from typing import Any, Literal
 
@@ -165,7 +166,7 @@ def _get_field_placeholder(field_info: FieldInfo) -> str:
     origin = typing.get_origin(annotation)
     if origin is dict:
         return "{}"
-    if origin is list:
+    if origin in (list, collections.abc.Sequence):
         return "[]"
 
     return '"..."'
@@ -341,8 +342,14 @@ def generate_field_tabs(
     path_prefix: list[str],
     env_prefix: str = "METAXY_",
     env_nested_delimiter: str = "__",
+    component_type: str | None = None,
 ) -> str:
-    """Generate three-tab markdown block for a single field."""
+    """Generate three-tab markdown block for a single field.
+
+    With `component_type`, the field belongs to an entry of an array of tables (such as
+    `stores.dev.handlers`) that selects the component by its `type`. Environment variables
+    cannot address such entries, so the environment variable tab is left out.
+    """
     full_path = path_prefix + field["path"]
     field_name = field["name"]
     indent = "    "
@@ -364,12 +371,19 @@ def generate_field_tabs(
 
     parts: list[str] = []
 
+    if component_type is None:
+        toml_header, pyproject_header, type_lines = f"[{toml_section}]", f"[{pyproject_section}]", []
+    else:
+        toml_header, pyproject_header = f"[[{toml_section}]]", f"[[{pyproject_section}]]"
+        type_lines = [f'{indent}type = "{component_type}"']
+
     # metaxy.toml tab
     parts.append('=== "metaxy.toml"')
     parts.append("")
     parts.append(f"{indent}```toml")
     if toml_section:
-        parts.append(f"{indent}[{toml_section}]")
+        parts.append(f"{indent}{toml_header}")
+    parts.extend(type_lines)
     parts.append(f"{indent}{field_name} = {toml_val}")
     parts.append(f"{indent}```")
     parts.append("")
@@ -378,10 +392,14 @@ def generate_field_tabs(
     parts.append('=== "pyproject.toml"')
     parts.append("")
     parts.append(f"{indent}```toml")
-    parts.append(f"{indent}[{pyproject_section}]")
+    parts.append(f"{indent}{pyproject_header}")
+    parts.extend(type_lines)
     parts.append(f"{indent}{field_name} = {toml_val}")
     parts.append(f"{indent}```")
     parts.append("")
+
+    if component_type is not None:
+        return "\n".join(parts)
 
     # Environment Variable tab
     parts.append('=== "Environment Variable"')

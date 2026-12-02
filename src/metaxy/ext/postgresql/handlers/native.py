@@ -38,6 +38,13 @@ class PostgreSQLTableHandler(IbisTableHandler):
 
     PostgreSQL has no Map or Struct types, so Struct columns are stored as `JSONB`.
 
+    Example: Keep user-defined Struct columns as they are
+        ```toml title="metaxy.toml"
+        [[stores.dev.handlers]]
+        type = "metaxy.ext.postgresql.PostgreSQLTableHandler"
+        auto_cast_struct_for_jsonb = false
+        ```
+
     Args:
         auto_cast_struct_for_jsonb: Whether to store all Struct columns as `JSONB`.
             Metaxy system columns are always stored as `JSONB`.

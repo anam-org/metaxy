@@ -3,7 +3,13 @@
 from __future__ import annotations
 
 import importlib
+import inspect
+import sys
 from typing import Any
+
+from pydantic import BaseModel
+from pydantic.fields import FieldInfo
+from pydantic_core import PydanticUndefined
 
 from metaxy_docs.config_generator import (
     extract_field_info,
@@ -16,6 +22,11 @@ def render_config(params: dict[str, Any]) -> str:
 
     The output has a class docstring block (via mkdocstrings) and, for each top-level field,
     an attribute block followed by TOML, pyproject.toml and environment variable example tabs.
+    With `show_root_heading`, the class block has a heading, so the block can stand in for the
+    class in an API reference.
+
+    A class that is not a Pydantic model is a store component (a compute engine or an IO handler)
+    configured with its constructor arguments, see `render_constructor_config`.
     """
     class_path = params.get("class")
     if not class_path:
@@ -23,6 +34,7 @@ def render_config(params: dict[str, Any]) -> str:
         raise ValueError(msg)
 
     header_level = params.get("header_level", 3)
+    show_root_heading = bool(params.get("show_root_heading", False))
     exclude_fields = _parse_list(params.get("exclude_fields", []))
     path_prefix = _parse_path_prefix(params.get("path_prefix", []))
 
@@ -30,6 +42,9 @@ def render_config(params: dict[str, Any]) -> str:
     module_path, class_name = class_path.rsplit(".", 1)
     module = importlib.import_module(module_path)
     config_class = getattr(module, class_name)
+
+    if not issubclass(config_class, BaseModel):
+        return render_constructor_config(config_class, class_path, path_prefix, header_level, exclude_fields)
 
     # Extract env_prefix from model_config
     model_config = getattr(config_class, "model_config", {})
@@ -51,7 +66,7 @@ def render_config(params: dict[str, Any]) -> str:
         f"::: {class_path}\n"
         f"    options:\n"
         f"        heading_level: {header_level}\n"
-        f"        show_root_heading: false\n"
+        f"        show_root_heading: {str(show_root_heading).lower()}\n"
         f"        show_source: false\n"
         f"        show_bases: false\n"
         f"        show_signature: false\n"
@@ -85,6 +100,66 @@ def render_config(params: dict[str, Any]) -> str:
                 parts.append(tabs)
                 parts.append("")
 
+    return "\n".join(parts)
+
+
+def render_constructor_config(
+    component_class: type,
+    class_path: str,
+    path_prefix: list[str],
+    header_level: int,
+    exclude_fields: list[str],
+) -> str:
+    """Render the reference of a store component configured with its constructor arguments.
+
+    The output has a class docstring block (via mkdocstrings) without its parameter list and, for
+    each argument, an attribute block followed by TOML, pyproject.toml and environment variable
+    example tabs. The attributes are added by the `ConstructorArgumentsExtension` griffe extension
+    from the `Args` sections of the class and `__init__` docstrings.
+
+    The `handlers` argument of compute engines is left out: handlers have their own
+    `stores.<name>.handlers` configuration. IO handlers are entries of that array of tables,
+    so their examples select the handler by its `type`.
+    """
+    from metaxy.metadata_store.io_handler import IOReader
+
+    init = component_class.__init__  # ty: ignore[unresolved-attribute]
+    namespace = vars(sys.modules[init.__module__])
+    component_type = class_path if issubclass(component_class, IOReader) else None
+
+    parts = [
+        f"::: {class_path}\n"
+        f"    options:\n"
+        f"        heading_level: {header_level}\n"
+        f"        members: false\n"
+        f"        show_docstring_parameters: false\n"
+    ]
+    for parameter in list(inspect.signature(init).parameters.values())[1:]:
+        if parameter.name in {"handlers", *exclude_fields}:
+            continue
+        required = parameter.default is inspect.Parameter.empty
+        annotation = (
+            eval(parameter.annotation, namespace)  # noqa: S307
+            if isinstance(parameter.annotation, str)
+            else parameter.annotation
+        )
+        field = {
+            "name": parameter.name,
+            "path": [parameter.name],
+            "field_info": FieldInfo(
+                annotation=annotation, default=PydanticUndefined if required else parameter.default
+            ),
+            "default": None if required else parameter.default,
+        }
+        parts.append(
+            f"::: {class_path}.{parameter.name}\n"
+            f"    options:\n"
+            f"        heading_level: {header_level + 1}\n"
+            f"        show_root_heading: true\n"
+            f"        show_root_full_path: false\n"
+            f"        show_source: false\n"
+        )
+        parts.append(generate_field_tabs(field, path_prefix, component_type=component_type))
     return "\n".join(parts)
 
 

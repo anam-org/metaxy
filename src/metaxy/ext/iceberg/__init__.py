@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, NewType
 
-from pydantic import AfterValidator
+from pydantic import AfterValidator, Field
 
 from metaxy._decorators import public
 from metaxy.metadata_store.storage_config import StorageConfig
@@ -28,19 +28,34 @@ class IcebergStorageConfig(StorageConfig):
 
     Local paths are resolved to absolute paths.
 
-    Attributes:
-        namespace: Iceberg namespace for feature tables.
-        catalog_name: Name of the PyIceberg catalog instance.
-        catalog_properties: Properties passed to `pyiceberg.catalog.load_catalog`.
-            Defaults to a SQLite catalog inside the warehouse.
-        auto_create_namespace: Create the namespace on first write if missing.
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev.engine]
+        type = "metaxy.ext.polars.engine.PolarsEngine"
+
+        [stores.dev.storage]
+        type = "metaxy.ext.iceberg.IcebergStorageConfig"
+        location = "/path/to/warehouse"
+        namespace = "metaxy"
+
+        [stores.dev.storage.catalog_properties]
+        type = "sql"
+        ```
     """
 
-    location: Annotated[str, AfterValidator(normalize_location)]
-    namespace: str = "metaxy"
-    catalog_name: str = "metaxy"
-    catalog_properties: dict[str, str] | None = None
-    auto_create_namespace: bool = True
+    location: Annotated[str, AfterValidator(normalize_location)] = Field(
+        description="Warehouse directory or object store URI."
+    )
+    namespace: str = Field(default="metaxy", description="Iceberg namespace of the feature tables.")
+    catalog_name: str = Field(default="metaxy", description="Name of the PyIceberg catalog instance.")
+    catalog_properties: dict[str, str] | None = Field(
+        default=None,
+        description="Properties passed to `pyiceberg.catalog.load_catalog`. "
+        "If not set, a SQLite catalog inside the warehouse is used.",
+    )
+    auto_create_namespace: bool = Field(
+        default=True, description="Whether to create the namespace on the first write if it does not exist."
+    )
 
     def resolve(self, key: FeatureKey) -> IcebergTableIdentifier:
         return IcebergTableIdentifier(storage=self, table_name=key.table_name)

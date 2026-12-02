@@ -24,6 +24,15 @@ class DataFusionEngine(IbisEngine["DataFusionBackend"]):
 
     DataFusion tables live in its session context. Pass a ``SessionContext`` to
     share registered tables with other DataFusion code.
+
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev]
+        auto_create_tables = true
+
+        [stores.dev.engine]
+        type = "metaxy.ext.datafusion.DataFusionEngine"
+        ```
     """
 
     def __init__(

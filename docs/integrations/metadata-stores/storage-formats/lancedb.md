@@ -10,6 +10,7 @@ generated:
     class: metaxy.ext.lancedb.LanceDBStorageConfig
     path_prefix: stores.dev.storage
     header_level: 3
+    show_root_heading: true
 ---
 
 # Metaxy + LanceDB
@@ -74,25 +75,5 @@ Each feature gets its own Lance table.
       show_root_heading: true
       heading_level: 2
 
-::: metaxy.ext.lancedb.LanceDBStorageConfig
-    options:
-      members: false
-      heading_level: 3
-<!-- dprint-ignore-end -->
-
-## Configuration
-
-The storage is configured under `storage` in the store configuration:
-
-```toml title="metaxy.toml"
-[stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsEngine"
-
-[stores.dev.storage]
-type = "metaxy.ext.lancedb.LanceDBStorageConfig"
-location = "/path/to/featuregraph"
-```
-
-<!-- dprint-ignore-start -->
 --8<-- ".generated/integrations/metadata-stores/storage-formats/lancedb/lancedb-storage-config.md"
 <!-- dprint-ignore-end -->

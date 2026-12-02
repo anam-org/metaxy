@@ -39,7 +39,7 @@ class DuckDBCatalogConfig(_DuckLakeComponentConfig):
     """DuckDB file-based metadata backend for [DuckLake](https://ducklake.select/)."""
 
     type: Literal["duckdb"] = "duckdb"
-    uri: str
+    uri: str = Field(description="Path of the DuckDB file that holds the DuckLake metadata.")
 
     def sql_parts(self, _alias: str) -> tuple[str, str]:
         return "", f"METADATA_PATH {_stringify_scalar(self.uri)}"
@@ -50,7 +50,7 @@ class SQLiteCatalogConfig(_DuckLakeComponentConfig):
     """SQLite file-based metadata backend for [DuckLake](https://ducklake.select/)."""
 
     type: Literal["sqlite"] = "sqlite"
-    uri: str
+    uri: str = Field(description="Path of the SQLite file that holds the DuckLake metadata.")
 
     def sql_parts(self, _alias: str) -> tuple[str, str]:
         return "", f"METADATA_PATH {_stringify_scalar(self.uri)}"
@@ -61,13 +61,18 @@ class PostgresCatalogConfig(_DuckLakeComponentConfig):
     """PostgreSQL metadata backend for [DuckLake](https://ducklake.select/)."""
 
     type: Literal["postgres"] = "postgres"
-    database: str | None = None
-    user: str | None = None
-    password: str | None = None
-    host: str | None = None
-    port: int = 5432
-    secret_name: str
-    secret_parameters: dict[str, Any] | None = None
+    database: str | None = Field(
+        default=None,
+        description="PostgreSQL database. Set `host`, `database`, `user` and `password` together to create the secret.",
+    )
+    user: str | None = Field(default=None, description="PostgreSQL user.")
+    password: str | None = Field(default=None, description="PostgreSQL password.")
+    host: str | None = Field(default=None, description="PostgreSQL host.")
+    port: int = Field(default=5432, description="PostgreSQL port.")
+    secret_name: str = Field(
+        description="Name of the DuckDB secret with the PostgreSQL connection. Without inline credentials, the secret must exist."
+    )
+    secret_parameters: dict[str, Any] | None = Field(default=None, description="Extra parameters of the DuckDB secret.")
 
     @model_validator(mode="after")
     def _validate_credentials(self) -> Self:
@@ -110,7 +115,7 @@ class MotherDuckCatalogConfig(_DuckLakeComponentConfig):
     """[MotherDuck](https://motherduck.com/)-managed metadata backend for [DuckLake](https://ducklake.select/)."""
 
     type: Literal["motherduck"] = "motherduck"
-    database: str
+    database: str = Field(description="MotherDuck DuckLake database.")
     region: str | None = Field(
         default=None,
         description="AWS region of the MotherDuck-managed S3 storage (e.g. 'eu-central-1').",
@@ -130,7 +135,7 @@ class LocalStorageConfig(_DuckLakeComponentConfig):
     """Local filesystem storage backend for DuckLake."""
 
     type: Literal["local"] = "local"
-    path: str
+    path: str = Field(description="Directory of the data files.")
 
     def sql_parts(self, _alias: str, *, secret_storage: str | None = None) -> tuple[str, str]:
         return "", f"DATA_PATH {_stringify_scalar(self.path)}"
@@ -141,18 +146,26 @@ class S3StorageConfig(_DuckLakeComponentConfig):
     """[S3 storage](https://duckdb.org/docs/stable/core_extensions/httpfs/s3api) backend for DuckLake."""
 
     type: Literal["s3"] = "s3"
-    key_id: str | None = None
-    secret: str | None = None
-    endpoint: str | None = None
-    bucket: str | None = None
-    prefix: str | None = None
-    region: str | None = None
-    url_style: str | None = None
-    use_ssl: bool | None = None
-    scope: str | None = None
-    data_path: str | None = None
-    secret_name: str
-    secret_parameters: dict[str, Any] | None = None
+    key_id: str | None = Field(default=None, description="S3 access key ID.")
+    secret: str | None = Field(default=None, description="S3 secret access key.")
+    endpoint: str | None = Field(
+        default=None,
+        description="S3 endpoint, for S3-compatible object stores. An `http://` or `https://` scheme sets `use_ssl`.",
+    )
+    bucket: str | None = Field(default=None, description="Bucket of the data files, used if `data_path` is not set.")
+    prefix: str | None = Field(default=None, description="Key prefix of the data files in `bucket`.")
+    region: str | None = Field(default=None, description="S3 region.")
+    url_style: str | None = Field(default=None, description="S3 URL style: `vhost` or `path`.")
+    use_ssl: bool | None = Field(default=None, description="Whether to connect to the endpoint with HTTPS.")
+    scope: str | None = Field(
+        default=None,
+        description="Scope of the DuckDB secret. An `s3://` scope is also the data path if neither `data_path` nor `bucket` is set.",
+    )
+    data_path: str | None = Field(default=None, description="`s3://` path of the data files.")
+    secret_name: str = Field(
+        description="Name of the DuckDB secret. Without credential or connection fields, the secret must exist."
+    )
+    secret_parameters: dict[str, Any] | None = Field(default=None, description="Extra parameters of the DuckDB secret.")
 
     def _resolve_data_path(self) -> str:
         data_path = self.data_path
@@ -232,12 +245,14 @@ class R2StorageConfig(_DuckLakeComponentConfig):
     """
 
     type: Literal["r2"] = "r2"
-    key_id: str | None = None
-    secret: str | None = None
-    account_id: str | None = None
-    data_path: str
-    secret_name: str
-    secret_parameters: dict[str, Any] | None = None
+    key_id: str | None = Field(default=None, description="R2 access key ID.")
+    secret: str | None = Field(default=None, description="R2 secret access key.")
+    account_id: str | None = Field(
+        default=None, description="Cloudflare account ID. Required with `key_id` and `secret`."
+    )
+    data_path: str = Field(description="`r2://` path of the data files.")
+    secret_name: str = Field(description="Name of the DuckDB secret. Without credentials, the secret must exist.")
+    secret_parameters: dict[str, Any] | None = Field(default=None, description="Extra parameters of the DuckDB secret.")
 
     @model_validator(mode="after")
     def _validate_credentials(self) -> Self:
@@ -279,11 +294,11 @@ class GCSStorageConfig(_DuckLakeComponentConfig):
     """
 
     type: Literal["gcs"] = "gcs"
-    key_id: str | None = None
-    secret: str | None = None
-    data_path: str
-    secret_name: str
-    secret_parameters: dict[str, Any] | None = None
+    key_id: str | None = Field(default=None, description="HMAC key ID.")
+    secret: str | None = Field(default=None, description="HMAC secret.")
+    data_path: str = Field(description="`gs://` path of the data files.")
+    secret_name: str = Field(description="Name of the DuckDB secret. Without credentials, the secret must exist.")
+    secret_parameters: dict[str, Any] | None = Field(default=None, description="Extra parameters of the DuckDB secret.")
 
     def _has_secret_config_fields(self) -> bool:
         return any(v is not None for v in (self.key_id, self.secret, self.secret_parameters))
@@ -441,7 +456,7 @@ class DuckLakeStorageConfig(StorageConfig):
         ```
     """
 
-    ducklake: DuckLakeConfig
+    ducklake: DuckLakeConfig = Field(description="DuckLake catalog and data storage.")
 
     def resolve(self, key: FeatureKey) -> SQLTableIdentifier:
         return SQLTableIdentifier(table_name=key.table_name, database=f"{self.ducklake.database_name}.main")

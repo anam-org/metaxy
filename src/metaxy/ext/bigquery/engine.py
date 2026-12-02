@@ -15,7 +15,25 @@ if TYPE_CHECKING:
 
 @public
 class BigQueryEngine(IbisEngine["BigQueryBackend"]):
-    """Compute engine for BigQuery backends using Ibis."""
+    """Compute engine for BigQuery backends using Ibis.
+
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev.engine]
+        type = "metaxy.ext.bigquery.engine.BigQueryEngine"
+        project_id = "my-project"
+        dataset_id = "my_dataset"
+        credentials_path = "/path/to/service-account.json"
+        ```
+
+    Args:
+        project_id: Google Cloud project ID that contains the dataset.
+        dataset_id: BigQuery dataset that stores the metadata tables.
+        credentials_path: Path to a service account JSON file.
+        credentials: Google Cloud credentials object.
+        location: Default location of BigQuery resources, for example `US` or `EU`.
+        connection_params: Ibis connection parameters. If set, the other connection arguments are ignored.
+    """
 
     def __init__(
         self,

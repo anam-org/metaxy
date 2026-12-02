@@ -1,7 +1,7 @@
 ::: metaxy.ext.ducklake.S3StorageConfig
     options:
         heading_level: 4
-        show_root_heading: false
+        show_root_heading: true
         show_source: false
         show_bases: false
         show_signature: false

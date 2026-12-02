@@ -10,51 +10,61 @@ generated:
     class: metaxy.ext.ducklake.DuckLakeStorageConfig
     path_prefix: stores.dev.storage
     header_level: 3
+    show_root_heading: true
   ducklake-config:
     kind: config
     class: metaxy.ext.ducklake.DuckLakeConfig
     path_prefix: stores.dev.storage.ducklake
     header_level: 3
+    show_root_heading: true
   duckdb-catalog-config:
     kind: config
     class: metaxy.ext.ducklake.DuckDBCatalogConfig
     path_prefix: stores.dev.storage.ducklake.catalog
     header_level: 4
+    show_root_heading: true
   sqlite-catalog-config:
     kind: config
     class: metaxy.ext.ducklake.SQLiteCatalogConfig
     path_prefix: stores.dev.storage.ducklake.catalog
     header_level: 4
+    show_root_heading: true
   postgres-catalog-config:
     kind: config
     class: metaxy.ext.ducklake.PostgresCatalogConfig
     path_prefix: stores.dev.storage.ducklake.catalog
     header_level: 4
+    show_root_heading: true
   motherduck-catalog-config:
     kind: config
     class: metaxy.ext.ducklake.MotherDuckCatalogConfig
     path_prefix: stores.dev.storage.ducklake.catalog
     header_level: 4
+    show_root_heading: true
   local-storage-config:
     kind: config
     class: metaxy.ext.ducklake.LocalStorageConfig
     path_prefix: stores.dev.storage.ducklake.storage
     header_level: 4
+    show_root_heading: true
   s3-storage-config:
     kind: config
     class: metaxy.ext.ducklake.S3StorageConfig
     path_prefix: stores.dev.storage.ducklake.storage
     header_level: 4
+    show_root_heading: true
   r2-storage-config:
     kind: config
     class: metaxy.ext.ducklake.R2StorageConfig
     path_prefix: stores.dev.storage.ducklake.storage
     header_level: 4
+    show_root_heading: true
   gcs-storage-config:
     kind: config
     class: metaxy.ext.ducklake.GCSStorageConfig
     path_prefix: stores.dev.storage.ducklake.storage
     header_level: 4
+    show_root_heading: true
 ---
 
 # Metaxy + DuckLake

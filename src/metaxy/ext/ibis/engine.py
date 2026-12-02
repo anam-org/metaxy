@@ -40,6 +40,13 @@ class IbisEngine(ComputeEngine[IbisConnT], ABC):
 
     Concrete subclasses (DuckDB, ClickHouse, PostgreSQL, BigQuery) bind `IbisConnT` to their
     Ibis backend, must implement ``_create_hash_functions`` and may provide custom handlers.
+
+    Args:
+        connection_string: Ibis connection string, for example `clickhouse://host:9000/db`.
+        backend: Ibis backend name, for example `clickhouse`, `postgres` or `duckdb`. Used with `connection_params`
+            if `connection_string` is not set.
+        connection_params: Backend-specific connection parameters.
+        handlers: Extra IO handlers, tried before the default ones.
     """
 
     _versioning_engine_cls = IbisVersioningEngine
