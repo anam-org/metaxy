@@ -9,13 +9,13 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Generator, Sequence
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 import narwhals as nw
 from narwhals.typing import Frame
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.versioning import IbisVersioningEngine, _build_ibis_map
+from metaxy.ext.ibis.versioning import IbisVersioningEngine
 from metaxy.metadata_store.compute_engine import ComputeEngine
 from metaxy.metadata_store.exceptions import (
     FeatureNotFoundError,
@@ -70,9 +70,6 @@ class IbisStorageConfig(StorageConfig):
 @public
 class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
     """Reads and writes native SQL tables via an Ibis connection."""
-
-    # Build Map keys per row for backends that reject a constant key array next to column values.
-    _broadcast_map_keys: ClassVar[bool] = False
 
     # --- capability ----------------------------------------------------------
 
@@ -282,18 +279,12 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
             map_columns |= set(table_schema)
 
         if df.implementation == nw.Implementation.IBIS:
-            return self._handle_ibis_map_columns(df, map_columns, table_schema, broadcast_keys=self._broadcast_map_keys)
+            return self._handle_ibis_map_columns(df, map_columns, table_schema)
 
         return self._handle_polars_frame_map_columns(df, map_columns)
 
     @staticmethod
-    def _handle_ibis_map_columns(
-        df: Frame,
-        map_columns: set[str],
-        table_schema: dict[str, Any],
-        *,
-        broadcast_keys: bool = False,
-    ) -> Frame:
+    def _handle_ibis_map_columns(df: Frame, map_columns: set[str], table_schema: dict[str, Any]) -> Frame:
         """Convert Ibis Struct columns to Map(String, value_type) expressions (stays lazy)."""
         from typing import cast as typing_cast
 
@@ -325,8 +316,9 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
                 )
                 continue
 
-            values = {name: ibis_table[col_name][name].cast(value_type) for name in field_names}
-            mutations[col_name] = _build_ibis_map(values, broadcast_keys=broadcast_keys)
+            keys = ibis.array([ibis.literal(name) for name in field_names])
+            values = ibis.array([ibis_table[col_name][name].cast(value_type) for name in field_names])
+            mutations[col_name] = ibis.map(keys, values)
 
         if not mutations:
             return df

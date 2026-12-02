@@ -7,8 +7,8 @@ import pytest
 from datafusion import SessionContext
 from metaxy import FeatureDep, FeatureGraph, MetadataStore
 from metaxy.ext.datafusion import DataFusionEngine
-from metaxy.ext.datafusion.engine import DataFusionVersioningEngine
 from metaxy.ext.ibis.engine import IbisStorageConfig
+from metaxy.ext.ibis.versioning import IbisVersioningEngine
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_arrow
 from metaxy.versioning.types import HashAlgorithm
@@ -81,7 +81,7 @@ def test_datafusion_versioning_maps_multivalue_rows_with_nulls() -> None:
             engine.connection.create_table("map_input", {"source": ["x", None, "z"]}), eager_only=False
         )
 
-        result = DataFusionVersioningEngine.build_map_column(frame, "mapped", {"field": "source"}).collect()
+        result = IbisVersioningEngine.build_map_column(frame, "mapped", {"field": "source"}).collect()
 
     assert result.to_dict(as_series=False)["mapped"] == [[("field", "x")], [("field", None)], [("field", "z")]]
 

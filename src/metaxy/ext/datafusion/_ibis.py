@@ -3,18 +3,17 @@
 from inspect import getmembers, isfunction, signature
 from typing import Any, cast, get_type_hints
 
-from datafusion import ScalarUDF, SessionContext, __version__, udf
+from datafusion import ScalarUDF, SessionContext, udf
 from ibis.backends import datafusion as ibis_datafusion  # noqa: TID253
 from ibis.backends.datafusion import udfs  # noqa: TID253
 from ibis.expr import datatypes as dt  # noqa: TID253
 from ibis.expr import operations as ops  # noqa: TID253
 from ibis.formats.pyarrow import PyArrowType  # noqa: TID253
-from packaging.version import Version
 
 
 class _CompatibleBackend(ibis_datafusion.Backend):
-    # DataFusion 52 renamed the type keywords. Positional arguments work with
-    # both APIs. Ibis implemented the same compatibility in ibis-project/ibis#12028.
+    # DataFusion 52 renamed the UDF type keywords that released Ibis versions pass.
+    # Positional arguments avoid them. Ibis fixes this in ibis-project/ibis#12028.
     def _register_builtin_udfs(self) -> None:
         for name, function in getmembers(udfs, isfunction):
             if name.startswith("_") or function.__module__ != udfs.__name__:
@@ -44,8 +43,5 @@ class _CompatibleBackend(ibis_datafusion.Backend):
 
 
 def connect(context: SessionContext) -> ibis_datafusion.Backend:
-    if Version(__version__) < Version("52") or hasattr(ibis_datafusion, "_scalar_udf"):
-        backend = ibis_datafusion.Backend
-    else:
-        backend = _CompatibleBackend
+    backend = ibis_datafusion.Backend if hasattr(ibis_datafusion, "_scalar_udf") else _CompatibleBackend
     return cast(ibis_datafusion.Backend, backend().connect(context))

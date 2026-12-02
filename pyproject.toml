@@ -70,7 +70,7 @@ clickhouse = [
 ]
 datafusion = [
   "ibis-framework[datafusion]>=11.0.0",
-  "datafusion>=51.0.0",
+  "datafusion>=55.0.0",
 ]
 duckdb = [
   "ibis-framework[duckdb]>=11.0.0",
@@ -143,7 +143,7 @@ dev = [
   "deltalake>=1.4.2", # 1.4.2 fixed Ibis-generated datafusion dialect
   "mistune>=3.1.4",
   "ty==1.0.0",
-  "datafusion>=51.0.0",
+  "datafusion>=55.0.0",
   "pytest-asyncio>=0.26.0",
   "pytest-benchmark>=5.0.0",
   "matplotlib>=3.8.0",
