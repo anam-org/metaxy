@@ -12,7 +12,6 @@ import socket
 import subprocess
 import tempfile
 import time
-import tomllib
 from collections.abc import Generator, Mapping, Sequence
 from contextlib import contextmanager
 from pathlib import Path
@@ -30,11 +29,14 @@ def find_free_port() -> int:
 def service_image(name: str, config_path: Path) -> str:
     """The image of service `name`.
 
-    `METAXY_TEST_<NAME>_IMAGE` selects it when set, otherwise the `[services]` table in `config_path` (tests.toml).
+    `METAXY_TEST_<NAME>_IMAGE` selects it when set, otherwise the image pinned in
+    `.dagger/src/metaxy_ci/images/<name>/Dockerfile` next to `config_path` (tests.toml).
     """
-    return (
-        os.environ.get(f"METAXY_TEST_{name.upper()}_IMAGE") or tomllib.loads(config_path.read_text())["services"][name]
-    )
+    image = os.environ.get(f"METAXY_TEST_{name.upper()}_IMAGE")
+    if image:
+        return image
+    dockerfile = config_path.parent / ".dagger" / "src" / "metaxy_ci" / "images" / name / "Dockerfile"
+    return next(line.split()[1] for line in dockerfile.read_text().splitlines() if line.startswith("FROM "))
 
 
 @contextmanager
@@ -44,11 +46,14 @@ def dagger_service(
     *,
     env: Mapping[str, str] | None = None,
     args: Sequence[str] = (),
+    host_bindings: Mapping[str, tuple[int, int]] | None = None,
     timeout: float = 300,
 ) -> Generator[dict[int, int]]:
     """Run `image` as a Dagger service and yield a map from each of its `ports` to a forwarded localhost port.
 
     `args` replaces the image's command; the entrypoint still runs.
+    `host_bindings` maps a hostname to a `(port, localhost port)` pair: inside the service, `hostname:port` reaches
+    the localhost port of the test process, for example the forwarded port of another Dagger service.
     Skips the test when the Dagger CLI is not installed.
     """
     if shutil.which("dagger") is None:
@@ -60,6 +65,10 @@ def dagger_service(
         [
             f"container | from {image}",
             *(f"with-env-variable {name} {shlex.quote(value)}" for name, value in (env or {}).items()),
+            *(
+                f"with-service-binding {alias} $(host | service {port}:{local_port})"
+                for alias, (port, local_port) in (host_bindings or {}).items()
+            ),
             *(f"with-exposed-port {port}" for port in ports),
             f"as-service{service_args}",
             "up --ports " + ",".join(f"{local}:{port}" for port, local in local_ports.items()),

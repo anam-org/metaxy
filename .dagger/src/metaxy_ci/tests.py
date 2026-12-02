@@ -8,7 +8,7 @@ from dagger import Doc, check, collection, field, function, get, keys, object_ty
 from dagger.telemetry import get_tracer
 from dagger_clients.core import Container, Secret, Workspace
 
-from metaxy_ci.containers import image, source
+from metaxy_ci.containers import image, pinned_image, source
 from metaxy_ci.git import base_git_dir, merge_base, tach_args
 
 # The region of the MotherDuck account the MotherDuck tests use.
@@ -50,7 +50,10 @@ class TestSuite:
             apt_packages=config.get("apt-packages", []),
             services=[
                 ServiceImage(name=service, image=service_image)
-                for service, service_image in {**config["services"], **spec.get("services", {})}.items()
+                for service, service_image in {
+                    **{service: pinned_image(service) for service in config["services"]},
+                    **spec.get("services", {}),
+                }.items()
             ],
             pytest_args=spec["pytest-args"],
         )
