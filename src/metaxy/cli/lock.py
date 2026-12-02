@@ -83,7 +83,7 @@ def lock(
     try:
         t0 = time.monotonic()
         with Status(
-            f"Updating [link={output_path.as_uri()}]{relative_path}[/link] with external features from {metadata_store}...",
+            f"Updating [link={output_path.as_uri()}]{relative_path}[/link] with external features from {escape(str(metadata_store))}...",
             console=console,
             spinner="dots",
         ):
