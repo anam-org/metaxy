@@ -42,3 +42,21 @@ jobs:
       dependency-matrix: ${{ (github.event_name == 'workflow_dispatch' && inputs.dependency-matrix) || contains(github.event.pull_request.labels.*.name, 'tests:full') }}
     secrets:
       DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+
+  # Deploys the docs to https://docs.metaxy.io/pr-<number>/. Pull requests from forks get
+  # a read-only token, which cannot push to gh-pages.
+  docs-preview:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/_docs.yml
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    with:
+      environment: docs-preview
+      environment-url: https://docs.metaxy.io/pr-${{ github.event.pull_request.number }}/
+      docs-version: pr-${{ github.event.pull_request.number }}
+      docs-prerelease: true
+      docs-hidden: true
+    secrets:
+      DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}

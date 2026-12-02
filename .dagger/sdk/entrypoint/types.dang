@@ -67,6 +67,13 @@ type ModuleTypes {
             .withCheck
         )
         .withFunction(
+          function("delete_docs", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
+            .withDescription("Remove a documentation version from the gh-pages branch with mike.")
+            .withCachePolicy(FunctionCachePolicy.NEVER)
+            .withArg("version", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Documentation version to remove, e.g. pr-123.")
+            .withArg("github_token", typeDef.withObject("Secret"), description: "GitHub token that can push to the gh-pages branch.")
+        )
+        .withFunction(
           function("deploy_docs", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
             .withDescription("Build the documentation and push it to the gh-pages branch with mike.")
             .withCachePolicy(FunctionCachePolicy.NEVER)
@@ -75,6 +82,7 @@ type ModuleTypes {
             .withArg("alias", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Alias to point at this version, e.g. latest.", defaultValue: ("\"\"" :: Dagger.JSON!))
             .withArg("default", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Version or alias that the docs root redirects to, e.g. stable.", defaultValue: ("\"\"" :: Dagger.JSON!))
             .withArg("prerelease", typeDef.withKind(TypeDefKind.BOOLEAN_KIND), description: "Show the unstable version banner.", defaultValue: ("false" :: Dagger.JSON!))
+            .withArg("hidden", typeDef.withKind(TypeDefKind.BOOLEAN_KIND), description: "Leave this version out of the version selector, e.g. for previews.", defaultValue: ("false" :: Dagger.JSON!))
         )
         .withFunction(
           function("docs", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))

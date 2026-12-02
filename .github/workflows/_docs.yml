@@ -15,6 +15,10 @@ on:
         description: 'GitHub environment to use'
         type: string
         default: 'github-pages'
+      environment-url:
+        description: 'URL of the deployed documentation, linked from the deployment'
+        type: string
+        default: ''
       docs-version:
         description: 'Documentation version name (e.g., v1.0.0, main)'
         type: string
@@ -31,6 +35,10 @@ on:
         description: 'Mark this version as pre-release (shows unstable banner)'
         type: boolean
         default: false
+      docs-hidden:
+        description: 'Leave this version out of the version selector (e.g., previews)'
+        type: boolean
+        default: false
     secrets:
       DAGGER_CLOUD_TOKEN:
         required: true
@@ -38,7 +46,9 @@ on:
 jobs:
   docs:
     runs-on: depot-ubuntu-latest
-    environment: ${{ inputs.environment }}
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ inputs.environment-url }}
 
     steps:
       - name: Checkout code
@@ -60,10 +70,12 @@ jobs:
           DOCS_ALIAS: ${{ inputs.docs-alias }}
           DOCS_DEFAULT: ${{ inputs.docs-default }}
           DOCS_PRERELEASE: ${{ inputs.docs-prerelease }}
+          DOCS_HIDDEN: ${{ inputs.docs-hidden }}
         run: >
           dagger call --engine=cloud deploy-docs
           --version "$DOCS_VERSION"
           --alias "$DOCS_ALIAS"
           --default "$DOCS_DEFAULT"
           --prerelease="$DOCS_PRERELEASE"
+          --hidden="$DOCS_HIDDEN"
           --github-token env://GITHUB_TOKEN

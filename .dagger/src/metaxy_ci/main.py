@@ -125,6 +125,16 @@ class MetaxyCi:
         alias: Annotated[str, Doc("Alias to point at this version, e.g. latest.")] = "",
         default: Annotated[str, Doc("Version or alias that the docs root redirects to, e.g. stable.")] = "",
         prerelease: Annotated[bool, Doc("Show the unstable version banner.")] = False,
+        hidden: Annotated[bool, Doc("Leave this version out of the version selector, e.g. for previews.")] = False,
     ) -> None:
         """Build the documentation and push it to the gh-pages branch with mike."""
-        await docs.deploy(self.ws, version, github_token, alias, default, prerelease)
+        await docs.deploy(self.ws, version, github_token, alias, default, prerelease, hidden)
+
+    @function(cache="never")
+    async def delete_docs(
+        self,
+        version: Annotated[str, Doc("Documentation version to remove, e.g. pr-123.")],
+        github_token: Annotated[Secret, Doc("GitHub token that can push to the gh-pages branch.")],
+    ) -> None:
+        """Remove a documentation version from the gh-pages branch with mike."""
+        await docs.delete(self.ws, version, github_token)

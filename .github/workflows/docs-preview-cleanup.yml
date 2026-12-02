@@ -1,0 +1,38 @@
+name: Docs preview cleanup
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  delete:
+    # Only pull requests from this repository get a preview.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: depot-ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6.0.2
+        with:
+          # The merge ref of a closed pull request can be gone.
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+
+      - name: Install Dagger
+        run: curl -fsSL https://dl.dagger.io/dagger/install.sh | DAGGER_VERSION=1.0.0-beta.30 BIN_DIR="$HOME/.local/bin" sh
+
+      - name: Delete the docs preview
+        env:
+          DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          DOCS_VERSION: pr-${{ github.event.pull_request.number }}
+        run: >
+          dagger call --engine=cloud delete-docs
+          --version "$DOCS_VERSION"
+          --github-token env://GITHUB_TOKEN
