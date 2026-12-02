@@ -8,6 +8,12 @@ from pathlib import Path
 import pytest
 import tomli as tomllib
 
+DELTA_STORAGE = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+
+
+def _storage_type(config: dict) -> str:
+    return config.get("stores", {}).get("dev", {}).get("storage", {}).get("type", "")
+
 
 def discover_core_examples() -> list[Path]:
     """Discover example directories using core-compatible stores (Delta)."""
@@ -19,8 +25,7 @@ def discover_core_examples() -> list[Path]:
         if not metaxy_toml.exists():
             continue
         config = tomllib.loads(metaxy_toml.read_text())
-        store_type = config.get("stores", {}).get("dev", {}).get("type", "")
-        if "DeltaMetadataStore" in store_type:
+        if _storage_type(config) == DELTA_STORAGE:
             examples.append(example_dir)
     return sorted(examples)
 
@@ -32,11 +37,9 @@ def get_store_config_override(example_dir: Path, tmp_path: Path) -> dict[str, st
         return {}
 
     config = tomllib.loads(metaxy_toml.read_text())
-    store_type = config.get("stores", {}).get("dev", {}).get("type", "")
-
-    if "DeltaMetadataStore" in store_type:
+    if _storage_type(config) == DELTA_STORAGE:
         test_storage = tmp_path / example_dir.name
-        return {"METAXY_STORES__DEV__CONFIG__ROOT_PATH": str(test_storage)}
+        return {"METAXY_STORES__DEV__STORAGE__LOCATION": str(test_storage)}
 
     return {}
 

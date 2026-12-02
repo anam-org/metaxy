@@ -6,6 +6,7 @@ import json
 from typing import TYPE_CHECKING, Annotated, Any
 
 import cyclopts
+from rich.markup import escape
 from rich.table import Table
 
 from metaxy.cli.console import console, data_console, error_console
@@ -272,12 +273,11 @@ def stores(
 
     for name, store_config in config.stores.items():
         store = config.get_store(name)
-        fallback_names = store_config.config.get("fallback_stores", [])
         store_data: dict[str, Any] = {
             "name": name,
             "is_default": name == config.store,
             "info": store.display(),
-            "fallbacks": fallback_names,
+            "fallbacks": store_config.fallback_stores,
         }
         stores_data.append(store_data)
 
@@ -314,7 +314,7 @@ def _output_stores_plain(stores_data: list[dict[str, Any]], default_store: str) 
 
         fallbacks = ", ".join(store["fallbacks"]) if store["fallbacks"] else "[dim]-[/dim]"
 
-        table.add_row(name, store["info"], fallbacks)
+        table.add_row(name, escape(store["info"]), fallbacks)
 
     data_console.print(table)
     data_console.print()

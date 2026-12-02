@@ -8,15 +8,25 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from metaxy import BaseFeature, FeatureDep, FeatureKey, FieldKey, FieldSpec
 from metaxy.config import MetaxyConfig
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy.models.feature import FeatureDefinition, FeatureGraph
 from metaxy_testing.models import SampleFeatureSpec
 
 
-def test_project_can_push_with_unresolved_external_dependency(tmp_path: Path) -> None:
+@pytest.fixture
+def delta_store(tmp_path: Path) -> MetadataStore:
+    return MetadataStore(
+        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+    )
+
+
+def test_project_can_push_with_unresolved_external_dependency(delta_store: MetadataStore) -> None:
     """Test that a project can push to a fresh store with unresolved external dependency.
 
     This enables the chicken-and-egg scenario where project A depends on B
@@ -55,7 +65,7 @@ def test_project_can_push_with_unresolved_external_dependency(tmp_path: Path) ->
         assert "project_b/upstream" not in snapshot
 
         # Should be able to push to fresh store
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with delta_store.open("w") as store:
             storage = SystemTableStorage(store)
             result = storage.push_graph_snapshot(project="project_a")
 
@@ -64,7 +74,7 @@ def test_project_can_push_with_unresolved_external_dependency(tmp_path: Path) ->
             assert not result.already_pushed
 
 
-def test_entangled_projects_can_both_push_to_same_store(tmp_path: Path) -> None:
+def test_entangled_projects_can_both_push_to_same_store(delta_store: MetadataStore) -> None:
     """Test that two entangled projects can both push to the same store."""
     # Project A pushes first with external dep on B
     graph_a = FeatureGraph()
@@ -89,7 +99,7 @@ def test_entangled_projects_can_both_push_to_same_store(tmp_path: Path) -> None:
         ):
             __metaxy_project__ = "project_a"
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with delta_store.open("w") as store:
             storage = SystemTableStorage(store)
             result_a = storage.push_graph_snapshot(project="project_a")
             assert not result_a.already_pushed
@@ -117,13 +127,13 @@ def test_entangled_projects_can_both_push_to_same_store(tmp_path: Path) -> None:
         ):
             __metaxy_project__ = "project_b"
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with delta_store.open("w") as store:
             storage = SystemTableStorage(store)
             result_b = storage.push_graph_snapshot(project="project_b")
             assert not result_b.already_pushed
 
     # Both projects should now be in the store
-    with DeltaMetadataStore(root_path=tmp_path / "delta_store") as store:
+    with delta_store as store:
         storage = SystemTableStorage(store)
         features = storage.read_features(current=False, project_version=result_a.project_version)
         assert "project_a/feature" in features["feature_key"].to_list()
@@ -307,7 +317,7 @@ def test_external_features_excluded_from_project_snapshot(tmp_path: Path) -> Non
         assert graph.get_project_version("project_a") != "empty"
 
 
-def test_push_idempotent_for_project_snapshot(tmp_path: Path) -> None:
+def test_push_idempotent_for_project_snapshot(delta_store: MetadataStore) -> None:
     """Test that pushing the same project snapshot twice is idempotent."""
     graph = FeatureGraph()
     with graph.use():
@@ -321,7 +331,7 @@ def test_push_idempotent_for_project_snapshot(tmp_path: Path) -> None:
         ):
             __metaxy_project__ = "project_a"
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with delta_store.open("w") as store:
             storage = SystemTableStorage(store)
 
             # First push

@@ -31,6 +31,8 @@ from metaxy import (
     FeatureGraph,
     FeatureKey,
 )
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import (
     HashAlgorithmNotSupportedError,
     MetadataStore,
@@ -1519,18 +1521,17 @@ class ResolveUpdateTests:
 
         This test reproduces the exact bug reported by the user:
         - User materialized training/a2m feature 5+ times
-        - DeltaMetadataStore uses append mode (no automatic deduplication)
+        - Delta Lake storage uses append mode (no automatic deduplication)
         - 151152 materialized rows became 755755+ total rows (with duplicates)
         - resolve_update saw all rows (not deduplicated) and reported 755755 orphaned
 
         The fix: resolve_update now uses read() with with_sample_history=False
         instead of _read_feature() which doesn't deduplicate.
 
-        This test MUST use DeltaMetadataStore because:
-        - DeltaMetadataStore uses append mode, preserving duplicates
+        This test MUST use Delta Lake storage because:
+        - Delta Lake storage uses append mode, preserving duplicates
         """
         from metaxy import FieldKey, FieldSpec
-        from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
 
         class Upstream(
             SampleFeature,
@@ -1557,8 +1558,10 @@ class ResolveUpdateTests:
         ):
             pass
 
-        # Use DeltaMetadataStore which has append mode by default
-        store = DeltaMetadataStore(root_path=tmp_path / "delta_store")
+        # Use Delta Lake storage which has append mode by default
+        store = MetadataStore(
+            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+        )
 
         with store.open(mode="w"), graph.use():
             # Write upstream metadata for 10 chunks
@@ -1651,7 +1654,6 @@ class ResolveUpdateTests:
         - So 755755 samples in downstream have no matching upstream in local store
         """
         from metaxy import FieldKey, FieldSpec
-        from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
 
         class Upstream(
             SampleFeature,
@@ -1679,9 +1681,15 @@ class ResolveUpdateTests:
             pass
 
         # Create fallback store with MORE upstream data
-        fallback_store = DeltaMetadataStore(root_path=tmp_path / "delta_fallback")
+        fallback_store = MetadataStore(
+            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback"))
+        )
         # Create local store that reads upstream from fallback
-        local_store = DeltaMetadataStore(root_path=tmp_path / "delta_local", fallback_stores=[fallback_store])
+        local_store = MetadataStore(
+            engine=PolarsComputeEngine(),
+            storage=DeltaStorageConfig(location=str(tmp_path / "delta_local")),
+            fallback_stores=[fallback_store],
+        )
 
         with fallback_store.open("w"), local_store.open("w"), graph.use():
             # Write upstream metadata to FALLBACK store for 100 chunks
@@ -1733,7 +1741,9 @@ class ResolveUpdateTests:
 
             # Now check status WITHOUT fallback
             # Create a new store without fallback to simulate checking local-only status
-            local_only_store = DeltaMetadataStore(root_path=tmp_path / "delta_local_only")
+            local_only_store = MetadataStore(
+                engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_local_only"))
+            )
             with local_only_store.open("w"):
                 # Copy upstream and downstream from local_store to local_only_store
                 upstream_data = local_store._read_feature(Upstream)

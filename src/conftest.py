@@ -93,8 +93,8 @@ def sybil_setup(namespace):
         - mxd: The metaxy.ext.dagster module (import metaxy.ext.dagster as mxd)
         - graph: The active FeatureGraph instance for this document
         - MyFeature: A pre-defined feature class with key "my/feature"
-        - store: An empty DeltaMetadataStore in a temporary directory
-        - store_with_data: A DeltaMetadataStore with sample MyFeature data
+        - store: An empty Delta Lake metadata store in a temporary directory
+        - store_with_data: A Delta Lake metadata store with sample MyFeature data
         - config: A MetaxyConfig with "dev" and "prod" stores configured
     """
     from metaxy_testing.doctest_fixtures import (

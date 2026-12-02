@@ -3,16 +3,20 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
 from metaxy.ext.polars.engine import PolarsComputeEngine
-from metaxy.ext.polars.handlers.iceberg import IcebergMetadataStore, IcebergStorageConfig
+from metaxy.ext.polars.handlers.iceberg import IcebergHandler, IcebergStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
+
+if TYPE_CHECKING:
+    from pyiceberg.catalog import Catalog
 
 from tests.metadata_stores.shared import (
     CRUDTests,
@@ -27,15 +31,20 @@ from tests.metadata_stores.shared import (
 
 
 @pytest.fixture
-def iceberg_store(tmp_path: Path) -> IcebergMetadataStore:
+def iceberg_store(tmp_path: Path) -> MetadataStore:
     """Default Iceberg store with warehouse at tmp_path/iceberg_store."""
-    return IcebergMetadataStore(warehouse=tmp_path / "iceberg_store")
+    return MetadataStore(
+        engine=PolarsComputeEngine(), storage=IcebergStorageConfig(location=str(tmp_path / "iceberg_store"))
+    )
 
 
 @pytest.fixture
-def iceberg_custom_ns_store(tmp_path: Path) -> IcebergMetadataStore:
+def iceberg_custom_ns_store(tmp_path: Path) -> MetadataStore:
     """Iceberg store with a custom namespace."""
-    return IcebergMetadataStore(warehouse=tmp_path / "iceberg_store", namespace="custom_ns")
+    return MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=IcebergStorageConfig(location=str(tmp_path / "iceberg_store"), namespace="custom_ns"),
+    )
 
 
 @pytest.mark.iceberg
@@ -52,36 +61,36 @@ class TestIceberg(
 ):
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
-        return IcebergMetadataStore(
-            warehouse=tmp_path / "iceberg_store",
-            hash_algorithm=HashAlgorithm.XXHASH64,
-        )
-
-
-@pytest.mark.iceberg
-@pytest.mark.polars
-class TestComposedIceberg(CRUDTests, DeletionTests, FilterTests, ResolveUpdateTests, WriteTests):
-    """A plain `MetadataStore` composed of the Polars engine and Iceberg storage."""
-
-    @pytest.fixture
-    def store(self, tmp_path: Path) -> MetadataStore:
         return MetadataStore(
             engine=PolarsComputeEngine(),
-            storage=IcebergStorageConfig(location=str(tmp_path / "iceberg_store"), namespace="composed"),
+            storage=IcebergStorageConfig(location=str(tmp_path / "iceberg_store")),
             hash_algorithm=HashAlgorithm.XXHASH64,
         )
 
 
-def test_iceberg_table_identifier(iceberg_store: IcebergMetadataStore) -> None:
-    """Verify _table_identifier maps feature keys to (namespace, table_name) tuples."""
-    assert iceberg_store._table_identifier(FeatureKey("feature")) == ("metaxy", "feature")
-    assert iceberg_store._table_identifier(FeatureKey("a/b/c")) == ("metaxy", "a__b__c")
-    assert iceberg_store._table_identifier(FeatureKey("my_feature/v1")) == ("metaxy", "my_feature__v1")
+def iceberg_storage(store: MetadataStore) -> IcebergStorageConfig:
+    """The Iceberg storage of `store`."""
+    assert isinstance(store.storage, IcebergStorageConfig)
+    return store.storage
 
 
-def test_iceberg_schema_evolution(
-    iceberg_store: IcebergMetadataStore, test_features: dict[str, FeatureDefinition]
-) -> None:
+def iceberg_catalog(store: MetadataStore) -> Catalog:
+    """The PyIceberg catalog of the open `store`."""
+    storage = iceberg_storage(store)
+    handler = store.engine.get_handler(storage)
+    assert isinstance(handler, IcebergHandler)
+    return handler.catalog(storage)
+
+
+def test_iceberg_table_identifier(iceberg_store: MetadataStore) -> None:
+    """The storage maps feature keys to (namespace, table_name) identifiers."""
+    storage = iceberg_storage(iceberg_store)
+    assert storage.resolve(FeatureKey("feature")).identifier == ("metaxy", "feature")
+    assert storage.resolve(FeatureKey("a/b/c")).identifier == ("metaxy", "a__b__c")
+    assert storage.resolve(FeatureKey("my_feature/v1")).identifier == ("metaxy", "my_feature__v1")
+
+
+def test_iceberg_schema_evolution(iceberg_store: MetadataStore, test_features: dict[str, FeatureDefinition]) -> None:
     """Verify schema evolution when writing with new columns."""
     feature_cls = test_features["UpstreamFeatureA"]
 
@@ -115,7 +124,7 @@ def test_iceberg_schema_evolution(
 
 
 def test_iceberg_custom_namespace(
-    iceberg_custom_ns_store: IcebergMetadataStore, test_features: dict[str, FeatureDefinition]
+    iceberg_custom_ns_store: MetadataStore, test_features: dict[str, FeatureDefinition]
 ) -> None:
     """Verify custom namespace is used for table identifiers."""
     feature_cls = test_features["UpstreamFeatureA"]
@@ -132,13 +141,11 @@ def test_iceberg_custom_namespace(
         )
 
         assert store.has_feature(feature_cls, check_fallback=False)
-        assert store.catalog.list_tables("custom_ns")
-        assert ("metaxy",) not in store.catalog.list_namespaces()
+        assert iceberg_catalog(store).list_tables("custom_ns")
+        assert ("metaxy",) not in iceberg_catalog(store).list_namespaces()
 
 
-def test_iceberg_write_lazyframe(
-    iceberg_store: IcebergMetadataStore, test_features: dict[str, FeatureDefinition]
-) -> None:
+def test_iceberg_write_lazyframe(iceberg_store: MetadataStore, test_features: dict[str, FeatureDefinition]) -> None:
     """Verify lazy writes are materialized and round-trip correctly.
 
     The Map conversion path collects lazy frames to Arrow before appending, so a
@@ -167,7 +174,7 @@ def test_iceberg_write_lazyframe(
 
 
 def test_iceberg_partitions_tables(
-    iceberg_store: IcebergMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+    iceberg_store: MetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
 ) -> None:
     """A partitioned feature's table has an identity partition on each partition column."""
     from pyiceberg.transforms import IdentityTransform
@@ -175,7 +182,9 @@ def test_iceberg_partitions_tables(
     with iceberg_store.open("w"):
         iceberg_store.write(partitioned_feature, partitioned_rows)
         iceberg_store.write(partitioned_feature, partitioned_rows)
-        table = iceberg_store.catalog.load_table(iceberg_store._table_identifier(partitioned_feature.spec().key))
+        table = iceberg_catalog(iceberg_store).load_table(
+            iceberg_storage(iceberg_store).resolve(partitioned_feature.spec().key).identifier
+        )
 
     spec = table.spec()
     assert [(table.schema().find_column_name(f.source_id), f.transform) for f in spec.fields] == [
@@ -184,7 +193,7 @@ def test_iceberg_partitions_tables(
 
 
 def test_iceberg_partitions_tables_with_transforms(
-    iceberg_store: IcebergMetadataStore,
+    iceberg_store: MetadataStore,
     transform_partitioned_feature: type[BaseFeature],
     transform_partitioned_rows: pl.DataFrame,
 ) -> None:
@@ -193,8 +202,8 @@ def test_iceberg_partitions_tables_with_transforms(
 
     with iceberg_store.open("w"):
         iceberg_store.write(transform_partitioned_feature, transform_partitioned_rows)
-        table = iceberg_store.catalog.load_table(
-            iceberg_store._table_identifier(transform_partitioned_feature.spec().key)
+        table = iceberg_catalog(iceberg_store).load_table(
+            iceberg_storage(iceberg_store).resolve(transform_partitioned_feature.spec().key).identifier
         )
 
     assert [(table.schema().find_column_name(f.source_id), f.transform) for f in table.spec().fields] == [

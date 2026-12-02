@@ -518,10 +518,10 @@ class DuckLakeStorageConfig(StorageConfig):
 
     Example:
         ```toml title="metaxy.toml"
-        [stores.dev.config.storage]
+        [stores.dev.storage]
         type = "metaxy.ext.duckdb.DuckLakeStorageConfig"
 
-        [stores.dev.config.storage.ducklake]
+        [stores.dev.storage.ducklake]
         catalog = { type = "duckdb", uri = "catalog.duckdb" }
         storage = { type = "local", path = "data/" }
         ```

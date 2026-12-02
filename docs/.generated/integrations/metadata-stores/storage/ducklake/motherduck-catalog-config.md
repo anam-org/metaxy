@@ -19,21 +19,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.catalog]
+    [stores.dev.storage.ducklake.catalog]
     database = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.catalog]
+    [tool.metaxy.stores.dev.storage.ducklake.catalog]
     database = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__CATALOG__DATABASE=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__CATALOG__DATABASE=...
     ```
 
 
@@ -48,19 +48,19 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.catalog]
+    [stores.dev.storage.ducklake.catalog]
     region = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.catalog]
+    [tool.metaxy.stores.dev.storage.ducklake.catalog]
     region = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__CATALOG__REGION=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__CATALOG__REGION=...
     ```

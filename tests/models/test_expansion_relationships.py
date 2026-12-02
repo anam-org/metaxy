@@ -5,7 +5,9 @@ from pathlib import Path
 import narwhals as nw
 import polars as pl
 from metaxy import BaseFeature
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
+from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_spec import FeatureDep
 from metaxy.models.field import FieldSpec
 from metaxy.models.lineage import LineageRelationship
@@ -59,7 +61,9 @@ class TestExpansionRelationships:
         assert aggregation_cols is None, f"Expected None for expansion relationships, got {aggregation_cols}"
 
         # Test with metadata store
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(
+            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+        ).open("w") as store:
             # Write parent metadata
             video_data = pl.DataFrame(
                 {
@@ -132,7 +136,9 @@ class TestExpansionRelationships:
         ):
             pass
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(
+            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+        ).open("w") as store:
             # Parent metadata
             article_data = pl.DataFrame(
                 {

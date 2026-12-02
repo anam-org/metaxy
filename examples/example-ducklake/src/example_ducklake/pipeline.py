@@ -4,7 +4,7 @@ import polars as pl
 
 import metaxy as mx
 from example_ducklake.definitions import DuckLakeDemoFeature
-from metaxy.ext.duckdb import DuckDBMetadataStore
+from metaxy.ext.duckdb import DuckDBEngine, DuckLakeStorageConfig
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
 
 
@@ -25,7 +25,7 @@ def build_demo_rows() -> pl.DataFrame:
     )
 
 
-def load_feature_rows(store: DuckDBMetadataStore) -> list[tuple[str, str]]:
+def load_feature_rows(store: mx.MetadataStore) -> list[tuple[str, str]]:
     """Read back a few rows through Metaxy's public read API."""
     feature_df = (
         store.read(DuckLakeDemoFeature, columns=["sample_uid", "path"])
@@ -48,15 +48,18 @@ def discover_feature_keys() -> list[str]:
 if __name__ == "__main__":
     config = mx.init()
     store = config.get_store()
-    assert isinstance(store, DuckDBMetadataStore), (
-        "DuckLake example misconfigured: expected DuckDBMetadataStore."
+    assert isinstance(store.engine, DuckDBEngine), (
+        "DuckLake example misconfigured: expected DuckDBEngine."
+    )
+    assert isinstance(store.storage, DuckLakeStorageConfig), (
+        "DuckLake example misconfigured: expected DuckLakeStorageConfig."
     )
     demo_rows = build_demo_rows()
     feature_table_name = store.get_table_name(DuckLakeDemoFeature.spec().key)
     feature_rows: list[tuple[str, str]] = []
 
     print("DuckLake pipeline")
-    print(f"  Store class: {store.__class__.__name__}")
+    print(f"  Engine: {store.engine.__class__.__name__}")
     print(f"  Store: {store.display()}")
 
     with store.open("w"):

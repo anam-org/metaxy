@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 from unittest.mock import MagicMock, Mock
 
 import polars as pl
@@ -10,10 +11,9 @@ import pytest
 from metaxy import FeatureKey, HashAlgorithm
 from metaxy.config import MetaxyConfig
 from metaxy.ext.lance import LanceStorageConfig
-from metaxy.ext.lancedb import LanceDBMetadataStore
 from metaxy.ext.polars.engine import PolarsComputeEngine
-from metaxy.ext.polars.handlers.lancedb import LanceDBHandler
-from metaxy.metadata_store import MetadataStore, StoreNotOpenError
+from metaxy.ext.polars.handlers.lancedb import LanceDBHandler, LanceDBStorageConfig
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.utils import normalize_location
 from metaxy.models.feature import FeatureGraph
 from metaxy.models.feature_definition import FeatureDefinition
@@ -45,8 +45,9 @@ class TestLanceDB(
 ):
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
-        return LanceDBMetadataStore(
-            uri=tmp_path / "lancedb_store",
+        return MetadataStore(
+            engine=PolarsComputeEngine(),
+            storage=LanceDBStorageConfig(location=str(tmp_path / "lancedb_store")),
             hash_algorithm=HashAlgorithm.XXHASH64,
         )
 
@@ -76,14 +77,23 @@ def _lancedb_project(config: MetaxyConfig):
     MetaxyConfig.set(original_config)
 
 
+def lancedb_connection(store: MetadataStore) -> Any:
+    """The LanceDB connection of the open `store`."""
+    storage = store.storage
+    assert isinstance(storage, LanceDBStorageConfig)
+    handler = store.engine.get_handler(storage)
+    assert isinstance(handler, LanceDBHandler)
+    return handler.connection(storage.location, dict(storage.connect_kwargs))
+
+
 @pytest.fixture
-def lancedb_store(tmp_path: Path) -> LanceDBMetadataStore:
-    """A LanceDBMetadataStore backed by a temporary local directory."""
-    return LanceDBMetadataStore(tmp_path / "lancedb")
+def lancedb_store(tmp_path: Path) -> MetadataStore:
+    """A MetadataStore backed by a temporary local directory."""
+    return MetadataStore(engine=PolarsComputeEngine(), storage=LanceDBStorageConfig(location=str(tmp_path / "lancedb")))
 
 
 def test_lancedb_table_naming(
-    lancedb_store: LanceDBMetadataStore, test_graph: FeatureGraph, test_features: dict[str, FeatureDefinition]
+    lancedb_store: MetadataStore, test_graph: FeatureGraph, test_features: dict[str, FeatureDefinition]
 ) -> None:
     """Test that feature keys are converted to table names correctly."""
     feature_cls = test_features["UpstreamFeatureA"]
@@ -102,7 +112,7 @@ def test_lancedb_table_naming(
 
 
 def test_lancedb_stores_native_map_columns(
-    lancedb_store: LanceDBMetadataStore, test_features: dict[str, FeatureDefinition]
+    lancedb_store: MetadataStore, test_features: dict[str, FeatureDefinition]
 ) -> None:
     """Metaxy `*_by_field` columns are persisted as native Arrow `Map` in the Lance table."""
     import pyarrow as pa
@@ -114,23 +124,10 @@ def test_lancedb_stores_native_map_columns(
             feature_key,
             pl.DataFrame({"sample_uid": [1], "metaxy_provenance_by_field": [{"frames": "h1", "audio": "h2"}]}),
         )
-        schema = store.conn.open_table(feature_key.table_name).schema
+        schema = lancedb_connection(store).open_table(feature_key.table_name).schema
 
     assert pa.types.is_map(schema.field("metaxy_provenance_by_field").type)
     assert pa.types.is_map(schema.field("metaxy_data_version_by_field").type)
-
-
-def test_lancedb_conn_property_enforcement(
-    lancedb_store: LanceDBMetadataStore, test_graph: FeatureGraph, test_features: dict[str, FeatureDefinition]
-) -> None:
-    """Test that conn property enforces store is open."""
-    # Should raise when accessing conn while closed
-    with pytest.raises(StoreNotOpenError, match="LanceDB connection is not open"):
-        _ = lancedb_store.conn
-
-    with lancedb_store:
-        conn = lancedb_store.conn
-        assert conn is not None
 
 
 def test_lancedb_remote_uri_no_mkdir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -156,13 +153,13 @@ def test_lancedb_remote_uri_no_mkdir(tmp_path: Path, monkeypatch: pytest.MonkeyP
 
     for uri in remote_uris:
         mkdir_called.clear()
-        store = LanceDBMetadataStore(uri)
+        store = MetadataStore(engine=PolarsComputeEngine(), storage=LanceDBStorageConfig(location=uri))
 
         with monkeypatch.context() as m:
             m.setattr("lancedb.connect", mock_lancedb.connect)
             with store.open():
                 assert len(mkdir_called) == 0, f"mkdir should not be called for remote URI: {uri}"
-                assert store.conn is not None
+                assert lancedb_connection(store) is not None
 
     monkeypatch.setattr(Path, "mkdir", original_mkdir)
 
@@ -184,12 +181,12 @@ def test_lancedb_local_path_calls_mkdir(tmp_path: Path, monkeypatch: pytest.Monk
     mock_lancedb.connect = Mock(return_value=mock_conn)
 
     local_path = tmp_path / "local_lancedb"
-    store = LanceDBMetadataStore(str(local_path))
+    store = MetadataStore(engine=PolarsComputeEngine(), storage=LanceDBStorageConfig(location=str(local_path)))
 
     with monkeypatch.context() as m:
         m.setattr("lancedb.connect", mock_lancedb.connect)
         with store.open():
-            _ = store.conn
+            lancedb_connection(store)
             assert len(mkdir_calls) == 1, "mkdir should be called once for local path"
             assert str(local_path) in mkdir_calls[0][0]
             assert mkdir_calls[0][2].get("parents") is True
@@ -217,13 +214,13 @@ def test_lancedb_connection_string_variations(tmp_path: Path, monkeypatch: pytes
 
     for uri in test_uris:
         connect_calls.clear()
-        store = LanceDBMetadataStore(uri)
+        store = MetadataStore(engine=PolarsComputeEngine(), storage=LanceDBStorageConfig(location=uri))
 
         with monkeypatch.context() as m:
             m.setattr("lancedb.connect", mock_connect)
             try:
                 with store.open():
-                    _ = store.conn
+                    lancedb_connection(store)
             except Exception:
                 pass  # Ignore errors from mock connection
 
@@ -260,7 +257,9 @@ def test_lancedb_display_masks_credentials(tmp_path: Path, monkeypatch: pytest.M
     mock_lancedb.connect = Mock(return_value=mock_conn)
 
     # Test with URI containing credentials
-    store = LanceDBMetadataStore("db://admin:password@localhost/mydb")
+    store = MetadataStore(
+        engine=PolarsComputeEngine(), storage=LanceDBStorageConfig(location="db://admin:password@localhost/mydb")
+    )
 
     # Check display before opening (when _is_open is False)
     display = store.display()
@@ -270,7 +269,7 @@ def test_lancedb_display_masks_credentials(tmp_path: Path, monkeypatch: pytest.M
 
 
 def test_lancedb_has_feature_without_listing_tables(
-    lancedb_store: LanceDBMetadataStore, test_features: dict[str, FeatureDefinition]
+    lancedb_store: MetadataStore, test_features: dict[str, FeatureDefinition]
 ) -> None:
     """Test that has_feature checks existence without listing all tables.
 
@@ -289,9 +288,9 @@ def test_lancedb_has_feature_without_listing_tables(
         )
         store.write(feature_cls, metadata)
 
-        original_table_names = store.conn.table_names
-        table_names_mock = Mock(side_effect=original_table_names)
-        store.conn.table_names = table_names_mock
+        conn = lancedb_connection(store)
+        table_names_mock = Mock(side_effect=conn.table_names)
+        conn.table_names = table_names_mock
 
         assert store.has_feature(feature_cls, check_fallback=False)
         assert not store.has_feature(nonexistent_key, check_fallback=False)
@@ -311,7 +310,10 @@ def test_lancedb_s3_storage_options_passed(
     store_uri = f"s3://{bucket_name}/lancedb_store"
     feature_cls = test_features["UpstreamFeatureA"]
 
-    with LanceDBMetadataStore(store_uri, connect_kwargs={"storage_options": storage_options}).open("w") as store:
+    with MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=LanceDBStorageConfig(location=store_uri, connect_kwargs={"storage_options": storage_options}),
+    ).open("w") as store:
         metadata = pl.DataFrame(
             {
                 "sample_uid": [1, 2],

@@ -21,7 +21,7 @@ A metadata store in Metaxy is built from three parts:
 - A **storage** ([`StorageConfig`][metaxy.metadata_store.storage_config.StorageConfig]) describes where the metadata lives and in which format, for example [Lance datasets in an object store][metaxy.ext.lance.LanceStorageConfig] or [SQL tables in a database schema][metaxy.ext.ibis.engine.IbisStorageConfig].
 - An **IO handler** ([`IOHandler`][metaxy.metadata_store.io_handler.IOHandler]) knows how one compute engine reads and writes one kind of storage. The compute engines include handlers for the built-in storages, so you only deal with handlers when you [add a storage format](../../examples/custom-metadata-store.md).
 
-The built-in metadata stores, such as `DeltaMetadataStore`, select these parts for you. A plain [`MetadataStore`][metaxy.MetadataStore] lets you select them yourself.
+Every [`MetadataStore`][metaxy.MetadataStore] is a compute engine with one or more storages. The engine selects the handler for each storage, so you only select the engine and the storages.
 
 ## Using External Storage
 
@@ -40,14 +40,11 @@ lance_store = mx.MetadataStore(
 The same store can be configured in `metaxy.toml`. Each part is given by its import path in `type`, and the other keys are passed to its constructor:
 
 ```toml title="metaxy.toml"
-[stores.prod]
-type = "metaxy.MetadataStore"
-
-[stores.prod.config.engine]
+[stores.prod.engine]
 type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = ":memory:"
 
-[stores.prod.config.storage]
+[stores.prod.storage]
 type = "metaxy.ext.lance.LanceStorageConfig"
 location = "s3://my-bucket/metaxy"
 ```
@@ -79,19 +76,16 @@ dev_store = mx.MetadataStore(
 ```
 
 ```toml title="metaxy.toml"
-[stores.dev]
-type = "metaxy.MetadataStore"
-
-[stores.dev.config.engine]
+[stores.dev.engine]
 type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "metadata.duckdb"
 
-[stores.dev.config.storage]
+[stores.dev.storage]
 type = "metaxy.ext.ibis.engine.IbisStorageConfig"
 database = "dev"
 table_prefix = "my_"
 
-[[stores.dev.config.fallback_storage]]
+[[stores.dev.fallback_storage]]
 type = "metaxy.ext.lance.LanceStorageConfig"
 location = "s3://my-bucket/prod"
 ```

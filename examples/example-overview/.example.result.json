@@ -201,7 +201,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:51.245800",
+        "timestamp": "2026-12-02T12:28:36.040789",
         "scenario_name": "Initial feature graph",
         "step_name": null
       },
@@ -210,8 +210,8 @@
         "command": "metaxy push",
         "returncode": 0,
         "stdout": "cb9c9b30\n",
-        "stderr": "Recorded at: {'name': 'dev', 'display': \n'DeltaMetadataStore(path=/tmp/pytest-of-dan/pytest-156/test_example_snapshot_exa\nmple_3/example-overview)', 'resolved_from': {'name': 'dev', 'type': \n'metaxy.ext.polars.handlers.delta.DeltaMetadataStore', 'display': \n'DeltaMetadataStore(path=/tmp/pytest-of-dan/pytest-156/test_example_snapshot_exa\nmple_3/example-overview)', 'uri': \n'/tmp/pytest-of-dan/pytest-156/test_example_snapshot_example_3/example-overview/\nmetaxy-system/feature_versions.delta'}}\n✓ Snapshot already recorded (no changes)\n",
-        "timestamp": "2026-12-01T16:17:51.984099",
+        "stderr": "Recorded at: {'name': 'dev', 'display': \n'MetadataStore(engine=PolarsComputeEngine(), \nstorage=[/tmp/pytest-of-dan/pytest-175/test_example_snapshot_example_3/example-o\nverview])', 'resolved_from': {'name': 'dev', 'type': \n'metaxy.metadata_store.base.MetadataStore', 'display': \n'MetadataStore(engine=PolarsComputeEngine(), \nstorage=[/tmp/pytest-of-dan/pytest-175/test_example_snapshot_example_3/example-o\nverview])', 'uri': \n'/tmp/pytest-of-dan/pytest-175/test_example_snapshot_example_3/example-overview/\nmetaxy-system/feature_versions.delta'}}\n✓ Snapshot already recorded (no changes)\n",
+        "timestamp": "2026-12-02T12:28:36.853574",
         "scenario_name": "Initial feature graph",
         "step_name": "push_graph"
       },
@@ -221,7 +221,7 @@
         "returncode": 0,
         "stdout": "---\ntitle: Feature Graph\n---\nflowchart TB\n    %% Snapshot version: cb9c9b30\n    %%{init: {'flowchart': {'htmlLabels': true, 'curve': 'basis'}, 'themeVariables': {'fontSize': '14px'}}}%%\n        example_video[\"<div style=\"text-align:left\"><b>example/video</b><br/><small><font color=\"#666\">Project: example_overview</font></small><br/>c2ac395f<br/><font color=\"#999\">---</font><br/>- \naudio (22742381)<br/>- frames (794116a9)</div>\"]\n        example_crop[\"<div style=\"text-align:left\"><b>example/crop</b><br/><small><font color=\"#666\">Project: example_overview</font></small><br/>34d75856<br/><font color=\"#999\">---</font><br/>- audio\n(4c726c4b)<br/>- frames (2419e09d)</div>\"]\n        example_face_detection[\"<div style=\"text-align:left\"><b>example/face_detection</b><br/><small><font color=\"#666\">Project: example_overview</font></small><br/>f1526ee0<br/><font \ncolor=\"#999\">---</font><br/>- faces (006efeef)</div>\"]\n        example_stt[\"<div style=\"text-align:left\"><b>example/stt</b><br/><small><font color=\"#666\">Project: example_overview</font></small><br/>d953dea4<br/><font color=\"#999\">---</font><br/>- \ntranscription (3ec3826d)</div>\"]\n        example_video --> example_crop\n        example_crop --> example_face_detection\n        example_video --> example_stt\n\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:52.863061",
+        "timestamp": "2026-12-02T12:28:37.771866",
         "scenario_name": "Initial feature graph",
         "step_name": "render_graph"
       },
@@ -422,7 +422,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:53.609174",
+        "timestamp": "2026-12-02T12:28:38.587192",
         "scenario_name": "Code change - audio field",
         "step_name": "update_audio_version"
       },
@@ -819,7 +819,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:53.620099",
+        "timestamp": "2026-12-02T12:28:38.597412",
         "scenario_name": "Code change - audio field",
         "step_name": "update_audio_version"
       },
@@ -829,7 +829,7 @@
         "returncode": 0,
         "stdout": "---\ntitle: Feature Graph Changes\n---\nflowchart TB\n    %%{init: {'flowchart': {'htmlLabels': true, 'curve': 'basis'}, 'themeVariables': {'fontSize': '14px'}}}%%\n\n    example_crop[\"<div style=\"text-align:left\"><b>example/crop</b><br/>fe237d<br/><font color=\"#999\">---</font><br/>- audio (e2b6ce)<br/>- frames (2419e0)</div>\"]\n    example_face_detection[\"<div style=\"text-align:left\"><b>example/face_detection</b><br/>f1526e<br/><font color=\"#999\">---</font><br/>- faces (006efe)</div>\"]\n    example_stt[\"<div style=\"text-align:left\"><b>example/stt</b><br/>e57e75<br/><font color=\"#999\">---</font><br/>- transcription (9f7ea4)</div>\"]\n    example_video[\"<div style=\"text-align:left\"><b>example/video</b><br/>2faffb<br/><font color=\"#999\">---</font><br/>- audio (09c839)<br/>- frames (794116)</div>\"]\n\n    example_video --> example_crop\n    example_crop --> example_face_detection\n    example_video --> example_stt\n\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:54.337755",
+        "timestamp": "2026-12-02T12:28:39.374933",
         "scenario_name": "Code change - audio field",
         "step_name": "render_diff"
       }

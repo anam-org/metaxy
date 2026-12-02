@@ -54,8 +54,8 @@ To configure a metadata store, create a `metaxy.toml` file or use programmatic c
 ```python
 config = mx.MetaxyConfig(
     stores={"dev": mx.StoreConfig(
-        type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-        config={"root_path": "/tmp/metaxy"},
+        engine={"type": "metaxy.ext.polars.engine.PolarsComputeEngine"},
+        storage={"type": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig", "location": "/tmp/metaxy"},
     )}
 )
 with config.use() as cfg:
@@ -104,8 +104,8 @@ def metaxy_env(tmp_path):
     with mx.FeatureGraph().use():
         with mx.MetaxyConfig(
             stores={"test": mx.StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(tmp_path / "delta_test")},
+                engine={"type": "metaxy.ext.polars.engine.PolarsComputeEngine"},
+                storage={"type": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig", "location": str(tmp_path / "delta_test")},
             )}
         ).use() as config:
             yield config

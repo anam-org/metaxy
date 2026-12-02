@@ -15,4 +15,6 @@ This is the Python SDK for Metaxy's configuration. See [config file reference](.
 
 ::: metaxy.StoreConfig
 
+::: metaxy.ComponentConfig
+
 ::: metaxy.config.InvalidConfigError

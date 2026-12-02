@@ -9,7 +9,7 @@ import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
 from metaxy.ext.polars.engine import PolarsComputeEngine
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore, DeltaStorageConfig
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.models.types import FeatureKey
@@ -26,19 +26,32 @@ from tests.metadata_stores.shared import (
 )
 
 
-@pytest.fixture
-def delta_store(tmp_path: Path) -> DeltaMetadataStore:
-    """A DeltaMetadataStore backed by a local temporary directory."""
-    return DeltaMetadataStore(root_path=tmp_path / "delta_store")
+def delta_storage(store: MetadataStore) -> DeltaStorageConfig:
+    """The Delta storage of `store`."""
+    assert isinstance(store.storage, DeltaStorageConfig)
+    return store.storage
+
+
+def feature_uri(store: MetadataStore, key: FeatureKey) -> str:
+    """The URI of the Delta table that holds `key` in `store`."""
+    return str(delta_storage(store).resolve(key).uri)
 
 
 @pytest.fixture
-def delta_s3_store(s3_bucket_and_storage_options: tuple[str, dict[str, str]]) -> DeltaMetadataStore:
-    """A DeltaMetadataStore backed by an S3 bucket."""
+def delta_store(tmp_path: Path) -> MetadataStore:
+    """A MetadataStore backed by a local temporary directory."""
+    return MetadataStore(
+        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+    )
+
+
+@pytest.fixture
+def delta_s3_store(s3_bucket_and_storage_options: tuple[str, dict[str, str]]) -> MetadataStore:
+    """A MetadataStore backed by an S3 bucket."""
     bucket_name, storage_options = s3_bucket_and_storage_options
-    return DeltaMetadataStore(
-        root_path=f"s3://{bucket_name}/delta_store",
-        storage_options=storage_options,
+    return MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=f"s3://{bucket_name}/delta_store", storage_options=storage_options),
     )
 
 
@@ -56,8 +69,9 @@ class TestDelta(
 ):
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
-        return DeltaMetadataStore(
-            root_path=tmp_path / "delta_store",
+        return MetadataStore(
+            engine=PolarsComputeEngine(),
+            storage=DeltaStorageConfig(location=str(tmp_path / "delta_store")),
             hash_algorithm=HashAlgorithm.XXHASH64,
         )
 
@@ -67,16 +81,15 @@ class TestDelta(
         Delta's soft-delete retains the table schema, so writing a Map column with
         a different key/value type would silently coerce data to the old schema.
         """
-        assert isinstance(store, DeltaMetadataStore)
-        table_path = Path(store._feature_uri(feature.spec.key))
+        table_path = Path(feature_uri(store, feature.spec.key))
         if table_path.exists():
             shutil.rmtree(table_path)
 
 
 @pytest.mark.delta
 @pytest.mark.polars
-class TestComposedDelta(CRUDTests, DeletionTests, FilterTests, ResolveUpdateTests, WriteTests):
-    """A plain `MetadataStore` composed of the Polars engine and Delta storage."""
+class TestDeltaFlatLayout(CRUDTests, DeletionTests, FilterTests, ResolveUpdateTests, WriteTests):
+    """Delta storage with the flat table layout."""
 
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
@@ -87,16 +100,14 @@ class TestComposedDelta(CRUDTests, DeletionTests, FilterTests, ResolveUpdateTest
         )
 
 
-def test_delta_local_absolute_path(
-    delta_store: DeltaMetadataStore, test_features: dict[str, FeatureDefinition]
-) -> None:
-    """Verify DeltaMetadataStore works with local absolute paths like /tmp/rofl.
+def test_delta_local_absolute_path(delta_store: MetadataStore, test_features: dict[str, FeatureDefinition]) -> None:
+    """Verify the Delta storage works with local absolute paths like /tmp/rofl.
 
     This test ensures the store correctly constructs table paths under the root path
     rather than writing to the current directory.
     """
     feature_cls = test_features["UpstreamFeatureA"]
-    store_path = Path(delta_store._root_uri)
+    store_path = Path(delta_storage(delta_store).location)
 
     with delta_store.open("w") as store:
         metadata = pl.DataFrame(
@@ -110,7 +121,7 @@ def test_delta_local_absolute_path(
         # Verify the table was created under the store path, not current directory
         expected_path = store_path / "test_stores" / "upstream_a.delta"
         assert expected_path.exists(), (
-            f"Expected table at {expected_path}, but it doesn't exist. Store root: {store._root_uri}"
+            f"Expected table at {expected_path}, but it doesn't exist. Store root: {delta_storage(store).location}"
         )
 
         # Verify we can read the data back
@@ -119,8 +130,8 @@ def test_delta_local_absolute_path(
         assert result.collect().to_native().height == 1
 
 
-def test_delta_feature_uri_generation(delta_store: DeltaMetadataStore) -> None:
-    """Verify _feature_uri generates correct URIs for valid feature keys."""
+def test_delta_feature_uri_generation(delta_store: MetadataStore) -> None:
+    """The storage resolves valid feature keys to table URIs under its location."""
     # Valid feature keys and their expected URI suffixes
     test_cases = [
         ("feature", "feature.delta"),
@@ -131,8 +142,8 @@ def test_delta_feature_uri_generation(delta_store: DeltaMetadataStore) -> None:
 
     for key_str, expected_suffix in test_cases:
         key = FeatureKey(key_str)
-        uri = delta_store._feature_uri(key)
-        expected_uri = f"{delta_store._root_uri}/{expected_suffix}"
+        uri = feature_uri(delta_store, key)
+        expected_uri = f"{delta_storage(delta_store).location}/{expected_suffix}"
         assert uri == expected_uri, f"For key '{key_str}' (parts={key.parts}), expected '{expected_uri}', got '{uri}'"
 
 
@@ -155,7 +166,7 @@ def test_delta_feature_key_validation_rejects_empty_parts() -> None:
 
 
 def test_delta_s3_storage_options_passed(
-    delta_s3_store: DeltaMetadataStore, test_features: dict[str, FeatureDefinition]
+    delta_s3_store: MetadataStore, test_features: dict[str, FeatureDefinition]
 ) -> None:
     """Verify storage_options are passed to Delta operations with S3.
 
@@ -174,15 +185,13 @@ def test_delta_s3_storage_options_passed(
         assert store.has_feature(feature_cls, check_fallback=False)
 
 
-def test_delta_sink_lazyframe_local(
-    delta_store: DeltaMetadataStore, test_features: dict[str, FeatureDefinition]
-) -> None:
+def test_delta_sink_lazyframe_local(delta_store: MetadataStore, test_features: dict[str, FeatureDefinition]) -> None:
     """Verify LazyFrame.sink_delta works with local storage.
 
     With Polars >= 1.37, lazy frames should be sinked directly without materialization.
     """
     feature_cls = test_features["UpstreamFeatureA"]
-    store_path = Path(delta_store._root_uri)
+    store_path = Path(delta_storage(delta_store).location)
 
     # Create a lazy frame (native Polars)
     metadata_lazy = pl.LazyFrame(
@@ -209,9 +218,7 @@ def test_delta_sink_lazyframe_local(
         assert result.collect().to_native().height == 3
 
 
-def test_delta_sink_lazyframe_s3(
-    delta_s3_store: DeltaMetadataStore, test_features: dict[str, FeatureDefinition]
-) -> None:
+def test_delta_sink_lazyframe_s3(delta_s3_store: MetadataStore, test_features: dict[str, FeatureDefinition]) -> None:
     """Verify LazyFrame.sink_delta works with S3 storage.
 
     With Polars >= 1.37, lazy frames should be sinked directly without materialization.
@@ -243,7 +250,7 @@ def test_delta_sink_lazyframe_s3(
 
 
 def test_delta_partitions_tables(
-    delta_store: DeltaMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+    delta_store: MetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
 ) -> None:
     """A partitioned feature's Delta table is partitioned by the partition columns."""
     import deltalake
@@ -251,12 +258,12 @@ def test_delta_partitions_tables(
     with delta_store.open("w"):
         delta_store.write(partitioned_feature, partitioned_rows)
 
-    table = deltalake.DeltaTable(delta_store._feature_uri(partitioned_feature.spec().key))
+    table = deltalake.DeltaTable(feature_uri(delta_store, partitioned_feature.spec().key))
     assert table.metadata().partition_columns == ["dataset"]
 
 
 def test_delta_rejects_partition_transforms(
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     transform_partitioned_feature: type[BaseFeature],
     transform_partitioned_rows: pl.DataFrame,
 ) -> None:
@@ -265,7 +272,7 @@ def test_delta_rejects_partition_transforms(
 
 
 def test_delta_prunes_partitions_on_read(
-    delta_store: DeltaMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+    delta_store: MetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
 ) -> None:
     """A read's filter on a partition column scans only that partition's files."""
     import narwhals as nw

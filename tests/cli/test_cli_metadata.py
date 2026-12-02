@@ -2353,7 +2353,7 @@ def test_metadata_status_with_fallback_stores(
     This was a bug where `--allow-fallback-stores` defaulted to False in CLI,
     causing status to report orphaned samples when upstream was only in fallback.
 
-    NOTE: We use DeltaMetadataStore for both stores since they share the same default hash algorithm
+    NOTE: We use Delta Lake storage on the Polars engine for both stores since they share the same default hash algorithm
     and work well together without Ibis backend conflicts.
     """
     # Create config with dev store that has prod as fallback (both Delta)
@@ -2364,17 +2364,21 @@ def test_metadata_status_with_fallback_stores(
 store = "dev"
 
 [stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-
-[stores.dev.config]
-root_path = "{dev_path}"
 fallback_stores = ["prod"]
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{dev_path}"
+
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+
+[stores.prod.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2485,17 +2489,21 @@ def test_metadata_status_fallback_disabled_shows_missing_row_count(
 store = "dev"
 
 [stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-
-[stores.dev.config]
-root_path = "{dev_path}"
 fallback_stores = ["prod"]
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{dev_path}"
+
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+
+[stores.prod.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2663,17 +2671,19 @@ def test_metadata_copy_single_feature(tmp_path: Path, capsys: pytest.CaptureFixt
     config_content = f'''project = "test"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{dev_path}"
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.prod.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2715,17 +2725,19 @@ def test_metadata_copy_multiple_features(tmp_path: Path, capsys: pytest.CaptureF
     config_content = f'''project = "test"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{dev_path}"
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.prod.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2786,17 +2798,19 @@ def test_metadata_copy_with_filter(tmp_path: Path, capsys: pytest.CaptureFixture
     config_content = f'''project = "test"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{dev_path}"
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.prod.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2848,17 +2862,19 @@ def test_metadata_copy_missing_feature_warning(tmp_path: Path):
     config_content = f'''project = "test"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{dev_path}"
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.prod.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2913,17 +2929,19 @@ def test_metadata_copy_no_features_to_copy(tmp_path: Path, capsys: pytest.Captur
     config_content = f'''project = "test"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{dev_path}"
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.prod.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)

@@ -75,7 +75,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:41.516607",
+        "timestamp": "2026-12-02T12:28:24.774468",
         "scenario_name": "Setup upstream data",
         "step_name": null
       },
@@ -85,7 +85,7 @@
         "returncode": 0,
         "stdout": "",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:41.555655",
+        "timestamp": "2026-12-02T12:28:24.814218",
         "scenario_name": "Setup upstream data",
         "step_name": "setup_data"
       },
@@ -95,7 +95,7 @@
         "returncode": 0,
         "stdout": "Graph project_version: 65c50755\nWritten 3 rows for feature examples/parent\nPipeline\n============================================================\n\n[1/2] Computing parent feature...\n\n[2/2] Computing child feature...\nGraph project_version: 65c50755\n\n📊 Computing examples/child...\n  feature_version: b10ea448\nIdentified: 3 new samples, 0 samples with new provenance_by_field\n✓ Materialized 3 new samples\n\n📋 Child provenance_by_field:\n  sample_uid=1: {'predictions': '24503967'}\n  sample_uid=2: {'predictions': '24458329'}\n  sample_uid=3: {'predictions': '26963083'}\n\n\n✅ Pipeline complete!\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:42.875017",
+        "timestamp": "2026-12-02T12:28:26.324986",
         "scenario_name": "Initial pipeline run",
         "step_name": "initial_run"
       },
@@ -105,7 +105,7 @@
         "returncode": 0,
         "stdout": "Graph project_version: 65c50755\nMetadata already exists for feature examples/parent (feature_version: 7de0f5e8...)\nSkipping write to avoid duplicates\nPipeline\n============================================================\n\n[1/2] Computing parent feature...\n\n[2/2] Computing child feature...\nGraph project_version: 65c50755\n\n📊 Computing examples/child...\n  feature_version: b10ea448\nIdentified: 0 new samples, 0 samples with new provenance_by_field\n\n📋 Child provenance_by_field:\n  sample_uid=1: {'predictions': '24503967'}\n  sample_uid=2: {'predictions': '24458329'}\n  sample_uid=3: {'predictions': '26963083'}\n\nNo changes detected (idempotent)\n\n✅ Pipeline complete!\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:44.160108",
+        "timestamp": "2026-12-02T12:28:27.896819",
         "scenario_name": "Idempotent rerun",
         "step_name": "idempotent_run"
       },
@@ -180,7 +180,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:44.891176",
+        "timestamp": "2026-12-02T12:28:28.690364",
         "scenario_name": "Code evolution",
         "step_name": "update_parent_version"
       },
@@ -325,7 +325,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:44.896593",
+        "timestamp": "2026-12-02T12:28:28.697534",
         "scenario_name": "Code evolution",
         "step_name": "update_parent_version"
       },
@@ -335,7 +335,7 @@
         "returncode": 0,
         "stdout": "Graph project_version: eaded8ec\nWritten 3 rows for feature examples/parent\nPipeline\n============================================================\n\n[1/2] Computing parent feature...\n\n[2/2] Computing child feature...\nGraph project_version: eaded8ec\n\n📊 Computing examples/child...\n  feature_version: e5b92b18\nIdentified: 3 new samples, 0 samples with new provenance_by_field\n✓ Materialized 3 new samples\n\n📋 Child provenance_by_field:\n  sample_uid=1: {'predictions': '24503967'}\n  sample_uid=2: {'predictions': '24458329'}\n  sample_uid=3: {'predictions': '26963083'}\n\n\n✅ Pipeline complete!\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:46.247714",
+        "timestamp": "2026-12-02T12:28:30.304858",
         "scenario_name": "Code evolution",
         "step_name": "recompute_after_change"
       }

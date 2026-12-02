@@ -29,7 +29,7 @@ import polars as pl
 import pytest
 
 import metaxy as mx
-from metaxy.ext.duckdb import DuckDBMetadataStore
+from metaxy.ext.duckdb import DuckDBEngine
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
 from metaxy.utils import collect_to_polars
 from metaxy.versioning.types import HashAlgorithm
@@ -84,9 +84,9 @@ def _mutate_fraction(
 # ---------------------------------------------------------------------------
 
 
-def _open_store(db_path: Path) -> DuckDBMetadataStore:
-    return DuckDBMetadataStore(
-        database=str(db_path), auto_create_tables=True, hash_algorithm=HASH
+def _open_store(db_path: Path) -> mx.MetadataStore:
+    return mx.MetadataStore(
+        engine=DuckDBEngine(db_path), auto_create_tables=True, hash_algorithm=HASH
     )
 
 

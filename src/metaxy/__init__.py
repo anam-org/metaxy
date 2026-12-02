@@ -8,7 +8,7 @@ from metaxy._warnings import (
     ExternalFeatureVersionMismatchWarning,
     UnresolvedExternalFeatureWarning,
 )
-from metaxy.config import MetaxyConfig, StoreConfig
+from metaxy.config import ComponentConfig, MetaxyConfig, StoreConfig
 from metaxy.entrypoints import (
     load_features,
     load_module_entrypoint,
@@ -186,6 +186,7 @@ __all__ = [
     "SystemTableStorage",
     "MetaxyConfig",
     "StoreConfig",
+    "ComponentConfig",
     "init",
     "sync_external_features",
     "UnresolvedExternalFeatureWarning",

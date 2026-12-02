@@ -4,7 +4,7 @@ $ python src/example_ducklake/pipeline.py
 
 ```
 DuckLake pipeline
-  Store class: DuckDBMetadataStore
+  Engine: DuckDBEngine
   Database: /private/var/folders/s8/1bk6bx6d1l53q944ls244sdw0000gn/T/pytest-of-geoheil/pytest-1/test_example_snapshot_example_0/example-ducklake.db
   Wrote 2 rows for examples/ducklake_demo
 

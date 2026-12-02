@@ -7,7 +7,6 @@ import pyarrow as pa
 import pytest
 import sqlglot
 from metaxy import Partition
-from metaxy.ext.bigquery import BigQueryMetadataStore
 from metaxy.ext.bigquery.engine import BigQueryEngine
 from metaxy.ext.bigquery.handlers.native import BigQuerySQLHandler
 from metaxy.metadata_store import MetadataStore
@@ -36,10 +35,7 @@ def mock_bigquery_connection():
 
 def test_bigquery_initialization_with_project_dataset():
     """Test BigQuery store initialization with project and dataset."""
-    store = BigQueryMetadataStore(
-        project_id="test-project",
-        dataset_id="test_dataset",
-    )
+    store = MetadataStore(engine=BigQueryEngine("test-project", dataset_id="test_dataset"))
 
     assert bigquery_engine(store).project_id == "test-project"
     assert bigquery_engine(store).dataset_id == "test_dataset"
@@ -51,10 +47,8 @@ def test_bigquery_initialization_with_credentials_path():
         mock_creds_instance = Mock()
         mock_creds.return_value = mock_creds_instance
 
-        _ = BigQueryMetadataStore(
-            project_id="test-project",
-            dataset_id="test_dataset",
-            credentials_path="/path/to/creds.json",
+        _ = MetadataStore(
+            engine=BigQueryEngine("test-project", dataset_id="test_dataset", credentials_path="/path/to/creds.json")
         )
 
         # Verify credentials were loaded using the recommended method
@@ -71,31 +65,31 @@ def test_bigquery_initialization_with_invalid_credentials_path():
         mock_creds.side_effect = FileNotFoundError("File not found")
 
         with pytest.raises(FileNotFoundError, match="Service account credentials file not found"):
-            BigQueryMetadataStore(
-                project_id="test-project",
-                dataset_id="test_dataset",
-                credentials_path="/nonexistent/creds.json",
+            MetadataStore(
+                engine=BigQueryEngine(
+                    "test-project", dataset_id="test_dataset", credentials_path="/nonexistent/creds.json"
+                )
             )
 
         # Simulate invalid JSON format
         mock_creds.side_effect = ValueError("Invalid JSON")
 
         with pytest.raises(ValueError, match="Invalid service account credentials file"):
-            BigQueryMetadataStore(
-                project_id="test-project",
-                dataset_id="test_dataset",
-                credentials_path="/invalid/creds.json",
+            MetadataStore(
+                engine=BigQueryEngine("test-project", dataset_id="test_dataset", credentials_path="/invalid/creds.json")
             )
 
 
 def test_bigquery_initialization_with_connection_params():
     """Test BigQuery store initialization with connection_params."""
-    store = BigQueryMetadataStore(
-        connection_params={
-            "project_id": "test-project",
-            "dataset_id": "test_dataset",
-            "location": "US",
-        }
+    store = MetadataStore(
+        engine=BigQueryEngine(
+            connection_params={
+                "project_id": "test-project",
+                "dataset_id": "test_dataset",
+                "location": "US",
+            }
+        )
     )
 
     assert bigquery_engine(store).project_id == "test-project"
@@ -105,15 +99,12 @@ def test_bigquery_initialization_with_connection_params():
 def test_bigquery_initialization_missing_project():
     """Test that initialization fails without project_id."""
     with pytest.raises(ValueError, match="Must provide either project_id"):
-        BigQueryMetadataStore(dataset_id="test_dataset")
+        MetadataStore(engine=BigQueryEngine(dataset_id="test_dataset"))
 
 
 def test_bigquery_hash_algorithms():
     """Test that BigQuery supports FARMHASH, MD5 and SHA256 hash algorithms."""
-    store = BigQueryMetadataStore(
-        project_id="test-project",
-        dataset_id="test_dataset",
-    )
+    store = MetadataStore(engine=BigQueryEngine("test-project", dataset_id="test_dataset"))
 
     # Should support FARMHASH (default)
     assert store.hash_algorithm == HashAlgorithm.MD5
@@ -121,10 +112,7 @@ def test_bigquery_hash_algorithms():
 
 def test_bigquery_display_string():
     """Test display string generation for BigQuery store."""
-    store = BigQueryMetadataStore(
-        project_id="test-project",
-        dataset_id="test_dataset",
-    )
+    store = MetadataStore(engine=BigQueryEngine("test-project", dataset_id="test_dataset"))
 
     display = store.display()
     assert display
@@ -133,11 +121,7 @@ def test_bigquery_display_string():
 
 def test_bigquery_location_parameter():
     """Test BigQuery store with location parameter."""
-    store = BigQueryMetadataStore(
-        project_id="test-project",
-        dataset_id="test_dataset",
-        location="EU",
-    )
+    store = MetadataStore(engine=BigQueryEngine("test-project", dataset_id="test_dataset", location="EU"))
 
     # Verify location is passed to connection params
     assert bigquery_engine(store).connection_params.get("location") == "EU"
@@ -150,17 +134,17 @@ def test_bigquery_config_instantiation():
     config = MetaxyConfig(
         stores={
             "bigquery_store": StoreConfig(
-                type="metaxy.ext.bigquery.BigQueryMetadataStore",
-                config={
+                engine={
+                    "type": "metaxy.ext.bigquery.engine.BigQueryEngine",
                     "project_id": "test-project",
                     "dataset_id": "test_dataset",
-                },
+                }
             )
         }
     )
 
     store = config.get_store("bigquery_store")
-    assert isinstance(store, BigQueryMetadataStore)
+    assert isinstance(store, MetadataStore)
     assert bigquery_engine(store).project_id == "test-project"
     assert bigquery_engine(store).dataset_id == "test_dataset"
 
@@ -173,52 +157,52 @@ def test_bigquery_config_with_hash_algorithm():
     config_default = MetaxyConfig(
         stores={
             "bigquery_store": StoreConfig(
-                type="metaxy.ext.bigquery.BigQueryMetadataStore",
-                config={
+                engine={
+                    "type": "metaxy.ext.bigquery.engine.BigQueryEngine",
                     "project_id": "test-project",
                     "dataset_id": "test_dataset",
-                },
+                }
             )
         }
     )
 
     store_default = config_default.get_store("bigquery_store")
-    assert isinstance(store_default, BigQueryMetadataStore)
+    assert isinstance(store_default, MetadataStore)
     assert store_default.hash_algorithm == HashAlgorithm.MD5
 
     config_farmhash = MetaxyConfig(
         stores={
             "bigquery_store": StoreConfig(
-                type="metaxy.ext.bigquery.BigQueryMetadataStore",
-                config={
+                engine={
+                    "type": "metaxy.ext.bigquery.engine.BigQueryEngine",
                     "project_id": "test-project",
                     "dataset_id": "test_dataset",
-                    "hash_algorithm": "farmhash",
                 },
+                hash_algorithm="farmhash",
             )
         }
     )
 
     store_farmhash = config_farmhash.get_store("bigquery_store")
-    assert isinstance(store_farmhash, BigQueryMetadataStore)
+    assert isinstance(store_farmhash, MetadataStore)
     assert store_farmhash.hash_algorithm == HashAlgorithm.FARMHASH
 
     # Test explicit MD5
     config_md5 = MetaxyConfig(
         stores={
             "bigquery_store": StoreConfig(
-                type="metaxy.ext.bigquery.BigQueryMetadataStore",
-                config={
+                engine={
+                    "type": "metaxy.ext.bigquery.engine.BigQueryEngine",
                     "project_id": "test-project",
                     "dataset_id": "test_dataset",
-                    "hash_algorithm": "md5",
                 },
+                hash_algorithm="md5",
             )
         }
     )
 
     store_md5 = config_md5.get_store("bigquery_store")
-    assert isinstance(store_md5, BigQueryMetadataStore)
+    assert isinstance(store_md5, MetadataStore)
     assert store_md5.hash_algorithm == HashAlgorithm.MD5
 
 
@@ -229,27 +213,27 @@ def test_bigquery_config_with_fallback_stores():
     config = MetaxyConfig(
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.bigquery.BigQueryMetadataStore",
-                config={
+                engine={
+                    "type": "metaxy.ext.bigquery.engine.BigQueryEngine",
                     "project_id": "dev-project",
                     "dataset_id": "dev_dataset",
-                    "fallback_stores": ["prod"],
                 },
+                fallback_stores=["prod"],
             ),
             "prod": StoreConfig(
-                type="metaxy.ext.bigquery.BigQueryMetadataStore",
-                config={
+                engine={
+                    "type": "metaxy.ext.bigquery.engine.BigQueryEngine",
                     "project_id": "prod-project",
                     "dataset_id": "prod_dataset",
-                },
+                }
             ),
         }
     )
 
     dev_store = config.get_store("dev")
-    assert isinstance(dev_store, BigQueryMetadataStore)
+    assert isinstance(dev_store, MetadataStore)
     assert len(dev_store.fallback_stores) == 1
-    assert isinstance(dev_store.fallback_stores[0], BigQueryMetadataStore)
+    assert isinstance(dev_store.fallback_stores[0], MetadataStore)
 
 
 @pytest.mark.integration
@@ -261,10 +245,7 @@ def test_bigquery_table_operations(
     This test would require actual BigQuery connection in integration tests.
     """
     with patch("ibis.bigquery.connect", return_value=mock_bigquery_connection):
-        with BigQueryMetadataStore(
-            project_id="test-project",
-            dataset_id="test_dataset",
-        ).open("w") as store:
+        with MetadataStore(engine=BigQueryEngine("test-project", dataset_id="test_dataset")).open("w") as store:
             # Mock the write operation
             store._write_feature = MagicMock()
 

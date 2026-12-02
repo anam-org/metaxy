@@ -29,12 +29,7 @@ def config_with_features():
     config = MetaxyConfig(
         project="project_a",
         store="test_store",
-        stores={
-            "test_store": {
-                "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                "config": {"database": ":memory:"},
-            }
-        },
+        stores={"test_store": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"}}},
     )
     with config.use():
 
@@ -88,12 +83,7 @@ def test_get_metaxy_system_metadata():
     config = MetaxyConfig(
         project="test",
         store="test_store",
-        stores={
-            "test_store": {
-                "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                "config": {"database": ":memory:"},
-            }
-        },
+        stores={"test_store": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"}}},
     )
 
     with config.use():
@@ -123,12 +113,7 @@ def test_feature_versions_table_columns_match_polars_schema():
     config = MetaxyConfig(
         project="test",
         store="test_store",
-        stores={
-            "test_store": {
-                "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                "config": {"database": ":memory:"},
-            }
-        },
+        stores={"test_store": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"}}},
     )
 
     with config.use():
@@ -187,12 +172,7 @@ def test_get_store_sqlalchemy_url_default_store():
     config = MetaxyConfig(
         project="test",
         store="test_store",
-        stores={
-            "test_store": {
-                "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                "config": {"database": "test.db"},
-            }
-        },
+        stores={"test_store": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": "test.db"}}},
     )
 
     with config.use():
@@ -206,14 +186,8 @@ def test_get_store_sqlalchemy_url_named_store():
     config = MetaxyConfig(
         project="test",
         stores={
-            "store1": {
-                "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                "config": {"database": "store1.db"},
-            },
-            "store2": {
-                "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                "config": {"database": "store2.db"},
-            },
+            "store1": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": "store1.db"}},
+            "store2": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": "store2.db"}},
         },
     )
 
@@ -234,12 +208,7 @@ class TestProtocolParameter:
         config = MetaxyConfig(
             project="test",
             store="test_store",
-            stores={
-                "test_store": {
-                    "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                    "config": {"database": "test.db"},
-                }
-            },
+            stores={"test_store": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": "test.db"}}},
         )
 
         with config.use():
@@ -256,12 +225,7 @@ class TestProtocolParameter:
         config = MetaxyConfig(
             project="test",
             store="test_store",
-            stores={
-                "test_store": {
-                    "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                    "config": {"database": "mydb.db"},
-                }
-            },
+            stores={"test_store": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": "mydb.db"}}},
         )
 
         with config.use():

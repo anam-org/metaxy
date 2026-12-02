@@ -27,10 +27,12 @@ Either TOML-based or environment-based configuration is **required** to use the 
     ```toml title="metaxy.toml"
     project = "my_package"
 
-    [stores.dev]
-    type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-    [stores.dev.config]
-    root_path = "${HOME}/.metaxy/metadata"
+    [stores.dev.engine]
+    type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+
+    [stores.dev.storage]
+    type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+    location = "${HOME}/.metaxy/metadata"
     ```
 
 ### Configuration Priority
@@ -52,8 +54,9 @@ Metaxy supports templating environment variables in configuration files using th
 !!! example
 
     ```toml {title="metaxy.toml"}
-    [stores.branch.config]
-    root_path = "s3://my-bucket/${BRANCH_NAME}"
+    [stores.branch.storage]
+    type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+    location = "s3://my-bucket/${BRANCH_NAME}"
     ```
 
 ### Configuration Inheritance
@@ -76,5 +79,7 @@ When a child config extends a parent, scalar fields are replaced, dictionary fie
 ---
 
 The [`stores`](#metaxy.config.MetaxyConfig.stores) field configures metadata store backends. This is a mapping of store names to their configurations. The [default store](#metaxy.config.MetaxyConfig.store) is named `"dev"`.
+
+Each store has a compute engine and, optionally, IO handlers and storages. Each of them is a [`ComponentConfig`][metaxy.ComponentConfig]: its `type` is the import path of the class, and the other keys are passed to the class constructor. Environment variables can set these keys too, for example `METAXY_STORES__DEV__STORAGE__LOCATION`.
 
 --8<-- ".generated/reference/configuration/store-config.md"

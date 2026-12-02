@@ -1,4 +1,4 @@
-::: metaxy.ext.lancedb.LanceDBMetadataStoreConfig
+::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig
     options:
         heading_level: 3
         show_root_heading: false
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.lancedb.LanceDBMetadataStoreConfig.fallback_stores
+::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.location
     options:
         heading_level: 4
         show_root_heading: true
@@ -19,25 +19,25 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config]
-    fallback_stores = []
+    [stores.dev.storage]
+    location = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config]
-    fallback_stores = []
+    [tool.metaxy.stores.dev.storage]
+    location = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__FALLBACK_STORES=[]
+    export METAXY_STORES__DEV__STORAGE__LOCATION=...
     ```
 
 
-::: metaxy.ext.lancedb.LanceDBMetadataStoreConfig.hash_algorithm
+::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.namespace
     options:
         heading_level: 4
         show_root_heading: true
@@ -48,25 +48,25 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config]
-    hash_algorithm = "..."
+    [stores.dev.storage]
+    namespace = "metaxy"
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config]
-    hash_algorithm = "..."
+    [tool.metaxy.stores.dev.storage]
+    namespace = "metaxy"
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__HASH_ALGORITHM=...
+    export METAXY_STORES__DEV__STORAGE__NAMESPACE=metaxy
     ```
 
 
-::: metaxy.ext.lancedb.LanceDBMetadataStoreConfig.versioning_engine
+::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_name
     options:
         heading_level: 4
         show_root_heading: true
@@ -77,25 +77,25 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config]
-    versioning_engine = "auto"
+    [stores.dev.storage]
+    catalog_name = "metaxy"
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config]
-    versioning_engine = "auto"
+    [tool.metaxy.stores.dev.storage]
+    catalog_name = "metaxy"
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__VERSIONING_ENGINE=auto
+    export METAXY_STORES__DEV__STORAGE__CATALOG_NAME=metaxy
     ```
 
 
-::: metaxy.ext.lancedb.LanceDBMetadataStoreConfig.uri
+::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_properties
     options:
         heading_level: 4
         show_root_heading: true
@@ -106,25 +106,25 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config]
-    uri = "..."
+    [stores.dev.storage]
+    catalog_properties = {}
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config]
-    uri = "..."
+    [tool.metaxy.stores.dev.storage]
+    catalog_properties = {}
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__URI=...
+    export METAXY_STORES__DEV__STORAGE__CATALOG_PROPERTIES=...
     ```
 
 
-::: metaxy.ext.lancedb.LanceDBMetadataStoreConfig.connect_kwargs
+::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.auto_create_namespace
     options:
         heading_level: 4
         show_root_heading: true
@@ -135,19 +135,19 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config]
-    connect_kwargs = {}
+    [stores.dev.storage]
+    auto_create_namespace = true
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config]
-    connect_kwargs = {}
+    [tool.metaxy.stores.dev.storage]
+    auto_create_namespace = true
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__CONNECT_KWARGS=...
+    export METAXY_STORES__DEV__STORAGE__AUTO_CREATE_NAMESPACE=true
     ```

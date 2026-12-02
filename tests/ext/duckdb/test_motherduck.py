@@ -5,11 +5,9 @@ Requires MOTHERDUCK_TOKEN environment variable. Skipped automatically when not s
 
 import polars as pl
 import pytest
-from metaxy.ext.duckdb import (
-    DuckDBMetadataStore,
-    DuckLakeAttachmentManager,
-    DuckLakeConfig,
-)
+from metaxy.ext.duckdb import DuckLakeAttachmentManager, DuckLakeConfig, DuckLakeStorageConfig
+from metaxy.ext.duckdb.engine import DuckDBEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.utils import collect_to_polars
 
@@ -19,8 +17,8 @@ pytestmark = pytest.mark.motherduck
 
 
 def test_motherduck_direct_connection(motherduck_token: str, motherduck_database: str) -> None:
-    """DuckDBMetadataStore should connect to MotherDuck directly and list tables."""
-    store = DuckDBMetadataStore(database=f"md:{motherduck_database}?motherduck_token={motherduck_token}")
+    """MetadataStore should connect to MotherDuck directly and list tables."""
+    store = MetadataStore(engine=DuckDBEngine(f"md:{motherduck_database}?motherduck_token={motherduck_token}"))
 
     with store:
         raw_conn = store.engine.connection.con
@@ -58,16 +56,18 @@ def test_motherduck_ducklake_write_read_roundtrip(
     motherduck_region: str | None,
 ) -> None:
     """Write metadata to MotherDuck-backed DuckLake and read it back."""
-    store = DuckDBMetadataStore(
-        database=f"md:?motherduck_token={motherduck_token}",
-        ducklake=DuckLakeConfig.model_validate(
-            {
-                "catalog": {
-                    "type": "motherduck",
-                    "database": motherduck_ducklake_database,
-                    "region": motherduck_region,
-                },
-            }
+    store = MetadataStore(
+        engine=DuckDBEngine(f"md:?motherduck_token={motherduck_token}"),
+        storage=DuckLakeStorageConfig(
+            ducklake=DuckLakeConfig.model_validate(
+                {
+                    "catalog": {
+                        "type": "motherduck",
+                        "database": motherduck_ducklake_database,
+                        "region": motherduck_region,
+                    },
+                }
+            )
         ),
     )
 

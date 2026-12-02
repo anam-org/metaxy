@@ -8,7 +8,8 @@ import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
 from metaxy.config import MetaxyConfig, StoreConfig
-from metaxy.ext.duckdb import DuckDBEngine, DuckDBMetadataStore, DuckLakeStorageConfig
+from metaxy.ext.duckdb import DuckDBEngine, DuckLakeStorageConfig
+from metaxy.ext.ibis.engine import IbisStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY, SystemTableStorage
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
@@ -37,21 +38,21 @@ def duckdb_engine(store: MetadataStore) -> DuckDBEngine:
 
 
 @pytest.fixture
-def duckdb_store(tmp_path: Path) -> DuckDBMetadataStore:
+def duckdb_store(tmp_path: Path) -> MetadataStore:
     """DuckDB store with auto_create_tables enabled."""
-    return DuckDBMetadataStore(tmp_path / "test.duckdb", auto_create_tables=True)
+    return MetadataStore(engine=DuckDBEngine(tmp_path / "test.duckdb"), auto_create_tables=True)
 
 
 @pytest.fixture
-def duckdb_store_bare(tmp_path: Path) -> DuckDBMetadataStore:
+def duckdb_store_bare(tmp_path: Path) -> MetadataStore:
     """DuckDB store without auto_create_tables (default settings)."""
-    return DuckDBMetadataStore(tmp_path / "test.duckdb")
+    return MetadataStore(engine=DuckDBEngine(tmp_path / "test.duckdb"))
 
 
 @pytest.fixture
-def duckdb_store_memory() -> DuckDBMetadataStore:
+def duckdb_store_memory() -> MetadataStore:
     """In-memory DuckDB store with auto_create_tables enabled."""
-    return DuckDBMetadataStore(database=":memory:", auto_create_tables=True)
+    return MetadataStore(engine=DuckDBEngine(":memory:"), auto_create_tables=True)
 
 
 @pytest.mark.ibis
@@ -70,10 +71,7 @@ class TestDuckDB(
 ):
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
-        return DuckDBMetadataStore(
-            database=tmp_path / "test.duckdb",
-            hash_algorithm=HashAlgorithm.XXHASH64,
-        )
+        return MetadataStore(engine=DuckDBEngine(tmp_path / "test.duckdb"), hash_algorithm=HashAlgorithm.XXHASH64)
 
 
 @pytest.mark.ibis
@@ -89,7 +87,9 @@ class TestDuckDBPreCreatedMapTable:
         from metaxy.utils import collect_to_polars
 
         db_path = tmp_path / "test.duckdb"
-        store = DuckDBMetadataStore(database=db_path, hash_algorithm=HashAlgorithm.XXHASH64, auto_create_tables=False)
+        store = MetadataStore(
+            engine=DuckDBEngine(db_path), hash_algorithm=HashAlgorithm.XXHASH64, auto_create_tables=False
+        )
         feature = test_features["UpstreamFeatureA"]
         table_name = store.get_table_name(store._resolve_feature_key(feature))
 
@@ -142,7 +142,9 @@ class TestDuckDBPreCreatedMapTable:
         from metaxy.utils import collect_to_polars
 
         db_path = tmp_path / "test.duckdb"
-        store = DuckDBMetadataStore(database=db_path, hash_algorithm=HashAlgorithm.XXHASH64, auto_create_tables=False)
+        store = MetadataStore(
+            engine=DuckDBEngine(db_path), hash_algorithm=HashAlgorithm.XXHASH64, auto_create_tables=False
+        )
         feature = test_features["UpstreamFeatureA"]
         table_name = store.get_table_name(store._resolve_feature_key(feature))
 
@@ -205,7 +207,9 @@ class TestDuckDBPreCreatedMapTable:
         from metaxy.utils import collect_to_polars
 
         db_path = tmp_path / "test.duckdb"
-        store = DuckDBMetadataStore(database=db_path, hash_algorithm=HashAlgorithm.XXHASH64, auto_create_tables=True)
+        store = MetadataStore(
+            engine=DuckDBEngine(db_path), hash_algorithm=HashAlgorithm.XXHASH64, auto_create_tables=True
+        )
         feature = test_features["UpstreamFeatureA"]
         table_name = store.get_table_name(store._resolve_feature_key(feature))
 
@@ -264,8 +268,7 @@ def test_store_from_config_gets_name(tmp_path: Path) -> None:
     config = MetaxyConfig(
         stores={
             "my_store": StoreConfig(
-                type="metaxy.ext.duckdb.DuckDBMetadataStore",
-                config={"database": str(tmp_path / "test.duckdb")},
+                engine={"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": str(tmp_path / "test.duckdb")}
             )
         }
     )
@@ -277,7 +280,7 @@ def test_store_from_config_gets_name(tmp_path: Path) -> None:
 
 
 def test_duckdb_table_naming(
-    duckdb_store: DuckDBMetadataStore, test_graph: FeatureGraph, test_features: dict[str, Any]
+    duckdb_store: MetadataStore, test_graph: FeatureGraph, test_features: dict[str, Any]
 ) -> None:
     """Test that feature keys are converted to table names correctly."""
     with duckdb_store.open("w") as store:
@@ -299,9 +302,11 @@ def test_duckdb_table_prefix_applied(tmp_path: Path, test_graph: FeatureGraph, t
     table_prefix = "prod_v2_"
     feature = test_features["UpstreamFeatureA"]
 
-    with DuckDBMetadataStore(tmp_path / "prefixed.duckdb", auto_create_tables=True, table_prefix=table_prefix).open(
-        "w"
-    ) as store:
+    with MetadataStore(
+        engine=DuckDBEngine(tmp_path / "prefixed.duckdb"),
+        storage=IbisStorageConfig(table_prefix=table_prefix),
+        auto_create_tables=True,
+    ).open("w") as store:
         metadata = pl.DataFrame(
             {
                 "sample_uid": [1],
@@ -329,14 +334,14 @@ def test_duckdb_with_custom_config(tmp_path: Path, test_graph: FeatureGraph, tes
         "memory_limit": "1GB",
     }
 
-    with DuckDBMetadataStore(tmp_path / "test.duckdb", config=config, auto_create_tables=True) as store:
+    with MetadataStore(engine=DuckDBEngine(tmp_path / "test.duckdb", config=config), auto_create_tables=True) as store:
         # Just verify store opens successfully with config
         assert store._is_open
         assert duckdb_engine(store).connection_params["threads"] == "2"
 
 
 def test_duckdb_uses_ibis_backend(
-    duckdb_store: DuckDBMetadataStore, test_graph: FeatureGraph, test_features: dict[str, Any]
+    duckdb_store: MetadataStore, test_graph: FeatureGraph, test_features: dict[str, Any]
 ) -> None:
     """Test that DuckDB store uses Ibis backend."""
     with duckdb_store as store:
@@ -344,7 +349,7 @@ def test_duckdb_uses_ibis_backend(
 
 
 def test_duckdb_connection_requires_open_store(
-    duckdb_store_bare: DuckDBMetadataStore, test_graph: FeatureGraph, test_features: dict[str, Any]
+    duckdb_store_bare: MetadataStore, test_graph: FeatureGraph, test_features: dict[str, Any]
 ) -> None:
     """The engine connection is only available while the store is open."""
     from metaxy.metadata_store import StoreNotOpenError
@@ -357,7 +362,7 @@ def test_duckdb_connection_requires_open_store(
 
 
 def test_duckdb_persistence_across_instances(
-    duckdb_store: DuckDBMetadataStore, test_graph: FeatureGraph, test_features: dict[str, Any]
+    duckdb_store: MetadataStore, test_graph: FeatureGraph, test_features: dict[str, Any]
 ) -> None:
     """Test that data persists across different store instances."""
     # Write data in first instance
@@ -375,7 +380,7 @@ def test_duckdb_persistence_across_instances(
         store1.write(test_features["UpstreamFeatureA"], metadata)
 
     # Read data in second instance with a fresh store pointing at the same database
-    with DuckDBMetadataStore(duckdb_engine(duckdb_store).database, auto_create_tables=True) as store2:
+    with MetadataStore(engine=DuckDBEngine(duckdb_engine(duckdb_store).database), auto_create_tables=True) as store2:
         result = collect_to_polars(store2.read(test_features["UpstreamFeatureA"]))
 
         assert len(result) == 3
@@ -383,7 +388,7 @@ def test_duckdb_persistence_across_instances(
 
 
 def test_duckdb_in_memory_nested_write_from_read_mode(
-    duckdb_store_memory: DuckDBMetadataStore,
+    duckdb_store_memory: MetadataStore,
     test_graph: FeatureGraph,
     test_features: dict[str, Any],
 ) -> None:
@@ -453,7 +458,7 @@ def test_duckdb_read_mode_read_only_selection(
             database_path.touch()
         database_value = str(database_path)
 
-    engine = duckdb_engine(DuckDBMetadataStore(database=database_value))
+    engine = duckdb_engine(MetadataStore(engine=DuckDBEngine(database_value)))
     if database is None:
         engine.connection_params["database"] = None
     # Ensure open("r") actively manages this flag, including clearing stale values.
@@ -467,7 +472,7 @@ def test_duckdb_read_mode_read_only_selection(
 
 
 def test_duckdb_read_does_not_require_list_tables(
-    duckdb_store: DuckDBMetadataStore,
+    duckdb_store: MetadataStore,
     test_graph: FeatureGraph,
     test_features: dict[str, Any],
     monkeypatch: pytest.MonkeyPatch,
@@ -526,7 +531,11 @@ def test_duckdb_ducklake_integration(tmp_path: Path, test_graph: FeatureGraph, t
         }
     )
 
-    with DuckDBMetadataStore(db_path, extensions=["json"], ducklake=ducklake_config, auto_create_tables=True) as store:
+    with MetadataStore(
+        engine=DuckDBEngine(db_path, extensions=["json"]),
+        storage=DuckLakeStorageConfig(ducklake=ducklake_config),
+        auto_create_tables=True,
+    ) as store:
         assert isinstance(store.storage, DuckLakeStorageConfig)
         assert store.storage.ducklake.alias == "lake"
 
@@ -541,20 +550,20 @@ def test_duckdb_config_instantiation() -> None:
     config = MetaxyConfig(
         stores={
             "duckdb_store": StoreConfig(
-                type="metaxy.ext.duckdb.DuckDBMetadataStore",
-                config={
+                engine={
+                    "type": "metaxy.ext.duckdb.engine.DuckDBEngine",
                     "database": ":memory:",
                     "config": {
                         "threads": "2",
                         "memory_limit": "512MB",
                     },
-                },
+                }
             )
         }
     )
 
     store = config.get_store("duckdb_store")
-    assert isinstance(store, DuckDBMetadataStore)
+    assert isinstance(store, MetadataStore)
     assert duckdb_engine(store).database == ":memory:"
     assert store.hash_algorithm == HashAlgorithm.XXHASH32
 
@@ -568,7 +577,7 @@ def test_duckdb_xxh3_hash_functions_build_native_expressions() -> None:
     import ibis
 
     with MetaxyConfig().use():
-        store = DuckDBMetadataStore(":memory:")
+        store = MetadataStore(engine=DuckDBEngine(":memory:"))
 
     hash_functions = duckdb_engine(store)._create_hash_functions()
     sample = ibis.literal("sample")
@@ -581,17 +590,13 @@ def test_duckdb_config_with_extensions() -> None:
     config = MetaxyConfig(
         stores={
             "duckdb_store": StoreConfig(
-                type="metaxy.ext.duckdb.DuckDBMetadataStore",
-                config={
-                    "database": ":memory:",
-                    "extensions": ["json"],
-                },
+                engine={"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:", "extensions": ["json"]}
             )
         }
     )
 
     store = config.get_store("duckdb_store")
-    assert isinstance(store, DuckDBMetadataStore)
+    assert isinstance(store, MetadataStore)
 
     # hashfuncs is auto-added, so we should have at least hashfuncs
     assert "hashfuncs" in [ext.name for ext in duckdb_engine(store).extensions]
@@ -607,17 +612,13 @@ def test_duckdb_config_with_hash_algorithm() -> None:
     config = MetaxyConfig(
         stores={
             "duckdb_store": StoreConfig(
-                type="metaxy.ext.duckdb.DuckDBMetadataStore",
-                config={
-                    "database": ":memory:",
-                    "hash_algorithm": "md5",
-                },
+                engine={"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"}, hash_algorithm="md5"
             )
         }
     )
 
     store = config.get_store("duckdb_store")
-    assert isinstance(store, DuckDBMetadataStore)
+    assert isinstance(store, MetadataStore)
     assert store.hash_algorithm == HashAlgorithm.MD5
 
     with store.open("w"):
@@ -629,25 +630,17 @@ def test_duckdb_config_with_fallback_stores() -> None:
     config = MetaxyConfig(
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.duckdb.DuckDBMetadataStore",
-                config={
-                    "database": ":memory:",
-                    "fallback_stores": ["prod"],
-                },
+                engine={"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"},
+                fallback_stores=["prod"],
             ),
-            "prod": StoreConfig(
-                type="metaxy.ext.duckdb.DuckDBMetadataStore",
-                config={
-                    "database": ":memory:",
-                },
-            ),
+            "prod": StoreConfig(engine={"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"}),
         }
     )
 
     dev_store = config.get_store("dev")
-    assert isinstance(dev_store, DuckDBMetadataStore)
+    assert isinstance(dev_store, MetadataStore)
     assert len(dev_store.fallback_stores) == 1
-    assert isinstance(dev_store.fallback_stores[0], DuckDBMetadataStore)
+    assert isinstance(dev_store.fallback_stores[0], MetadataStore)
 
     with dev_store.open("w"):
         assert dev_store._is_open
@@ -662,7 +655,7 @@ DUCKDB_PARTITION_FILTER_CASES = {
 
 @pytest.mark.parametrize("case", DUCKDB_PARTITION_FILTER_CASES)
 def test_duckdb_pushes_partition_filters_into_the_scans(
-    duckdb_store: DuckDBMetadataStore, request: pytest.FixtureRequest, case: str
+    duckdb_store: MetadataStore, request: pytest.FixtureRequest, case: str
 ) -> None:
     """A read's filter on partition columns reaches the table scans below the deduplication."""
     import json

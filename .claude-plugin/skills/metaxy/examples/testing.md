@@ -37,8 +37,8 @@ import metaxy as mx
 def test_with_custom_config(tmp_path):
     with mx.MetaxyConfig(
         stores={"test": mx.StoreConfig(
-            type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-            config={"root_path": str(tmp_path / "delta_test")},
+            engine={"type": "metaxy.ext.polars.engine.PolarsComputeEngine"},
+            storage={"type": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig", "location": str(tmp_path / "delta_test")},
         )}
     ).use() as config:
         store = config.get_store("test")
@@ -57,8 +57,8 @@ def metaxy_env(tmp_path):
     with mx.FeatureGraph().use():
         with mx.MetaxyConfig(
             stores={"test": mx.StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(tmp_path / "delta_test")},
+                engine={"type": "metaxy.ext.polars.engine.PolarsComputeEngine"},
+                storage={"type": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig", "location": str(tmp_path / "delta_test")},
             )}
         ).use() as config:
             yield config

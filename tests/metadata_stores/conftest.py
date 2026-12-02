@@ -2,12 +2,11 @@
 
 from collections.abc import Generator
 from pathlib import Path
-from typing import Any
 
 import pytest
 from metaxy import HashAlgorithm
 from metaxy.config import MetaxyConfig
-from metaxy.ext.duckdb import DuckDBMetadataStore
+from metaxy.ext.duckdb import DuckDBEngine
 from metaxy.metadata_store import MetadataStore
 from pytest_cases import fixture, parametrize_with_cases
 
@@ -17,30 +16,21 @@ from metaxy_testing import HashAlgorithmCases
 class BasicStoreCases:
     """Minimal store cases for backend-agnostic API tests."""
 
-    def case_duckdb(self, tmp_path: Path) -> tuple[type[MetadataStore], dict[str, Any]]:
-        db_path = tmp_path / "test.duckdb"
-        return (DuckDBMetadataStore, {"database": db_path})
+    def case_duckdb(self, tmp_path: Path) -> MetadataStore:
+        return MetadataStore(engine=DuckDBEngine(tmp_path / "test.duckdb"))
 
 
 @fixture
-@parametrize_with_cases("store_config", cases=BasicStoreCases)
-def persistent_store(
-    store_config: tuple[type[MetadataStore], dict[str, Any]],
-) -> MetadataStore:
+@parametrize_with_cases("store", cases=BasicStoreCases)
+def persistent_store(store: MetadataStore) -> MetadataStore:
     """Parametrized persistent store."""
-    store_type, config = store_config
-    return store_type(**config)
+    return store
 
 
 @pytest.fixture
-def ibis_store(tmp_path: Path) -> DuckDBMetadataStore:
+def ibis_store(tmp_path: Path) -> MetadataStore:
     """Ibis store (DuckDB, xxhash64)."""
-    from metaxy.versioning.types import HashAlgorithm
-
-    return DuckDBMetadataStore(
-        database=tmp_path / "test.duckdb",
-        hash_algorithm=HashAlgorithm.XXHASH64,
-    )
+    return MetadataStore(engine=DuckDBEngine(tmp_path / "test.duckdb"), hash_algorithm=HashAlgorithm.XXHASH64)
 
 
 @pytest.fixture

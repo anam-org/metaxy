@@ -19,15 +19,12 @@ from metaxy.ext.duckdb.handlers.ducklake import (
     format_attach_options,
 )
 from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
-from metaxy.ext.duckdb.metadata_store import DuckDBMetadataStore, DuckDBMetadataStoreConfig
 
 __all__ = [
     "DuckDBCatalogConfig",
     "DuckDBDuckLakeHandler",
     "DuckDBEngine",
     "DuckDBLanceHandler",
-    "DuckDBMetadataStore",
-    "DuckDBMetadataStoreConfig",
     "DuckDBPyConnection",
     "DuckLakeAttachmentManager",
     "DuckLakeConfig",

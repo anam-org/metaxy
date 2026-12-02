@@ -1,91 +1,105 @@
-from functools import cached_property
-from typing import TYPE_CHECKING, Any, TypeAlias
+import importlib
+from typing import Any, Literal
 
 import tomli_w
+from pydantic import BaseModel, ConfigDict, field_validator
 from pydantic import Field as PydanticField
-from pydantic import field_validator
-from pydantic_settings import (
-    BaseSettings,
-    SettingsConfigDict,
-)
 
 from metaxy._decorators import public
-
-if TYPE_CHECKING:
-    from metaxy.metadata_store.base import (
-        MetadataStore,
-    )
-
-MetadataStoreType: TypeAlias = type["MetadataStore"]
+from metaxy._hashing import HashAlgorithm
 
 
 @public
-class StoreConfig(BaseSettings):
-    """Configuration options for metadata stores."""
+class ComponentConfig(BaseModel):
+    """A store component (a compute engine, a storage or an IO handler) given by its import path and constructor arguments.
 
-    model_config = SettingsConfigDict(
-        extra="forbid",  # Only type and config fields allowed
-        frozen=True,
-    )
+    The component class is imported when the component is built.
 
-    # Store the import path as string (internal field)
-    # Uses alias="type" so TOML and constructor use "type"
-    # Annotated as str | type to allow passing class objects directly
-    type: str = PydanticField(
-        description='Full import path to metadata store class (e.g., `"metaxy.ext.duckdb.DuckDBMetadataStore"`)',
-    )
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev.engine]
+        type = "metaxy.ext.duckdb.engine.DuckDBEngine"
+        database = "metadata.db"
+        ```
+    """
 
-    # The list and dict members make pydantic-settings decode JSON arrays and objects in
-    # environment variables, while other values such as `123` stay strings.
-    # The `Any` member accepts arbitrary Python objects passed programmatically.
-    config: dict[str, list[Any] | dict[str, Any] | Any] = PydanticField(
-        default_factory=dict,
-        description="Store-specific configuration parameters (constructor kwargs). Includes `fallback_stores`, database connection parameters, etc.",
-    )
+    model_config = ConfigDict(extra="allow", frozen=True)
+
+    type: str = PydanticField(description="Full import path to the component class.")
 
     @field_validator("type", mode="before")
     @classmethod
-    def _coerce_type_to_string(cls, v: Any) -> str:
-        """Accept both string import paths and class objects.
+    def _class_to_import_path(cls, value: Any) -> Any:
+        if isinstance(value, type):
+            return f"{value.__module__}.{value.__qualname__}"
+        return value
 
-        Converts class objects to their full import path string.
-        """
-        if isinstance(v, str):
-            return v
-        if isinstance(v, type):
-            # Convert class to import path string
-            return f"{v.__module__}.{v.__qualname__}"
-        raise ValueError(f"type must be a string or class, got {type(v).__name__}")
+    def build(self, **kwargs: Any) -> Any:
+        """Construct the component. `kwargs` are passed to the constructor along with the configured arguments."""
+        module_path, _, class_name = self.type.rpartition(".")
+        component_cls = getattr(importlib.import_module(module_path), class_name)
+        return component_cls(**(self.model_extra or {}), **kwargs)
 
-    @cached_property
-    def type_cls(self) -> MetadataStoreType:
-        """Get the store class, importing lazily on first access.
 
-        Returns:
-            The metadata store class
+@public
+class StoreConfig(BaseModel):
+    """Configuration of a [`MetadataStore`][metaxy.MetadataStore]: a compute engine, its storages and fallback stores.
 
-        Raises:
-            ImportError: If the store class cannot be imported
-        """
-        import importlib
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev]
+        fallback_stores = ["prod"]
 
-        from pydantic import TypeAdapter
-        from pydantic.types import ImportString
+        [stores.dev.engine]
+        type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-        adapter: TypeAdapter[type[Any]] = TypeAdapter(ImportString[Any])
-        try:
-            return adapter.validate_python(self.type)
-        except Exception:
-            # Pydantic's ImportString swallows the underlying ImportError for other packages/modules,
-            # showing a potentially misleading message.
-            # Try a direct import to surface the real error (e.g., missing dependency).
-            module_path, _, _ = str(self.type).rpartition(".")
-            if module_path:
-                try:
-                    importlib.import_module(module_path)
-                except ImportError as import_err:
-                    raise ImportError(f"Cannot import '{self.type}': {import_err}") from import_err
-            raise
+        [stores.dev.storage]
+        type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+        location = "s3://my-bucket/dev"
+
+        [[stores.dev.fallback_storage]]
+        type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+        location = "s3://my-bucket/prod"
+        ```
+
+    Example: Custom IO handler
+        ```toml title="metaxy.toml"
+        [[stores.dev.handlers]]
+        type = "my_project.storage.MyFormatHandler"
+        ```
+    """
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    engine: ComponentConfig = PydanticField(description="Compute engine that runs versioning and performs I/O.")
+    handlers: list[ComponentConfig] = PydanticField(
+        default_factory=list,
+        description="Extra IO handlers for the engine. They are tried before the engine's default handlers.",
+    )
+    storage: ComponentConfig | None = PydanticField(
+        default=None,
+        description="Primary storage. If not set, the engine's native storage is used.",
+    )
+    fallback_storage: list[ComponentConfig] = PydanticField(
+        default_factory=list,
+        description="Read-only storages, read through the same engine after the primary storage.",
+    )
+    fallback_stores: list[str] = PydanticField(
+        default_factory=list,
+        description="List of fallback store names to search when features are not found in the current store.",
+    )
+    hash_algorithm: HashAlgorithm | None = PydanticField(
+        default=None,
+        description="Hash algorithm for versioning. If None, uses store's default.",
+    )
+    versioning_engine: Literal["auto", "native", "polars"] = PydanticField(
+        default="auto",
+        description="Which versioning engine to use: 'auto' (prefer native), 'native', or 'polars'.",
+    )
+    auto_create_tables: bool | None = PydanticField(
+        default=None,
+        description="Whether to create tables automatically when writing new features.",
+    )
 
     def to_toml(self) -> str:
         """Serialize to TOML string.
@@ -93,5 +107,4 @@ class StoreConfig(BaseSettings):
         Returns:
             TOML representation of this store configuration.
         """
-        data = self.model_dump(mode="json", by_alias=True)
-        return tomli_w.dumps(data)
+        return tomli_w.dumps(self.model_dump(mode="json", exclude_none=True))

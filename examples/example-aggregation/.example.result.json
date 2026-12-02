@@ -78,7 +78,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:35.848719",
+        "timestamp": "2026-12-02T12:28:18.306114",
         "scenario_name": "Initial pipeline run",
         "step_name": null
       },
@@ -88,7 +88,7 @@
         "returncode": 0,
         "stdout": "Found 4 new audio recordings\nFound 2 speakers that need embedding computation\n  Computing embedding for speaker s1 from 2 audio recordings\n  Computing embedding for speaker s2 from 2 audio recordings\nWriting embeddings for 2 speakers\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:36.488210",
+        "timestamp": "2026-12-02T12:28:19.056774",
         "scenario_name": "Initial pipeline run",
         "step_name": "run_pipeline"
       },
@@ -98,7 +98,7 @@
         "returncode": 0,
         "stdout": "No new or changed audio recordings\nFound 0 speakers that need embedding computation\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:37.152915",
+        "timestamp": "2026-12-02T12:28:19.811957",
         "scenario_name": "Idempotent rerun",
         "step_name": null
       },
@@ -176,7 +176,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:37.949054",
+        "timestamp": "2026-12-02T12:28:20.709077",
         "scenario_name": "Update one audio - only affected speaker recomputed",
         "step_name": null
       },
@@ -327,7 +327,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:37.954648",
+        "timestamp": "2026-12-02T12:28:20.760141",
         "scenario_name": "Update one audio - only affected speaker recomputed",
         "step_name": null
       },
@@ -337,7 +337,7 @@
         "returncode": 0,
         "stdout": "Found 1 changed audio recordings\nFound 1 speakers that need embedding computation\n  Computing embedding for speaker s1 from 2 audio recordings\nWriting embeddings for 1 speakers\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:38.641716",
+        "timestamp": "2026-12-02T12:28:21.533222",
         "scenario_name": "Update one audio - only affected speaker recomputed",
         "step_name": null
       },
@@ -415,7 +415,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:39.404265",
+        "timestamp": "2026-12-02T12:28:22.342360",
         "scenario_name": "Add new audio - only affected speaker recomputed",
         "step_name": null
       },
@@ -566,7 +566,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:39.409900",
+        "timestamp": "2026-12-02T12:28:22.349007",
         "scenario_name": "Add new audio - only affected speaker recomputed",
         "step_name": null
       },
@@ -576,7 +576,7 @@
         "returncode": 0,
         "stdout": "Found 1 new audio recordings\nFound 1 speakers that need embedding computation\n  Computing embedding for speaker s1 from 3 audio recordings\nWriting embeddings for 1 speakers\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:40.108179",
+        "timestamp": "2026-12-02T12:28:23.163921",
         "scenario_name": "Add new audio - only affected speaker recomputed",
         "step_name": null
       },
@@ -586,7 +586,7 @@
         "returncode": 0,
         "stdout": "No new or changed audio recordings\nFound 0 speakers that need embedding computation\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:40.793951",
+        "timestamp": "2026-12-02T12:28:23.968883",
         "scenario_name": "Final idempotent check",
         "step_name": null
       }

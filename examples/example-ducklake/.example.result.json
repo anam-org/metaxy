@@ -8,7 +8,7 @@
         "type": "command_executed",
         "command": "python src/example_ducklake/pipeline.py",
         "returncode": 0,
-        "stdout": "DuckLake pipeline\n  Store class: DuckDBMetadataStore\n  Database: /private/var/folders/s8/1bk6bx6d1l53q944ls244sdw0000gn/T/pytest-of-geoheil/pytest-1/test_example_snapshot_example_0/example-ducklake.db\n  Wrote 2 rows for examples/ducklake_demo\n\nDiscovered Metaxy features:\n  examples/ducklake_demo\n\nCreated feature table: examples__ducklake_demo\nFiles:\n  clip_001: s3://demo-bucket/processed/clip_001.parquet\n  clip_002: s3://demo-bucket/processed/clip_002.parquet\n",
+        "stdout": "DuckLake pipeline\n  Engine: DuckDBEngine\n  Database: /private/var/folders/s8/1bk6bx6d1l53q944ls244sdw0000gn/T/pytest-of-geoheil/pytest-1/test_example_snapshot_example_0/example-ducklake.db\n  Wrote 2 rows for examples/ducklake_demo\n\nDiscovered Metaxy features:\n  examples/ducklake_demo\n\nCreated feature table: examples__ducklake_demo\nFiles:\n  clip_001: s3://demo-bucket/processed/clip_001.parquet\n  clip_002: s3://demo-bucket/processed/clip_002.parquet\n",
         "stderr": "sys:1: UserWarning: AUTO_CREATE_TABLES is enabled - automatically creating table 'examples__ducklake_demo'. Do not use in production! Use proper database migration tools like Alembic for production deployments.\n",
         "timestamp": "2026-03-12T22:21:50.622778",
         "scenario_name": "DuckLake pipeline run",

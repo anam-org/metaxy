@@ -8,7 +8,7 @@ import polars.testing
 import pytest
 from metaxy.ext.ibis.engine import IbisStorageConfig
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
-from metaxy.ext.postgresql import PostgreSQLMetadataStore, PostgreSQLSQLHandler
+from metaxy.ext.postgresql import PostgreSQLSQLHandler
 from metaxy.ext.postgresql.engine import PostgreSQLEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import HashAlgorithmNotSupportedError
@@ -44,16 +44,13 @@ class TestPostgreSQL(
 ):
     @pytest.fixture
     def store(self, postgresql_db: str) -> MetadataStore:
-        return PostgreSQLMetadataStore(
-            connection_string=postgresql_db,
-            hash_algorithm=HashAlgorithm.XXHASH64,
-        )
+        return MetadataStore(engine=PostgreSQLEngine(postgresql_db), hash_algorithm=HashAlgorithm.XXHASH64)
 
 
 @pytest.fixture
 def clean_postgres_db(postgresql_db: str, test_graph: FeatureGraph):
     """Provide a clean PostgreSQL database for each test."""
-    with PostgreSQLMetadataStore(postgresql_db) as store:
+    with MetadataStore(engine=PostgreSQLEngine(postgresql_db)) as store:
         for table_name in store.engine.connection.list_tables():
             if table_name.startswith("test_stores__"):
                 store.engine.connection.drop_table(table_name, force=True)
@@ -61,27 +58,31 @@ def clean_postgres_db(postgresql_db: str, test_graph: FeatureGraph):
 
 
 @pytest.fixture
-def pg_store(postgresql_db: str) -> PostgreSQLMetadataStore:
+def pg_store(postgresql_db: str) -> MetadataStore:
     """Unopened PostgreSQL store backed by the shared test database."""
-    return PostgreSQLMetadataStore(postgresql_db)
+    return MetadataStore(engine=PostgreSQLEngine(postgresql_db))
 
 
 @pytest.fixture
-def clean_pg_store(clean_postgres_db: str) -> PostgreSQLMetadataStore:
+def clean_pg_store(clean_postgres_db: str) -> MetadataStore:
     """Unopened PostgreSQL store backed by a clean (table-purged) test database."""
-    return PostgreSQLMetadataStore(clean_postgres_db)
+    return MetadataStore(engine=PostgreSQLEngine(clean_postgres_db))
 
 
 @pytest.fixture
-def clean_pg_store_auto_cast_on(clean_postgres_db: str) -> PostgreSQLMetadataStore:
+def clean_pg_store_auto_cast_on(clean_postgres_db: str) -> MetadataStore:
     """Unopened PostgreSQL store with auto_cast_struct_for_jsonb=True."""
-    return PostgreSQLMetadataStore(clean_postgres_db, auto_cast_struct_for_jsonb=True)
+    return MetadataStore(
+        engine=PostgreSQLEngine(clean_postgres_db, handlers=[PostgreSQLSQLHandler(auto_cast_struct_for_jsonb=True)])
+    )
 
 
 @pytest.fixture
-def clean_pg_store_auto_cast_off(clean_postgres_db: str) -> PostgreSQLMetadataStore:
+def clean_pg_store_auto_cast_off(clean_postgres_db: str) -> MetadataStore:
     """Unopened PostgreSQL store with auto_cast_struct_for_jsonb=False."""
-    return PostgreSQLMetadataStore(clean_postgres_db, auto_cast_struct_for_jsonb=False)
+    return MetadataStore(
+        engine=PostgreSQLEngine(clean_postgres_db, handlers=[PostgreSQLSQLHandler(auto_cast_struct_for_jsonb=False)])
+    )
 
 
 @pytest.fixture
@@ -90,7 +91,7 @@ def pg_handler() -> PostgreSQLSQLHandler:
     return PostgreSQLSQLHandler()
 
 
-def test_postgresql_native_implementation(pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph) -> None:
+def test_postgresql_native_implementation(pg_store: MetadataStore, test_graph: FeatureGraph) -> None:
     """Test that PostgreSQL store always uses Polars engine for versioning."""
     import narwhals as nw
 
@@ -98,7 +99,7 @@ def test_postgresql_native_implementation(pg_store: PostgreSQLMetadataStore, tes
         assert store.native_implementation() == nw.Implementation.POLARS
 
 
-def test_postgresql_connection_string_init(pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph) -> None:
+def test_postgresql_connection_string_init(pg_store: MetadataStore, test_graph: FeatureGraph) -> None:
     """Test initialization with connection string."""
     assert not pg_store._is_open
 
@@ -117,18 +118,18 @@ def test_postgresql_connection_params_init() -> None:
         "password": "test_pass",
     }
 
-    store = PostgreSQLMetadataStore(connection_params=params)
+    store = MetadataStore(engine=PostgreSQLEngine(connection_params=params))
     assert not store._is_open
 
 
 def test_postgresql_requires_connection_info() -> None:
     """Test that store requires either connection_string or connection_params."""
     with pytest.raises(ValueError, match="Must provide either connection_string or connection_params"):
-        PostgreSQLMetadataStore()
+        MetadataStore(engine=PostgreSQLEngine())
 
 
 def test_postgresql_struct_to_jsonb_roundtrip(
-    clean_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """Test that struct columns serialize to JSONB and parse back correctly.
 
@@ -159,14 +160,14 @@ def test_postgresql_struct_to_jsonb_roundtrip(
         pl.testing.assert_frame_equal(result_sorted, original_metadata.sort("sample_uid"), check_dtypes=False)
 
 
-def test_postgresql_uses_ibis_backend(pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph) -> None:
+def test_postgresql_uses_ibis_backend(pg_store: MetadataStore, test_graph: FeatureGraph) -> None:
     """Test that PostgreSQL store uses Ibis backend."""
     with pg_store as store:
         assert store.engine.connection.name == "postgres"
 
 
 def test_postgresql_create_versioning_engine_uses_polars_without_hash_functions(
-    clean_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """PostgreSQL should construct PolarsVersioningEngine without hash_functions kwarg."""
     with clean_pg_store.open(mode="w") as store:
@@ -176,7 +177,7 @@ def test_postgresql_create_versioning_engine_uses_polars_without_hash_functions(
 
 
 def test_postgresql_auto_cast_false_only_converts_system_columns(
-    clean_pg_store_auto_cast_off: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store_auto_cast_off: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """With auto_cast=False, transform_before_write leaves user Struct columns unchanged."""
     feature = test_features["UpstreamFeatureA"]
@@ -211,7 +212,7 @@ def test_postgresql_auto_cast_false_only_converts_system_columns(
 
 
 def test_postgresql_auto_cast_false_only_decodes_system_columns_on_read(
-    clean_pg_store_auto_cast_off: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store_auto_cast_off: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """With auto_cast=False, user TEXT JSON stays as text while system columns still decode."""
     feature = test_features["UpstreamFeatureA"]
@@ -298,7 +299,7 @@ def test_postgresql_auto_cast_false_only_decodes_system_columns_on_read(
 
 
 def test_postgresql_user_defined_jsonb_column(
-    clean_pg_store_auto_cast_on: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store_auto_cast_on: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """User-defined JSONB columns should decode back to Polars Struct on read."""
     feature = test_features["UpstreamFeatureA"]
@@ -390,7 +391,7 @@ def test_postgresql_user_defined_jsonb_column(
     ids=["jsonb", "json"],
 )
 def test_postgresql_auto_cast_struct_for_json_columns(
-    clean_pg_store_auto_cast_on: PostgreSQLMetadataStore,
+    clean_pg_store_auto_cast_on: MetadataStore,
     test_graph: FeatureGraph,
     test_features: dict,
     user_column_type: str,
@@ -450,7 +451,7 @@ def test_postgresql_auto_cast_struct_for_json_columns(
         assert raw_types == [(expected_pg_type,), (expected_pg_type,)]
 
 
-def test_postgresql_default_hash_algorithm(pg_store: PostgreSQLMetadataStore) -> None:
+def test_postgresql_default_hash_algorithm(pg_store: MetadataStore) -> None:
     """Test that PostgreSQL defaults to XXHASH32 (computed in Polars)."""
     with pg_store as store:
         assert store._get_default_hash_algorithm() == HashAlgorithm.XXHASH32
@@ -458,8 +459,8 @@ def test_postgresql_default_hash_algorithm(pg_store: PostgreSQLMetadataStore) ->
 
 def test_postgresql_validate_hash_algorithm_uses_polars_public_api(monkeypatch: pytest.MonkeyPatch) -> None:
     """Validation should use PolarsVersioningEngine.supported_hash_algorithms()."""
-    store = PostgreSQLMetadataStore(
-        connection_params={"host": "localhost", "database": "dummy"},
+    store = MetadataStore(
+        engine=PostgreSQLEngine(connection_params={"host": "localhost", "database": "dummy"}),
         hash_algorithm=HashAlgorithm.SHA256,
     )
 
@@ -474,7 +475,7 @@ def test_postgresql_validate_hash_algorithm_uses_polars_public_api(monkeypatch: 
 
 
 def test_postgresql_hard_delete_with_single_filter(
-    clean_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """Hard delete should remove rows matching a single Narwhals predicate."""
     feature = test_features["UpstreamFeatureA"]
@@ -512,7 +513,7 @@ def test_postgresql_hard_delete_with_single_filter(
 
 
 def test_postgresql_hard_delete_with_multiple_filters(
-    clean_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """Hard delete should combine multiple Narwhals predicates with AND semantics."""
     feature = test_features["UpstreamFeatureA"]
@@ -551,7 +552,7 @@ def test_postgresql_hard_delete_with_multiple_filters(
 
 
 def test_postgresql_hard_delete_with_empty_filter_list_deletes_all(
-    clean_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """Hard delete with an empty filter list should delete all rows without errors."""
     feature = test_features["UpstreamFeatureA"]
@@ -600,7 +601,7 @@ def test_postgresql_hard_delete_with_empty_filter_list_deletes_all(
     ids=["or_predicate", "in_predicate", "nested_boolean_predicate"],
 )
 def test_postgresql_hard_delete_with_complex_predicates(
-    clean_pg_store: PostgreSQLMetadataStore,
+    clean_pg_store: MetadataStore,
     test_graph: FeatureGraph,
     test_features: dict,
     filters: list[nw.Expr],
@@ -692,7 +693,7 @@ def test_get_json_columns_for_struct(col_name: str, col_dtype: dt.DataType, auto
 
 
 def test_postgresql_auto_create_struct_columns_use_jsonb(
-    clean_pg_store_auto_cast_on: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store_auto_cast_on: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """Auto-created Struct columns should use JSONB instead of TEXT."""
     with clean_pg_store_auto_cast_on.open(mode="w") as store:
@@ -739,7 +740,7 @@ def test_postgresql_auto_create_struct_columns_use_jsonb(
 
 
 def test_postgresql_auto_cast_struct_for_jsonb_all_null_values(
-    clean_pg_store_auto_cast_on: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store_auto_cast_on: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """All-NULL user Struct values stored as JSONB remain nullable strings on read."""
     with clean_pg_store_auto_cast_on.open(mode="w") as store:
@@ -794,7 +795,11 @@ def test_postgresql_system_struct_columns_all_null_roundtrip(
     clean_postgres_db: str, test_graph: FeatureGraph, test_features: dict, auto_cast: bool
 ) -> None:
     """All-null system JSON payloads should roundtrip without forcing a Struct schema."""
-    with PostgreSQLMetadataStore(clean_postgres_db, auto_cast_struct_for_jsonb=auto_cast).open(mode="w") as store:
+    with MetadataStore(
+        engine=PostgreSQLEngine(
+            clean_postgres_db, handlers=[PostgreSQLSQLHandler(auto_cast_struct_for_jsonb=auto_cast)]
+        )
+    ).open(mode="w") as store:
         null_struct = pl.Series(
             name=METAXY_PROVENANCE_BY_FIELD,
             values=[None, None],
@@ -817,7 +822,7 @@ def test_postgresql_system_struct_columns_all_null_roundtrip(
 
 
 def test_postgresql_auto_cast_struct_for_jsonb_user_jsonb_all_null_values(
-    clean_pg_store_auto_cast_on: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store_auto_cast_on: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """User JSONB columns with all SQL NULL values should roundtrip as nullable strings."""
     with clean_pg_store_auto_cast_on.open(mode="w") as store:
@@ -861,7 +866,7 @@ def test_postgresql_auto_cast_struct_for_jsonb_user_jsonb_all_null_values(
 
 
 def test_postgresql_auto_cast_struct_for_jsonb_false_all_null_values(
-    clean_pg_store_auto_cast_off: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store_auto_cast_off: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """With auto_cast=False, all-NULL user JSON strings stay strings."""
     with clean_pg_store_auto_cast_off.open(mode="w") as store:
@@ -942,7 +947,7 @@ def test_postgresql_parse_json_user_utf8_literal_null_values(
 
 
 def test_postgresql_plain_nullable_text_columns_remain_utf8_after_read(
-    clean_pg_store_auto_cast_on: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store_auto_cast_on: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """Nullable plain TEXT columns should not be auto-converted to Struct on read."""
     with clean_pg_store_auto_cast_on.open(mode="w") as store:
@@ -1031,7 +1036,7 @@ def test_postgresql_validate_required_system_columns_without_feature_schema(
 
 
 def test_postgresql_read_missing_feature_schema_decodes_system_columns(
-    clean_pg_store: PostgreSQLMetadataStore, test_graph
+    clean_pg_store: MetadataStore, test_graph
 ) -> None:
     """Public read() should decode required system columns even when JSON key order differs."""
     with clean_pg_store.open(mode="r") as store:
@@ -1080,7 +1085,7 @@ def test_postgresql_read_missing_feature_schema_decodes_system_columns(
 
 
 def test_postgresql_read_missing_feature_schema_fails_fast_on_invalid_system_json(
-    clean_pg_store: PostgreSQLMetadataStore, test_graph
+    clean_pg_store: MetadataStore, test_graph
 ) -> None:
     """Public read() should fail early when required system columns are not decoded to Struct."""
     with clean_pg_store.open(mode="r") as store:
@@ -1115,7 +1120,7 @@ def test_postgresql_read_missing_feature_schema_fails_fast_on_invalid_system_jso
 
 
 def test_postgresql_read_missing_feature_schema_allows_all_null_system_json(
-    clean_pg_store: PostgreSQLMetadataStore, test_graph
+    clean_pg_store: MetadataStore, test_graph
 ) -> None:
     """All-NULL required system columns should be treated as no payload and not fail."""
     with clean_pg_store.open(mode="r") as store:
@@ -1160,7 +1165,11 @@ def test_postgresql_read_missing_feature_schema_all_null_system_json_auto_cast_m
     clean_postgres_db: str, test_graph: FeatureGraph, auto_cast: bool
 ) -> None:
     """All-NULL required system columns should not fail regardless of auto_cast mode."""
-    with PostgreSQLMetadataStore(clean_postgres_db, auto_cast_struct_for_jsonb=auto_cast).open(mode="r") as store:
+    with MetadataStore(
+        engine=PostgreSQLEngine(
+            clean_postgres_db, handlers=[PostgreSQLSQLHandler(auto_cast_struct_for_jsonb=auto_cast)]
+        )
+    ).open(mode="r") as store:
         missing_feature_key = FeatureKey(["test_stores", "missing_feature"])
         table_name = store.get_table_name(missing_feature_key)
 
@@ -1224,7 +1233,7 @@ def test_postgresql_validate_required_system_columns_allows_all_null_without_fea
 
 
 def test_postgresql_known_feature_empty_result_preserves_system_struct_schema(
-    clean_pg_store: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """Empty reads for known features should preserve Metaxy struct schemas."""
     feature = test_features["UpstreamFeatureA"]
@@ -1256,7 +1265,7 @@ def test_postgresql_known_feature_empty_result_preserves_system_struct_schema(
 
 
 def test_postgresql_read_missing_feature_schema_empty_result_returns_empty(
-    clean_pg_store: PostgreSQLMetadataStore, test_graph
+    clean_pg_store: MetadataStore, test_graph
 ) -> None:
     """Missing-feature reads with zero rows should return empty results, not validation errors."""
     with clean_pg_store.open(mode="r") as store:
@@ -1286,7 +1295,7 @@ def test_postgresql_read_missing_feature_schema_empty_result_returns_empty(
 
 
 def test_postgresql_read_missing_feature_schema_filter_to_zero_rows_returns_empty(
-    clean_pg_store: PostgreSQLMetadataStore, test_graph
+    clean_pg_store: MetadataStore, test_graph
 ) -> None:
     """Missing-feature reads filtered to zero rows should return empty results, not validation errors."""
     with clean_pg_store.open(mode="r") as store:
@@ -1324,7 +1333,7 @@ def test_postgresql_read_missing_feature_schema_filter_to_zero_rows_returns_empt
 
 
 def test_postgresql_read_missing_required_system_columns_raises_schema_error(
-    clean_pg_store: PostgreSQLMetadataStore, test_graph
+    clean_pg_store: MetadataStore, test_graph
 ) -> None:
     """Missing required Metaxy system columns should raise a clear schema error on full reads."""
     with clean_pg_store.open(mode="r") as store:
@@ -1536,7 +1545,7 @@ def test_parse_json_user_columns_with_incompatible_shapes_fallback_to_strings(
 
 
 def test_postgresql_user_jsonb_infers_schema_from_all_rows(
-    clean_pg_store_auto_cast_on: PostgreSQLMetadataStore, test_graph: FeatureGraph, test_features: dict
+    clean_pg_store_auto_cast_on: MetadataStore, test_graph: FeatureGraph, test_features: dict
 ) -> None:
     """User JSONB decode should infer schema across all rows without dropping sparse fields."""
     with clean_pg_store_auto_cast_on.open(mode="w") as store:

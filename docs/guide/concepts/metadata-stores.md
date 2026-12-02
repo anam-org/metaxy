@@ -7,6 +7,8 @@ description: "Learn how to use Metadata Stores."
 
 Metaxy abstracts interactions with metadata stored in external systems such as databases, files, or object stores, through a unified interface: [`MetadataStore`][metaxy.MetadataStore]. `MetadataStore` is implemented to satisfy [storage design choices](../../metaxy/design.md#storage).
 
+Every metadata store is a `MetadataStore` built from a **compute engine**, which runs versioning and performs I/O, and a **storage**, which describes where the metadata lives. For example, the DuckDB engine stores metadata in its database, and the Polars engine can store it in Delta tables. Learn more in [External Storage](./external-storage.md).
+
 All operations with metadata stores may reference features as one of the supported [syntactic sugar](./syntactic-sugar.md#features) alternatives. In practice, it is typically convenient to either use feature classes or stringified feature keys.
 
 Metadata accept [Narwhals-compatible](https://narwhals-dev.github.io/narwhals/) dataframes and return Narwhals dataframes. In practice, we have tested Metaxy with Pandas, Polars and Ibis dataframes.
@@ -22,9 +24,13 @@ There are generally two ways to create a `MetadataStore`. We are going to demons
 1. Using the Python API directly:
 
     ```py
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+    from metaxy.ext.polars.engine import PolarsComputeEngine
+    from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 
-    store = DeltaMetadataStore(root_path="/path/to/directory")
+    store = mx.MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location="/path/to/directory"),
+    )
     ```
 
 2. Via Metaxy [configuration](../../reference/configuration.md):
@@ -32,9 +38,12 @@ There are generally two ways to create a `MetadataStore`. We are going to demons
     First, create a `metaxy.toml` file:
 
     ```toml title="metaxy.toml"
-    [stores.dev]
-    type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-    root_path = "/path/to/directory"
+    [stores.dev.engine]
+    type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+
+    [stores.dev.storage]
+    type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+    location = "/path/to/directory"
     ```
 
     Now the metadata store can be constructed from a [`MetaxyConfig`][metaxy.MetaxyConfig] instance.
@@ -308,13 +317,21 @@ Example Metaxy configuration:
 
 ```toml title="metaxy.toml"
 [stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-root_path = "${HOME}/.metaxy/dev"
 fallback_stores = ["prod"]
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-root_path = "s3://my-prod-bucket/metaxy"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "${HOME}/.metaxy/dev"
+
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+
+[stores.prod.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "s3://my-prod-bucket/metaxy"
 ```
 
 !!! warning

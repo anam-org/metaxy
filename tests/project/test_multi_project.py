@@ -7,7 +7,9 @@ from pathlib import Path
 
 import pytest
 from metaxy.config import MetaxyConfig
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy.models.feature import FeatureGraph
 from metaxy.models.feature_spec import FieldSpec
@@ -15,6 +17,13 @@ from metaxy.models.types import FeatureKey, FieldKey
 from metaxy_testing.models import SampleFeatureSpec
 
 from metaxy_testing import SampleFeature
+
+
+@pytest.fixture
+def delta_store(tmp_path: Path) -> MetadataStore:
+    return MetadataStore(
+        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+    )
 
 
 class TestProjectDetection:
@@ -309,7 +318,7 @@ class TestMultiProjectIsolation:
 class TestSystemTableRecording:
     """Test that system tables correctly record feature tracking versions."""
 
-    def test_record_snapshot_with_tracking_version(self, tmp_path: Path):
+    def test_record_snapshot_with_tracking_version(self, delta_store: MetadataStore):
         """Test that push_graph_snapshot includes tracking version."""
         test_graph = FeatureGraph()
 
@@ -330,7 +339,7 @@ class TestSystemTableRecording:
             # already-stored FeatureDefinition.
 
             # Create a store and record snapshot (while the test graph is still active)
-            with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+            with delta_store.open("w") as store:
                 storage = SystemTableStorage(store)
                 result = storage.push_graph_snapshot()
 

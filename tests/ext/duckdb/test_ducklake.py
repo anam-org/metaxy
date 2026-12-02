@@ -5,7 +5,8 @@ from pathlib import Path
 import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
-from metaxy.ext.duckdb import DuckDBMetadataStore
+from metaxy.ext.duckdb import DuckLakeStorageConfig
+from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.metadata_store import MetadataStore
 
 from tests.metadata_stores.shared import (
@@ -40,53 +41,59 @@ class TestDuckDBDuckLake(
     def store(self, tmp_path: Path) -> MetadataStore:
         from metaxy.ext.duckdb import DuckLakeConfig
 
-        return DuckDBMetadataStore(
-            database=tmp_path / "test_ducklake.duckdb",
-            hash_algorithm=HashAlgorithm.XXHASH64,
-            ducklake=DuckLakeConfig.model_validate(
-                {
-                    "alias": "integration_lake",
-                    "catalog": {"type": "duckdb", "uri": str(tmp_path / "ducklake_catalog.duckdb")},
-                    "storage": {"type": "local", "path": str(tmp_path / "ducklake_storage")},
-                }
+        return MetadataStore(
+            engine=DuckDBEngine(tmp_path / "test_ducklake.duckdb"),
+            storage=DuckLakeStorageConfig(
+                ducklake=DuckLakeConfig.model_validate(
+                    {
+                        "alias": "integration_lake",
+                        "catalog": {"type": "duckdb", "uri": str(tmp_path / "ducklake_catalog.duckdb")},
+                        "storage": {"type": "local", "path": str(tmp_path / "ducklake_storage")},
+                    }
+                )
             ),
+            hash_algorithm=HashAlgorithm.XXHASH64,
         )
 
     @pytest.fixture
     def named_store(self, tmp_path: Path) -> MetadataStore:
         from metaxy.ext.duckdb import DuckLakeConfig
 
-        return DuckDBMetadataStore(
-            database=tmp_path / "test_ducklake.duckdb",
+        return MetadataStore(
+            engine=DuckDBEngine(tmp_path / "test_ducklake.duckdb"),
+            storage=DuckLakeStorageConfig(
+                ducklake=DuckLakeConfig.model_validate(
+                    {
+                        "alias": "integration_lake",
+                        "catalog": {"type": "duckdb", "uri": str(tmp_path / "ducklake_catalog.duckdb")},
+                        "storage": {"type": "local", "path": str(tmp_path / "ducklake_storage")},
+                    }
+                )
+            ),
             hash_algorithm=HashAlgorithm.XXHASH64,
             name="ducklake-staging",
-            ducklake=DuckLakeConfig.model_validate(
-                {
-                    "alias": "integration_lake",
-                    "catalog": {"type": "duckdb", "uri": str(tmp_path / "ducklake_catalog.duckdb")},
-                    "storage": {"type": "local", "path": str(tmp_path / "ducklake_storage")},
-                }
-            ),
         )
 
 
 @pytest.fixture
-def ducklake_store(tmp_path: Path) -> DuckDBMetadataStore:
+def ducklake_store(tmp_path: Path) -> MetadataStore:
     from metaxy.ext.duckdb import DuckLakeConfig
 
-    return DuckDBMetadataStore(
-        database=tmp_path / "test_ducklake.duckdb",
-        ducklake=DuckLakeConfig.model_validate(
-            {
-                "alias": "partitioned_lake",
-                "catalog": {"type": "duckdb", "uri": str(tmp_path / "ducklake_catalog.duckdb")},
-                "storage": {"type": "local", "path": str(tmp_path / "ducklake_storage")},
-            }
+    return MetadataStore(
+        engine=DuckDBEngine(tmp_path / "test_ducklake.duckdb"),
+        storage=DuckLakeStorageConfig(
+            ducklake=DuckLakeConfig.model_validate(
+                {
+                    "alias": "partitioned_lake",
+                    "catalog": {"type": "duckdb", "uri": str(tmp_path / "ducklake_catalog.duckdb")},
+                    "storage": {"type": "local", "path": str(tmp_path / "ducklake_storage")},
+                }
+            )
         ),
     )
 
 
-def ducklake_partition_columns(store: DuckDBMetadataStore) -> list[tuple[str, str]]:
+def ducklake_partition_columns(store: MetadataStore) -> list[tuple[str, str]]:
     """Column and transform of each partition field in the `partitioned_lake` catalog."""
     return store._engine.connection.con.execute(
         """
@@ -100,7 +107,7 @@ def ducklake_partition_columns(store: DuckDBMetadataStore) -> list[tuple[str, st
 
 @pytest.mark.ducklake
 def test_ducklake_partitions_tables(
-    ducklake_store: DuckDBMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+    ducklake_store: MetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
 ) -> None:
     """A partitioned feature's DuckLake table is partitioned by the identity of the partition columns."""
     with ducklake_store.open("w"):
@@ -113,7 +120,7 @@ def test_ducklake_partitions_tables(
 
 @pytest.mark.ducklake
 def test_ducklake_partitions_tables_with_transforms(
-    ducklake_store: DuckDBMetadataStore,
+    ducklake_store: MetadataStore,
     transform_partitioned_feature: type[BaseFeature],
     transform_partitioned_rows: pl.DataFrame,
 ) -> None:

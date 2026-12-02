@@ -66,4 +66,5 @@ List all configured metadata stores.
 
 **Returns:**
 
-List of dictionaries with 'name' and 'type' for each store
+List of dictionaries with the 'name' of each store and the import paths of its
+'engine' and primary 'storage' ('storage' is None when the engine's native storage is used)

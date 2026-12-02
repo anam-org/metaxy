@@ -1,5 +1,5 @@
 """BigQuery metadata store extension."""
 
-from metaxy.ext.bigquery.metadata_store import BigQueryMetadataStore, BigQueryMetadataStoreConfig
+from metaxy.ext.bigquery.engine import BigQueryEngine
 
-__all__ = ["BigQueryMetadataStore", "BigQueryMetadataStoreConfig"]
+__all__ = ["BigQueryEngine"]

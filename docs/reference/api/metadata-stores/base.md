@@ -1,12 +1,6 @@
 ---
 title: "Metadata Stores API"
 description: "API reference for the MetadataStore interface."
-generated:
-  metadata-store-config:
-    kind: config
-    class: metaxy.metadata_store.base.MetadataStoreConfig
-    path_prefix: stores.dev.config
-    header_level: 3
 ---
 
 # Metadata Stores
@@ -34,7 +28,7 @@ Here are some of the built-in metadata store types (1):
 
 ## Storage
 
-- [DeltaMetadataStore](/integrations/metadata-stores/storage/delta.md)
+- [Delta Lake](/integrations/metadata-stores/storage/delta.md)
 
 - [DuckDB](/integrations/metadata-stores/databases/duckdb.md) - if used with a local file
 
@@ -51,20 +45,6 @@ Here are some of the built-in metadata store types (1):
       show_if_no_docstring: true
 
 ::: metaxy.metadata_store.base.VersioningEngineOptions
-
----
-
-## Base Configuration Class
-
-The following base configuration class is typically used by child metadata stores:
-
-::: metaxy.metadata_store.base.MetadataStoreConfig
-
-A plain [`MetadataStore`][metaxy.MetadataStore] is configured with its compute engine and storages:
-
-::: metaxy.metadata_store.base.ComposedMetadataStoreConfig
-
-::: metaxy.metadata_store.base.ComponentConfig
 
 ---
 
@@ -212,6 +192,4 @@ Settings that describe the data, such as credentials or write options, belong on
 
 ## Configuration
 
-The base [`MetadataStoreConfig`][metaxy.metadata_store.base.MetadataStoreConfig] class injects the following configuration options:
-
---8<-- ".generated/reference/api/metadata-stores/base/metadata-store-config.md"
+A metadata store is configured with a [`StoreConfig`][metaxy.StoreConfig]. It holds the compute engine, the IO handlers and the storages as [`ComponentConfig`][metaxy.ComponentConfig] entries, together with the options of the store itself. [`MetadataStore.from_config`][metaxy.MetadataStore.from_config] builds a store from it. See the [configuration reference](/reference/configuration.md) for all options.

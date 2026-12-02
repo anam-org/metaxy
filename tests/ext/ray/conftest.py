@@ -9,7 +9,8 @@ import pyarrow as pa
 import pytest
 import ray  # noqa: F401
 from metaxy.config import StoreConfig
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 
 from metaxy_testing import RAY_FEATURES_MODULE
 
@@ -61,36 +62,42 @@ def ray_context():
 
 
 @pytest.fixture
-def delta_store(tmp_path: Path) -> DeltaMetadataStore:
-    """Create a Delta Lake metadata store for testing."""
-    return DeltaMetadataStore(root_path=tmp_path / "delta")
+def delta_storage(tmp_path: Path) -> DeltaStorageConfig:
+    """Delta Lake storage for testing."""
+    return DeltaStorageConfig(location=str(tmp_path / "delta"))
 
 
 @pytest.fixture
-def ray_config(tmp_path: Path, delta_store: DeltaMetadataStore) -> mx.MetaxyConfig:
+def delta_store(delta_storage: DeltaStorageConfig) -> mx.MetadataStore:
+    """Create a Delta Lake metadata store for testing."""
+    return mx.MetadataStore(engine=PolarsComputeEngine(), storage=delta_storage)
+
+
+@pytest.fixture
+def ray_config(delta_storage: DeltaStorageConfig) -> mx.MetaxyConfig:
     """Create a MetaxyConfig with entrypoints pointing to Ray test features."""
     return mx.MetaxyConfig(
         project="test",
         entrypoints=[RAY_FEATURES_MODULE],
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(delta_store._root_uri)},
+                engine={"type": PolarsComputeEngine},
+                storage={"type": DeltaStorageConfig, "location": delta_storage.location},
             )
         },
     )
 
 
 @pytest.fixture
-def ray_map_config(tmp_path: Path, delta_store: DeltaMetadataStore) -> mx.MetaxyConfig:
+def ray_map_config(delta_storage: DeltaStorageConfig) -> mx.MetaxyConfig:
     """Create a MetaxyConfig for the Map datatype tests."""
     return mx.MetaxyConfig(
         project="test",
         entrypoints=[RAY_FEATURES_MODULE],
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(delta_store._root_uri)},
+                engine={"type": PolarsComputeEngine},
+                storage={"type": DeltaStorageConfig, "location": delta_storage.location},
             )
         },
     )

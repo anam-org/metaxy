@@ -8,7 +8,9 @@ from pathlib import Path
 
 import polars as pl
 from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY, SystemTableStorage
 from metaxy.models.feature import FeatureGraph
 from metaxy_testing.models import SampleFeatureSpec
@@ -33,7 +35,9 @@ def test_push_graph_snapshot_stores_feature_schema(tmp_path: Path):
             custom_field: str = Field(description="A custom field")
             another_field: int = Field(default=42, description="An integer field")
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(
+            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+        ).open("w") as store:
             # Push snapshot
             SystemTableStorage(store).push_graph_snapshot()
 
@@ -101,7 +105,9 @@ def test_feature_schema_differs_between_features(tmp_path: Path):
             field_b: int
             field_c: bool = Field(default=True)
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(
+            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+        ).open("w") as store:
             # Push snapshot
             SystemTableStorage(store).push_graph_snapshot()
 
@@ -232,7 +238,9 @@ def test_feature_schema_for_feature_without_custom_fields(tmp_path: Path):
 
             pass  # No custom fields, just inherits from Feature
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(
+            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+        ).open("w") as store:
             # Push snapshot
             SystemTableStorage(store).push_graph_snapshot()
 

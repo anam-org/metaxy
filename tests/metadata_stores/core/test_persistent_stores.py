@@ -1,7 +1,7 @@
 """Store-agnostic tests for persistent metadata stores.
 
 These tests run against all persistent store implementations
-(DeltaMetadataStore, DuckDBMetadataStore, etc.) using pytest-cases parametrization.
+(Delta Lake, DuckDB, etc.) using pytest-cases parametrization.
 """
 
 from typing import Any

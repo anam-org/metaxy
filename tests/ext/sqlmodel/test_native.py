@@ -25,8 +25,9 @@ from metaxy import (
     FieldKey,
     FieldSpec,
 )
-from metaxy.ext.duckdb import DuckDBMetadataStore
+from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.sqlmodel import BaseSQLModelFeature
+from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature import FeatureGraph
 from metaxy.utils import collect_to_polars
 from metaxy_testing.models import SampleFeatureSpec
@@ -693,7 +694,7 @@ def test_sqlmodel_feature_with_duckdb_store(tmp_path: Path, snapshot: SnapshotAs
     # Create DuckDB store
     db_path = tmp_path / "test.duckdb"
 
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w") as store:
         # Create metadata DataFrame with provenance_by_field column (required by metadata store)
         metadata_df = pl.DataFrame(
             {
@@ -839,7 +840,7 @@ def test_sqlmodel_duckdb_custom_id_columns(tmp_path: Path, snapshot: SnapshotAss
     # Create DuckDB store
     db_path = tmp_path / "test_custom_ids.duckdb"
 
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w") as store:
         # Create parent metadata with composite key
         parent_df = pl.DataFrame(
             {
@@ -1123,7 +1124,7 @@ def test_sqlmodel_feature_id_columns_with_joins(tmp_path: Path, snapshot: Snapsh
 
     db_path = tmp_path / "test_joins.duckdb"
 
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w") as store:
         # Write metadata for FeatureA
         df_a = pl.DataFrame(
             {
@@ -1608,7 +1609,7 @@ def test_sqlmodel_rename_validation_with_store(tmp_path: Path, snapshot: Snapsho
 
     db_path = tmp_path / "rename_test.duckdb"
 
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w") as store:
         # Write source metadata
         source_df = pl.DataFrame(
             {

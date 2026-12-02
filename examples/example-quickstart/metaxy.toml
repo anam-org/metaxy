@@ -2,8 +2,9 @@ project = "example_quickstart"
 entrypoints = ["example_quickstart.features"]
 auto_create_tables = true # Enable for development/examples
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.dev.config]
-root_path = "/tmp/example_quickstart"
+[stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "/tmp/example_quickstart"
