@@ -111,7 +111,7 @@ with parquet_store.open("w"):
     assert parquet_store.read(MyFeature).collect().shape[0] == len(df)
 ```
 
-Handlers passed to the engine are tried before its default handlers, in order, and the first handler whose [`can_handle`][metaxy.metadata_store.io_handler.IOHandler.can_handle] accepts a storage serves it. A custom handler can also take over a built-in storage this way, for example to change how Delta tables are written.
+Handlers passed to the engine are tried before its default handlers, in order, and the first handler whose [`can_handle`][metaxy.metadata_store.io_handler.IOReader.can_handle] accepts a storage serves it. A custom handler can also take over a built-in storage this way, for example to change how Delta tables are written.
 
 The handler and the storage can be configured in `metaxy.toml` too. Keyword arguments of the handler's constructor are given next to its `type`:
 
@@ -131,7 +131,11 @@ directory = "/data/metaxy"
 
     - Settings that describe the data, such as credentials, paths or write options, belong on the storage. A handler holds only state that all its storages share, such as open clients.
     - `write` receives the `metaxy_provenance_by_field` and `metaxy_data_version_by_field` columns as `Map` columns, and `read` must return them in the same form.
-    - Override [`on_open`][metaxy.metadata_store.io_handler.IOHandler.on_open], [`on_close`][metaxy.metadata_store.io_handler.IOHandler.on_close] and [`write_scope`][metaxy.metadata_store.io_handler.IOHandler.write_scope] to attach catalogs, release clients or wrap writes in transactions.
+    - Override [`on_open`][metaxy.metadata_store.io_handler.IOReader.on_open], [`on_close`][metaxy.metadata_store.io_handler.IOReader.on_close] and [`write_scope`][metaxy.metadata_store.io_handler.IOHandler.write_scope] to attach catalogs, release clients or wrap writes in transactions.
+
+!!! tip "Read-only storage"
+
+    If the engine can read a storage but not write all of it, implement an [`IOReader`][metaxy.metadata_store.io_handler.IOReader] instead, with only `read` and `has_table`. A reader serves only fallback storages: a store whose primary storage has only a reader fails at construction with [`ReadOnlyStorageError`][metaxy.metadata_store.exceptions.ReadOnlyStorageError]. An `IOHandler` implements every operation, so a handler never leaves an operation unsupported.
 
 !!! tip
 

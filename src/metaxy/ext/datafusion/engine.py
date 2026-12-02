@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 from metaxy._decorators import public
 from metaxy.ext.datafusion.handlers.native import DataFusionTableHandler
 from metaxy.ext.ibis.engine import IbisEngine
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.io_handler import IOReader
 from metaxy.versioning.types import HashAlgorithm
 
 if TYPE_CHECKING:
@@ -30,7 +30,7 @@ class DataFusionEngine(IbisEngine["DataFusionBackend"]):
         self,
         context: SessionContext | None = None,
         *,
-        handlers: Sequence[IOHandler[DataFusionBackend, Any, Any]] | None = None,
+        handlers: Sequence[IOReader[DataFusionBackend, Any, Any]] | None = None,
     ) -> None:
         if context is None:
             from datafusion import SessionContext
@@ -43,7 +43,7 @@ class DataFusionEngine(IbisEngine["DataFusionBackend"]):
 
         self._conn = connect(self.connection_params["config"])
 
-    def _create_default_handlers(self) -> list[IOHandler[DataFusionBackend, Any, Any]]:
+    def _create_default_handlers(self) -> list[IOReader[DataFusionBackend, Any, Any]]:
         return [DataFusionTableHandler()]
 
     def get_default_hash_algorithm(self) -> HashAlgorithm:

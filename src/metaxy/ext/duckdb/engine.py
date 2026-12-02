@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisEngine
 from metaxy.ext.ibis.handlers.native import IbisTableHandler
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.io_handler import IOReader
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.types import AccessMode
 from metaxy.versioning.types import HashAlgorithm
@@ -115,7 +115,7 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
         *,
         config: dict[str, str] | None = None,
         extensions: Sequence[str | ExtensionSpec] | None = None,
-        handlers: Sequence[IOHandler[DuckDBBackend, Any, Any]] | None = None,
+        handlers: Sequence[IOReader[DuckDBBackend, Any, Any]] | None = None,
     ) -> None:
         self.database = str(database)
         self.extensions: list[ExtensionSpec] = _normalise_extensions(extensions or [])
@@ -155,7 +155,7 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
     def close(self) -> None:
         super().close()
 
-    def _create_default_handlers(self) -> list[IOHandler[DuckDBBackend, Any, Any]]:
+    def _create_default_handlers(self) -> list[IOReader[DuckDBBackend, Any, Any]]:
         from metaxy.ext.duckdb.handlers.ducklake import DuckDBDuckLakeHandler
         from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
 

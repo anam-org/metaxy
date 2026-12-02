@@ -37,6 +37,15 @@ class DataFusionTableHandler(IbisTableHandler):
         super().create_table(conn, table_id, obj, partitions=partitions)
 
     def delete(self, conn: SQLBackend, table_id: SQLTableIdentifier, filters: Sequence[nw.Expr] | None) -> None:
-        raise NotImplementedError(
-            "DataFusion does not support hard deletion; use MetadataStore.delete(..., soft=True) instead."
-        )
+        """Hard-delete rows by replacing the table with the rows that do not match `filters`.
+
+        DataFusion has no `DELETE` statement for in-memory tables.
+        """
+        from metaxy.metadata_store.exceptions import TableNotFoundError
+
+        lazy = self.read(conn, table_id)
+        if lazy is None:
+            raise TableNotFoundError(f"Table '{table_id.qualified_name}' does not exist.")
+        matches = nw.all_horizontal(*filters, ignore_nulls=False).fill_null(False) if filters else nw.lit(True)
+        remaining = conn.to_pyarrow(lazy.filter(~matches).to_native())
+        conn.create_table(table_id.table_name, obj=remaining, database=table_id.database, overwrite=True)

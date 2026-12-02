@@ -10,9 +10,10 @@ from metaxy.metadata_store.exceptions import (
     MetadataSchemaError,
     MetadataStoreError,
     NoHandlerError,
+    ReadOnlyStorageError,
     StoreNotOpenError,
 )
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.io_handler import IOHandler, IOReader
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.system import (
     FEATURE_VERSIONS_KEY,
@@ -24,6 +25,7 @@ __all__ = [
     "MetadataStore",
     "ComputeEngine",
     "IOHandler",
+    "IOReader",
     "StorageConfig",
     "TableRef",
     "SQLTableIdentifier",
@@ -35,6 +37,7 @@ __all__ = [
     "StoreNotOpenError",
     "HashAlgorithmNotSupportedError",
     "NoHandlerError",
+    "ReadOnlyStorageError",
     "FEATURE_VERSIONS_KEY",
     "AccessMode",
 ]

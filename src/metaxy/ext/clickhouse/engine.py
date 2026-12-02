@@ -11,7 +11,7 @@ from narwhals.typing import FrameT
 from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisEngine
 from metaxy.ext.ibis.versioning import IbisVersioningEngine
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.io_handler import IOReader
 from metaxy.metadata_store.types import AccessMode
 from metaxy.versioning.types import HashAlgorithm
 
@@ -78,7 +78,7 @@ class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
         connection_string: str | None = None,
         *,
         connection_params: dict[str, Any] | None = None,
-        handlers: Sequence[IOHandler[ClickHouseBackend, Any, Any]] | None = None,
+        handlers: Sequence[IOReader[ClickHouseBackend, Any, Any]] | None = None,
     ) -> None:
         if connection_string is None and connection_params is None:
             raise ValueError(
@@ -93,7 +93,7 @@ class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
             handlers=handlers,
         )
 
-    def _create_default_handlers(self) -> list[IOHandler[ClickHouseBackend, Any, Any]]:
+    def _create_default_handlers(self) -> list[IOReader[ClickHouseBackend, Any, Any]]:
         from metaxy.ext.clickhouse.handlers.delta import ClickHouseDeltaHandler
         from metaxy.ext.clickhouse.handlers.native import ClickHouseTableHandler
 
