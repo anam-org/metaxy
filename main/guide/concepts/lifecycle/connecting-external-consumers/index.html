@@ -4299,10 +4299,10 @@ from pathlib import Path
 import duckdb
 import polars as pl
 
-from metaxy.ext.duckdb import DuckDBMetadataStore
+from metaxy.ext.duckdb import DuckDBEngine
 
 database = Path(tempfile.mkdtemp()) / "metaxy.duckdb"
-store = DuckDBMetadataStore(database=database, auto_create_tables=True)
+store = mx.MetadataStore(engine=DuckDBEngine(database), auto_create_tables=True)
 with store.open("w"):
     store.write(MyFeature, df)
     # A newer row of sample "b" and a soft-deleted sample "c" give the table history that the view must hide.

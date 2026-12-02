@@ -4619,7 +4619,8 @@ settings like project, store, entrypoints, stores, etc.</p>
 <h3 id="list_stores"><code>list_stores</code><a class="headerlink" href="#list_stores" title="Permanent link">&para;</a></h3>
 <p>List all configured metadata stores.</p>
 <p><strong>Returns:</strong></p>
-<p>List of dictionaries with 'name' and 'type' for each store</p>
+<p>List of dictionaries with the 'name' of each store and the import paths of its
+'engine' and primary 'storage' ('storage' is None when the engine's native storage is used)</p>
 
 
 
