@@ -39,6 +39,13 @@ pytest-args = ["tests/ext/duckdb", "-m", "motherduck"]
 extras = ["datafusion"]
 pytest-args = ["tests/ext/datafusion"]
 
+# The oldest supported DataFusion release. It uses the scalar UDF API before DataFusion 52.
+[suites.datafusion-51]
+extras = ["datafusion"]
+overrides = ["datafusion==51.*"]
+compat = true
+pytest-args = ["tests/ext/datafusion"]
+
 [suites.clickhouse]
 extras = ["duckdb", "clickhouse"]
 pytest-args = ["tests/ext/clickhouse"]

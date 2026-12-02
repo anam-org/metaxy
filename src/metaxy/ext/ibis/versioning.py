@@ -5,7 +5,7 @@ All operations stay in the lazy Ibis world for SQL execution.
 """
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Protocol, cast
+from typing import TYPE_CHECKING, ClassVar, Protocol, cast
 
 import narwhals as nw
 from narwhals.typing import FrameT
@@ -26,7 +26,7 @@ class IbisHashFn(Protocol):
 def _build_ibis_map(values: dict[str, "ir.Value"], *, broadcast_keys: bool = False) -> "ir.MapValue":
     import ibis
 
-    # DataFusion needs a key array for every row when the values are columns.
+    # Older DataFusion releases need a key array for every row when the values are columns.
     keys = [ibis.literal(name) for name in values]
     if broadcast_keys:
         keys = [value.isnull().ifelse(key, key) for key, value in zip(keys, values.values(), strict=True)]
@@ -40,6 +40,9 @@ class IbisVersioningEngine(VersioningEngine):
         This implementation never leaves the lazy world.
         All operations stay as Ibis expressions and eventually get compiled to SQL.
     """
+
+    # Build Map keys per row for backends that reject a constant key array next to column values.
+    _broadcast_map_keys: ClassVar[bool] = False
 
     def __init__(
         self,
@@ -112,8 +115,9 @@ class IbisVersioningEngine(VersioningEngine):
         # Convert back to Narwhals
         return cast(FrameT, nw.from_native(result_table))
 
-    @staticmethod
+    @classmethod
     def build_map_column(
+        cls,
         df: FrameT,
         col_name: str,
         field_columns: dict[str, str],
@@ -124,7 +128,12 @@ class IbisVersioningEngine(VersioningEngine):
         assert df.implementation == nw.Implementation.IBIS, "Only Ibis DataFrames are accepted"
         ibis_table: ibis.expr.types.Table = cast(ibis.expr.types.Table, df.to_native())
         values = {name: ibis_table[source].cast("string") for name, source in field_columns.items()}
-        return cast(FrameT, nw.from_native(ibis_table.mutate(**{col_name: _build_ibis_map(values)})))
+        return cast(
+            FrameT,
+            nw.from_native(
+                ibis_table.mutate(**{col_name: _build_ibis_map(values, broadcast_keys=cls._broadcast_map_keys)})
+            ),
+        )
 
     def concat_strings_over_groups(
         self,

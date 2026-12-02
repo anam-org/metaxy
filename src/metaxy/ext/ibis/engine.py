@@ -9,7 +9,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Generator, Sequence
 from contextlib import contextmanager
-from typing import TYPE_CHECKING, Any, TypeVar, cast
+from typing import TYPE_CHECKING, Any, ClassVar, TypeVar, cast
 
 import narwhals as nw
 from narwhals.typing import Frame
@@ -70,6 +70,9 @@ class IbisStorageConfig(StorageConfig):
 @public
 class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
     """Reads and writes native SQL tables via an Ibis connection."""
+
+    # Build Map keys per row for backends that reject a constant key array next to column values.
+    _broadcast_map_keys: ClassVar[bool] = False
 
     # --- capability ----------------------------------------------------------
 
@@ -279,9 +282,7 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
             map_columns |= set(table_schema)
 
         if df.implementation == nw.Implementation.IBIS:
-            return self._handle_ibis_map_columns(
-                df, map_columns, table_schema, broadcast_keys=conn.name == "datafusion"
-            )
+            return self._handle_ibis_map_columns(df, map_columns, table_schema, broadcast_keys=self._broadcast_map_keys)
 
         return self._handle_polars_frame_map_columns(df, map_columns)
 
