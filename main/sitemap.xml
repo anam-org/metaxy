@@ -103,6 +103,9 @@
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/databases/clickhouse/</loc>
       </url>
       <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/databases/datafusion/</loc>
+      </url>
+      <url>
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/databases/duckdb/</loc>
       </url>
       <url>
