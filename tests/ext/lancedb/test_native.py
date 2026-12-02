@@ -11,7 +11,7 @@ import pytest
 from metaxy import FeatureKey, HashAlgorithm
 from metaxy.config import MetaxyConfig
 from metaxy.ext.lance import LanceStorageConfig
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.lancedb import LanceDBHandler, LanceDBStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.utils import normalize_location
@@ -46,7 +46,7 @@ class TestLanceDB(
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
         return MetadataStore(
-            engine=PolarsComputeEngine(),
+            engine=PolarsEngine(),
             storage=LanceDBStorageConfig(location=str(tmp_path / "lancedb_store")),
             hash_algorithm=HashAlgorithm.XXHASH64,
         )
@@ -60,7 +60,7 @@ class TestComposedLanceDB(CRUDTests, DeletionTests, FilterTests, ResolveUpdateTe
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
         return MetadataStore(
-            engine=PolarsComputeEngine(handlers=[LanceDBHandler()]),
+            engine=PolarsEngine(handlers=[LanceDBHandler()]),
             storage=LanceStorageConfig(location=str(tmp_path / "lancedb_store")),
             hash_algorithm=HashAlgorithm.XXHASH64,
             auto_create_tables=True,
@@ -89,7 +89,7 @@ def lancedb_connection(store: MetadataStore) -> Any:
 @pytest.fixture
 def lancedb_store(tmp_path: Path) -> MetadataStore:
     """A MetadataStore backed by a temporary local directory."""
-    return MetadataStore(engine=PolarsComputeEngine(), storage=LanceDBStorageConfig(location=str(tmp_path / "lancedb")))
+    return MetadataStore(engine=PolarsEngine(), storage=LanceDBStorageConfig(location=str(tmp_path / "lancedb")))
 
 
 def test_lancedb_table_naming(
@@ -153,7 +153,7 @@ def test_lancedb_remote_uri_no_mkdir(tmp_path: Path, monkeypatch: pytest.MonkeyP
 
     for uri in remote_uris:
         mkdir_called.clear()
-        store = MetadataStore(engine=PolarsComputeEngine(), storage=LanceDBStorageConfig(location=uri))
+        store = MetadataStore(engine=PolarsEngine(), storage=LanceDBStorageConfig(location=uri))
 
         with monkeypatch.context() as m:
             m.setattr("lancedb.connect", mock_lancedb.connect)
@@ -181,7 +181,7 @@ def test_lancedb_local_path_calls_mkdir(tmp_path: Path, monkeypatch: pytest.Monk
     mock_lancedb.connect = Mock(return_value=mock_conn)
 
     local_path = tmp_path / "local_lancedb"
-    store = MetadataStore(engine=PolarsComputeEngine(), storage=LanceDBStorageConfig(location=str(local_path)))
+    store = MetadataStore(engine=PolarsEngine(), storage=LanceDBStorageConfig(location=str(local_path)))
 
     with monkeypatch.context() as m:
         m.setattr("lancedb.connect", mock_lancedb.connect)
@@ -214,7 +214,7 @@ def test_lancedb_connection_string_variations(tmp_path: Path, monkeypatch: pytes
 
     for uri in test_uris:
         connect_calls.clear()
-        store = MetadataStore(engine=PolarsComputeEngine(), storage=LanceDBStorageConfig(location=uri))
+        store = MetadataStore(engine=PolarsEngine(), storage=LanceDBStorageConfig(location=uri))
 
         with monkeypatch.context() as m:
             m.setattr("lancedb.connect", mock_connect)
@@ -258,7 +258,7 @@ def test_lancedb_display_masks_credentials(tmp_path: Path, monkeypatch: pytest.M
 
     # Test with URI containing credentials
     store = MetadataStore(
-        engine=PolarsComputeEngine(), storage=LanceDBStorageConfig(location="db://admin:password@localhost/mydb")
+        engine=PolarsEngine(), storage=LanceDBStorageConfig(location="db://admin:password@localhost/mydb")
     )
 
     # Check display before opening (when _is_open is False)
@@ -311,7 +311,7 @@ def test_lancedb_s3_storage_options_passed(
     feature_cls = test_features["UpstreamFeatureA"]
 
     with MetadataStore(
-        engine=PolarsComputeEngine(),
+        engine=PolarsEngine(),
         storage=LanceDBStorageConfig(location=store_uri, connect_kwargs={"storage_options": storage_options}),
     ).open("w") as store:
         metadata = pl.DataFrame(

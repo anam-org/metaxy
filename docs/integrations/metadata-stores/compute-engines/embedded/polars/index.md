@@ -4,22 +4,22 @@ description: "Learn how to use Polars as the compute engine of a Metaxy metadata
 generated:
   storages:
     kind: engine-storages
-    engine: metaxy.ext.polars.engine.PolarsComputeEngine
+    engine: metaxy.ext.polars.engine.PolarsEngine
 ---
 
 # Metaxy + Polars
 
-[Polars](https://pola.rs/) is an in-memory DataFrame library. The [`PolarsComputeEngine`][metaxy.ext.polars.engine.PolarsComputeEngine] runs versioning computations in the Python process with Polars, and reads and writes metadata in open storage formats such as [Delta Lake](../../../storage-formats/delta.md) and [Apache Iceberg](../../../storage-formats/iceberg.md). It does not require any infrastructure, so it is a good choice for local development, tests and branch deployments.
+[Polars](https://pola.rs/) is an in-memory DataFrame library. The [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine] runs versioning computations in the Python process with Polars, and reads and writes metadata in open storage formats such as [Delta Lake](../../../storage-formats/delta.md) and [Apache Iceberg](../../../storage-formats/iceberg.md). It does not require any infrastructure, so it is a good choice for local development, tests and branch deployments.
 
 The engine has no storage of its own. A store with the Polars engine must be given a [storage](../../../../../guide/concepts/external-storage.md).
 
 ## Usage
 
 ```py
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 
-store = mx.MetadataStore(engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location="/path/to/metaxy"))
+store = mx.MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location="/path/to/metaxy"))
 ```
 
 --8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/polars/index/storages.md"
@@ -33,7 +33,7 @@ store = mx.MetadataStore(engine=PolarsComputeEngine(), storage=DeltaStorageConfi
       show_root_heading: true
       heading_level: 2
 
-::: metaxy.ext.polars.engine.PolarsComputeEngine
+::: metaxy.ext.polars.engine.PolarsEngine
     options:
       members: false
       heading_level: 3
@@ -43,7 +43,7 @@ store = mx.MetadataStore(engine=PolarsComputeEngine(), storage=DeltaStorageConfi
 
 ```toml title="metaxy.toml"
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"

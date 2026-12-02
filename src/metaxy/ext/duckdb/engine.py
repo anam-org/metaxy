@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from metaxy._decorators import public
 from metaxy.ext.ibis.engine import (
-    IbisComputeEngine,
+    IbisEngine,
     IbisSQLHandler,
 )
 from metaxy.metadata_store.io_handler import IOHandler
@@ -105,7 +105,7 @@ def _normalise_extensions(
 
 
 @public
-class DuckDBEngine(IbisComputeEngine["DuckDBBackend"]):
+class DuckDBEngine(IbisEngine["DuckDBBackend"]):
     """Compute engine for DuckDB backends using Ibis."""
 
     def __init__(

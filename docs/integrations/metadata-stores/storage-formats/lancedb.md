@@ -18,7 +18,7 @@ generated:
 
     This functionality is experimental.
 
-[LanceDB](https://lancedb.github.io/lancedb/) is an vector database built on the Lance columnar format. To use Metaxy with LanceDB, create a [`MetadataStore`][metaxy.MetadataStore] with the [`PolarsComputeEngine`][metaxy.ext.polars.engine.PolarsComputeEngine] and a [`LanceDBStorageConfig`][metaxy.ext.lancedb.LanceDBStorageConfig]. The in-memory Polars engine runs the versioning computations. LanceDB handles schema evolution, transactions, and compaction automatically.
+[LanceDB](https://lancedb.github.io/lancedb/) is an vector database built on the Lance columnar format. To use Metaxy with LanceDB, create a [`MetadataStore`][metaxy.MetadataStore] with the [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine] and a [`LanceDBStorageConfig`][metaxy.ext.lancedb.LanceDBStorageConfig]. The in-memory Polars engine runs the versioning computations. LanceDB handles schema evolution, transactions, and compaction automatically.
 
 It runs embedded (local directory) or against external storage (object stores, HTTP endpoints, LanceDB Cloud), so you can use the same storage type for local development and cloud workloads.
 
@@ -34,16 +34,16 @@ pip install 'metaxy[lancedb]'
 
 ```py
 from metaxy.ext.lancedb import LanceDBStorageConfig
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 
-store = mx.MetadataStore(engine=PolarsComputeEngine(), storage=LanceDBStorageConfig(location="/path/to/featuregraph"))
+store = mx.MetadataStore(engine=PolarsEngine(), storage=LanceDBStorageConfig(location="/path/to/featuregraph"))
 ```
 
 LanceDB Cloud databases take their credentials through `connect_kwargs`:
 
 ```py
 store = mx.MetadataStore(
-    engine=PolarsComputeEngine(),
+    engine=PolarsEngine(),
     storage=LanceDBStorageConfig(
         location="db://my-database", connect_kwargs={"api_key": "your-api-key", "region": "us-east-1"}
     ),
@@ -86,7 +86,7 @@ The storage is configured under `storage` in the store configuration:
 
 ```toml title="metaxy.toml"
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.lancedb.LanceDBStorageConfig"

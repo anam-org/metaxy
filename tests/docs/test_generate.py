@@ -79,7 +79,7 @@ def storage_support_docs_dir(docs_dir: Path) -> Path:
     """Pages of the DuckDB and Polars engines and of the Delta Lake and DuckLake storages."""
     engines = {
         "engines/duckdb.md": "metaxy.ext.duckdb.engine.DuckDBEngine",
-        "engines/polars.md": "metaxy.ext.polars.engine.PolarsComputeEngine",
+        "engines/polars.md": "metaxy.ext.polars.engine.PolarsEngine",
     }
     storages = {
         "storage/delta.md": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig",

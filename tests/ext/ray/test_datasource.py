@@ -10,7 +10,7 @@ import polars as pl
 import pyarrow as pa
 import pytest
 import ray
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.utils import collect_to_polars
@@ -300,7 +300,7 @@ def test_datasource_with_config_auto_discovery(
 
     # Create a fresh delta store for this test
     delta_root = tmp_path / "delta_auto"
-    delta_store = MetadataStore(engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(delta_root)))
+    delta_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(delta_root)))
 
     # Write config to a TOML file
     config_path = tmp_path / "metaxy.toml"
@@ -310,7 +310,7 @@ auto_create_tables = true
 entrypoints = ["{RAY_FEATURES_MODULE}"]
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -351,12 +351,8 @@ def test_datasource_and_datasink_end_to_end(
     mx.init(ray_config)
 
     # Create two separate stores for source and destination
-    source_store = MetadataStore(
-        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "source"))
-    )
-    dest_store = MetadataStore(
-        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "dest"))
-    )
+    source_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "source")))
+    dest_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "dest")))
 
     # Create initial test data
     initial_data = make_test_data(

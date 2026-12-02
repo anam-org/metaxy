@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.iceberg import IcebergHandler, IcebergStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
@@ -33,16 +33,14 @@ from tests.metadata_stores.shared import (
 @pytest.fixture
 def iceberg_store(tmp_path: Path) -> MetadataStore:
     """Default Iceberg store with warehouse at tmp_path/iceberg_store."""
-    return MetadataStore(
-        engine=PolarsComputeEngine(), storage=IcebergStorageConfig(location=str(tmp_path / "iceberg_store"))
-    )
+    return MetadataStore(engine=PolarsEngine(), storage=IcebergStorageConfig(location=str(tmp_path / "iceberg_store")))
 
 
 @pytest.fixture
 def iceberg_custom_ns_store(tmp_path: Path) -> MetadataStore:
     """Iceberg store with a custom namespace."""
     return MetadataStore(
-        engine=PolarsComputeEngine(),
+        engine=PolarsEngine(),
         storage=IcebergStorageConfig(location=str(tmp_path / "iceberg_store"), namespace="custom_ns"),
     )
 
@@ -62,7 +60,7 @@ class TestIceberg(
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
         return MetadataStore(
-            engine=PolarsComputeEngine(),
+            engine=PolarsEngine(),
             storage=IcebergStorageConfig(location=str(tmp_path / "iceberg_store")),
             hash_algorithm=HashAlgorithm.XXHASH64,
         )

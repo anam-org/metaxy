@@ -5,7 +5,7 @@ from pathlib import Path
 import narwhals as nw
 import polars as pl
 from metaxy import BaseFeature
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_spec import FeatureDep
@@ -62,7 +62,7 @@ class TestExpansionRelationships:
 
         # Test with metadata store
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             # Write parent metadata
             video_data = pl.DataFrame(
@@ -137,7 +137,7 @@ class TestExpansionRelationships:
             pass
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             # Parent metadata
             article_data = pl.DataFrame(

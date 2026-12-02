@@ -16,7 +16,7 @@ It all starts from the [metadata store](../metadata-stores.md). The default meta
 
 ```toml title="metaxy.toml"
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -50,14 +50,14 @@ You'll probably want to configure the `dev` store to [pull missing data from pro
 fallback_stores = ["prod"]
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
 location = "${HOME}/.metaxy/dev"
 
 [stores.prod.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"

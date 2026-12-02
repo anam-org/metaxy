@@ -20,7 +20,7 @@ class DagsterStoreConfigCases:
     def case_delta(self, tmp_path: Path) -> mx.StoreConfig:
         """Delta Lake store configuration."""
         return mx.StoreConfig(
-            engine={"type": "metaxy.ext.polars.engine.PolarsComputeEngine"},
+            engine={"type": "metaxy.ext.polars.engine.PolarsEngine"},
             storage={
                 "type": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig",
                 "location": str(tmp_path / "delta_store"),

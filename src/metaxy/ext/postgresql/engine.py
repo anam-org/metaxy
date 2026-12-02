@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.engine import IbisComputeEngine
+from metaxy.ext.ibis.engine import IbisEngine
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
 from metaxy.metadata_store.exceptions import HashAlgorithmNotSupportedError
 from metaxy.metadata_store.io_handler import IOHandler
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 
 
 @public
-class PostgreSQLEngine(IbisComputeEngine["PostgresBackend"]):
+class PostgreSQLEngine(IbisEngine["PostgresBackend"]):
     """Compute engine for PostgreSQL backends using Ibis with Polars versioning."""
 
     _versioning_engine_cls = PolarsVersioningEngine

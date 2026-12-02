@@ -11,7 +11,7 @@ from pathlib import Path
 
 import polars as pl
 from metaxy import BaseFeature, FeatureDep, FeatureKey, FieldKey, FieldSpec
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
@@ -61,7 +61,7 @@ def test_record_snapshot_first_time(tmp_path: Path):
             pass
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             result = SystemTableStorage(store).push_graph_snapshot()
 
@@ -131,7 +131,7 @@ def test_record_snapshot_metadata_only_changes(tmp_path: Path):
 
         # First push
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             result1 = SystemTableStorage(store).push_graph_snapshot()
             assert result1.already_pushed is False
@@ -231,7 +231,7 @@ def test_record_snapshot_no_changes(tmp_path: Path):
             pass
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             # First push
             result1 = SystemTableStorage(store).push_graph_snapshot()
@@ -300,7 +300,7 @@ def test_record_snapshot_partial_metadata_changes(tmp_path: Path):
         snapshot_v1 = graph_v1.get_project_version(project)
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             result1 = SystemTableStorage(store).push_graph_snapshot()
             assert result1.already_pushed is False
@@ -404,7 +404,7 @@ def test_record_snapshot_append_only_behavior(tmp_path: Path):
         snapshot_v1 = graph_v1.get_project_version(project)
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             # Push v1
             result1 = SystemTableStorage(store).push_graph_snapshot()
@@ -505,7 +505,7 @@ def test_record_snapshot_computational_change(tmp_path: Path):
         snapshot_v1 = graph_v1.get_project_version(project)
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             result1 = SystemTableStorage(store).push_graph_snapshot()
             assert result1.project_version == snapshot_v1
@@ -567,7 +567,7 @@ def test_snapshot_push_result_snapshot_comparison(snapshot: SnapshotAssertion, t
             pass
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             result1 = SystemTableStorage(store).push_graph_snapshot()
             results.append(
@@ -683,7 +683,7 @@ def test_feature_info_changes_trigger_repush(tmp_path: Path):
 
         # First push
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             result1 = SystemTableStorage(store).push_graph_snapshot()
             assert result1.already_pushed is False
@@ -795,7 +795,7 @@ def test_push_graph_snapshot_requires_project_for_multi_project_graph(tmp_path: 
 
     with graph.use():
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             with pytest.raises(ValueError, match="Project is required.*multiple projects"):
                 SystemTableStorage(store).push_graph_snapshot()
@@ -851,7 +851,7 @@ def test_push_ignores_other_project_features_with_unresolved_deps(tmp_path: Path
 
     with graph.use():
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             # This should succeed: we're only pushing my_project, so the unresolved
             # dependency in other_project's feature should be ignored
@@ -905,9 +905,9 @@ def test_record_snapshot_version_cycle(tmp_path: Path):
 
         return graph
 
-    with MetadataStore(
-        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
-    ).open("w") as store:
+    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))).open(
+        "w"
+    ) as store:
         # Push 1: v2
         graph_v2a = make_graph_v2()
         with graph_v2a.use():
@@ -982,9 +982,9 @@ def test_push_records_feature_version_change_from_upstream_project(tmp_path: Pat
     assert graph_v1.get_project_version("b") == graph_v2.get_project_version("b")
     assert graph_v1.get_feature_version("b") != graph_v2.get_feature_version("b")
 
-    with MetadataStore(
-        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
-    ).open("w") as store:
+    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))).open(
+        "w"
+    ) as store:
         storage = SystemTableStorage(store)
         with graph_v1.use():
             storage.push_graph_snapshot(project="b")

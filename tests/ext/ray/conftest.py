@@ -9,7 +9,7 @@ import pyarrow as pa
 import pytest
 import ray  # noqa: F401
 from metaxy.config import StoreConfig
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 
 from metaxy_testing import RAY_FEATURES_MODULE
@@ -70,7 +70,7 @@ def delta_storage(tmp_path: Path) -> DeltaStorageConfig:
 @pytest.fixture
 def delta_store(delta_storage: DeltaStorageConfig) -> mx.MetadataStore:
     """Create a Delta Lake metadata store for testing."""
-    return mx.MetadataStore(engine=PolarsComputeEngine(), storage=delta_storage)
+    return mx.MetadataStore(engine=PolarsEngine(), storage=delta_storage)
 
 
 @pytest.fixture
@@ -81,7 +81,7 @@ def ray_config(delta_storage: DeltaStorageConfig) -> mx.MetaxyConfig:
         entrypoints=[RAY_FEATURES_MODULE],
         stores={
             "dev": StoreConfig(
-                engine={"type": PolarsComputeEngine},
+                engine={"type": PolarsEngine},
                 storage={"type": DeltaStorageConfig, "location": delta_storage.location},
             )
         },
@@ -96,7 +96,7 @@ def ray_map_config(delta_storage: DeltaStorageConfig) -> mx.MetaxyConfig:
         entrypoints=[RAY_FEATURES_MODULE],
         stores={
             "dev": StoreConfig(
-                engine={"type": PolarsComputeEngine},
+                engine={"type": PolarsEngine},
                 storage={"type": DeltaStorageConfig, "location": delta_storage.location},
             )
         },

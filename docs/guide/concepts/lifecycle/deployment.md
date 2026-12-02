@@ -38,14 +38,14 @@ For example:
 fallback_stores = ["prod"]
 
 [stores.branch.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.branch.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
 location = "s3://branch-bucket/${PULL_REQUEST_ID}"
 
 [stores.prod.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"

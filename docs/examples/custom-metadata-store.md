@@ -102,10 +102,10 @@ Pass the handler to the engine and the storage to the store:
 ```py
 import tempfile
 
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 
 parquet_store = mx.MetadataStore(
-    engine=PolarsComputeEngine(handlers=[ParquetHandler()]),
+    engine=PolarsEngine(handlers=[ParquetHandler()]),
     storage=ParquetStorageConfig(directory=tempfile.mkdtemp()),
 )
 
@@ -120,7 +120,7 @@ The handler and the storage can be configured in `metaxy.toml` too. Keyword argu
 
 ```toml title="metaxy.toml"
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [[stores.dev.handlers]]
 type = "my_project.storage.ParquetHandler"
@@ -144,15 +144,15 @@ directory = "/data/metaxy"
 
 A compute engine owns the connection to a system, runs the versioning computations and provides the default IO handlers for the storages that the system can access.
 
-For a database that [Ibis](https://ibis-project.org/) supports, subclass [`IbisComputeEngine`][metaxy.ext.ibis.engine.IbisComputeEngine]. It provides the connection, the SQL handler and the versioning computations, so you only describe how the database computes hashes:
+For a database that [Ibis](https://ibis-project.org/) supports, subclass [`IbisEngine`][metaxy.ext.ibis.engine.IbisEngine]. It provides the connection, the SQL handler and the versioning computations, so you only describe how the database computes hashes:
 
 <!-- skip next -->
 ```py
-from metaxy.ext.ibis.engine import IbisComputeEngine
+from metaxy.ext.ibis.engine import IbisEngine
 from metaxy.versioning.types import HashAlgorithm
 
 
-class TrinoEngine(IbisComputeEngine):
+class TrinoEngine(IbisEngine):
     def __init__(self, connection_string: str) -> None:
         super().__init__(connection_string=connection_string)
 

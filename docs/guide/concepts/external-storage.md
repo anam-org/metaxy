@@ -17,7 +17,7 @@ This is useful in several ways:
 
 A metadata store in Metaxy is built from three parts:
 
-- A **compute engine** ([`ComputeEngine`][metaxy.metadata_store.compute_engine.ComputeEngine]) owns the connection, runs versioning and performs I/O. For example, [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] runs everything in DuckDB, and [`PolarsComputeEngine`][metaxy.ext.polars.engine.PolarsComputeEngine] runs everything in memory with Polars.
+- A **compute engine** ([`ComputeEngine`][metaxy.metadata_store.compute_engine.ComputeEngine]) owns the connection, runs versioning and performs I/O. For example, [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] runs everything in DuckDB, and [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine] runs everything in memory with Polars.
 - A **storage** ([`StorageConfig`][metaxy.metadata_store.storage_config.StorageConfig]) describes where the metadata lives and in which format, for example [Lance datasets in an object store][metaxy.ext.lance.LanceStorageConfig] or [SQL tables in a database schema][metaxy.ext.ibis.engine.IbisStorageConfig].
 - An **IO handler** ([`IOHandler`][metaxy.metadata_store.io_handler.IOHandler]) knows how one compute engine reads and writes one kind of storage. The compute engines include handlers for the built-in storages, so you only deal with handlers when you [add a storage format](../../examples/custom-metadata-store.md).
 

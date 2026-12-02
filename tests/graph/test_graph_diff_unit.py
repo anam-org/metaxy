@@ -3,7 +3,7 @@
 from typing import Any
 
 import pytest
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.graph.diff.diff_models import (
     AddedNode,
@@ -140,7 +140,7 @@ class TestSnapshotResolver:
         """Test resolving 'latest' with empty store fails."""
         resolver = SnapshotResolver()
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ) as store:
             with pytest.raises(ValueError, match="No snapshots found"):
                 resolver.resolve_snapshot("latest", store, None)
@@ -159,7 +159,7 @@ class TestSnapshotResolver:
             pass
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             # Record a snapshot
             result = SystemTableStorage(store).push_graph_snapshot()
@@ -374,7 +374,7 @@ class TestGraphDiffer:
             pass
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             # Record snapshot
             result = SystemTableStorage(store).push_graph_snapshot()
@@ -396,7 +396,7 @@ class TestGraphDiffer:
         differ = GraphDiffer()
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ) as store:
             with pytest.raises(ValueError, match="No features recorded for snapshot"):
                 differ.load_snapshot_data(store, "nonexistent", project="default")

@@ -26,10 +26,10 @@ pip install 'metaxy[delta]'
 Now the metadata store can be created as:
 
 ```py
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 
-store = mx.MetadataStore(engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location="/tmp/quickstart.delta"))
+store = mx.MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location="/tmp/quickstart.delta"))
 ```
 
 ### 2. Define your first Feature

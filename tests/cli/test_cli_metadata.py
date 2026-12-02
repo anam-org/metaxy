@@ -2367,14 +2367,14 @@ store = "dev"
 fallback_stores = ["prod"]
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
 location = "{dev_path}"
 
 [stores.prod.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -2492,14 +2492,14 @@ store = "dev"
 fallback_stores = ["prod"]
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
 location = "{dev_path}"
 
 [stores.prod.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -2672,14 +2672,14 @@ def test_metadata_copy_single_feature(tmp_path: Path, capsys: pytest.CaptureFixt
 store = "dev"
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
 location = "{dev_path}"
 
 [stores.prod.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -2726,14 +2726,14 @@ def test_metadata_copy_multiple_features(tmp_path: Path, capsys: pytest.CaptureF
 store = "dev"
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
 location = "{dev_path}"
 
 [stores.prod.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -2799,14 +2799,14 @@ def test_metadata_copy_with_filter(tmp_path: Path, capsys: pytest.CaptureFixture
 store = "dev"
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
 location = "{dev_path}"
 
 [stores.prod.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -2863,14 +2863,14 @@ def test_metadata_copy_missing_feature_warning(tmp_path: Path):
 store = "dev"
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
 location = "{dev_path}"
 
 [stores.prod.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -2930,14 +2930,14 @@ def test_metadata_copy_no_features_to_copy(tmp_path: Path, capsys: pytest.Captur
 store = "dev"
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
 location = "{dev_path}"
 
 [stores.prod.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"

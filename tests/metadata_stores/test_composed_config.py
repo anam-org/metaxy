@@ -11,7 +11,7 @@ import pytest
 from metaxy.config import InvalidConfigError, MetaxyConfig, StoreConfig
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.ibis.engine import IbisStorageConfig
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaHandler, DeltaStorageConfig, DeltaTableIdentifier
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import TableNotFoundError
@@ -43,7 +43,7 @@ class RecordingDeltaHandler(DeltaHandler):
         super().write(conn, table_id, df, auto_create_tables=auto_create_tables, partitions=partitions)
 
 
-POLARS_ENGINE = "metaxy.ext.polars.engine.PolarsComputeEngine"
+POLARS_ENGINE = "metaxy.ext.polars.engine.PolarsEngine"
 
 
 @pytest.fixture
@@ -81,7 +81,7 @@ def test_store_is_built_from_engine_and_storages(
         )
 
     dev_store = config.get_store("dev")
-    assert isinstance(dev_store.engine, PolarsComputeEngine)
+    assert isinstance(dev_store.engine, PolarsEngine)
     assert dev_store.storage == DeltaStorageConfig(location=dev, layout="flat")
     assert dev_store._fallback_storage == (DeltaStorageConfig(location=prod),)
     with dev_store:

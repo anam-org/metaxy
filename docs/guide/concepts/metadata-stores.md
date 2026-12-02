@@ -24,11 +24,11 @@ There are generally two ways to create a `MetadataStore`. We are going to demons
 1. Using the Python API directly:
 
     ```py
-    from metaxy.ext.polars.engine import PolarsComputeEngine
+    from metaxy.ext.polars.engine import PolarsEngine
     from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 
     store = mx.MetadataStore(
-        engine=PolarsComputeEngine(),
+        engine=PolarsEngine(),
         storage=DeltaStorageConfig(location="/path/to/directory"),
     )
     ```
@@ -39,7 +39,7 @@ There are generally two ways to create a `MetadataStore`. We are going to demons
 
     ```toml title="metaxy.toml"
     [stores.dev.engine]
-    type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+    type = "metaxy.ext.polars.engine.PolarsEngine"
 
     [stores.dev.storage]
     type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -320,14 +320,14 @@ Example Metaxy configuration:
 fallback_stores = ["prod"]
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
 location = "${HOME}/.metaxy/dev"
 
 [stores.prod.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"

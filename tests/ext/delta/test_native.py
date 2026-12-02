@@ -8,7 +8,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
@@ -40,9 +40,7 @@ def feature_uri(store: MetadataStore, key: FeatureKey) -> str:
 @pytest.fixture
 def delta_store(tmp_path: Path) -> MetadataStore:
     """A MetadataStore backed by a local temporary directory."""
-    return MetadataStore(
-        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
-    )
+    return MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store")))
 
 
 @pytest.fixture
@@ -50,7 +48,7 @@ def delta_s3_store(s3_bucket_and_storage_options: tuple[str, dict[str, str]]) ->
     """A MetadataStore backed by an S3 bucket."""
     bucket_name, storage_options = s3_bucket_and_storage_options
     return MetadataStore(
-        engine=PolarsComputeEngine(),
+        engine=PolarsEngine(),
         storage=DeltaStorageConfig(location=f"s3://{bucket_name}/delta_store", storage_options=storage_options),
     )
 
@@ -70,7 +68,7 @@ class TestDelta(
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
         return MetadataStore(
-            engine=PolarsComputeEngine(),
+            engine=PolarsEngine(),
             storage=DeltaStorageConfig(location=str(tmp_path / "delta_store")),
             hash_algorithm=HashAlgorithm.XXHASH64,
         )
@@ -94,7 +92,7 @@ class TestDeltaFlatLayout(CRUDTests, DeletionTests, FilterTests, ResolveUpdateTe
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
         return MetadataStore(
-            engine=PolarsComputeEngine(),
+            engine=PolarsEngine(),
             storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"), layout="flat"),
             hash_algorithm=HashAlgorithm.XXHASH64,
         )

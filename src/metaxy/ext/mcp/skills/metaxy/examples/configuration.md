@@ -18,7 +18,7 @@ entrypoints = ["src/my_project/features"]
 
 # Development store
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -26,7 +26,7 @@ location = "${HOME}/.metaxy/metadata"
 
 # Production store with S3
 [stores.prod.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -41,7 +41,7 @@ store = "dev"
 entrypoints = ["src/my_project/features"]
 
 [tool.metaxy.stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [tool.metaxy.stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -52,7 +52,7 @@ location = "/tmp/metaxy/metadata"
 
 ```toml
 [stores.branch.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.branch.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -96,7 +96,7 @@ import metaxy as mx
 
 with mx.MetaxyConfig(
     stores={"dev": mx.StoreConfig(
-        engine={"type": "metaxy.ext.polars.engine.PolarsComputeEngine"},
+        engine={"type": "metaxy.ext.polars.engine.PolarsEngine"},
         storage={"type": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig", "location": "/tmp/metaxy"},
     )}
 ).use() as config:
