@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from metaxy.metadata_store.compute_engine import ComputeEngine
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.io_handler import IOHandler, IOReader
 from metaxy.metadata_store.storage_config import StorageConfig
 
 ENGINE_KIND = "engine-storages"
@@ -33,7 +33,9 @@ def _uninitialized(engine_cls: type[ComputeEngine[Any]]) -> ComputeEngine[Any]:
     return engine_cls.__new__(engine_cls)
 
 
-def find_handler(engine_cls: type[ComputeEngine[Any]], storage_cls: type[StorageConfig]) -> IOHandler[Any, Any] | None:
+def find_handler(
+    engine_cls: type[ComputeEngine[Any]], storage_cls: type[StorageConfig]
+) -> IOReader[Any, Any, Any] | None:
     """The first default handler of `engine_cls` that can handle `storage_cls`."""
     handlers = _uninitialized(engine_cls)._create_default_handlers()
     storage = storage_cls.model_construct()
@@ -44,7 +46,7 @@ def _table(
     header: str,
     page: Path,
     documented: dict[str, Path],
-    handler_for: Callable[[Any], IOHandler[Any, Any] | None],
+    handler_for: Callable[[Any], IOReader[Any, Any, Any] | None],
 ) -> str:
     rows: list[str] = []
     for path, target in sorted(documented.items(), key=lambda item: item[1]):
@@ -53,13 +55,14 @@ def _table(
         if handler is None:
             continue
         handler_cls = type(handler)
+        access = "read and write" if isinstance(handler, IOHandler) else "read only"
         rows.append(
             f"| [`{cls.__name__}`]({os.path.relpath(target, page.parent)}) "
-            f"| [`{handler_cls.__name__}`][{handler_cls.__module__}.{handler_cls.__qualname__}] |"
+            f"| [`{handler_cls.__name__}`][{handler_cls.__module__}.{handler_cls.__qualname__}] | {access} |"
         )
     if not rows:
         return ""
-    return "\n".join([f"| {header} | IO Handler |", "| --- | --- |", *rows])
+    return "\n".join([f"| {header} | IO Handler | Access |", "| --- | --- | --- |", *rows])
 
 
 @dataclass
@@ -82,9 +85,9 @@ class StorageSupport:
         if not table:
             return ""
         intro = (
-            "Besides its native storage, the engine reads and writes the following external storages"
+            "Besides its native storage, the engine supports the following external storages"
             if _uninitialized(engine_cls).native_storage() is not None
-            else "The engine reads and writes the following storages"
+            else "The engine supports the following storages"
         )
         return f"## Supported Storage Formats\n\n{intro} with its default [IO handlers](./io-handlers.md):\n\n{table}"
 
@@ -94,4 +97,4 @@ class StorageSupport:
         table = _table("Compute Engine", page, self.engines, lambda engine_cls: find_handler(engine_cls, storage_cls))
         if not table:
             return ""
-        return f"## Compatible Compute Engines\n\nThe following compute engines can read and write this storage:\n\n{table}"
+        return f"## Compatible Compute Engines\n\nThe following compute engines support this storage:\n\n{table}"

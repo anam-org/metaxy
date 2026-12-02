@@ -179,7 +179,7 @@ def test_ducklake_storage(
     assert (tmp_path / "data").exists()
 
 
-@pytest.mark.lancedb
+@pytest.mark.lance
 @pytest.mark.polars
 @pytest.mark.usefixtures("test_graph")
 def test_lance_storage_on_polars_engine(

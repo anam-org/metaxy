@@ -21,11 +21,11 @@ apt-packages = ["git", "libpq5", "patch"]
 services = ["clickhouse", "postgres", "rustfs", "socat"]
 
 [suites.core]
-extras = ["duckdb", "delta", "clickhouse", "lancedb"]
+extras = ["duckdb", "delta", "clickhouse", "lance", "lancedb"]
 pytest-args = ["--ignore=tests/ext"]
 
 [suites.duckdb]
-extras = ["duckdb"]
+extras = ["duckdb", "delta"]
 pytest-args = ["tests/ext/duckdb", "-m", "not motherduck"]
 
 # MotherDuck does not support DuckDB 2 yet.

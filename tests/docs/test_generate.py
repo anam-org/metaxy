@@ -97,11 +97,11 @@ def test_generate_engine_storages_block_without_native_storage(storage_support_d
 
     assert (storage_support_docs_dir / ".generated" / "engines" / "polars" / "storages.md").read_text() == (
         "## Supported Storage Formats\n\n"
-        "The engine reads and writes the following storages with its default [IO handlers](./io-handlers.md):\n\n"
-        "| Storage | IO Handler |\n"
-        "| --- | --- |\n"
+        "The engine supports the following storages with its default [IO handlers](./io-handlers.md):\n\n"
+        "| Storage | IO Handler | Access |\n"
+        "| --- | --- | --- |\n"
         "| [`DeltaStorageConfig`](../storage/delta.md) "
-        "| [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler] |\n"
+        "| [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler] | read and write |\n"
     )
 
 
@@ -110,12 +110,21 @@ def test_generate_storage_engines_block(storage_support_docs_dir: Path) -> None:
 
     assert (storage_support_docs_dir / ".generated" / "storage" / "ducklake" / "engines.md").read_text() == (
         "## Compatible Compute Engines\n\n"
-        "The following compute engines can read and write this storage:\n\n"
-        "| Compute Engine | IO Handler |\n"
-        "| --- | --- |\n"
+        "The following compute engines support this storage:\n\n"
+        "| Compute Engine | IO Handler | Access |\n"
+        "| --- | --- | --- |\n"
         "| [`DuckDBEngine`](../engines/duckdb.md) "
-        "| [`DuckDBDuckLakeHandler`][metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler] |\n"
+        "| [`DuckDBDuckLakeHandler`][metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler] | read and write |\n"
     )
+
+
+def test_generate_marks_read_only_support(storage_support_docs_dir: Path) -> None:
+    generate(storage_support_docs_dir, EXAMPLES_DIR)
+
+    assert (
+        "| [`DuckDBEngine`](../engines/duckdb.md) "
+        "| [`DuckDBDeltaReader`][metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader] | read only |"
+    ) in (storage_support_docs_dir / ".generated" / "storage" / "delta" / "engines.md").read_text()
 
 
 def test_generate_example_file_block_writes_patched_file(docs_dir: Path) -> None:
@@ -165,6 +174,6 @@ def test_generate_engine_storages_block_with_native_storage(storage_support_docs
         (storage_support_docs_dir / ".generated" / "engines" / "duckdb" / "storages.md")
         .read_text()
         .startswith(
-            "## Supported Storage Formats\n\nBesides its native storage, the engine reads and writes the following external storages"
+            "## Supported Storage Formats\n\nBesides its native storage, the engine supports the following external storages"
         )
     )
