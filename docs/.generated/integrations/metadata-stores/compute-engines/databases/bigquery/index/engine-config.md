@@ -4,13 +4,12 @@
         members: false
         show_docstring_parameters: false
 
-<a id="metaxy.ext.bigquery.engine.BigQueryEngine.project_id"></a>
-
-#### `project_id`
-
-Google Cloud project ID that contains the dataset.
-
-**Type:** `str | None`
+::: metaxy.ext.bigquery.engine.BigQueryEngine.project_id
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
 
 === "metaxy.toml"
 
@@ -32,15 +31,12 @@ Google Cloud project ID that contains the dataset.
     export METAXY_STORES__DEV__ENGINE__PROJECT_ID=...
     ```
 
----
-
-<a id="metaxy.ext.bigquery.engine.BigQueryEngine.dataset_id"></a>
-
-#### `dataset_id`
-
-BigQuery dataset that stores the metadata tables.
-
-**Type:** `str | None`
+::: metaxy.ext.bigquery.engine.BigQueryEngine.dataset_id
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
 
 === "metaxy.toml"
 
@@ -62,15 +58,12 @@ BigQuery dataset that stores the metadata tables.
     export METAXY_STORES__DEV__ENGINE__DATASET_ID=...
     ```
 
----
-
-<a id="metaxy.ext.bigquery.engine.BigQueryEngine.credentials_path"></a>
-
-#### `credentials_path`
-
-Path to a service account JSON file.
-
-**Type:** `str | None`
+::: metaxy.ext.bigquery.engine.BigQueryEngine.credentials_path
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
 
 === "metaxy.toml"
 
@@ -92,15 +85,12 @@ Path to a service account JSON file.
     export METAXY_STORES__DEV__ENGINE__CREDENTIALS_PATH=...
     ```
 
----
-
-<a id="metaxy.ext.bigquery.engine.BigQueryEngine.location"></a>
-
-#### `location`
-
-Default location of BigQuery resources, for example `US` or `EU`.
-
-**Type:** `str | None`
+::: metaxy.ext.bigquery.engine.BigQueryEngine.location
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
 
 === "metaxy.toml"
 
@@ -122,15 +112,12 @@ Default location of BigQuery resources, for example `US` or `EU`.
     export METAXY_STORES__DEV__ENGINE__LOCATION=...
     ```
 
----
-
-<a id="metaxy.ext.bigquery.engine.BigQueryEngine.connection_params"></a>
-
-#### `connection_params`
-
-Ibis connection parameters. If set, the other connection arguments are ignored.
-
-**Type:** `dict[str, Any] | None`
+::: metaxy.ext.bigquery.engine.BigQueryEngine.connection_params
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
 
 === "metaxy.toml"
 
@@ -151,5 +138,3 @@ Ibis connection parameters. If set, the other connection arguments are ignored.
     ```bash
     export METAXY_STORES__DEV__ENGINE__CONNECTION_PARAMS=...
     ```
-
----

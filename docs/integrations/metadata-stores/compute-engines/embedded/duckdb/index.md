@@ -73,19 +73,3 @@ DuckDB can also store features in a [DuckLake](../../../storage-formats/ducklake
       heading_level: 3
 
 <!-- dprint-ignore-end -->
-
-## Configuration
-
-The engine is configured under `engine` in the store configuration. Keyword arguments of the engine's constructor are given next to its `type`:
-
-```toml title="metaxy.toml"
-[stores.dev.engine]
-type = "metaxy.ext.duckdb.engine.DuckDBEngine"
-database = "metadata.db"
-extensions = ["spatial"]
-
-[stores.dev.engine.config]
-threads = "4"
-```
-
-See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

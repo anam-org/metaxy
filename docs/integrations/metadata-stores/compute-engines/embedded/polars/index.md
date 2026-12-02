@@ -38,16 +38,3 @@ store = mx.MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(locat
       members: false
       heading_level: 3
 <!-- dprint-ignore-end -->
-
-## Configuration
-
-```toml title="metaxy.toml"
-[stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsEngine"
-
-[stores.dev.storage]
-type = "metaxy.ext.delta.DeltaStorageConfig"
-location = "/path/to/metaxy"
-```
-
-See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

@@ -110,13 +110,3 @@ pip install clickhouse-sqlalchemy
 
 --8<-- ".generated/integrations/metadata-stores/compute-engines/databases/clickhouse/index/engine-config.md"
 <!-- dprint-ignore-end -->
-
-## Configuration
-
-```toml title="metaxy.toml"
-[stores.dev.engine]
-type = "metaxy.ext.clickhouse.engine.ClickHouseEngine"
-connection_string = "clickhouse://localhost:8443/default"
-```
-
-See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

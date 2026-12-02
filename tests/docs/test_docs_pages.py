@@ -35,7 +35,10 @@ def _documented_identifiers() -> list[str]:
 
 @pytest.fixture(scope="module")
 def griffe_modules() -> griffe.ModulesCollection:
-    loader = griffe.GriffeLoader(search_paths=["src"])
+    from metaxy_docs.griffe_constructor import ConstructorArgumentsExtension
+
+    # The docs document constructor arguments as attributes, which this extension adds.
+    loader = griffe.GriffeLoader(search_paths=["src"], extensions=griffe.load_extensions(ConstructorArgumentsExtension))
     loader.load("metaxy")
     return loader.modules_collection
 

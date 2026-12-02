@@ -109,6 +109,17 @@ def _normalise_extensions(
 class DuckDBEngine(IbisEngine["DuckDBBackend"]):
     """Compute engine for DuckDB backends using Ibis.
 
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev.engine]
+        type = "metaxy.ext.duckdb.engine.DuckDBEngine"
+        database = "metadata.db"
+        extensions = ["spatial"]
+
+        [stores.dev.engine.config]
+        threads = "4"
+        ```
+
     Args:
         database: Database path: `:memory:`, a file path, or a remote database such as `md:my_database`.
         config: [DuckDB configuration settings](https://duckdb.org/docs/stable/configuration/overview),

@@ -20,6 +20,16 @@ class PolarsEngine(ComputeEngine[None]):
     """Compute engine for backends that use Polars for versioning (e.g. Delta, Lance).
 
     Has no persistent connection — handlers receive ``None`` and manage their own I/O.
+
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev.engine]
+        type = "metaxy.ext.polars.engine.PolarsEngine"
+
+        [stores.dev.storage]
+        type = "metaxy.ext.delta.DeltaStorageConfig"
+        location = "/path/to/metaxy"
+        ```
     """
 
     def __init__(self, *, handlers: Sequence[IOReader[None, Any, Any]] | None = None) -> None:

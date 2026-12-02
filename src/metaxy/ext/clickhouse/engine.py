@@ -71,6 +71,13 @@ class ClickHouseVersioningEngine(IbisVersioningEngine):
 class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
     """Compute engine for ClickHouse backends using Ibis.
 
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev.engine]
+        type = "metaxy.ext.clickhouse.engine.ClickHouseEngine"
+        connection_string = "clickhouse://localhost:8443/default"
+        ```
+
     Args:
         connection_string: ClickHouse connection string, for example `clickhouse://localhost:8443/default`.
         connection_params: Ibis connection parameters, used if `connection_string` is not set.

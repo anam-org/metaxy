@@ -4,13 +4,12 @@
         members: false
         show_docstring_parameters: false
 
-<a id="metaxy.ext.duckdb.engine.DuckDBEngine.database"></a>
-
-#### `database`
-
-Database path: `:memory:`, a file path, or a remote database such as `md:my_database`.
-
-**Type:** `str | Path` | **Required**
+::: metaxy.ext.duckdb.engine.DuckDBEngine.database
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
 
 === "metaxy.toml"
 
@@ -32,16 +31,12 @@ Database path: `:memory:`, a file path, or a remote database such as `md:my_data
     export METAXY_STORES__DEV__ENGINE__DATABASE=...
     ```
 
----
-
-<a id="metaxy.ext.duckdb.engine.DuckDBEngine.config"></a>
-
-#### `config`
-
-[DuckDB configuration settings](https://duckdb.org/docs/stable/configuration/overview),
-for example `{"threads": "4"}`.
-
-**Type:** `dict[str, str] | None`
+::: metaxy.ext.duckdb.engine.DuckDBEngine.config
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
 
 === "metaxy.toml"
 
@@ -63,16 +58,12 @@ for example `{"threads": "4"}`.
     export METAXY_STORES__DEV__ENGINE__CONFIG=...
     ```
 
----
-
-<a id="metaxy.ext.duckdb.engine.DuckDBEngine.extensions"></a>
-
-#### `extensions`
-
-DuckDB extensions to install and load on open. A string names an extension
-from the `core` repository.
-
-**Type:** `Sequence[str | ExtensionSpec] | None`
+::: metaxy.ext.duckdb.engine.DuckDBEngine.extensions
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
 
 === "metaxy.toml"
 
@@ -93,5 +84,3 @@ from the `core` repository.
     ```bash
     export METAXY_STORES__DEV__ENGINE__EXTENSIONS=...
     ```
-
----

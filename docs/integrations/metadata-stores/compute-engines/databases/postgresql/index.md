@@ -62,18 +62,3 @@ This convenience for user columns can be disabled by passing a `PostgreSQLTableH
 --8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/engine-config.md"
 
 --8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/handler-config.md"
-
-## Configuration
-
-```toml title="metaxy.toml"
-[stores.dev.engine]
-type = "metaxy.ext.postgresql.engine.PostgreSQLEngine"
-connection_string = "postgresql://user:pass@localhost:5432/metaxy"
-
-# Optional: keep user-defined Struct columns as they are
-[[stores.dev.handlers]]
-type = "metaxy.ext.postgresql.PostgreSQLTableHandler"
-auto_cast_struct_for_jsonb = false
-```
-
-See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

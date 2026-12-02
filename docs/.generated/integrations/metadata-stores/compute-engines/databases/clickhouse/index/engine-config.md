@@ -4,13 +4,12 @@
         members: false
         show_docstring_parameters: false
 
-<a id="metaxy.ext.clickhouse.engine.ClickHouseEngine.connection_string"></a>
-
-#### `connection_string`
-
-ClickHouse connection string, for example `clickhouse://localhost:8443/default`.
-
-**Type:** `str | None`
+::: metaxy.ext.clickhouse.engine.ClickHouseEngine.connection_string
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
 
 === "metaxy.toml"
 
@@ -32,15 +31,12 @@ ClickHouse connection string, for example `clickhouse://localhost:8443/default`.
     export METAXY_STORES__DEV__ENGINE__CONNECTION_STRING=...
     ```
 
----
-
-<a id="metaxy.ext.clickhouse.engine.ClickHouseEngine.connection_params"></a>
-
-#### `connection_params`
-
-Ibis connection parameters, used if `connection_string` is not set.
-
-**Type:** `dict[str, Any] | None`
+::: metaxy.ext.clickhouse.engine.ClickHouseEngine.connection_params
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
 
 === "metaxy.toml"
 
@@ -61,5 +57,3 @@ Ibis connection parameters, used if `connection_string` is not set.
     ```bash
     export METAXY_STORES__DEV__ENGINE__CONNECTION_PARAMS=...
     ```
-
----

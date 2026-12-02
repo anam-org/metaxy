@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Annotated
 
-from pydantic import AfterValidator
+from pydantic import AfterValidator, Field
 
 from metaxy._decorators import public
 from metaxy.metadata_store.storage_config import StorageConfig
@@ -32,9 +32,22 @@ class LanceStorageConfig(StorageConfig):
     """Storage configuration for [Lance](https://lance.org/) datasets in the directory or object store at `location`.
 
     Each feature is stored in the dataset `{location}/{table_name}.lance`. Local paths are resolved to absolute paths.
+
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev.engine]
+        type = "metaxy.ext.duckdb.engine.DuckDBEngine"
+        database = ":memory:"
+
+        [stores.dev.storage]
+        type = "metaxy.ext.lance.LanceStorageConfig"
+        location = "s3://my-bucket/metaxy"
+        ```
     """
 
-    location: Annotated[str, AfterValidator(normalize_location)]
+    location: Annotated[str, AfterValidator(normalize_location)] = Field(
+        description="Directory or object store URI of the datasets."
+    )
 
     def resolve(self, key: FeatureKey) -> LanceTableIdentifier:
         return LanceTableIdentifier(

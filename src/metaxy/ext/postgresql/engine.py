@@ -20,7 +20,15 @@ if TYPE_CHECKING:
 
 @public
 class PostgreSQLEngine(IbisEngine["PostgresBackend"]):
-    """Compute engine for PostgreSQL backends using Ibis with Polars versioning."""
+    """Compute engine for PostgreSQL backends using Ibis with Polars versioning.
+
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev.engine]
+        type = "metaxy.ext.postgresql.engine.PostgreSQLEngine"
+        connection_string = "postgresql://user:pass@localhost:5432/metaxy"
+        ```
+    """
 
     _versioning_engine_cls = PolarsVersioningEngine
 

@@ -34,16 +34,34 @@ class DeltaStorageConfig(StorageConfig):
 
     Local paths are resolved to absolute paths.
 
-    Attributes:
-        layout: `"nested"` stores each feature in a directory per key part, `"flat"` in one directory per feature.
-        storage_options: Storage backend options passed to delta-rs.
-        write_options: Options passed to [`deltalake.write_deltalake`][deltalake.write_deltalake].
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev.engine]
+        type = "metaxy.ext.polars.engine.PolarsEngine"
+
+        [stores.dev.storage]
+        type = "metaxy.ext.delta.DeltaStorageConfig"
+        location = "s3://my-bucket/metaxy"
+
+        [stores.dev.storage.storage_options]
+        AWS_REGION = "us-west-2"
+        ```
     """
 
-    location: Annotated[str, AfterValidator(normalize_location)]
-    layout: Literal["flat", "nested"] = "nested"
-    storage_options: dict[str, Any] = Field(default_factory=dict)
-    write_options: dict[str, Any] = Field(default_factory=dict)
+    location: Annotated[str, AfterValidator(normalize_location)] = Field(
+        description="Directory or object store URI of the tables."
+    )
+    layout: Literal["flat", "nested"] = Field(
+        default="nested",
+        description='`"nested"` stores each feature in a directory per key part, `"flat"` in one directory per feature.',
+    )
+    storage_options: dict[str, Any] = Field(
+        default_factory=dict, description="Storage backend options passed to delta-rs."
+    )
+    write_options: dict[str, Any] = Field(
+        default_factory=dict,
+        description="Options passed to [`deltalake.write_deltalake`][deltalake.write_deltalake].",
+    )
 
     def resolve(self, key: FeatureKey) -> DeltaTableIdentifier:
         table_path = "/".join(part for part in key.parts if part) if self.layout == "nested" else key.table_name

@@ -10,6 +10,7 @@ generated:
     class: metaxy.ext.lance.LanceStorageConfig
     path_prefix: stores.dev.storage
     header_level: 3
+    show_root_heading: true
 ---
 
 # Metaxy + Lance
@@ -40,20 +41,14 @@ store = mx.MetadataStore(
 
 --8<-- ".generated/integrations/metadata-stores/storage-formats/lance/engines.md"
 
-## Configuration
-
-The storage is configured under `storage` in the store configuration:
-
-```toml title="metaxy.toml"
-[stores.dev.engine]
-type = "metaxy.ext.duckdb.engine.DuckDBEngine"
-database = ":memory:"
-
-[stores.dev.storage]
-type = "metaxy.ext.lance.LanceStorageConfig"
-location = "s3://my-bucket/metaxy"
-```
+## API Reference
 
 <!-- dprint-ignore-start -->
+::: metaxy.ext.lance
+    options:
+      members: false
+      show_root_heading: true
+      heading_level: 2
+
 --8<-- ".generated/integrations/metadata-stores/storage-formats/lance/lance-storage-config.md"
 <!-- dprint-ignore-end -->

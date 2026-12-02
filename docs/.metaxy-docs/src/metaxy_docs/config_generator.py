@@ -281,12 +281,8 @@ def generate_field_doc(
     env_nested_delimiter: str = "__",
     header_level: int = 4,
     class_path: str = "",
-    component_type: str | None = None,
 ) -> str:
-    """Generate complete per-field documentation: header, type, description, TOML tabs.
-
-    See `generate_field_tabs` for `component_type`.
-    """
+    """Generate complete per-field documentation: header, type, description, TOML tabs."""
     parts: list[str] = []
     hashes = "#" * header_level
 
@@ -306,7 +302,7 @@ def generate_field_doc(
         parts.append("")
 
     # Type + default/required line
-    type_str = field.get("type") or format_field_type(field["field_info"].annotation)
+    type_str = format_field_type(field["field_info"].annotation)
     if field["default"] is not None:
         default_str = _format_default_display(field["default"])
         parts.append(f"**Type:** `{type_str}` | **Default:** `{default_str}`")
@@ -318,7 +314,7 @@ def generate_field_doc(
 
     # TOML tabs (skip for nested model fields — they are documented separately)
     if not field["is_nested"]:
-        tabs = generate_field_tabs(field, path_prefix, env_prefix, env_nested_delimiter, component_type)
+        tabs = generate_field_tabs(field, path_prefix, env_prefix, env_nested_delimiter)
         if tabs:
             parts.append(tabs)
 

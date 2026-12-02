@@ -4,14 +4,12 @@
         members: false
         show_docstring_parameters: false
 
-<a id="metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler.auto_cast_struct_for_jsonb"></a>
-
-#### `auto_cast_struct_for_jsonb`
-
-Whether to store all Struct columns as `JSONB`.
-Metaxy system columns are always stored as `JSONB`.
-
-**Type:** `bool` | **Default:** `True`
+::: metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler.auto_cast_struct_for_jsonb
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
 
 === "metaxy.toml"
 
@@ -28,5 +26,3 @@ Metaxy system columns are always stored as `JSONB`.
     type = "metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler"
     auto_cast_struct_for_jsonb = true
     ```
-
----

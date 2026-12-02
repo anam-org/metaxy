@@ -7,14 +7,12 @@ import inspect
 import sys
 from typing import Any
 
-from griffe import Docstring, DocstringSectionKind
 from pydantic import BaseModel
 from pydantic.fields import FieldInfo
 from pydantic_core import PydanticUndefined
 
 from metaxy_docs.config_generator import (
     extract_field_info,
-    generate_field_doc,
     generate_field_tabs,
 )
 
@@ -24,6 +22,8 @@ def render_config(params: dict[str, Any]) -> str:
 
     The output has a class docstring block (via mkdocstrings) and, for each top-level field,
     an attribute block followed by TOML, pyproject.toml and environment variable example tabs.
+    With `show_root_heading`, the class block has a heading, so the block can stand in for the
+    class in an API reference.
 
     A class that is not a Pydantic model is a store component (a compute engine or an IO handler)
     configured with its constructor arguments, see `render_constructor_config`.
@@ -34,6 +34,7 @@ def render_config(params: dict[str, Any]) -> str:
         raise ValueError(msg)
 
     header_level = params.get("header_level", 3)
+    show_root_heading = bool(params.get("show_root_heading", False))
     exclude_fields = _parse_list(params.get("exclude_fields", []))
     path_prefix = _parse_path_prefix(params.get("path_prefix", []))
 
@@ -65,7 +66,7 @@ def render_config(params: dict[str, Any]) -> str:
         f"::: {class_path}\n"
         f"    options:\n"
         f"        heading_level: {header_level}\n"
-        f"        show_root_heading: false\n"
+        f"        show_root_heading: {str(show_root_heading).lower()}\n"
         f"        show_source: false\n"
         f"        show_bases: false\n"
         f"        show_signature: false\n"
@@ -111,9 +112,11 @@ def render_constructor_config(
 ) -> str:
     """Render the reference of a store component configured with its constructor arguments.
 
-    The output has a class docstring block (via mkdocstrings) without its parameters and, for
-    each argument, its description followed by TOML, pyproject.toml and environment variable
-    example tabs. Arguments are described by the `Args` sections of the class and `__init__` docstrings.
+    The output has a class docstring block (via mkdocstrings) without its parameter list and, for
+    each argument, an attribute block followed by TOML, pyproject.toml and environment variable
+    example tabs. The attributes are added by the `ConstructorArgumentsExtension` griffe extension
+    from the `Args` sections of the class and `__init__` docstrings.
+
     The `handlers` argument of compute engines is left out: handlers have their own
     `stores.<name>.handlers` configuration. IO handlers are entries of that array of tables,
     so their examples select the handler by its `type`.
@@ -122,14 +125,6 @@ def render_constructor_config(
 
     init = component_class.__init__  # ty: ignore[unresolved-attribute]
     namespace = vars(sys.modules[init.__module__])
-    descriptions = {
-        parameter.name: parameter.description
-        for doc in (component_class.__doc__, init.__doc__)
-        if doc
-        for section in Docstring(inspect.cleandoc(doc)).parse("google")
-        if section.kind is DocstringSectionKind.parameters
-        for parameter in section.value
-    }
     component_type = class_path if issubclass(component_class, IOReader) else None
 
     parts = [
@@ -155,20 +150,16 @@ def render_constructor_config(
                 annotation=annotation, default=PydanticUndefined if required else parameter.default
             ),
             "default": None if required else parameter.default,
-            "type": parameter.annotation if isinstance(parameter.annotation, str) else None,
-            "description": descriptions.get(parameter.name, ""),
-            "required": required,
-            "is_nested": False,
         }
         parts.append(
-            generate_field_doc(
-                field,
-                path_prefix,
-                header_level=header_level + 1,
-                class_path=class_path,
-                component_type=component_type,
-            )
+            f"::: {class_path}.{parameter.name}\n"
+            f"    options:\n"
+            f"        heading_level: {header_level + 1}\n"
+            f"        show_root_heading: true\n"
+            f"        show_root_full_path: false\n"
+            f"        show_source: false\n"
         )
+        parts.append(generate_field_tabs(field, path_prefix, component_type=component_type))
     return "\n".join(parts)
 
 

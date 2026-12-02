@@ -37,12 +37,23 @@ class LanceDBStorageConfig(StorageConfig):
     Unlike [`LanceStorageConfig`][metaxy.ext.lance.LanceStorageConfig], the database can be
     a LanceDB Cloud or Enterprise database (`db://...`), so it is only accessible through the LanceDB client.
 
-    Attributes:
-        connect_kwargs: Extra keyword arguments passed to `lancedb.connect`.
+    Example:
+        ```toml title="metaxy.toml"
+        [stores.dev.engine]
+        type = "metaxy.ext.polars.engine.PolarsEngine"
+
+        [stores.dev.storage]
+        type = "metaxy.ext.lancedb.LanceDBStorageConfig"
+        location = "/path/to/featuregraph"
+        ```
     """
 
-    location: Annotated[str, AfterValidator(normalize_location)]
-    connect_kwargs: dict[str, Any] = Field(default_factory=dict)
+    location: Annotated[str, AfterValidator(normalize_location)] = Field(
+        description="Directory, object store URI or `db://` URI of the LanceDB database."
+    )
+    connect_kwargs: dict[str, Any] = Field(
+        default_factory=dict, description="Extra keyword arguments passed to `lancedb.connect`."
+    )
 
     def resolve(self, key: FeatureKey) -> LanceDBTableIdentifier:
         return LanceDBTableIdentifier(

@@ -184,26 +184,41 @@ def test_render_config_documents_engine_constructor_arguments() -> None:
 
     assert rendered.startswith("::: metaxy.ext.duckdb.engine.DuckDBEngine\n")
     assert "show_docstring_parameters: false" in rendered
-    assert "#### `database`" in rendered
-    assert "**Type:** `str | Path` | **Required**" in rendered
-    assert "Database path:" in rendered
+    assert "::: metaxy.ext.duckdb.engine.DuckDBEngine.database\n    options:\n        heading_level: 4" in rendered
     assert "[stores.dev.engine]\n    database = " in rendered
     assert "export METAXY_STORES__DEV__ENGINE__DATABASE=" in rendered
-    assert "`handlers`" not in rendered
+    assert "DuckDBEngine.handlers" not in rendered
 
 
 def test_render_config_documents_handler_constructor_arguments() -> None:
     from metaxy_docs.config import render_config
 
     rendered = render_config(
-        {"class": "metaxy.ext.postgresql.PostgreSQLTableHandler", "path_prefix": "stores.dev.handlers"}
+        {
+            "class": "metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler",
+            "path_prefix": "stores.dev.handlers",
+        }
     )
 
-    assert "#### `auto_cast_struct_for_jsonb`" in rendered
-    assert "Whether to store all Struct columns as `JSONB`." in rendered
+    assert "::: metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler.auto_cast_struct_for_jsonb" in rendered
     assert (
         "[[stores.dev.handlers]]\n"
-        '    type = "metaxy.ext.postgresql.PostgreSQLTableHandler"\n'
+        '    type = "metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler"\n'
         "    auto_cast_struct_for_jsonb = true"
     ) in rendered
     assert "Environment Variable" not in rendered
+
+
+def test_constructor_arguments_extension_adds_documented_arguments() -> None:
+    import griffe
+    from metaxy_docs.griffe_constructor import ConstructorArgumentsExtension
+
+    package = griffe.load("metaxy", extensions=griffe.load_extensions(ConstructorArgumentsExtension))
+    engine = package["ext.duckdb.engine.DuckDBEngine"]
+
+    database = engine.members["database"]
+    assert isinstance(database, griffe.Attribute)
+    assert str(database.annotation) == "str | Path"
+    assert database.docstring is not None
+    assert database.docstring.value.startswith("Database path:")
+    assert str(engine.members["config"].value) == "None"

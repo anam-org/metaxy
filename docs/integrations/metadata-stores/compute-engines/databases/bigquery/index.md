@@ -66,15 +66,3 @@ BigQuery partitions a table by one date or timestamp expression. A feature store
       members: false
       heading_level: 3
 <!-- dprint-ignore-end -->
-
-## Configuration
-
-```toml title="metaxy.toml"
-[stores.dev.engine]
-type = "metaxy.ext.bigquery.engine.BigQueryEngine"
-project_id = "my-project"
-dataset_id = "my_dataset"
-credentials_path = "/path/to/service-account.json"
-```
-
-See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

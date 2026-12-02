@@ -297,6 +297,7 @@ extensions = [
     "dagster.ConfigurableResource",
   ] } },
   "docs/.metaxy-docs/src/metaxy_docs/griffe_config.py:ConfigDiscriminatorExtension",
+  "docs/.metaxy-docs/src/metaxy_docs/griffe_constructor.py:ConstructorArgumentsExtension",
   "docs/.metaxy-docs/src/metaxy_docs/griffe_public.py:PublicAPIExtension",
   "docs/.metaxy-docs/src/metaxy_docs/griffe_experimental.py:ExperimentalAPIExtension",
 ]
