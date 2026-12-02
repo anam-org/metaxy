@@ -190,6 +190,8 @@ features = [
   "navigation.path",
   "navigation.top",
   "navigation.indexes",
+  # Table of contents
+  "toc.integrate",
   # Search
   "search.suggest",
   "search.highlight",
