@@ -327,7 +327,7 @@ Fallback stores can be chained at arbitrary depth.
 
 !!! tip
 
-    A store can also read from [fallback storages](./custom-storage.md#composing-a-store) through its own compute engine, which keeps reads lazy.
+    A store can also read from [fallback storages](./external-storage.md#fallback-storages) through its own compute engine, which keeps reads lazy.
 
 ## `Map` Datatype
 
@@ -338,9 +338,9 @@ Metaxy uses dictionary-like columns internally for its field-level versioning co
 
     For example, the [PostgreSQL metadata store](../../integrations/metadata-stores/databases/postgresql.md) stores them as JSON.
 
-## Composition
+## External Storage
 
-Every metadata store is composed of a compute engine, which runs versioning and performs I/O, and storages, which describe where the metadata lives. See [Custom Storage](./custom-storage.md) to compose a store yourself or to add support for a new storage format.
+A metadata store can keep its metadata in external storage, such as an object store, and process it with a compute engine of your choice, such as DuckDB. See [External Storage](./external-storage.md) to learn how to set this up.
 
 ## Metadata Store Implementations
 

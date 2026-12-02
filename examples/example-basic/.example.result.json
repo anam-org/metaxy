@@ -6,7 +6,7 @@
     "events": [
       {
         "type": "graph_pushed",
-        "project_version": "490f2c18",
+        "project_version": "65c50755",
         "graph": {
           "examples/parent": {
             "metaxy_feature_version": "7de0f5e8",
@@ -27,7 +27,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Parent feature that generates embeddings from raw data."
+              "description": "Parent feature that generates embeddings from raw data.",
+              "partitions": []
             }
           },
           "examples/child": {
@@ -69,11 +70,12 @@
                 }
               ],
               "metadata": {},
-              "description": "Child feature that uses parent embeddings to generate predictions."
+              "description": "Child feature that uses parent embeddings to generate predictions.",
+              "partitions": []
             }
           }
         },
-        "timestamp": "2026-03-26T15:00:35.145043",
+        "timestamp": "2026-12-01T16:17:41.516607",
         "scenario_name": "Setup upstream data",
         "step_name": null
       },
@@ -83,7 +85,7 @@
         "returncode": 0,
         "stdout": "",
         "stderr": "",
-        "timestamp": "2026-03-26T15:00:35.187288",
+        "timestamp": "2026-12-01T16:17:41.555655",
         "scenario_name": "Setup upstream data",
         "step_name": "setup_data"
       },
@@ -91,9 +93,9 @@
         "type": "command_executed",
         "command": "python src/example_basic/pipeline.py",
         "returncode": 0,
-        "stdout": "Graph project_version: 490f2c18\nWritten 3 rows for feature examples/parent\nPipeline\n============================================================\n\n[1/2] Computing parent feature...\n\n[2/2] Computing child feature...\nGraph project_version: 490f2c18\n\n📊 Computing examples/child...\n  feature_version: b10ea448\nIdentified: 3 new samples, 0 samples with new provenance_by_field\n✓ Materialized 3 new samples\n\n📋 Child provenance_by_field:\n  sample_uid=1: {'predictions': '24503967'}\n  sample_uid=3: {'predictions': '26963083'}\n  sample_uid=2: {'predictions': '24458329'}\n\n\n✅ Pipeline complete!\n",
+        "stdout": "Graph project_version: 65c50755\nWritten 3 rows for feature examples/parent\nPipeline\n============================================================\n\n[1/2] Computing parent feature...\n\n[2/2] Computing child feature...\nGraph project_version: 65c50755\n\n📊 Computing examples/child...\n  feature_version: b10ea448\nIdentified: 3 new samples, 0 samples with new provenance_by_field\n✓ Materialized 3 new samples\n\n📋 Child provenance_by_field:\n  sample_uid=1: {'predictions': '24503967'}\n  sample_uid=2: {'predictions': '24458329'}\n  sample_uid=3: {'predictions': '26963083'}\n\n\n✅ Pipeline complete!\n",
         "stderr": "",
-        "timestamp": "2026-03-26T15:00:36.563118",
+        "timestamp": "2026-12-01T16:17:42.875017",
         "scenario_name": "Initial pipeline run",
         "step_name": "initial_run"
       },
@@ -101,15 +103,15 @@
         "type": "command_executed",
         "command": "python src/example_basic/pipeline.py",
         "returncode": 0,
-        "stdout": "Graph project_version: 490f2c18\nMetadata already exists for feature examples/parent (feature_version: 7de0f5e8...)\nSkipping write to avoid duplicates\nPipeline\n============================================================\n\n[1/2] Computing parent feature...\n\n[2/2] Computing child feature...\nGraph project_version: 490f2c18\n\n📊 Computing examples/child...\n  feature_version: b10ea448\nIdentified: 0 new samples, 0 samples with new provenance_by_field\n\n📋 Child provenance_by_field:\n  sample_uid=1: {'predictions': '24503967'}\n  sample_uid=3: {'predictions': '26963083'}\n  sample_uid=2: {'predictions': '24458329'}\n\nNo changes detected (idempotent)\n\n✅ Pipeline complete!\n",
+        "stdout": "Graph project_version: 65c50755\nMetadata already exists for feature examples/parent (feature_version: 7de0f5e8...)\nSkipping write to avoid duplicates\nPipeline\n============================================================\n\n[1/2] Computing parent feature...\n\n[2/2] Computing child feature...\nGraph project_version: 65c50755\n\n📊 Computing examples/child...\n  feature_version: b10ea448\nIdentified: 0 new samples, 0 samples with new provenance_by_field\n\n📋 Child provenance_by_field:\n  sample_uid=1: {'predictions': '24503967'}\n  sample_uid=2: {'predictions': '24458329'}\n  sample_uid=3: {'predictions': '26963083'}\n\nNo changes detected (idempotent)\n\n✅ Pipeline complete!\n",
         "stderr": "",
-        "timestamp": "2026-03-26T15:00:37.882674",
+        "timestamp": "2026-12-01T16:17:44.160108",
         "scenario_name": "Idempotent rerun",
         "step_name": "idempotent_run"
       },
       {
         "type": "graph_pushed",
-        "project_version": "c423d51a",
+        "project_version": "eaded8ec",
         "graph": {
           "examples/parent": {
             "metaxy_feature_version": "68827f3e",
@@ -130,7 +132,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Parent feature that generates embeddings from raw data."
+              "description": "Parent feature that generates embeddings from raw data.",
+              "partitions": []
             }
           },
           "examples/child": {
@@ -172,19 +175,20 @@
                 }
               ],
               "metadata": {},
-              "description": "Child feature that uses parent embeddings to generate predictions."
+              "description": "Child feature that uses parent embeddings to generate predictions.",
+              "partitions": []
             }
           }
         },
-        "timestamp": "2026-03-26T15:00:38.600574",
+        "timestamp": "2026-12-01T16:17:44.891176",
         "scenario_name": "Code evolution",
         "step_name": "update_parent_version"
       },
       {
         "type": "patch_applied",
         "patch_path": "patches/01_update_parent_algorithm.patch",
-        "before_snapshot": "490f2c18",
-        "after_snapshot": "c423d51a",
+        "before_snapshot": "65c50755",
+        "after_snapshot": "eaded8ec",
         "before_graph": {
           "examples/parent": {
             "metaxy_feature_version": "7de0f5e8",
@@ -205,7 +209,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Parent feature that generates embeddings from raw data."
+              "description": "Parent feature that generates embeddings from raw data.",
+              "partitions": []
             }
           },
           "examples/child": {
@@ -247,7 +252,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Child feature that uses parent embeddings to generate predictions."
+              "description": "Child feature that uses parent embeddings to generate predictions.",
+              "partitions": []
             }
           }
         },
@@ -271,7 +277,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Parent feature that generates embeddings from raw data."
+              "description": "Parent feature that generates embeddings from raw data.",
+              "partitions": []
             }
           },
           "examples/child": {
@@ -313,11 +320,12 @@
                 }
               ],
               "metadata": {},
-              "description": "Child feature that uses parent embeddings to generate predictions."
+              "description": "Child feature that uses parent embeddings to generate predictions.",
+              "partitions": []
             }
           }
         },
-        "timestamp": "2026-03-26T15:00:38.607146",
+        "timestamp": "2026-12-01T16:17:44.896593",
         "scenario_name": "Code evolution",
         "step_name": "update_parent_version"
       },
@@ -325,9 +333,9 @@
         "type": "command_executed",
         "command": "python src/example_basic/pipeline.py",
         "returncode": 0,
-        "stdout": "Graph project_version: c423d51a\nWritten 3 rows for feature examples/parent\nPipeline\n============================================================\n\n[1/2] Computing parent feature...\n\n[2/2] Computing child feature...\nGraph project_version: c423d51a\n\n📊 Computing examples/child...\n  feature_version: e5b92b18\nIdentified: 3 new samples, 0 samples with new provenance_by_field\n✓ Materialized 3 new samples\n\n📋 Child provenance_by_field:\n  sample_uid=3: {'predictions': '26963083'}\n  sample_uid=1: {'predictions': '24503967'}\n  sample_uid=2: {'predictions': '24458329'}\n\n\n✅ Pipeline complete!\n",
+        "stdout": "Graph project_version: eaded8ec\nWritten 3 rows for feature examples/parent\nPipeline\n============================================================\n\n[1/2] Computing parent feature...\n\n[2/2] Computing child feature...\nGraph project_version: eaded8ec\n\n📊 Computing examples/child...\n  feature_version: e5b92b18\nIdentified: 3 new samples, 0 samples with new provenance_by_field\n✓ Materialized 3 new samples\n\n📋 Child provenance_by_field:\n  sample_uid=1: {'predictions': '24503967'}\n  sample_uid=2: {'predictions': '24458329'}\n  sample_uid=3: {'predictions': '26963083'}\n\n\n✅ Pipeline complete!\n",
         "stderr": "",
-        "timestamp": "2026-03-26T15:00:39.895541",
+        "timestamp": "2026-12-01T16:17:46.247714",
         "scenario_name": "Code evolution",
         "step_name": "recompute_after_change"
       }

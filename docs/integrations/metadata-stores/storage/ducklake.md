@@ -97,9 +97,9 @@ Each piece of configuration that manages secrets (e.g. PostgreSQL, S3, R2, GCS) 
     region = "eu-central-1"
     ```
 
-!!! tip "Composed stores"
+!!! tip "DuckLake as external storage"
 
-    A plain [`MetadataStore`][metaxy.MetadataStore] can use DuckLake as its primary storage. Set the storage `type` to `metaxy.ext.duckdb.DuckLakeStorageConfig` and put the same `ducklake` table under it:
+    A plain [`MetadataStore`][metaxy.MetadataStore] can use DuckLake as its [external storage](../../../guide/concepts/external-storage.md). Set the storage `type` to `metaxy.ext.duckdb.DuckLakeStorageConfig` and put the same `ducklake` table under it:
 
     ```toml
     [stores.dev]
