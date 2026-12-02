@@ -10,11 +10,12 @@ from typing import Annotated, Any, Literal
 import narwhals as nw
 import polars as pl
 from narwhals.typing import Frame
+from packaging.version import Version
 from pydantic import AfterValidator, Field
 
 from metaxy._decorators import public
 from metaxy.metadata_store.base import MetadataStore, MetadataStoreConfig
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.io_handler import ConnectionT, IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import TableRef
 from metaxy.metadata_store.utils import normalize_location, sanitize_uri
@@ -100,22 +101,21 @@ class DeltaStorageConfig(StorageConfig):
         return sanitize_uri(self.location)
 
 
-@public
-class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
-    """Reads and writes Delta Lake tables with delta-rs and Polars."""
+class _DeltaHandler(IOHandler[ConnectionT, DeltaTableIdentifier]):
+    """Delta Lake I/O shared by the Polars and DataFusion engines."""
 
     def can_handle(self, storage_config: StorageConfig) -> bool:
         return isinstance(storage_config, DeltaStorageConfig)
 
     def read(
         self,
-        conn: None,  # noqa: ARG002
+        conn: ConnectionT,
         table_id: DeltaTableIdentifier,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        if not self.has_table(None, table_id):
+        if not self.has_table(conn, table_id):
             return None
         lazy = nw.from_native(pl.scan_delta(str(table_id.uri), storage_options=table_id.storage_options or None))
         if filters:
@@ -126,7 +126,7 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
 
     def write(
         self,
-        conn: None,  # noqa: ARG002
+        conn: ConnectionT,  # noqa: ARG002
         table_id: DeltaTableIdentifier,
         df: Frame,
         *,
@@ -155,7 +155,7 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
 
     def has_table(
         self,
-        conn: None,  # noqa: ARG002
+        conn: ConnectionT,  # noqa: ARG002
         table_id: DeltaTableIdentifier,
     ) -> bool:
         # `deltalake.DeltaTable.is_deltatable()` sometimes hangs when called from several threads,
@@ -170,15 +170,15 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
 
     def drop(
         self,
-        conn: None,  # noqa: ARG002
+        conn: ConnectionT,
         table_id: DeltaTableIdentifier,
     ) -> None:
-        if self.has_table(None, table_id):
+        if self.has_table(conn, table_id):
             self._open_table(table_id, without_files=True).delete()
 
     def delete(
         self,
-        conn: None,
+        conn: ConnectionT,
         table_id: DeltaTableIdentifier,
         filters: Sequence[nw.Expr] | None,
     ) -> None:
@@ -205,9 +205,13 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
     def _open_table(self, table_id: DeltaTableIdentifier, *, without_files: bool = False) -> Any:
         import deltalake
 
-        return deltalake.DeltaTable(
-            str(table_id.uri), storage_options=table_id.storage_options or None, without_files=without_files
-        )
+        options = {"without_files": True} if without_files and Version(deltalake.__version__) < Version("1.7.0") else {}
+        return deltalake.DeltaTable(str(table_id.uri), storage_options=table_id.storage_options or None, **options)
+
+
+@public
+class DeltaHandler(_DeltaHandler[None]):
+    """Reads and writes Delta Lake tables with delta-rs and Polars."""
 
 
 @public

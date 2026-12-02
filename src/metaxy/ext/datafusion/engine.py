@@ -56,7 +56,7 @@ class DataFusionSQLHandler(IbisSQLHandler):
 
     def delete(self, conn: SQLBackend, table_id: SQLTableIdentifier, filters: Sequence[nw.Expr] | None) -> None:
         raise NotImplementedError(
-            "DataFusion does not support hard deletion; use MetadataStore.delete(..., soft=True) instead."
+            "DataFusion SQL storage does not support hard deletion; use MetadataStore.delete(..., soft=True) instead."
         )
 
 
@@ -88,7 +88,9 @@ class DataFusionEngine(IbisComputeEngine["DataFusionBackend"]):
         self._conn = connect(self.connection_params["config"])
 
     def _create_default_handlers(self) -> list[IOHandler[DataFusionBackend, Any]]:
-        return [DataFusionSQLHandler()]
+        from metaxy.ext.datafusion.delta import DataFusionDeltaHandler
+
+        return [DataFusionSQLHandler(), DataFusionDeltaHandler()]
 
     def get_default_hash_algorithm(self) -> HashAlgorithm:
         return HashAlgorithm.XXHASH64

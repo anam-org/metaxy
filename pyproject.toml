@@ -72,6 +72,11 @@ datafusion = [
   "ibis-framework[datafusion]>=11.0.0",
   "datafusion>=51.0.0",
 ]
+datafusion-delta = [
+  "ibis-framework[datafusion]>=11.0.0",
+  "datafusion>=55.0.0",
+  "deltalake>=1.7.0",
+]
 duckdb = [
   "ibis-framework[duckdb]>=11.0.0",
   "duckdb>=1.5.6,<2", # https://github.com/ibis-project/ibis/issues/12196
