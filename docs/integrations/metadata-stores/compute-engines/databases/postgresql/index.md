@@ -1,6 +1,10 @@
 ---
 title: "PostgreSQL Metadata Store"
 description: "PostgreSQL as a metadata store backend."
+generated:
+  storages:
+    kind: engine-storages
+    engine: metaxy.ext.postgresql.engine.PostgreSQLEngine
 ---
 
 # Metaxy + PostgreSQL
@@ -31,8 +35,8 @@ with store:
 ## Metaxy's Versioning Columns
 
 PostgreSQL doesn't have native map-like or struct types, so Metaxy's versioning columns are stored as `JSONB`.
-Metaxy's [`Map`](../../../guide/concepts/metadata-stores.md#map-datatype) versioning columns are decomposed into named `Struct` columns, JSON-encoded for storage, and reconstructed as `Map` on read, so callers always see `Map` columns.
-As a convenience feature, the default [`PostgreSQLSQLHandler`][metaxy.ext.postgresql.PostgreSQLSQLHandler] also automatically json-encodes user-defined `pl.Struct` columns when writing metadata and parses them back to `pl.Struct` when reading.
+Metaxy's [`Map`](../../../../../guide/concepts/metadata-stores.md#map-datatype) versioning columns are decomposed into named `Struct` columns, JSON-encoded for storage, and reconstructed as `Map` on read, so callers always see `Map` columns.
+As a convenience feature, the default [`PostgreSQLSQLHandler`][metaxy.ext.postgresql.handlers.native.PostgreSQLSQLHandler] also automatically json-encodes user-defined `pl.Struct` columns when writing metadata and parses them back to `pl.Struct` when reading.
 This convenience for user columns can be disabled by passing a `PostgreSQLSQLHandler` with `auto_cast_struct_for_jsonb=False` to the engine. Metaxy's versioning columns are always converted.
 
 ## API Reference
@@ -44,11 +48,6 @@ This convenience for user columns can be disabled by passing a `PostgreSQLSQLHan
       heading_level: 2
 
 ::: metaxy.ext.postgresql.engine.PostgreSQLEngine
-    options:
-      members: false
-      heading_level: 3
-
-::: metaxy.ext.postgresql.PostgreSQLSQLHandler
     options:
       members: false
       heading_level: 3
@@ -66,4 +65,10 @@ type = "metaxy.ext.postgresql.PostgreSQLSQLHandler"
 auto_cast_struct_for_jsonb = false
 ```
 
-See the [configuration reference](../../../reference/configuration.md) for the other store options.
+See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
+
+## Supported Storage
+
+Besides its native storage, the engine reads and writes the following external storages with its default [IO handlers](./io-handlers.md):
+
+--8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/storages.md"

@@ -2,6 +2,9 @@
 title: "Metaxy + Delta Lake"
 description: "Learn how to use Delta Lake to store Metaxy metadata."
 generated:
+  engines:
+    kind: storage-engines
+    storage: metaxy.ext.polars.handlers.delta.DeltaStorageConfig
   delta-storage-config:
     kind: config
     class: metaxy.ext.polars.handlers.delta.DeltaStorageConfig
@@ -67,3 +70,9 @@ AWS_REGION = "us-west-2"
 <!-- dprint-ignore-start -->
 --8<-- ".generated/integrations/metadata-stores/storage/delta/delta-storage-config.md"
 <!-- dprint-ignore-end -->
+
+## Supported Compute Engines
+
+The following compute engines can read and write this storage:
+
+--8<-- ".generated/integrations/metadata-stores/storage/delta/engines.md"

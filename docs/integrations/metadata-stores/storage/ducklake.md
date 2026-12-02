@@ -2,6 +2,9 @@
 title: "Metaxy + DuckLake"
 description: "Learn how to store Metaxy metadata in DuckLake."
 generated:
+  engines:
+    kind: storage-engines
+    storage: metaxy.ext.duckdb.DuckLakeStorageConfig
   ducklake-storage-config:
     kind: config
     class: metaxy.ext.duckdb.DuckLakeStorageConfig
@@ -62,7 +65,7 @@ generated:
 
 [DuckLake](https://ducklake.select) is a modern LakeHouse which uses a relational database as metadata catalog.
 
-Currently, there is only one production-ready implementation of DuckLake - via DuckDB. A [`MetadataStore`][metaxy.MetadataStore] with the [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] compute engine can use a [`DuckLakeStorageConfig`][metaxy.ext.duckdb.DuckLakeStorageConfig] as its [external storage](../../../guide/concepts/external-storage.md). The engine attaches the DuckLake catalog to its DuckDB connection. Learn more about the DuckDB integration [here](/integrations/metadata-stores/databases/duckdb.md).
+Currently, there is only one production-ready implementation of DuckLake - via DuckDB. A [`MetadataStore`][metaxy.MetadataStore] with the [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] compute engine can use a [`DuckLakeStorageConfig`][metaxy.ext.duckdb.DuckLakeStorageConfig] as its [external storage](../../../guide/concepts/external-storage.md). The engine attaches the DuckLake catalog to its DuckDB connection. Learn more about the DuckDB integration [here](/integrations/metadata-stores/compute-engines/embedded/duckdb/index.md).
 
 ## Configuration
 
@@ -145,3 +148,9 @@ See the [DuckLake example](/examples/ducklake.md) to learn more.
 --8<-- ".generated/integrations/metadata-stores/storage/ducklake/r2-storage-config.md"
 
 --8<-- ".generated/integrations/metadata-stores/storage/ducklake/gcs-storage-config.md"
+
+## Supported Compute Engines
+
+The following compute engines can read and write this storage:
+
+--8<-- ".generated/integrations/metadata-stores/storage/ducklake/engines.md"

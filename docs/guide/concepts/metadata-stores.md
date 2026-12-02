@@ -353,7 +353,7 @@ Metaxy uses dictionary-like columns internally for its field-level versioning co
 !!! note "Stores with no `Map` support"
     Stores whose storage engine has no native `Map` type still present `Map` columns to Metaxy: they convert the versioning columns to a storable representation on write and reconstruct `Map` on read.
 
-    For example, the [PostgreSQL metadata store](../../integrations/metadata-stores/databases/postgresql.md) stores them as JSON.
+    For example, the [PostgreSQL metadata store](../../integrations/metadata-stores/compute-engines/databases/postgresql/index.md) stores them as JSON.
 
 ## External Storage
 

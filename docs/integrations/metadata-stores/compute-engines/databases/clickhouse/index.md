@@ -1,6 +1,10 @@
 ---
 title: "Metaxy + ClickHouse"
 description: "Learn how to use ClickHouse as a Metaxy metadata store."
+generated:
+  storages:
+    kind: engine-storages
+    engine: metaxy.ext.clickhouse.engine.ClickHouseEngine
 ---
 
 # Metaxy + ClickHouse
@@ -77,7 +81,7 @@ pip install clickhouse-sqlalchemy
 
 !!! tip "Alembic Integration"
 
-    See [Alembic setup guide](../../plugins/sqlalchemy.md#alembic-integration) for additional instructions on how to use Alembic with Metaxy.
+    See [Alembic setup guide](../../../../plugins/sqlalchemy.md#alembic-integration) for additional instructions on how to use Alembic with Metaxy.
 
 ## Performance Optimization
 
@@ -85,7 +89,7 @@ pip install clickhouse-sqlalchemy
 
     For optimal query performance, create your ClickHouse tables with:
 
-    - **Partitioning**: Declare [partitions](../../../guide/concepts/metadata-stores.md#partitioning) on the feature, and Metaxy creates the table with `PARTITION BY`.
+    - **Partitioning**: Declare [partitions](../../../../../guide/concepts/metadata-stores.md#partitioning) on the feature, and Metaxy creates the table with `PARTITION BY`.
     - **Ordering**: It's probably a good idea to use `(metaxy_feature_version, <id_columns>, metaxy_updated_at)`
 
 ## API Reference
@@ -111,4 +115,10 @@ type = "metaxy.ext.clickhouse.engine.ClickHouseEngine"
 connection_string = "clickhouse://localhost:8443/default"
 ```
 
-See the [configuration reference](../../../reference/configuration.md) for the other store options.
+See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
+
+## Supported Storage
+
+Besides its native storage, the engine reads and writes the following external storages with its default [IO handlers](./io-handlers.md):
+
+--8<-- ".generated/integrations/metadata-stores/compute-engines/databases/clickhouse/index/storages.md"

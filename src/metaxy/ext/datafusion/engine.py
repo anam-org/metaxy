@@ -22,6 +22,7 @@ if TYPE_CHECKING:
     from metaxy.models.feature_spec import Partition
 
 
+@public
 class DataFusionSQLHandler(IbisSQLHandler):
     """SQL table handler for DataFusion's in-memory tables."""
 

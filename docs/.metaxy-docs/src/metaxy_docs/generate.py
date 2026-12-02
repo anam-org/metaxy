@@ -22,6 +22,8 @@ Kinds:
 - `mcp-tools`: reference of the MCP server tools
 - `cli`: reference of a cyclopts CLI app
 - `child-pages`: links to the pages next to and below the page
+- `engine-storages`: the documented storages that a compute engine supports, see `metaxy_docs.storage_support`
+- `storage-engines`: the documented compute engines that support a storage
 """
 
 from __future__ import annotations
@@ -37,6 +39,7 @@ from cyclopts.utils import import_app
 from metaxy_docs.config import render_config
 from metaxy_docs.examples import ExampleGenerator
 from metaxy_docs.mcp import render_mcp_tools
+from metaxy_docs.storage_support import ENGINE_KIND, STORAGE_KIND, StorageSupport
 
 GENERATED_DIR = ".generated"
 
@@ -75,9 +78,13 @@ def render_cli(options: dict[str, Any]) -> str:
     return generate_markdown_docs(import_app(options.pop("module")), no_root_title=True, **options)
 
 
-def render_block(spec: dict[str, Any], page: Path, examples: ExampleGenerator) -> str:
+def render_block(spec: dict[str, Any], page: Path, examples: ExampleGenerator, storage_support: StorageSupport) -> str:
     options = dict(spec)
     kind = options.pop("kind")
+    if kind == ENGINE_KIND:
+        return storage_support.render_engine(page, options["engine"])
+    if kind == STORAGE_KIND:
+        return storage_support.render_storage(page, options["storage"])
     if kind.startswith("example-"):
         return examples.render(kind.removeprefix("example-"), options)
     if kind == "config":
@@ -96,14 +103,19 @@ def generate(docs_dir: Path, examples_dir: Path) -> None:
     if output_dir.exists():
         shutil.rmtree(output_dir)
     examples = ExampleGenerator(examples_dir, docs_dir=docs_dir, files_dir=output_dir / "example-files")
-    for page in sorted(docs_dir.rglob("*.md")):
-        relative = page.relative_to(docs_dir)
-        if any(part.startswith(".") for part in relative.parts):
-            continue
-        for name, spec in read_front_matter(page).get("generated", {}).items():
-            target = output_dir / relative.with_suffix("") / f"{name}.md"
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(render_block(spec, page, examples).strip("\n") + "\n")
+    blocks = [
+        (page, name, spec)
+        for page in sorted(docs_dir.rglob("*.md"))
+        if not any(part.startswith(".") for part in page.relative_to(docs_dir).parts)
+        for name, spec in read_front_matter(page).get("generated", {}).items()
+    ]
+    storage_support = StorageSupport()
+    for page, _, spec in blocks:
+        storage_support.register(page, spec)
+    for page, name, spec in blocks:
+        target = output_dir / page.relative_to(docs_dir).with_suffix("") / f"{name}.md"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(render_block(spec, page, examples, storage_support).strip("\n") + "\n")
 
 
 def main() -> None:
