@@ -3407,6 +3407,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Skills
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#available-tools" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -4973,6 +4984,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#skills" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Skills
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#available-tools" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5190,6 +5212,8 @@
 </span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="p">}</span>
 </span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">}</span>
 </span></code></pre></div>
+<h2 id="skills">Skills<a class="headerlink" href="#skills" title="Permanent link">&para;</a></h2>
+<p>The server ships the <code>metaxy</code> <a href="https://agentskills.io/">agent skill</a> through the MCP Skills extension. Clients that support the extension discover the skill automatically. Other clients can read its files as resources, starting at <code>skill://metaxy/SKILL.md</code>.</p>
 <h2 id="available-tools">Available Tools<a class="headerlink" href="#available-tools" title="Permanent link">&para;</a></h2>
 <p>The MCP server provides the following tools:</p>
 <h3 id="get_config"><code>get_config</code><a class="headerlink" href="#get_config" title="Permanent link">&para;</a></h3>
@@ -5216,10 +5240,13 @@ settings like project, store, entrypoints, stores, etc.</p>
 <td><code>str</code></td>
 <td>Yes</td>
 <td>—</td>
-<td></td>
+<td>Feature key in slash notation (e.g., "video/processing")</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong></p>
+<p>Complete feature specification as a dictionary including fields,
+dependencies, id_columns, and other metadata</p>
 <h3 id="get_metadata"><code>get_metadata</code><a class="headerlink" href="#get_metadata" title="Permanent link">&para;</a></h3>
 <p>Query metadata for a feature from a store.</p>
 <p><strong>Parameters:</strong></p>
@@ -5239,80 +5266,87 @@ settings like project, store, entrypoints, stores, etc.</p>
 <td><code>str</code></td>
 <td>Yes</td>
 <td>—</td>
-<td></td>
+<td>Feature key in slash notation (e.g., "video/processing")</td>
 </tr>
 <tr>
 <td><code>store_name</code></td>
 <td><code>str</code></td>
 <td>Yes</td>
 <td>—</td>
-<td></td>
+<td>Name of the metadata store to read from</td>
 </tr>
 <tr>
 <td><code>columns</code></td>
 <td><code>list[str] | None</code></td>
 <td>No</td>
 <td><code>None</code></td>
-<td></td>
+<td>List of columns to select (None for all)</td>
 </tr>
 <tr>
 <td><code>filters</code></td>
 <td><code>list[str] | None</code></td>
 <td>No</td>
 <td><code>None</code></td>
-<td></td>
+<td>List of SQL-like filter expressions (e.g., "column &gt; 5", "name == 'foo'")</td>
 </tr>
 <tr>
 <td><code>with_feature_history</code></td>
 <td><code>bool</code></td>
 <td>No</td>
 <td><code>False</code></td>
-<td></td>
+<td>Only return current (non-superseded) rows</td>
 </tr>
 <tr>
 <td><code>with_sample_history</code></td>
 <td><code>bool</code></td>
 <td>No</td>
 <td><code>False</code></td>
-<td></td>
+<td>Only return latest version of each row</td>
 </tr>
 <tr>
 <td><code>include_soft_deleted</code></td>
 <td><code>bool</code></td>
 <td>No</td>
 <td><code>False</code></td>
-<td></td>
+<td>Include soft-deleted rows</td>
 </tr>
 <tr>
 <td><code>allow_fallback</code></td>
 <td><code>bool</code></td>
 <td>No</td>
 <td><code>True</code></td>
-<td></td>
+<td>If True, check fallback stores when feature is not found in the primary store</td>
 </tr>
 <tr>
 <td><code>sort_by</code></td>
 <td><code>list[str] | None</code></td>
 <td>No</td>
 <td><code>None</code></td>
-<td></td>
+<td>List of column names to sort by</td>
 </tr>
 <tr>
 <td><code>descending</code></td>
 <td><code>bool | list[bool]</code></td>
 <td>No</td>
 <td><code>False</code></td>
-<td></td>
+<td>Sort descending (bool for all columns, or list per column)</td>
 </tr>
 <tr>
 <td><code>limit</code></td>
 <td><code>int</code></td>
 <td>No</td>
 <td><code>50</code></td>
-<td></td>
+<td>Maximum number of rows to return</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong></p>
+<p>Dictionary containing:</p>
+<ul>
+<li>columns: List of column names</li>
+<li>rows: List of row dictionaries</li>
+<li>total_rows: Number of rows returned</li>
+</ul>
 <h3 id="get_store"><code>get_store</code><a class="headerlink" href="#get_store" title="Permanent link">&para;</a></h3>
 <p>Get display information for a metadata store.</p>
 <p><strong>Parameters:</strong></p>
@@ -5332,10 +5366,13 @@ settings like project, store, entrypoints, stores, etc.</p>
 <td><code>str</code></td>
 <td>Yes</td>
 <td>—</td>
-<td></td>
+<td>Name of the store to get info for</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong></p>
+<p>Human-readable display string for the store
+(e.g., "[dev] MetadataStore(engine=DuckDBEngine(...), storage=[...])")</p>
 <h3 id="list_features"><code>list_features</code><a class="headerlink" href="#list_features" title="Permanent link">&para;</a></h3>
 <p>List all registered features with their metadata.</p>
 <p>Matches the output format of <code>mx list features --format json</code>.</p>
@@ -5356,17 +5393,24 @@ settings like project, store, entrypoints, stores, etc.</p>
 <td><code>str | None</code></td>
 <td>No</td>
 <td><code>None</code></td>
-<td></td>
+<td>Filter by project name (optional)</td>
 </tr>
 <tr>
 <td><code>verbose</code></td>
 <td><code>bool</code></td>
 <td>No</td>
 <td><code>False</code></td>
-<td></td>
+<td>Include detailed field information and dependencies</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Returns:</strong></p>
+<p>Dictionary containing:</p>
+<ul>
+<li>feature_count: Total number of features</li>
+<li>features: List of feature dictionaries with key, version, is_root,
+project, import_path, field_count, fields, and optionally deps</li>
+</ul>
 <h3 id="list_stores"><code>list_stores</code><a class="headerlink" href="#list_stores" title="Permanent link">&para;</a></h3>
 <p>List all configured metadata stores.</p>
 <p><strong>Returns:</strong></p>
