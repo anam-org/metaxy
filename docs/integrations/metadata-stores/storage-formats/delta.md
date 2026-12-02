@@ -36,6 +36,8 @@ store = mx.MetadataStore(
 )
 ```
 
+--8<-- ".generated/integrations/metadata-stores/storage-formats/delta/engines.md"
+
 ## API Reference
 
 <!-- dprint-ignore-start -->
@@ -68,11 +70,5 @@ AWS_REGION = "us-west-2"
 ```
 
 <!-- dprint-ignore-start -->
---8<-- ".generated/integrations/metadata-stores/storage/delta/delta-storage-config.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/delta/delta-storage-config.md"
 <!-- dprint-ignore-end -->
-
-## Supported Compute Engines
-
-The following compute engines can read and write this storage:
-
---8<-- ".generated/integrations/metadata-stores/storage/delta/engines.md"

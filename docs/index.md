@@ -66,7 +66,7 @@ Metaxy allows creating and updating *feature definitions* which can independentl
 
 
 1. Our experience at [Anam](https://anam.ai/) with [ClickHouse](./integrations/metadata-stores/compute-engines/databases/clickhouse/index.md)
-2. For example, develop against [DeltaLake](./integrations/metadata-stores/storage/delta.md) and scale production with [ClickHouse](./integrations/metadata-stores/compute-engines/databases/clickhouse/index.md) without code changes.
+2. For example, develop against [DeltaLake](./integrations/metadata-stores/storage-formats/delta.md) and scale production with [ClickHouse](./integrations/metadata-stores/compute-engines/databases/clickhouse/index.md) without code changes.
 3. See our official integrations [here](./integrations/index.md)
 
 And now the killer feature:

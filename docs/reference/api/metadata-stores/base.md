@@ -11,7 +11,7 @@ A `MetadataStore` is composed of a compute engine and one or more storages. The 
 
 Learn how to use metadata stores [here](/guide/concepts/metadata-stores.md).
 
-The built-in [compute engines](/integrations/metadata-stores/compute-engines/index.md) and [storage](/integrations/metadata-stores/storage/index.md) are documented on the integration pages.
+The built-in [compute engines](/integrations/metadata-stores/compute-engines/index.md) and [storage](/integrations/metadata-stores/storage-formats/index.md) are documented on the integration pages.
 
 ---
 

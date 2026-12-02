@@ -9,7 +9,7 @@ generated:
 
 # Metaxy + Polars
 
-[Polars](https://pola.rs/) is an in-memory DataFrame library. The [`PolarsComputeEngine`][metaxy.ext.polars.engine.PolarsComputeEngine] runs versioning computations in the Python process with Polars, and reads and writes metadata in open storage formats such as [Delta Lake](../../../storage/delta.md) and [Apache Iceberg](../../../storage/iceberg.md). It does not require any infrastructure, so it is a good choice for local development, tests and branch deployments.
+[Polars](https://pola.rs/) is an in-memory DataFrame library. The [`PolarsComputeEngine`][metaxy.ext.polars.engine.PolarsComputeEngine] runs versioning computations in the Python process with Polars, and reads and writes metadata in open storage formats such as [Delta Lake](../../../storage-formats/delta.md) and [Apache Iceberg](../../../storage-formats/iceberg.md). It does not require any infrastructure, so it is a good choice for local development, tests and branch deployments.
 
 The engine has no storage of its own. A store with the Polars engine must be given a [storage](../../../../../guide/concepts/external-storage.md).
 
@@ -21,6 +21,8 @@ from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 
 store = mx.MetadataStore(engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location="/path/to/metaxy"))
 ```
+
+--8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/polars/index/storages.md"
 
 ## API Reference
 
@@ -49,9 +51,3 @@ location = "/path/to/metaxy"
 ```
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
-
-## Supported Storage
-
-The engine reads and writes the following storages with its default [IO handlers](./io-handlers.md):
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/polars/index/storages.md"

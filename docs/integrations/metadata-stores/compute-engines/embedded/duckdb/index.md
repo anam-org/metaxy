@@ -13,7 +13,7 @@ generated:
 
 !!! warning
 
-    File-based DuckDB does not (currently) support concurrent writes. If multiple writers are a requirement (e.g. with distributed data processing), consider using [Motherduck](https://motherduck.com/), [DuckLake](../../../storage/ducklake.md) with a `PostgreSQL` catalog, or refer to [DuckDB's documentation](https://duckdb.org/docs/stable/connect/concurrency#writing-to-duckdb-from-multiple-processes) to learn about implementing application-side work-arounds.
+    File-based DuckDB does not (currently) support concurrent writes. If multiple writers are a requirement (e.g. with distributed data processing), consider using [Motherduck](https://motherduck.com/), [DuckLake](../../../storage-formats/ducklake.md) with a `PostgreSQL` catalog, or refer to [DuckDB's documentation](https://duckdb.org/docs/stable/connect/concurrency#writing-to-duckdb-from-multiple-processes) to learn about implementing application-side work-arounds.
 
 !!! tip "Remote DuckDB"
 
@@ -47,7 +47,9 @@ from metaxy.ext.ibis.engine import IbisStorageConfig
 store = mx.MetadataStore(engine=DuckDBEngine("metadata.db"), storage=IbisStorageConfig(database="dev"))
 ```
 
-DuckDB can also store features in a [DuckLake](../../../storage/ducklake.md) catalog or in [Lance](https://lance.org/) datasets.
+DuckDB can also store features in a [DuckLake](../../../storage-formats/ducklake.md) catalog or in [Lance](https://lance.org/) datasets.
+
+--8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/duckdb/index/storages.md"
 
 ## API Reference
 
@@ -85,9 +87,3 @@ threads = "4"
 ```
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
-
-## Supported Storage
-
-Besides its native storage, the engine reads and writes the following external storages with its default [IO handlers](./io-handlers.md):
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/duckdb/index/storages.md"

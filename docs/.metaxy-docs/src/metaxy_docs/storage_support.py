@@ -2,7 +2,8 @@
 
 An engine page declares an `engine-storages` block with the import path of its engine, and a storage page
 declares a `storage-engines` block with the import path of its storage. Each table lists the counterparts
-documented on the other pages, with the default IO handler that connects them.
+documented on the other pages, with the default IO handler that connects them. A block renders as a whole section,
+which is empty when there is nothing to list.
 """
 
 from __future__ import annotations
@@ -27,10 +28,14 @@ def _import(path: str) -> Any:
     return getattr(importlib.import_module(module_path), name)
 
 
+def _uninitialized(engine_cls: type[ComputeEngine[Any]]) -> ComputeEngine[Any]:
+    # The default handlers and the native storage do not depend on the engine's settings.
+    return engine_cls.__new__(engine_cls)
+
+
 def find_handler(engine_cls: type[ComputeEngine[Any]], storage_cls: type[StorageConfig]) -> IOHandler[Any, Any] | None:
     """The first default handler of `engine_cls` that can handle `storage_cls`."""
-    # Default handlers do not depend on the engine's or the storage's settings, so neither is initialized.
-    handlers = engine_cls.__new__(engine_cls)._create_default_handlers()
+    handlers = _uninitialized(engine_cls)._create_default_handlers()
     storage = storage_cls.model_construct()
     return next((handler for handler in handlers if handler.can_handle(storage)), None)
 
@@ -40,7 +45,6 @@ def _table(
     page: Path,
     documented: dict[str, Path],
     handler_for: Callable[[Any], IOHandler[Any, Any] | None],
-    empty: str,
 ) -> str:
     rows: list[str] = []
     for path, target in sorted(documented.items(), key=lambda item: item[1]):
@@ -54,7 +58,7 @@ def _table(
             f"| [`{handler_cls.__name__}`][{handler_cls.__module__}.{handler_cls.__qualname__}] |"
         )
     if not rows:
-        return empty
+        return ""
     return "\n".join([f"| {header} | IO Handler |", "| --- | --- |", *rows])
 
 
@@ -72,21 +76,22 @@ class StorageSupport:
             self.storages[spec["storage"]] = page
 
     def render_engine(self, page: Path, engine: str) -> str:
+        """A section with the documented storages that `engine` supports, or nothing if it supports none."""
         engine_cls = _import(engine)
-        return _table(
-            "Storage",
-            page,
-            self.storages,
-            lambda storage_cls: find_handler(engine_cls, storage_cls),
-            "The engine does not support external storage.",
+        table = _table("Storage", page, self.storages, lambda storage_cls: find_handler(engine_cls, storage_cls))
+        if not table:
+            return ""
+        intro = (
+            "Besides its native storage, the engine reads and writes the following external storages"
+            if _uninitialized(engine_cls).native_storage() is not None
+            else "The engine reads and writes the following storages"
         )
+        return f"## Supported Storage Formats\n\n{intro} with its default [IO handlers](./io-handlers.md):\n\n{table}"
 
     def render_storage(self, page: Path, storage: str) -> str:
+        """A section with the documented compute engines that support `storage`, or nothing if none does."""
         storage_cls = _import(storage)
-        return _table(
-            "Compute Engine",
-            page,
-            self.engines,
-            lambda engine_cls: find_handler(engine_cls, storage_cls),
-            "No compute engine supports this storage.",
-        )
+        table = _table("Compute Engine", page, self.engines, lambda engine_cls: find_handler(engine_cls, storage_cls))
+        if not table:
+            return ""
+        return f"## Compatible Compute Engines\n\nThe following compute engines can read and write this storage:\n\n{table}"

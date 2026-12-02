@@ -39,6 +39,8 @@ store = mx.MetadataStore(
 )
 ```
 
+--8<-- ".generated/integrations/metadata-stores/storage-formats/iceberg/engines.md"
+
 ## API Reference
 
 <!-- dprint-ignore-start -->
@@ -72,11 +74,5 @@ type = "sql"
 ```
 
 <!-- dprint-ignore-start -->
---8<-- ".generated/integrations/metadata-stores/storage/iceberg/iceberg-storage-config.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/iceberg/iceberg-storage-config.md"
 <!-- dprint-ignore-end -->
-
-## Supported Compute Engines
-
-The following compute engines can read and write this storage:
-
---8<-- ".generated/integrations/metadata-stores/storage/iceberg/engines.md"

@@ -9,6 +9,10 @@ generated:
 
 # Metaxy + Apache DataFusion
 
+!!! warning "Experimental"
+
+    This functionality is experimental.
+
 Use [Apache DataFusion](https://datafusion.apache.org/) to run metadata queries and versioning through Ibis.
 
 ```shell
@@ -31,6 +35,8 @@ xxHash64 is the default hash algorithm. It produces the same hashes as the Polar
 Native tables live in memory for the lifetime of the engine's DataFusion session. Pass an existing `datafusion.SessionContext` to share registered tables with other DataFusion code.
 
 `MetadataStore.delete()` supports soft deletion for native DataFusion tables. Requests for hard deletion raise `NotImplementedError`.
+
+--8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/datafusion/index/storages.md"
 
 ## API Reference
 
@@ -60,9 +66,3 @@ type = "metaxy.ext.datafusion.DataFusionEngine"
 ```
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
-
-## Supported Storage
-
-Besides its native storage, the engine reads and writes the following external storages with its default [IO handlers](./io-handlers.md):
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/datafusion/index/storages.md"

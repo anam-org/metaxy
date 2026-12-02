@@ -42,6 +42,8 @@ store = mx.MetadataStore(
 
 BigQuery partitions a table by one date or timestamp expression. A feature stored in BigQuery can have at most one [partition](../../../../../guide/concepts/metadata-stores.md#partitioning), and its column must be a `DATE`, `DATETIME`, or `TIMESTAMP` column. `DATE` columns support the `"identity"`, `"day"`, `"month"`, and `"year"` transforms. Timestamp columns support every transform except `"identity"`.
 
+--8<-- ".generated/integrations/metadata-stores/compute-engines/databases/bigquery/index/storages.md"
+
 ## API Reference
 
 <!-- dprint-ignore-start -->
@@ -68,9 +70,3 @@ credentials_path = "/path/to/service-account.json"
 ```
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
-
-## Supported Storage
-
-Besides its native storage, the engine reads and writes the following external storages with its default [IO handlers](./io-handlers.md):
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/databases/bigquery/index/storages.md"

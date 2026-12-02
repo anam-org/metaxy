@@ -16,7 +16,7 @@ generated:
 ### 1. Install Metaxy
 
 Let's choose a backend for our first [`MetadataStore`](/guide/concepts/metadata-stores.md).
-A good option for local development is [DeltaLake](/integrations/metadata-stores/storage/delta.md).
+A good option for local development is [DeltaLake](/integrations/metadata-stores/storage-formats/delta.md).
 Let's install it:
 
 ```shell

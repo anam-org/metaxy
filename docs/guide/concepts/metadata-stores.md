@@ -15,7 +15,7 @@ Metadata accept [Narwhals-compatible](https://narwhals-dev.github.io/narwhals/) 
 
 ## Instantiation
 
-There are generally two ways to create a `MetadataStore`. We are going to demonstrate both with [DeltaLake](../../integrations/metadata-stores/storage/delta.md) as an example.
+There are generally two ways to create a `MetadataStore`. We are going to demonstrate both with [DeltaLake](../../integrations/metadata-stores/storage-formats/delta.md) as an example.
 
 <!-- dprint-ignore-start -->
 

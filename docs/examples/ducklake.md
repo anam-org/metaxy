@@ -45,7 +45,7 @@ Install the example's dependencies:
 uv sync
 ```
 
-For the full list of backend combinations and advanced options, see the [DuckLake integration reference](../integrations/metadata-stores/storage/ducklake.md).
+For the full list of backend combinations and advanced options, see the [DuckLake integration reference](../integrations/metadata-stores/storage-formats/ducklake.md).
 
 ## Step 1: Configure DuckLake
 
@@ -80,5 +80,5 @@ You should see:
 
 ## Related Materials
 
-- [DuckLake integration docs](../integrations/metadata-stores/storage/ducklake.md)
+- [DuckLake integration docs](../integrations/metadata-stores/storage-formats/ducklake.md)
 - [DuckDB integration docs](../integrations/metadata-stores/compute-engines/embedded/duckdb/index.md)

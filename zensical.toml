@@ -91,13 +91,13 @@ nav = [
           { "IO Handlers" = "integrations/metadata-stores/compute-engines/ibis/io-handlers.md" },
         ] },
       ] },
-      { "Storage" = [
-        "integrations/metadata-stores/storage/index.md",
-        { "Apache Iceberg" = "integrations/metadata-stores/storage/iceberg.md" },
-        { "Delta Lake" = "integrations/metadata-stores/storage/delta.md" },
-        { "DuckLake" = "integrations/metadata-stores/storage/ducklake.md" },
-        { "Lance" = "integrations/metadata-stores/storage/lance.md" },
-        { "LanceDB" = "integrations/metadata-stores/storage/lancedb.md" },
+      { "Storage Formats" = [
+        "integrations/metadata-stores/storage-formats/index.md",
+        { "Apache Iceberg" = "integrations/metadata-stores/storage-formats/iceberg.md" },
+        { "Delta Lake" = "integrations/metadata-stores/storage-formats/delta.md" },
+        { "DuckLake" = "integrations/metadata-stores/storage-formats/ducklake.md" },
+        { "Lance" = "integrations/metadata-stores/storage-formats/lance.md" },
+        { "LanceDB" = "integrations/metadata-stores/storage-formats/lancedb.md" },
       ] },
     ] },
     { "Compute" = [
@@ -190,6 +190,8 @@ features = [
   "navigation.path",
   "navigation.top",
   "navigation.indexes",
+  # Table of contents
+  "toc.integrate",
   # Search
   "search.suggest",
   "search.highlight",
