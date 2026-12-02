@@ -75,9 +75,15 @@ nav = [
             "integrations/metadata-stores/compute-engines/databases/clickhouse/index.md",
             { "IO Handlers" = "integrations/metadata-stores/compute-engines/databases/clickhouse/io-handlers.md" },
           ] },
-          { "PostgreSQL" = "integrations/metadata-stores/compute-engines/databases/postgresql/index.md" },
+          { "PostgreSQL" = [
+            "integrations/metadata-stores/compute-engines/databases/postgresql/index.md",
+            { "IO Handlers" = "integrations/metadata-stores/compute-engines/databases/postgresql/io-handlers.md" },
+          ] },
         ] },
-        { "Ibis" = "integrations/metadata-stores/compute-engines/ibis/index.md" },
+        { "Ibis" = [
+          "integrations/metadata-stores/compute-engines/ibis/index.md",
+          { "IO Handlers" = "integrations/metadata-stores/compute-engines/ibis/io-handlers.md" },
+        ] },
       ] },
       { "Storage Formats" = [
         "integrations/metadata-stores/storage-formats/index.md",

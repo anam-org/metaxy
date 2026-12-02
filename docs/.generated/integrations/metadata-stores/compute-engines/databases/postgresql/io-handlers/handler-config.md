@@ -1,12 +1,12 @@
 ::: metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler
     options:
-        heading_level: 3
+        heading_level: 2
         members: false
         show_docstring_parameters: false
 
 ::: metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler.auto_cast_struct_for_jsonb
     options:
-        heading_level: 4
+        heading_level: 3
         show_root_heading: true
         show_root_full_path: false
         show_source: false

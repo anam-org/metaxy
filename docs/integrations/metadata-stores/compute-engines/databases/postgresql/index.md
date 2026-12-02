@@ -10,11 +10,6 @@ generated:
     class: metaxy.ext.postgresql.engine.PostgreSQLEngine
     path_prefix: stores.dev.engine
     header_level: 3
-  handler-config:
-    kind: config
-    class: metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler
-    path_prefix: stores.dev.handlers
-    header_level: 3
 ---
 
 # Metaxy + PostgreSQL
@@ -60,5 +55,3 @@ This convenience for user columns can be disabled by passing a `PostgreSQLTableH
       heading_level: 2
 
 --8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/engine-config.md"
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/handler-config.md"
