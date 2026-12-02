@@ -2197,6 +2197,8 @@
     
       
     
+      
+    
     
   
   
@@ -4500,6 +4502,10 @@
         
       
     
+      
+        
+      
+    
     
   
   
@@ -4525,6 +4531,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PolarsIcebergHandler
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metaxy.ext.polars.handlers.lance.PolarsLanceHandler" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PolarsLanceHandler
       </span>
     </span>
   </a>
@@ -4877,6 +4894,60 @@
 
 
 
+<h2 id="metaxy.ext.polars.handlers.lance.PolarsLanceHandler" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.polars.handlers.lance.PolarsLanceHandler</span>
+
+
+<a href="#metaxy.ext.polars.handlers.lance.PolarsLanceHandler" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOHandler&lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOHandler">IOHandler</a>[None, <a class="autorefs autorefs-internal" title="&lt;code&gt;metaxy.ext.lance.LanceStorageConfig&lt;/code&gt;" href="../../../../storage-formats/lance/#metaxy.ext.lance.LanceStorageConfig">LanceStorageConfig</a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.lance.LanceTableIdentifier&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-dataclass&quot;&gt;&lt;code&gt;dataclass&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.ext.lance.LanceTableIdentifier">LanceTableIdentifier</a>]</code></p>
+
+
+
+        <p>Reads and writes <a href="https://lance.org/">Lance</a> datasets with the <code>lance</code> package and Polars.</p>
+<p>Requires the <code>lance</code> extras.</p>
+
+
+
+
+
+
+
+
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
 <h2 id="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler</span>
 
@@ -4887,23 +4958,22 @@
 
     <div class="doc doc-contents first">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOHandler&lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOHandler">IOHandler</a>[None, <a class="autorefs autorefs-internal" title="&lt;code&gt;metaxy.ext.lance.LanceStorageConfig&lt;/code&gt;" href="../../../../storage-formats/lance/#metaxy.ext.lance.LanceStorageConfig">LanceStorageConfig</a> | <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.lancedb.LanceDBStorageConfig&lt;/span&gt;
+              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOHandler&lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOHandler">IOHandler</a>[None, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.lancedb.LanceDBStorageConfig&lt;/span&gt;
 
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-model&quot;&gt;&lt;code&gt;pydantic-model&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt;" href="../../../../storage-formats/lancedb/#metaxy.ext.lancedb.LanceDBStorageConfig">LanceDBStorageConfig</a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.lance.LanceTableIdentifier&lt;/span&gt;
+  &lt;/span&gt;" href="../../../../storage-formats/lancedb/#metaxy.ext.lancedb.LanceDBStorageConfig">LanceDBStorageConfig</a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.lancedb.LanceDBTableIdentifier&lt;/span&gt;
 
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-dataclass&quot;&gt;&lt;code&gt;dataclass&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.ext.lance.LanceTableIdentifier">LanceTableIdentifier</a>]</code></p>
+  &lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.ext.lancedb.LanceDBTableIdentifier">LanceDBTableIdentifier</a>]</code></p>
 
 
 
-        <p>Reads and writes Lance tables with <a href="https://lancedb.github.io/lancedb/">LanceDB</a> and Polars.</p>
-<p>Serves both LanceDB databases and plain Lance dataset directories, which are valid LanceDB databases.
-Database connections are opened on first use and released when the engine closes.</p>
+        <p>Reads and writes the tables of a <a href="https://lancedb.github.io/lancedb/">LanceDB</a> database with Polars.</p>
+<p>Database connections are opened on first use and released when the engine closes. Requires the <code>lancedb</code> extras.</p>
 
 
 
@@ -4914,8 +4984,8 @@ Database connections are opened on first use and released when the engine closes
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>src/metaxy/ext/polars/handlers/lancedb.py</code></summary>
-                    <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__span-0-31"><a id="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__codelineno-0-31" name="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__codelineno-0-31"></a><a href="#metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__codelineno-0-31"><span class="linenos" data-linenos="31 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__span-0-32"><a id="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__codelineno-0-32" name="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__codelineno-0-32"></a><a href="#metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__codelineno-0-32"><span class="linenos" data-linenos="32 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_connections</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+                    <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__span-0-28"><a id="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__codelineno-0-28" name="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__codelineno-0-28"></a><a href="#metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__codelineno-0-28"><span class="linenos" data-linenos="28 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__span-0-29"><a id="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__codelineno-0-29" name="metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__codelineno-0-29"></a><a href="#metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler--source--__codelineno-0-29"><span class="linenos" data-linenos="29 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_connections</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 </span></code></pre></div>
                   </details>
 
