@@ -75,10 +75,6 @@ def test_datafusion_engine_uses_shared_context_and_executes_hashes() -> None:
         assert dict(values[1].as_py()) == {"frames": "h3", "audio": "h4"}
 
 
-def test_datafusion_engine_default_hash_algorithm_is_md5() -> None:
-    assert DataFusionEngine().get_default_hash_algorithm() is HashAlgorithm.MD5
-
-
 def test_datafusion_versioning_maps_multivalue_rows_with_nulls() -> None:
     with DataFusionEngine().session("w") as engine:
         frame = nw.from_native(
@@ -129,7 +125,8 @@ def test_datafusion_store_resolves_and_reopens_with_native_versioning(graph: Fea
         project_version=graph.project_version,
         num_rows=3,
     ).example()
-    store = MetadataStore(engine=DataFusionEngine(), hash_algorithm=HashAlgorithm.XXHASH64)
+    store = MetadataStore(engine=DataFusionEngine())
+    assert store.hash_algorithm is HashAlgorithm.XXHASH64
 
     with graph.use(), store.open("w"):
         root_increment = store.resolve_update(Upstream, samples=samples)

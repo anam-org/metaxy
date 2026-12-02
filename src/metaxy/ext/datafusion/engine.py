@@ -90,6 +90,9 @@ class DataFusionEngine(IbisComputeEngine["DataFusionBackend"]):
     def _create_default_handlers(self) -> list[IOHandler[DataFusionBackend, Any]]:
         return [DataFusionSQLHandler()]
 
+    def get_default_hash_algorithm(self) -> HashAlgorithm:
+        return HashAlgorithm.XXHASH64
+
     def _create_hash_functions(self) -> dict:
         import ibis
         import polars as pl

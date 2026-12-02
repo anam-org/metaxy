@@ -18,7 +18,7 @@ from metaxy.ext.datafusion import DataFusionEngine
 store = mx.MetadataStore(engine=DataFusionEngine(), auto_create_tables=True)
 ```
 
-MD5 is the default hash algorithm. Set `hash_algorithm=mx.HashAlgorithm.XXHASH64` on the store to use xxHash64.
+xxHash64 is the default hash algorithm. Set `hash_algorithm=mx.HashAlgorithm.MD5` on the store to use MD5.
 
 Native tables live in memory for the lifetime of the engine's DataFusion session. Pass an existing `datafusion.SessionContext` to share registered tables with other DataFusion code.
 
