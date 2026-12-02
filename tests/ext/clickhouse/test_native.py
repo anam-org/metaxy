@@ -891,8 +891,9 @@ def test_clickhouse_pushes_partition_filters_into_the_scans(
         lazy = clickhouse_store.read(feature, filters=filters)
         assert collect_to_polars(lazy).height == expected_rows
         sql = ibis.to_sql(lazy.to_native(), dialect="clickhouse")
+        # Newer ClickHouse versions draw the plan as a tree, with box-drawing characters before each step.
         plan = [
-            row[0].strip()
+            row[0].strip().lstrip("│├└─ ")
             for row in clickhouse_store._engine.connection.con.query(f"EXPLAIN indexes = 1 {sql}").result_rows
         ]
 

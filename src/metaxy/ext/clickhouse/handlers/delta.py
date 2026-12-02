@@ -14,7 +14,6 @@ from metaxy._decorators import experimental, public
 from metaxy.ext.delta import DeltaStorageConfig, DeltaTableIdentifier
 from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.metadata_store.io_handler import IOHandler
-from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
 from metaxy.models.feature_spec import Partition
@@ -41,7 +40,7 @@ def _storage_option(options: dict[str, Any], *names: str) -> str | None:
 
 @public
 @experimental
-class ClickHouseDeltaHandler(IOHandler["ClickHouseBackend", DeltaTableIdentifier]):
+class ClickHouseDeltaHandler(IOHandler["ClickHouseBackend", DeltaStorageConfig, DeltaTableIdentifier]):
     """Reads and writes Delta Lake tables in S3 through a ClickHouse connection.
 
     ClickHouse reads the tables with its [`deltaLake`](https://clickhouse.com/docs/sql-reference/table-functions/deltalake)
@@ -74,11 +73,7 @@ class ClickHouseDeltaHandler(IOHandler["ClickHouseBackend", DeltaTableIdentifier
         the ClickHouse server and the Python process need network access and credentials for the object store.
     """
 
-    def can_handle(self, storage_config: StorageConfig) -> bool:
-        return isinstance(storage_config, DeltaStorageConfig)
-
-    def on_open(self, conn: ClickHouseBackend, mode: AccessMode, storage_config: StorageConfig) -> None:  # noqa: ARG002
-        assert isinstance(storage_config, DeltaStorageConfig)
+    def on_open(self, conn: ClickHouseBackend, mode: AccessMode, storage_config: DeltaStorageConfig) -> None:  # noqa: ARG002
         if urlsplit(storage_config.location).scheme not in {"s3", "s3a"}:
             raise ValueError(
                 f"ClickHouse can only read Delta Lake tables in S3, got location {storage_config.display()!r}."
