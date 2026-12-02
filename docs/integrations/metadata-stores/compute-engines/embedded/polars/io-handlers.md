@@ -16,6 +16,10 @@ An [IO handler][metaxy.metadata_store.io_handler.IOHandler] reads and writes one
     options:
       members: false
 
+::: metaxy.ext.polars.handlers.lance.PolarsLanceHandler
+    options:
+      members: false
+
 ::: metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler
     options:
       members: false

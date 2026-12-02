@@ -59,6 +59,10 @@ pytest-args = ["tests/ext/delta"]
 extras = ["duckdb", "iceberg"]
 pytest-args = ["tests/ext/iceberg"]
 
+[suites.lance]
+extras = ["duckdb", "lance"]
+pytest-args = ["tests/ext/lance"]
+
 [suites.lancedb]
 extras = ["duckdb", "lancedb"]
 pytest-args = ["tests/ext/lancedb"]

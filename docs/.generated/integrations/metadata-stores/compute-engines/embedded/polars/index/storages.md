@@ -6,5 +6,5 @@ The engine reads and writes the following storages with its default [IO handlers
 | --- | --- |
 | [`DeltaStorageConfig`](../../../storage-formats/delta.md) | [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler] |
 | [`IcebergStorageConfig`](../../../storage-formats/iceberg.md) | [`PolarsIcebergHandler`][metaxy.ext.polars.handlers.iceberg.PolarsIcebergHandler] |
-| [`LanceStorageConfig`](../../../storage-formats/lance.md) | [`PolarsLanceDBHandler`][metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler] |
+| [`LanceStorageConfig`](../../../storage-formats/lance.md) | [`PolarsLanceHandler`][metaxy.ext.polars.handlers.lance.PolarsLanceHandler] |
 | [`LanceDBStorageConfig`](../../../storage-formats/lancedb.md) | [`PolarsLanceDBHandler`][metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler] |

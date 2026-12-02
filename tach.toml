@@ -118,7 +118,7 @@ depends_on = ["metaxy._decorators"]
 [[modules]]
 path = "metaxy.ext.lancedb"
 layer = "ext"
-depends_on = ["metaxy._decorators", "metaxy.ext.lance"]
+depends_on = ["metaxy._decorators"]
 
 [[modules]]
 path = "metaxy.ext.mcp"

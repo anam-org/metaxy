@@ -1,4 +1,4 @@
-"""LanceDB storage handler."""
+"""LanceDB database handler — reads and writes LanceDB tables with the LanceDB client and Polars."""
 
 from __future__ import annotations
 
@@ -11,21 +11,18 @@ import narwhals as nw
 from narwhals.typing import Frame
 
 from metaxy._decorators import public
-from metaxy.ext.lance import LanceStorageConfig, LanceTableIdentifier
 from metaxy.ext.lancedb import LanceDBStorageConfig, LanceDBTableIdentifier
 from metaxy.metadata_store.io_handler import IOHandler
-from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.utils import is_local_path
 from metaxy.models.feature_spec import Partition
 from metaxy.utils import collect_to_polars
 
 
 @public
-class PolarsLanceDBHandler(IOHandler[None, LanceStorageConfig | LanceDBStorageConfig, LanceTableIdentifier]):
-    """Reads and writes Lance tables with [LanceDB](https://lancedb.github.io/lancedb/) and Polars.
+class PolarsLanceDBHandler(IOHandler[None, LanceDBStorageConfig, LanceDBTableIdentifier]):
+    """Reads and writes the tables of a [LanceDB](https://lancedb.github.io/lancedb/) database with Polars.
 
-    Serves both LanceDB databases and plain Lance dataset directories, which are valid LanceDB databases.
-    Database connections are opened on first use and released when the engine closes.
+    Database connections are opened on first use and released when the engine closes. Requires the `lancedb` extras.
     """
 
     def __init__(self) -> None:
@@ -42,17 +39,16 @@ class PolarsLanceDBHandler(IOHandler[None, LanceStorageConfig | LanceDBStorageCo
             self._connections[key] = lancedb.connect(database, **connect_kwargs)
         return self._connections[key]
 
-    def _database(self, table_id: LanceTableIdentifier) -> Any:
-        connect_kwargs = table_id.connect_kwargs if isinstance(table_id, LanceDBTableIdentifier) else {}
-        return self.connection(table_id.database, connect_kwargs)
+    def _database(self, table_id: LanceDBTableIdentifier) -> Any:
+        return self.connection(table_id.database, table_id.connect_kwargs)
 
-    def on_close(self, conn: None, storage_config: StorageConfig) -> None:  # noqa: ARG002
+    def on_close(self, conn: None, storage_config: LanceDBStorageConfig) -> None:  # noqa: ARG002
         self._connections.clear()
 
     def read(
         self,
         conn: None,
-        table_id: LanceTableIdentifier,
+        table_id: LanceDBTableIdentifier,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
@@ -69,7 +65,7 @@ class PolarsLanceDBHandler(IOHandler[None, LanceStorageConfig | LanceDBStorageCo
     def write(
         self,
         conn: None,
-        table_id: LanceTableIdentifier,
+        table_id: LanceDBTableIdentifier,
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
@@ -84,7 +80,7 @@ class PolarsLanceDBHandler(IOHandler[None, LanceStorageConfig | LanceDBStorageCo
     def has_table(
         self,
         conn: None,  # noqa: ARG002
-        table_id: LanceTableIdentifier,
+        table_id: LanceDBTableIdentifier,
     ) -> bool:
         # Opening the table is cheaper than listing all tables, especially on object storage.
         try:
@@ -96,7 +92,7 @@ class PolarsLanceDBHandler(IOHandler[None, LanceStorageConfig | LanceDBStorageCo
     def drop(
         self,
         conn: None,
-        table_id: LanceTableIdentifier,
+        table_id: LanceDBTableIdentifier,
     ) -> None:
         if self.has_table(conn, table_id):
             self._database(table_id).drop_table(table_id.table_name)
@@ -104,7 +100,7 @@ class PolarsLanceDBHandler(IOHandler[None, LanceStorageConfig | LanceDBStorageCo
     def delete(
         self,
         conn: None,
-        table_id: LanceTableIdentifier,
+        table_id: LanceDBTableIdentifier,
         filters: Sequence[nw.Expr] | None,
     ) -> None:
         lazy = self.read(conn, table_id)

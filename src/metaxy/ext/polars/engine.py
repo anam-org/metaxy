@@ -31,9 +31,10 @@ class PolarsEngine(ComputeEngine[None]):
     def _create_default_handlers(self) -> list[IOReader[None, Any, Any]]:
         from metaxy.ext.polars.handlers.delta import PolarsDeltaHandler
         from metaxy.ext.polars.handlers.iceberg import PolarsIcebergHandler
+        from metaxy.ext.polars.handlers.lance import PolarsLanceHandler
         from metaxy.ext.polars.handlers.lancedb import PolarsLanceDBHandler
 
-        return [PolarsDeltaHandler(), PolarsIcebergHandler(), PolarsLanceDBHandler()]
+        return [PolarsDeltaHandler(), PolarsIcebergHandler(), PolarsLanceHandler(), PolarsLanceDBHandler()]
 
     @property
     def connection(self) -> None:

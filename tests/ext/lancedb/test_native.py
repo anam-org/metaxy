@@ -10,7 +10,6 @@ import polars as pl
 import pytest
 from metaxy import FeatureKey, HashAlgorithm
 from metaxy.config import MetaxyConfig
-from metaxy.ext.lance import LanceStorageConfig
 from metaxy.ext.lancedb import LanceDBStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.lancedb import PolarsLanceDBHandler
@@ -50,21 +49,6 @@ class TestLanceDB(
             engine=PolarsEngine(),
             storage=LanceDBStorageConfig(location=str(tmp_path / "lancedb_store")),
             hash_algorithm=HashAlgorithm.XXHASH64,
-        )
-
-
-@pytest.mark.lancedb
-@pytest.mark.polars
-class TestComposedLanceDB(CRUDTests, DeletionTests, FilterTests, ResolveUpdateTests, WriteTests):
-    """A plain `MetadataStore` composed of the Polars engine, the LanceDB handler and Lance storage."""
-
-    @pytest.fixture
-    def store(self, tmp_path: Path) -> MetadataStore:
-        return MetadataStore(
-            engine=PolarsEngine(handlers=[PolarsLanceDBHandler()]),
-            storage=LanceStorageConfig(location=str(tmp_path / "lancedb_store")),
-            hash_algorithm=HashAlgorithm.XXHASH64,
-            auto_create_tables=True,
         )
 
 
