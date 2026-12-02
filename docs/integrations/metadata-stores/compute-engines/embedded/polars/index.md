@@ -9,7 +9,7 @@ generated:
 
 # Metaxy + Polars
 
-[Polars](https://pola.rs/) is an in-memory DataFrame library. The [`PolarsComputeEngine`][metaxy.ext.polars.engine.PolarsComputeEngine] runs versioning computations in the Python process with Polars, and reads and writes metadata in open storage formats such as [Delta Lake](../../../storage/delta.md) and [Apache Iceberg](../../../storage/iceberg.md). It does not require any infrastructure, so it is a good choice for local development, tests and branch deployments.
+[Polars](https://pola.rs/) is an in-memory DataFrame library. The [`PolarsComputeEngine`][metaxy.ext.polars.engine.PolarsComputeEngine] runs versioning computations in the Python process with Polars, and reads and writes metadata in open storage formats such as [Delta Lake](../../../storage-formats/delta.md) and [Apache Iceberg](../../../storage-formats/iceberg.md). It does not require any infrastructure, so it is a good choice for local development, tests and branch deployments.
 
 The engine has no storage of its own. A store with the Polars engine must be given a [storage](../../../../../guide/concepts/external-storage.md).
 

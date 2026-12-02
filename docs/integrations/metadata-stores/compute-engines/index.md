@@ -12,7 +12,7 @@ A compute engine runs the versioning computations of a metadata store and reads 
 
 There are two kinds of compute engines:
 
-- [**Embedded engines**](./embedded/index.md), such as Polars, DuckDB and Apache DataFusion, run the computations in the Python process and can read and write external [storage](../storage/index.md).
+- [**Embedded engines**](./embedded/index.md), such as Polars, DuckDB and Apache DataFusion, run the computations in the Python process and can read and write external [storage formats](../storage-formats/index.md).
 - [**Database engines**](./databases/index.md), such as ClickHouse or BigQuery, run the computations on the database server and keep the metadata in the tables of the database.
 
 To add support for another SQL database, extend the [Ibis](./ibis/index.md) compute engine.

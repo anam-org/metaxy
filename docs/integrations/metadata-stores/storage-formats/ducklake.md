@@ -67,7 +67,7 @@ generated:
 
 Currently, there is only one production-ready implementation of DuckLake - via DuckDB. A [`MetadataStore`][metaxy.MetadataStore] with the [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] compute engine can use a [`DuckLakeStorageConfig`][metaxy.ext.duckdb.DuckLakeStorageConfig] as its [external storage](../../../guide/concepts/external-storage.md). The engine attaches the DuckLake catalog to its DuckDB connection. Learn more about the DuckDB integration [here](/integrations/metadata-stores/compute-engines/embedded/duckdb/index.md).
 
---8<-- ".generated/integrations/metadata-stores/storage/ducklake/engines.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/engines.md"
 
 ## Configuration
 
@@ -127,26 +127,26 @@ Each piece of configuration that manages secrets (e.g. PostgreSQL, S3, R2, GCS) 
 
 See the [DuckLake example](/examples/ducklake.md) to learn more.
 
---8<-- ".generated/integrations/metadata-stores/storage/ducklake/ducklake-storage-config.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/ducklake-storage-config.md"
 
---8<-- ".generated/integrations/metadata-stores/storage/ducklake/ducklake-config.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/ducklake-config.md"
 
 ### Catalog Backends
 
---8<-- ".generated/integrations/metadata-stores/storage/ducklake/duckdb-catalog-config.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/duckdb-catalog-config.md"
 
---8<-- ".generated/integrations/metadata-stores/storage/ducklake/sqlite-catalog-config.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/sqlite-catalog-config.md"
 
---8<-- ".generated/integrations/metadata-stores/storage/ducklake/postgres-catalog-config.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/postgres-catalog-config.md"
 
---8<-- ".generated/integrations/metadata-stores/storage/ducklake/motherduck-catalog-config.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/motherduck-catalog-config.md"
 
 ### Storage Backends
 
---8<-- ".generated/integrations/metadata-stores/storage/ducklake/local-storage-config.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/local-storage-config.md"
 
---8<-- ".generated/integrations/metadata-stores/storage/ducklake/s3-storage-config.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/s3-storage-config.md"
 
---8<-- ".generated/integrations/metadata-stores/storage/ducklake/r2-storage-config.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/r2-storage-config.md"
 
---8<-- ".generated/integrations/metadata-stores/storage/ducklake/gcs-storage-config.md"
+--8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/gcs-storage-config.md"

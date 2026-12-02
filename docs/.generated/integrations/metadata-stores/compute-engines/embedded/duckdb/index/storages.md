@@ -4,5 +4,5 @@ Besides its native storage, the engine reads and writes the following external s
 
 | Storage | IO Handler |
 | --- | --- |
-| [`DuckLakeStorageConfig`](../../../storage/ducklake.md) | [`DuckDBDuckLakeHandler`][metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler] |
-| [`LanceStorageConfig`](../../../storage/lance.md) | [`DuckDBLanceHandler`][metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler] |
+| [`DuckLakeStorageConfig`](../../../storage-formats/ducklake.md) | [`DuckDBDuckLakeHandler`][metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler] |
+| [`LanceStorageConfig`](../../../storage-formats/lance.md) | [`DuckDBLanceHandler`][metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler] |
