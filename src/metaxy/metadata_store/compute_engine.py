@@ -1,13 +1,18 @@
 """Abstract base class for compute engines.
 
 A `ComputeEngine` maintains a flat handler registry of
-[`IOHandler`][metaxy.metadata_store.io_handler.IOHandler] instances.
+[`IOReader`][metaxy.metadata_store.io_handler.IOReader] and [`IOHandler`][metaxy.metadata_store.io_handler.IOHandler]
+instances.
 User-provided handlers take priority; defaults are lazily appended
 via `_create_default_handlers`.
 
 ```python
-MetadataStore(
-    engine=DuckDBEngine(database="metadata.db"),
+import metaxy as mx
+from metaxy.ext.duckdb.engine import DuckDBEngine
+from metaxy.ext.lance import LanceStorageConfig
+
+mx.MetadataStore(
+    engine=DuckDBEngine(database=":memory:"),
     fallback_storage=[LanceStorageConfig(location="s3://bucket/prod")],
 )
 ```
@@ -26,7 +31,7 @@ import narwhals as nw
 from narwhals.typing import Frame
 
 from metaxy._decorators import public
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.io_handler import IOHandler, IOReader
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.feature_spec import Partition
@@ -37,7 +42,7 @@ from metaxy.versioning.types import HashAlgorithm
 if TYPE_CHECKING:
     from metaxy.models.plan import FeaturePlan
 
-HandlerT = TypeVar("HandlerT", bound=IOHandler[Any, Any, Any])
+HandlerT = TypeVar("HandlerT", bound=IOReader[Any, Any, Any])
 ConnT = TypeVar("ConnT")
 
 
@@ -52,13 +57,13 @@ class ComputeEngine(ABC, Generic[ConnT]):
     # Subclasses must set this to the VersioningEngine class they support.
     _versioning_engine_cls: type[VersioningEngine]
 
-    _handlers: list[IOHandler[ConnT, Any, Any]]
+    _handlers: list[IOReader[ConnT, Any, Any]]
     _defaults_loaded: bool
 
-    def __init__(self, *, handlers: Sequence[IOHandler[ConnT, Any, Any]] | None = None) -> None:
+    def __init__(self, *, handlers: Sequence[IOReader[ConnT, Any, Any]] | None = None) -> None:
         self._handlers = list(handlers or [])
         self._defaults_loaded = False
-        self._storages: dict[int, tuple[StorageConfig, IOHandler[ConnT, Any, Any]]] = {}
+        self._storages: dict[int, tuple[StorageConfig, IOReader[ConnT, Any, Any]]] = {}
         self._mode: AccessMode = "r"
         self._exit_stack: ExitStack | None = None
 
@@ -68,8 +73,8 @@ class ComputeEngine(ABC, Generic[ConnT]):
     def session(self, mode: AccessMode) -> Generator[Self]:
         """Open the engine in `mode` for the duration of the context.
 
-        The [`on_open`][metaxy.metadata_store.io_handler.IOHandler.on_open] hook of a handler runs once for each
-        storage it serves, and [`on_close`][metaxy.metadata_store.io_handler.IOHandler.on_close] runs before the
+        The [`on_open`][metaxy.metadata_store.io_handler.IOReader.on_open] hook of a handler runs once for each
+        storage it serves, and [`on_close`][metaxy.metadata_store.io_handler.IOReader.on_close] runs before the
         engine closes. Storages resolved while the session is open are opened on first use.
         """
         with ExitStack() as stack:
@@ -84,7 +89,7 @@ class ComputeEngine(ABC, Generic[ConnT]):
             finally:
                 self._exit_stack = None
 
-    def _open_storage(self, storage_config: StorageConfig, handler: IOHandler[ConnT, Any, Any]) -> None:
+    def _open_storage(self, storage_config: StorageConfig, handler: IOReader[ConnT, Any, Any]) -> None:
         """Run the hooks of `handler` for `storage_config` while the engine is open."""
         assert self._exit_stack is not None
         handler.on_open(self.connection, self._mode, storage_config)
@@ -98,8 +103,8 @@ class ComputeEngine(ABC, Generic[ConnT]):
             self._handlers.extend(self._create_default_handlers())
             self._defaults_loaded = True
 
-    def get_handler(self, storage_config: StorageConfig) -> IOHandler[ConnT, Any, Any]:
-        """Return the first handler that can handle this storage_config."""
+    def get_handler(self, storage_config: StorageConfig) -> IOReader[ConnT, Any, Any]:
+        """Return the first reader or handler that can handle `storage_config`."""
         registered = self._storages.get(id(storage_config))
         if registered is not None:
             return registered[1]
@@ -114,6 +119,22 @@ class ComputeEngine(ABC, Generic[ConnT]):
 
         raise NoHandlerError(f"No handler registered for {type(storage_config).__name__}")
 
+    def get_writer(self, storage_config: StorageConfig) -> IOHandler[ConnT, Any, Any]:
+        """Return the handler of `storage_config`, which must also write it.
+
+        Raises:
+            ReadOnlyStorageError: If the engine only has a reader for `storage_config`.
+        """
+        handler = self.get_handler(storage_config)
+        if not isinstance(handler, IOHandler):
+            from metaxy.metadata_store.exceptions import ReadOnlyStorageError
+
+            raise ReadOnlyStorageError(
+                f"{type(handler).__name__} only reads {type(storage_config).__name__}, "
+                "so it can serve this storage only as a fallback storage."
+            )
+        return handler
+
     def can_handle(self, storage_config: StorageConfig) -> bool:
         """Whether any registered handler can handle this storage_config."""
         self._ensure_defaults()
@@ -125,7 +146,7 @@ class ComputeEngine(ABC, Generic[ConnT]):
         return next((h for h in self._handlers if isinstance(h, handler_cls)), None)
 
     @abstractmethod
-    def _create_default_handlers(self) -> list[IOHandler[ConnT, Any, Any]]:
+    def _create_default_handlers(self) -> list[IOReader[ConnT, Any, Any]]:
         """Return default handlers for this engine. Called once, lazily."""
         ...
 
@@ -177,7 +198,7 @@ class ComputeEngine(ABC, Generic[ConnT]):
         auto_create_tables: bool,
         partitions: Sequence[Partition] | None = None,
     ) -> None:
-        with self.get_handler(storage_config).write_scope(self.connection) as handler:
+        with self.get_writer(storage_config).write_scope(self.connection) as handler:
             handler.write(
                 self.connection,
                 storage_config.resolve(key),
@@ -198,7 +219,7 @@ class ComputeEngine(ABC, Generic[ConnT]):
         key: FeatureKey,
         storage_config: StorageConfig,
     ) -> None:
-        self.get_handler(storage_config).drop(self.connection, storage_config.resolve(key))
+        self.get_writer(storage_config).drop(self.connection, storage_config.resolve(key))
 
     def delete(
         self,
@@ -206,7 +227,7 @@ class ComputeEngine(ABC, Generic[ConnT]):
         storage_config: StorageConfig,
         filters: Sequence[nw.Expr] | None,
     ) -> None:
-        self.get_handler(storage_config).delete(self.connection, storage_config.resolve(key), filters)
+        self.get_writer(storage_config).delete(self.connection, storage_config.resolve(key), filters)
 
     def get_store_metadata(
         self,

@@ -10,7 +10,7 @@ from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisEngine
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
 from metaxy.metadata_store.exceptions import HashAlgorithmNotSupportedError
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.io_handler import IOReader
 from metaxy.models.plan import FeaturePlan
 from metaxy.versioning.types import HashAlgorithm
 
@@ -29,7 +29,7 @@ class PostgreSQLEngine(IbisEngine["PostgresBackend"]):
         connection_string: str | None = None,
         *,
         connection_params: dict[str, Any] | None = None,
-        handlers: Sequence[IOHandler[PostgresBackend, Any, Any]] | None = None,
+        handlers: Sequence[IOReader[PostgresBackend, Any, Any]] | None = None,
     ) -> None:
         """Initialize the engine.
 
@@ -48,7 +48,7 @@ class PostgreSQLEngine(IbisEngine["PostgresBackend"]):
             handlers=handlers,
         )
 
-    def _create_default_handlers(self) -> list[IOHandler[PostgresBackend, Any, Any]]:
+    def _create_default_handlers(self) -> list[IOReader[PostgresBackend, Any, Any]]:
         from metaxy.ext.postgresql.handlers.native import PostgreSQLTableHandler
 
         return [PostgreSQLTableHandler()]

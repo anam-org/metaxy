@@ -94,9 +94,11 @@ The built-in [compute engines](/integrations/metadata-stores/compute-engines/ind
 
 ### IO Handlers
 
-An IO handler reads and writes the storages it [can handle][metaxy.metadata_store.io_handler.IOHandler.can_handle] through the connection of a compute engine. Each compute engine registers default handlers for the storages it supports. Extra handlers can be passed to the engine with the `handlers` argument, or configured in `metaxy.toml`, and they are tried before the defaults. See [Implementing a Custom Metadata Store](/examples/custom-metadata-store.md) for an example.
+An IO handler reads and writes the storages it [can handle][metaxy.metadata_store.io_handler.IOReader.can_handle] through the connection of a compute engine. An IO reader only reads them, so it can serve only the fallback storages of a store. Each compute engine registers default handlers for the storages it supports. Extra handlers can be passed to the engine with the `handlers` argument, or configured in `metaxy.toml`, and they are tried before the defaults. See [Implementing a Custom Metadata Store](/examples/custom-metadata-store.md) for an example.
 
 Settings that describe the data, such as credentials or write options, belong on the storage. The handler receives them through the [`TableRef`][metaxy.metadata_store.table_ref.TableRef] that the storage resolves for each feature, or through its lifecycle hooks.
+
+::: metaxy.metadata_store.io_handler.IOReader
 
 ::: metaxy.metadata_store.io_handler.IOHandler
 

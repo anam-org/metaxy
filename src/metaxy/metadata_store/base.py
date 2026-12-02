@@ -185,6 +185,7 @@ class MetadataStore:
         Raises:
             ValueError: If fallback stores use different hash algorithms or truncation lengths
             NoHandlerError: If the engine has no handler for one of the storages.
+            ReadOnlyStorageError: If the engine can only read the primary storage.
             VersioningEngineMismatchError: If the versioning engine is attempted to be switched
                 to Polars and `versioning_engine` is set to `native`.
         """
@@ -200,7 +201,9 @@ class MetadataStore:
         self._engine: ComputeEngine[Any] = engine
         self._storage: StorageConfig | None = storage if storage is not None else engine.native_storage()
         self._fallback_storage: tuple[StorageConfig, ...] = tuple(fallback_storage)
-        for storage_config in self._read_storages():
+        if self._storage is not None:
+            engine.get_writer(self._storage)
+        for storage_config in self._fallback_storage:
             engine.get_handler(storage_config)
         self._versioning_engine_cls = engine._versioning_engine_cls
 

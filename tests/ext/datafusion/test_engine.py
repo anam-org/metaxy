@@ -14,6 +14,7 @@ from metaxy.utils import collect_to_arrow
 from metaxy.versioning.types import HashAlgorithm
 from metaxy_testing.models import SampleFeature, SampleFeatureSpec
 from metaxy_testing.parametric import feature_metadata_strategy
+from tests.metadata_stores.shared import DeletionTests
 
 pytestmark = pytest.mark.ibis
 
@@ -86,7 +87,7 @@ def test_datafusion_versioning_maps_multivalue_rows_with_nulls() -> None:
     assert result.to_dict(as_series=False)["mapped"] == [[("field", "x")], [("field", None)], [("field", "z")]]
 
 
-def test_datafusion_hard_delete_is_explicitly_unsupported_and_preserves_rows() -> None:
+def test_datafusion_hard_delete_removes_matching_rows() -> None:
     engine = DataFusionEngine()
     storage = IbisStorageConfig()
     key = FeatureKey(["delete_test"])
@@ -98,11 +99,11 @@ def test_datafusion_hard_delete_is_explicitly_unsupported_and_preserves_rows() -
             storage,
             auto_create_tables=True,
         )
-        with pytest.raises(NotImplementedError, match="does not support hard deletion"):
-            engine.delete(key, storage, [nw.col("value") > 1])
+        engine.delete(key, storage, [nw.col("value") > 1])
         remaining = engine.read(key, storage)
         assert remaining is not None
-        assert remaining.collect().sort("value", nulls_last=True).to_dict(as_series=False) == {"value": [1, 2, 3, None]}
+        # Rows where the filter is NULL do not match, so they are kept.
+        assert remaining.collect().sort("value", nulls_last=True).to_dict(as_series=False) == {"value": [1, None]}
 
 
 def test_datafusion_store_resolves_and_reopens_with_native_versioning(graph: FeatureGraph) -> None:
@@ -144,15 +145,20 @@ def test_datafusion_store_resolves_and_reopens_with_native_versioning(graph: Fea
         store.delete(Upstream, nw.col("sample_uid") == samples["sample_uid"][0])
         assert store.read(Upstream).collect().to_polars().height == 2
         assert store.read(Upstream, include_soft_deleted=True).collect().to_polars().height == 3
-        with pytest.raises(NotImplementedError, match="does not support hard deletion"):
-            store.delete(
-                Upstream,
-                nw.col("sample_uid") == samples["sample_uid"][1],
-                soft=False,
-                with_feature_history=True,
-                with_sample_history=True,
-            )
-        assert store.read(Upstream, include_soft_deleted=True).collect().to_polars().height == 3
+        store.delete(
+            Upstream,
+            nw.col("sample_uid") == samples["sample_uid"][1],
+            soft=False,
+            with_feature_history=True,
+            with_sample_history=True,
+        )
+        assert store.read(Upstream, include_soft_deleted=True).collect().to_polars().height == 2
 
     with graph.use(), store.open("r"):
-        assert store.read(Upstream).collect().to_polars().height == 2
+        assert store.read(Upstream).collect().to_polars().height == 1
+
+
+class TestDataFusionDeletion(DeletionTests):
+    @pytest.fixture
+    def store(self) -> MetadataStore:
+        return MetadataStore(engine=DataFusionEngine())

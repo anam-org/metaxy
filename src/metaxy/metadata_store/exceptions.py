@@ -85,6 +85,13 @@ class NoHandlerError(MetadataStoreError):
 
 
 @public
+class ReadOnlyStorageError(MetadataStoreError):
+    """The compute engine can only read the storage, but the operation writes to it."""
+
+    pass
+
+
+@public
 class VersioningEngineMismatchError(Exception):
     """Raised when versioning_engine='native' is requested but data has wrong implementation."""
 

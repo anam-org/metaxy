@@ -16,7 +16,7 @@ from metaxy.metadata_store.exceptions import (
     HashAlgorithmNotSupportedError,
     StoreNotOpenError,
 )
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.io_handler import IOReader
 from metaxy.versioning.types import HashAlgorithm
 
 if TYPE_CHECKING:
@@ -50,7 +50,7 @@ class IbisEngine(ComputeEngine[IbisConnT], ABC):
         connection_string: str | None = None,
         backend: str | None = None,
         connection_params: dict[str, Any] | None = None,
-        handlers: Sequence[IOHandler[IbisConnT, Any, Any]] | None = None,
+        handlers: Sequence[IOReader[IbisConnT, Any, Any]] | None = None,
     ) -> None:
         super().__init__(handlers=handlers)
         self.connection_string = connection_string
@@ -66,7 +66,7 @@ class IbisEngine(ComputeEngine[IbisConnT], ABC):
 
     # --- lifecycle -----------------------------------------------------------
 
-    def _create_default_handlers(self) -> list[IOHandler[IbisConnT, Any, Any]]:
+    def _create_default_handlers(self) -> list[IOReader[IbisConnT, Any, Any]]:
         return [IbisTableHandler()]
 
     def native_storage(self) -> IbisStorageConfig:
