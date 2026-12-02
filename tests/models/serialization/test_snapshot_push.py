@@ -789,7 +789,7 @@ def test_push_ignores_other_project_features_with_unresolved_deps(tmp_path: Path
     own project (not in the graph), push should succeed by only computing versions for
     the target project's features.
 
-    The bug occurred because to_snapshot() processed ALL non-external features, including
+    The bug occurred because _to_snapshot() processed ALL non-external features, including
     features from other projects that were discovered but had unresolved dependencies.
     """
     from metaxy.models.feature_definition import FeatureDefinition

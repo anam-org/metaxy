@@ -3,7 +3,7 @@ from functools import cached_property
 
 import pydantic
 
-from metaxy.models.bases import FrozenBaseModel
+from metaxy.models.bases import _FrozenBaseModel
 from metaxy.models.feature_spec import FeatureDep, FeatureKey, FeatureSpec
 from metaxy.models.field import (
     FieldDep,
@@ -23,7 +23,7 @@ from metaxy.models.types import CoercibleToFieldKey, ValidatedFieldKeyAdapter
 FieldsMappingResolutionContext.model_rebuild()
 
 
-class FQFieldKey(FrozenBaseModel):
+class FQFieldKey(_FrozenBaseModel):
     field: FieldKey
     feature: FeatureKey
 
@@ -50,7 +50,7 @@ class FQFieldKey(FrozenBaseModel):
         return self.to_string() >= other.to_string()
 
 
-class FeaturePlan(FrozenBaseModel):
+class FeaturePlan(_FrozenBaseModel):
     """Slice of the feature graph that includes a given feature and its parents"""
 
     feature: pydantic.SkipValidation[FeatureSpec]
@@ -166,7 +166,7 @@ class FeaturePlan(FrozenBaseModel):
             # Create resolution context
             context = FieldsMappingResolutionContext(field_key=field.key, upstream_feature=upstream_feature)
 
-            mapped_deps = feature_dep.fields_mapping.resolve_field_deps(context)
+            mapped_deps = feature_dep.fields_mapping._resolve_field_deps(context)
 
             if mapped_deps:
                 # Add a single FieldDep with all mapped fields

@@ -83,7 +83,7 @@ class SnapshotResolver:
             return graph.get_project_version(project)
 
         # Otherwise infer from graph if single project
-        snapshot_dict = graph.to_snapshot()
+        snapshot_dict = graph._to_snapshot()
         projects_in_graph = {v["project"] for v in snapshot_dict.values()} if snapshot_dict else set()
         if len(projects_in_graph) == 1:
             return graph.get_project_version(projects_in_graph.pop())

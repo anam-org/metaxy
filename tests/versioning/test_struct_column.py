@@ -14,7 +14,7 @@ def test_build_map_column_for_polars(
     test_graph: FeatureGraph,
     test_features: dict[str, FeatureDefinition],
 ) -> None:
-    plan = test_graph.get_feature_plan(test_features["UpstreamFeatureA"].key)
+    plan = test_graph._get_feature_plan(test_features["UpstreamFeatureA"].key)
     engine = PolarsVersioningEngine(plan)
     df = nw.from_native(pl.DataFrame({"_frames": ["f1"], "_audio": ["a1"]}))
 
@@ -34,7 +34,7 @@ def test_build_map_column_for_ibis(
     test_graph: FeatureGraph,
     test_features: dict[str, FeatureDefinition],
 ) -> None:
-    plan = test_graph.get_feature_plan(test_features["UpstreamFeatureA"].key)
+    plan = test_graph._get_feature_plan(test_features["UpstreamFeatureA"].key)
     engine = IbisVersioningEngine(plan, hash_functions={})
     df = nw.from_native(ibis.memtable({"_frames": ["f1"], "_audio": ["a1"]}), eager_only=False)
     assert isinstance(df, nw.LazyFrame)

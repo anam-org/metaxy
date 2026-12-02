@@ -48,7 +48,7 @@ def test_project_can_push_with_unresolved_external_dependency(tmp_path: Path) ->
             __metaxy_project__ = "project_a"
 
         # Should be able to create snapshot even with unresolved external
-        snapshot = graph_a.to_snapshot()
+        snapshot = graph_a._to_snapshot()
 
         # Only project A's feature should be in snapshot (external excluded)
         assert "project_a/downstream" in snapshot

@@ -22,7 +22,7 @@ if TYPE_CHECKING:
 class PostgreSQLEngine(IbisComputeEngine["PostgresBackend"]):
     """Compute engine for PostgreSQL backends using Ibis with Polars versioning."""
 
-    versioning_engine_cls = PolarsVersioningEngine
+    _versioning_engine_cls = PolarsVersioningEngine
 
     def __init__(
         self,
@@ -60,7 +60,7 @@ class PostgreSQLEngine(IbisComputeEngine["PostgresBackend"]):
         return HashAlgorithm.XXHASH32
 
     @contextmanager
-    def create_versioning_engine(self, plan: FeaturePlan) -> Generator[PolarsVersioningEngine]:
+    def _create_versioning_engine(self, plan: FeaturePlan) -> Generator[PolarsVersioningEngine]:
         yield PolarsVersioningEngine(plan=plan)
 
     def validate_hash_algorithm_support(self, algorithm: HashAlgorithm) -> None:

@@ -260,7 +260,7 @@ class TestFeatureGraphOperations:
         expected_project = SnapshotTestFeature.__module__.split(".")[0]
         assert SnapshotTestFeature.metaxy_project() == expected_project
 
-        snapshot_data = graph.to_snapshot()
+        snapshot_data = graph._to_snapshot()
         feature_key_str = "snapshot/test/feature"
 
         assert feature_key_str in snapshot_data

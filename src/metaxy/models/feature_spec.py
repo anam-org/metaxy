@@ -12,7 +12,7 @@ from pydantic import BeforeValidator
 
 from metaxy._decorators import public
 from metaxy._hashing import truncate_hash
-from metaxy.models.bases import FrozenBaseModel
+from metaxy.models.bases import _FrozenBaseModel
 from metaxy.models.constants import SYSTEM_COLUMN_PREFIX
 from metaxy.models.field import CoersibleToFieldSpecsTypeAdapter, FieldSpec
 from metaxy.models.fields_mapping import FieldsMapping
@@ -32,7 +32,7 @@ if TYPE_CHECKING:
 
 
 @public
-class FeatureDep(FrozenBaseModel):
+class FeatureDep(_FrozenBaseModel):
     """Feature dependency specification with optional column selection, renaming, and lineage.
 
     Instances are immutable. Create a new `FeatureDep` to change a dependency.
@@ -173,7 +173,7 @@ PartitionTransform: TypeAlias = Literal["identity", "year", "month", "day", "hou
 
 
 @public
-class Partition(FrozenBaseModel):
+class Partition(_FrozenBaseModel):
     """A partition of a feature's metadata.
 
     A row's partition value is `transform` applied to `column`. All rows of a sample must have the same `column` value.
@@ -243,7 +243,7 @@ def _validate_deps(value: Any) -> list[FeatureDep]:
 
 
 @public
-class FeatureSpec(FrozenBaseModel):
+class FeatureSpec(_FrozenBaseModel):
     key: Annotated[FeatureKey, BeforeValidator(FeatureKeyAdapter.validate_python)]
     id_columns: Annotated[tuple[str, ...], BeforeValidator(_validate_id_columns)] = pydantic.Field(
         ...,

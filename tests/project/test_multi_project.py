@@ -201,7 +201,7 @@ class TestFeatureTrackingVersion:
                 pass
 
             # Get snapshot
-            snapshot = test_graph.to_snapshot()
+            snapshot = test_graph._to_snapshot()
 
             # Verify tracking version is included
             feature_data = snapshot["test/feature"]
@@ -252,7 +252,7 @@ class TestMultiProjectIsolation:
             assert definition_a.project == definition_b.project
 
             # Project is stored in the definition and snapshot
-            snapshot = test_graph.to_snapshot()
+            snapshot = test_graph._to_snapshot()
             assert "project" in snapshot["feature/a"]
             assert "project" in snapshot["feature/b"]
             assert snapshot["feature/a"]["project"] == definition_a.project
@@ -274,7 +274,7 @@ class TestMultiProjectIsolation:
             ):
                 pass
 
-        snapshot1 = graph1.to_snapshot()
+        snapshot1 = graph1._to_snapshot()
         definition_v1 = snapshot1["test/feature"]["metaxy_definition_version"]
         feature_v1 = snapshot1["test/feature"]["metaxy_feature_version"]
 
@@ -292,7 +292,7 @@ class TestMultiProjectIsolation:
             ):
                 pass
 
-        snapshot2 = graph2.to_snapshot()
+        snapshot2 = graph2._to_snapshot()
         definition_v2 = snapshot2["test/feature"]["metaxy_definition_version"]
         feature_v2 = snapshot2["test/feature"]["metaxy_feature_version"]
 

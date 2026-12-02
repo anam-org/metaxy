@@ -136,7 +136,7 @@ class SystemTableStorage:
                     )
 
         # Now generate snapshot for only this project's features
-        project_features = graph.to_snapshot(project=project)
+        project_features = graph._to_snapshot(project=project)
 
         if not project_features:
             raise ValueError(f"No features found for project '{project}' in the active graph.")
@@ -413,7 +413,7 @@ class SystemTableStorage:
                 project_version = graph.get_project_version(project)
             else:
                 # Infer project from graph if single project, otherwise use global snapshot
-                snapshot_dict = graph.to_snapshot()
+                snapshot_dict = graph._to_snapshot()
                 projects_in_graph = {v["project"] for v in snapshot_dict.values()} if snapshot_dict else set()
                 if len(projects_in_graph) == 1:
                     project_version = graph.get_project_version(projects_in_graph.pop())

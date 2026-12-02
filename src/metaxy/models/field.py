@@ -6,7 +6,7 @@ from pydantic import BeforeValidator, TypeAdapter
 from pydantic import Field as PydanticField
 
 from metaxy._decorators import public
-from metaxy.models.bases import FrozenBaseModel
+from metaxy.models.bases import _FrozenBaseModel
 from metaxy.models.constants import DEFAULT_CODE_VERSION
 from metaxy.models.types import (
     CoercibleToFieldKey,
@@ -60,7 +60,7 @@ def _validate_field_dep_fields(
 
 
 @public
-class FieldDep(FrozenBaseModel):
+class FieldDep(_FrozenBaseModel):
     """Dependency of a field on fields of an upstream feature.
 
     Instances are immutable. Create a new `FieldDep` to change a dependency.
@@ -110,7 +110,7 @@ def _validate_field_spec_key(value: Any) -> FieldKey:
 
 
 @public
-class FieldSpec(FrozenBaseModel):
+class FieldSpec(_FrozenBaseModel):
     """Specification of a feature field.
 
     Instances are immutable. Create a new `FieldSpec` to change a field.

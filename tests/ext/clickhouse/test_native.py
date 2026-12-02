@@ -654,7 +654,7 @@ def test_clickhouse_map_column_write_from_ibis_struct(
 
     feature_cls = test_features["UpstreamFeatureA"]
     feature_key = feature_cls.spec.key
-    plan = test_graph.get_feature_plan(feature_key)
+    plan = test_graph._get_feature_plan(feature_key)
 
     with clickhouse_store_no_autocreate.open("w") as store:
         conn = store.engine.connection
@@ -698,7 +698,7 @@ def test_clickhouse_map_column_write_from_ibis_struct(
 
         # Use the store's versioning engine to build the Map columns.
         # This is exactly how resolve_update builds metaxy_provenance_by_field.
-        with store.create_versioning_engine(plan, implementation=nw.Implementation.IBIS) as engine:
+        with store._create_versioning_engine(plan, implementation=nw.Implementation.IBIS) as engine:
             # Build the Map columns using the engine's method (same as production code)
             nw_df = engine.build_map_column(
                 nw_df,

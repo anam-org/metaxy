@@ -22,10 +22,12 @@ from metaxy.models.feature_spec import (
 from metaxy.models.plan import FeaturePlan, FQFieldKey
 from metaxy.models.types import (
     CoercibleToFeatureKey,
+    CoercibleToFieldKey,
     FeatureKey,
     FieldKey,
     ValidatedFeatureKeyAdapter,
     ValidatedFeatureKeySequenceAdapter,
+    ValidatedFieldKeyAdapter,
 )
 
 FEATURE_VERSION_COL = METAXY_FEATURE_VERSION
@@ -260,7 +262,7 @@ class FeatureGraph:
         # Filter by project(s) using FeatureDefinition.project
         return [key for key, defn in self.feature_definitions_by_key.items() if defn.project in project_list]
 
-    def get_feature_plan(self, key: CoercibleToFeatureKey) -> FeaturePlan:
+    def _get_feature_plan(self, key: CoercibleToFeatureKey) -> FeaturePlan:
         """Get a feature plan for a given feature key.
 
         Args:
@@ -295,12 +297,20 @@ class FeatureGraph:
             feature_deps=spec.deps,
         )
 
-    def get_field_version(self, key: FQFieldKey) -> str:
+    def get_field_version(self, feature: CoercibleToFeatureKey, field: CoercibleToFieldKey) -> str:
         """Get the version of one field.
 
         The version is derived from the field's code version and the versions of its parent fields.
         A field of an external feature with a provenance override uses the override value as its version.
+
+        Args:
+            feature: Key of the feature that has the field. Accepts types that can be converted into a feature key.
+            field: Key of the field. Accepts types that can be converted into a field key.
         """
+        key = FQFieldKey(
+            feature=ValidatedFeatureKeyAdapter.validate_python(feature),
+            field=ValidatedFieldKeyAdapter.validate_python(field),
+        )
         # An override is returned before the config is read, because reading a config that is not loaded warns.
         override = self._provenance_override(key)
         if override is not None:
@@ -347,7 +357,7 @@ class FeatureGraph:
         entry = _FeatureVersionCacheEntry(
             hash_truncation_length=hash_truncation_length,
             definitions=self._dependency_definitions(key),
-            plan=self.get_feature_plan(key),
+            plan=self._get_feature_plan(key),
         )
         self._feature_version_cache[key] = entry
         return entry
@@ -656,7 +666,7 @@ class FeatureGraph:
             "Use get_project_version(project) to get the version for a specific project."
         )
 
-    def to_snapshot(self, *, project: str | None = None) -> dict[str, SerializedFeature]:
+    def _to_snapshot(self, *, project: str | None = None) -> dict[str, SerializedFeature]:
         """Serialize graph to snapshot format.
 
         Returns a dict mapping feature_key (string) to feature data dict,
@@ -1112,7 +1122,7 @@ class BaseFeature(pydantic.BaseModel, metaclass=MetaxyMeta, spec=None):
         return joiner.join_upstream(
             upstream_refs=upstream_refs,
             feature_spec=cls.spec(),
-            feature_plan=cls.graph.get_feature_plan(cls.spec().key),
+            feature_plan=cls.graph._get_feature_plan(cls.spec().key),
             upstream_columns=upstream_columns,
             upstream_renames=upstream_renames,
         )

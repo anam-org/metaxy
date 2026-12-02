@@ -244,7 +244,7 @@ def test_project_in_graph_snapshot(snapshot: SnapshotAssertion) -> None:
             pass
 
     # Get snapshot
-    snapshot_data = graph.to_snapshot()
+    snapshot_data = graph._to_snapshot()
 
     # Both features should have project in snapshot (from module name)
     assert "project" in snapshot_data["feature1"]

@@ -84,7 +84,7 @@ class VersionQuery:
 
 def field_version_query(key: FQFieldKey) -> VersionQuery:
     return VersionQuery(
-        compute=lambda graph: graph.get_field_version(key),
+        compute=lambda graph: graph.get_field_version(key.feature, key.field),
         compute_reference=lambda graph: reference_field_version(graph, key),
     )
 
@@ -254,10 +254,7 @@ def test_get_field_version_uses_cache(
     parent_field_lookups: list[FQFieldKey],
 ) -> None:
     """After the versions of a feature are computed, a version of one of its fields is not computed again."""
-    assert (
-        graph.get_field_version(FQFieldKey(feature=diamond_graph, field=FieldKey(["a"])))
-        == (cached_version_by_field["a"])
-    )
+    assert graph.get_field_version(diamond_graph, FieldKey(["a"])) == (cached_version_by_field["a"])
     assert parent_field_lookups == []
 
 
@@ -265,7 +262,7 @@ def test_feature_versions_compute_only_fields_missing_from_cache(
     graph: FeatureGraph, diamond_graph: FeatureKey, parent_field_lookups: list[FQFieldKey]
 ) -> None:
     """Field versions from `get_field_version` are reused, and only the other fields are computed."""
-    graph.get_field_version(FQFieldKey(feature=diamond_graph, field=FieldKey(["a"])))
+    graph.get_field_version(diamond_graph, FieldKey(["a"]))
     parent_field_lookups.clear()
 
     version_by_field = graph.get_feature_version_by_field(diamond_graph)
@@ -284,7 +281,7 @@ def test_feature_version_by_field_keeps_spec_field_order(
 ) -> None:
     """The versions by field use the field order of the spec, also when field "b" is computed first."""
     feature_key: FeatureKey = request.getfixturevalue(feature_fixture)
-    graph.get_field_version(FQFieldKey(feature=feature_key, field=FieldKey(["b"])))
+    graph.get_field_version(feature_key, FieldKey(["b"]))
 
     version_by_field = graph.get_feature_version_by_field(feature_key)
 

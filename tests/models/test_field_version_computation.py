@@ -54,12 +54,8 @@ def test_load_snapshot_data_computes_proper_field_versions(
         pass
 
     # Compute expected field versions from the active graph
-    parent_field1_version = graph.get_field_version(
-        FQFieldKey(feature=FeatureKey(["parent"]), field=FieldKey(["field1"]))
-    )
-    parent_field2_version = graph.get_field_version(
-        FQFieldKey(feature=FeatureKey(["parent"]), field=FieldKey(["field2"]))
-    )
+    parent_field1_version = graph.get_field_version(FeatureKey(["parent"]), FieldKey(["field1"]))
+    parent_field2_version = graph.get_field_version(FeatureKey(["parent"]), FieldKey(["field2"]))
 
     # Field versions should be different from each other (different code versions)
     assert parent_field1_version != parent_field2_version
@@ -245,7 +241,7 @@ def test_get_field_version_computes_each_upstream_field_once(
     graph: FeatureGraph, diamond_graph: FeatureKey, parent_field_lookups: list[FQFieldKey]
 ) -> None:
     """One call on a new graph computes the requested field and each of its upstream fields once."""
-    graph.get_field_version(FQFieldKey(feature=diamond_graph, field=FieldKey(["a"])))
+    graph.get_field_version(diamond_graph, FieldKey(["a"]))
 
     assert len(parent_field_lookups) == 2 * DEPTH + 1
     assert set(parent_field_lookups) == {
@@ -272,7 +268,7 @@ def test_field_versions_reflect_definition_changes_between_calls(
 def test_get_field_version_matches_feature_version_by_field(graph: FeatureGraph, diamond_graph: FeatureKey) -> None:
     """A field version computed alone equals the same field in the feature version map."""
     assert {
-        key.field.to_string(): graph.get_field_version(key) for key in layer_field_keys(DEPTH)
+        key.field.to_string(): graph.get_field_version(key.feature, key.field) for key in layer_field_keys(DEPTH)
     } == graph.get_feature_version_by_field(diamond_graph)
 
 

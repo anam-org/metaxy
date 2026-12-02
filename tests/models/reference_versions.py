@@ -29,7 +29,7 @@ def reference_field_version(graph: FeatureGraph, key: FQFieldKey) -> str:
 
     hasher = hashlib.sha256()
 
-    plan = graph.get_feature_plan(key.feature)
+    plan = graph._get_feature_plan(key.feature)
     field = plan.feature.fields_by_key[key.field]
 
     hasher.update(key.to_string().encode())
@@ -44,7 +44,7 @@ def reference_field_version(graph: FeatureGraph, key: FQFieldKey) -> str:
 def reference_feature_version_by_field(graph: FeatureGraph, key: CoercibleToFeatureKey) -> dict[str, str]:
     """Version of each field of a feature, in the field order of the feature spec."""
     validated_key = ValidatedFeatureKeyAdapter.validate_python(key)
-    plan = graph.get_feature_plan(validated_key)
+    plan = graph._get_feature_plan(validated_key)
     return {
         field_key.to_string(): reference_field_version(graph, FQFieldKey(field=field_key, feature=validated_key))
         for field_key in plan.feature.fields_by_key

@@ -50,7 +50,7 @@ class ComputeEngine(ABC, Generic[ConnT]):
     """
 
     # Subclasses must set this to the VersioningEngine class they support.
-    versioning_engine_cls: type[VersioningEngine]
+    _versioning_engine_cls: type[VersioningEngine]
 
     _handlers: list[IOHandler[ConnT, Any]]
     _defaults_loaded: bool
@@ -231,7 +231,7 @@ class ComputeEngine(ABC, Generic[ConnT]):
 
     @abstractmethod
     @contextmanager
-    def create_versioning_engine(self, plan: FeaturePlan) -> Generator[VersioningEngine]:
+    def _create_versioning_engine(self, plan: FeaturePlan) -> Generator[VersioningEngine]:
         """Create and yield a backend-specific ``VersioningEngine``."""
         ...
 

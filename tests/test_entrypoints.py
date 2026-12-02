@@ -625,9 +625,9 @@ def test_reverse_order_loading(graph: FeatureGraph):
         assert FeatureKey(["reverse", "upstream"]) in result_graph.feature_definitions_by_key
         assert FeatureKey(["reverse", "downstream"]) in result_graph.feature_definitions_by_key
 
-        # Verify get_feature_plan works for the downstream feature
+        # Verify _get_feature_plan works for the downstream feature
         # Dependencies are late-bound, so this works after all features are loaded
-        plan = result_graph.get_feature_plan(FeatureKey(["reverse", "downstream"]))
+        plan = result_graph._get_feature_plan(FeatureKey(["reverse", "downstream"]))
         assert plan.feature.key == FeatureKey(["reverse", "downstream"])
         assert plan.deps is not None
         assert len(plan.deps) == 1
@@ -653,7 +653,7 @@ def test_missing_dependency_raises_clear_error(graph: FeatureGraph) -> None:
 
     # But accessing the plan raises a clear error
     with pytest.raises(MetaxyMissingFeatureDependency, match="nonexistent/upstream"):
-        graph.get_feature_plan(FeatureKey(["orphan", "feature"]))
+        graph._get_feature_plan(FeatureKey(["orphan", "feature"]))
 
 
 # ========== Tests for dependency-based filtering ==========

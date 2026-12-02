@@ -141,7 +141,7 @@ def test_feature_schema_differs_between_features(tmp_path: Path):
 
 
 def test_feature_schema_included_in_snapshot():
-    """Test that to_snapshot() includes feature_schema."""
+    """Test that _to_snapshot() includes feature_schema."""
     graph = FeatureGraph()
 
     with graph.use():
@@ -157,7 +157,7 @@ def test_feature_schema_included_in_snapshot():
 
             test_field: str = Field(description="Test field")
 
-        snapshot = graph.to_snapshot()
+        snapshot = graph._to_snapshot()
 
         # Verify snapshot structure (using correct key format with slashes)
         assert "test/feature" in snapshot

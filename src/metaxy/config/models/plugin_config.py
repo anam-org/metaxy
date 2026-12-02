@@ -6,10 +6,13 @@ from pydantic_settings import (
     SettingsConfigDict,
 )
 
+from metaxy._decorators import public
+
 if TYPE_CHECKING:
     pass
 
 
+@public
 class PluginConfig(BaseSettings):
     """Configuration for Metaxy plugins"""
 

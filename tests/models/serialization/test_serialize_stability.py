@@ -9,7 +9,7 @@ def test_push_graph_snapshot_stability(store: MetadataStore, test_graph: Feature
     """Test that push_graph_snapshot produces consistent project_versions.
 
     Verifies that:
-    1. push_graph_snapshot uses to_snapshot() internally
+    1. push_graph_snapshot uses _to_snapshot() internally
     2. The project_version from push_graph_snapshot matches graph.get_project_version()
     3. Serializing the same graph multiple times produces the same project_version
     4. The snapshot can be deserialized and produces the same project_version
@@ -20,7 +20,7 @@ def test_push_graph_snapshot_stability(store: MetadataStore, test_graph: Feature
     with graph.use():
         with store.open("w"):
             # Infer project from graph (all features share same project in test_graph)
-            snapshot_dict = graph.to_snapshot()
+            snapshot_dict = graph._to_snapshot()
             project = next(iter(snapshot_dict.values()))["project"]
 
             # Get the project-scoped project_version from the graph
@@ -64,14 +64,14 @@ def test_push_graph_snapshot_stability(store: MetadataStore, test_graph: Feature
 
 
 def test_serialize_uses_to_snapshot(store: MetadataStore, test_graph: FeatureGraph) -> None:
-    """Test that push_graph_snapshot correctly uses to_snapshot().
+    """Test that push_graph_snapshot correctly uses _to_snapshot().
 
-    Verifies that the serialization format matches what to_snapshot() produces.
+    Verifies that the serialization format matches what _to_snapshot() produces.
     """
     graph = test_graph
 
-    # Get snapshot dict from to_snapshot()
-    snapshot_dict = graph.to_snapshot()
+    # Get snapshot dict from _to_snapshot()
+    snapshot_dict = graph._to_snapshot()
 
     # Ensure this graph is active so push_graph_snapshot uses it
     with graph.use():
@@ -134,7 +134,7 @@ def test_project_version_deterministic_across_stores(
     assert project_version_1 == project_version_2, "project_version should be deterministic"
 
     # Get snapshot dict and reconstruct
-    snapshot_dict = graph.to_snapshot()
+    snapshot_dict = graph._to_snapshot()
     reconstructed_graph = FeatureGraph.from_snapshot(snapshot_dict)
     project_version_3 = reconstructed_graph.project_version
 

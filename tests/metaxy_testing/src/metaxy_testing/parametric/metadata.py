@@ -420,7 +420,7 @@ def upstream_metadata_strategy(
             ):
                 pass
 
-            plan = graph.get_feature_plan(FeatureKey(["child"]))
+            plan = graph._get_feature_plan(FeatureKey(["child"]))
 
             @given(upstream_metadata_strategy(plan))
             def test_feature_property(upstream_data):
@@ -634,7 +634,7 @@ def downstream_metadata_strategy(
         graph = FeatureGraph()
         # ... define features ...
 
-        plan = graph.get_feature_plan(FeatureKey(["child"]))
+        plan = graph._get_feature_plan(FeatureKey(["child"]))
 
         # Get versions from graph
         feature_versions = {

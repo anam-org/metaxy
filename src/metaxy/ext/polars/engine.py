@@ -26,7 +26,7 @@ class PolarsComputeEngine(ComputeEngine[None]):
         super().__init__(handlers=handlers)
         from metaxy.ext.polars.versioning import PolarsVersioningEngine
 
-        self.versioning_engine_cls = PolarsVersioningEngine
+        self._versioning_engine_cls = PolarsVersioningEngine
 
     def _create_default_handlers(self) -> list[IOHandler[None, Any]]:
         from metaxy.ext.polars.handlers.delta import DeltaHandler
@@ -60,7 +60,7 @@ class PolarsComputeEngine(ComputeEngine[None]):
             )
 
     @contextmanager
-    def create_versioning_engine(self, plan: FeaturePlan) -> Generator[VersioningEngine]:
+    def _create_versioning_engine(self, plan: FeaturePlan) -> Generator[VersioningEngine]:
         from metaxy.ext.polars.versioning import PolarsVersioningEngine
 
         yield PolarsVersioningEngine(plan=plan)

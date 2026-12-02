@@ -78,7 +78,7 @@ class FeaturePlanCases:
             pass
 
         # Get the feature plan for child
-        child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+        child_plan = graph._get_feature_plan(ChildFeature.spec().key)
 
         upstream_features = {
             ParentFeature.spec().key: ParentFeature,
@@ -121,7 +121,7 @@ class FeaturePlanCases:
             pass
 
         # Get the feature plan for child
-        child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+        child_plan = graph._get_feature_plan(ChildFeature.spec().key)
 
         upstream_features = {
             Parent1Feature.spec().key: Parent1Feature,
@@ -185,7 +185,7 @@ class FeaturePlanCases:
         ):
             sensor_id: str
 
-        child_plan = graph.get_feature_plan(AggregatedSensorStats.spec().key)
+        child_plan = graph._get_feature_plan(AggregatedSensorStats.spec().key)
 
         upstream_features = {
             SensorInfo.spec().key: SensorInfo,
@@ -248,7 +248,7 @@ class FeaturePlanCases:
         ):
             video_id: str
 
-        child_plan = graph.get_feature_plan(EnrichedFrames.spec().key)
+        child_plan = graph._get_feature_plan(EnrichedFrames.spec().key)
 
         upstream_features = {
             Video.spec().key: Video,
@@ -312,7 +312,7 @@ class FeaturePlanCases:
         ):
             config_id: str
 
-        child_plan = graph.get_feature_plan(CombinedFeature.spec().key)
+        child_plan = graph._get_feature_plan(CombinedFeature.spec().key)
 
         upstream_features = {
             SensorReadings.spec().key: SensorReadings,
@@ -354,7 +354,7 @@ class FeaturePlanCases:
             ):
                 pass
 
-            child_plan_v1 = graph_v1.get_feature_plan(ChildV1.spec().key)
+            child_plan_v1 = graph_v1._get_feature_plan(ChildV1.spec().key)
             upstream_features_v1 = {ParentV1.spec().key: ParentV1}
 
         # === V2: Field definition changes (code_version bump) ===
@@ -380,7 +380,7 @@ class FeaturePlanCases:
             ):
                 pass
 
-            child_plan_v2 = graph_v2.get_feature_plan(ChildV2.spec().key)
+            child_plan_v2 = graph_v2._get_feature_plan(ChildV2.spec().key)
             upstream_features_v2 = {ParentV2.spec().key: ParentV2}
 
         return [
@@ -423,7 +423,7 @@ class FeaturePlanCases:
             pass
 
         # Get the feature plan for child
-        child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+        child_plan = graph._get_feature_plan(ChildFeature.spec().key)
 
         upstream_features = {
             RequiredParent.spec().key: RequiredParent,
@@ -949,7 +949,7 @@ class VersioningTests:
             pass
 
         child_key = ChildFeature.spec().key
-        child_plan = graph.get_feature_plan(child_key)
+        child_plan = graph._get_feature_plan(child_key)
 
         # Generate golden reference data
         feature_versions = {
@@ -1265,7 +1265,7 @@ class VersioningTests:
         ):
             pass
 
-        child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+        child_plan = graph._get_feature_plan(ChildFeature.spec().key)
         feature_versions = {
             "parent": ParentFeature.feature_version(),
             "child": ChildFeature.feature_version(),

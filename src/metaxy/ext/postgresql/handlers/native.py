@@ -289,7 +289,7 @@ class PostgreSQLSQLHandler(IbisSQLHandler):
             )
             if matching_key is None:
                 return []
-            plan = graph.get_feature_plan(matching_key)
+            plan = graph._get_feature_plan(matching_key)
         except (KeyError, RuntimeError):
             return []
         return [field_spec.key.to_struct_key() for field_spec in plan.feature.fields]

@@ -71,7 +71,7 @@ class ClickHouseVersioningEngine(IbisVersioningEngine):
 class ClickHouseEngine(IbisComputeEngine["ClickHouseBackend"]):
     """Compute engine for ClickHouse backends using Ibis."""
 
-    versioning_engine_cls = ClickHouseVersioningEngine
+    _versioning_engine_cls = ClickHouseVersioningEngine
 
     def __init__(
         self,
