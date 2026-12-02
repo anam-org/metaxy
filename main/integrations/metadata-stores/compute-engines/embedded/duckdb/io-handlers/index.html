@@ -2391,9 +2391,34 @@
   
   
   
-    <li class="md-nav__item">
-      <a href="../../../databases/clickhouse/" class="md-nav__link">
+    
+    
+      
         
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_3_2_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../../databases/clickhouse/" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -2406,7 +2431,59 @@
   
   
 
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_2_3_2_3_3" id="__nav_2_3_2_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        
+          <nav class="md-nav" data-md-level="5" aria-labelledby="__nav_2_3_2_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2_3_2_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  ClickHouse
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../databases/clickhouse/io-handlers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  IO Handlers
+
+    
+  </span>
+  
+  
+
       </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
     </li>
   
 
@@ -4659,13 +4736,15 @@
 
 
     <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Generic&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Generic">Generic</a>[<span title="metaxy.ext.duckdb.engine.DuckDBStorageT">DuckDBStorageT</span>]</code></p>
 
 
 
         <p>Mixin for DuckDB IO handlers that declare the DuckDB extensions they need.</p>
 <p>The extensions are loaded when the engine opens a storage that the handler serves. Put the mixin before
-<a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOHandler&lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOHandler"><code>IOHandler</code></a> (or a handler class) in the bases, and call
-<code>super().on_open(...)</code> when overriding <code>on_open</code>.</p>
+<a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOHandler&lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOHandler"><code>IOHandler</code></a> (or a handler class) in the bases, with the same
+storage type, and call <code>super().on_open(...)</code> when overriding <code>on_open</code>.</p>
 
 
 
@@ -4697,12 +4776,7 @@
 
 <a href="#metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions" class="headerlink" title="Permanent link">&para;</a></h4>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">required_extensions</span><span class="p">(</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">storage_config</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.storage_config.StorageConfig&lt;/span&gt;
-
-
-  &lt;span class=&quot;doc doc-labels&quot;&gt;
-      &lt;small class=&quot;doc doc-label doc-label-pydantic-model&quot;&gt;&lt;code&gt;pydantic-model&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.storage_config.StorageConfig">StorageConfig</a></span><span class="p">,</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">storage_config</span><span class="p">:</span> <span class="n"><span title="metaxy.ext.duckdb.engine.DuckDBStorageT">DuckDBStorageT</span></span><span class="p">,</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.ExtensionSpec&lt;/span&gt;
 
 
@@ -4718,9 +4792,9 @@
 
             <details class="mkdocstrings-source">
               <summary>Source code in <code>src/metaxy/ext/duckdb/engine.py</code></summary>
-              <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__span-0-82"><a id="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-82" name="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-82"></a><a href="#metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-82"><span class="linenos" data-linenos="82 "></span></a><span class="k">def</span><span class="w"> </span><span class="nf">required_extensions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">storage_config</span><span class="p">:</span> <span class="n">StorageConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ExtensionSpec</span><span class="p">]:</span>  <span class="c1"># noqa: ARG002</span>
-</span><span id="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__span-0-83"><a id="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-83" name="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-83"></a><a href="#metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-83"><span class="linenos" data-linenos="83 "></span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The DuckDB extensions needed to read and write `storage_config`.&quot;&quot;&quot;</span>
-</span><span id="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__span-0-84"><a id="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-84" name="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-84"></a><a href="#metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-84"><span class="linenos" data-linenos="84 "></span></a>    <span class="k">return</span> <span class="p">[]</span>
+              <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__span-0-85"><a id="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-85" name="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-85"></a><a href="#metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-85"><span class="linenos" data-linenos="85 "></span></a><span class="k">def</span><span class="w"> </span><span class="nf">required_extensions</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">storage_config</span><span class="p">:</span> <span class="n">DuckDBStorageT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">ExtensionSpec</span><span class="p">]:</span>  <span class="c1"># noqa: ARG002</span>
+</span><span id="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__span-0-86"><a id="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-86" name="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-86"></a><a href="#metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-86"><span class="linenos" data-linenos="86 "></span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;The DuckDB extensions needed to read and write `storage_config`.&quot;&quot;&quot;</span>
+</span><span id="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__span-0-87"><a id="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-87" name="metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-87"></a><a href="#metaxy.ext.duckdb.engine.DuckDBHandler.required_extensions--source--__codelineno-0-87"><span class="linenos" data-linenos="87 "></span></a>    <span class="k">return</span> <span class="p">[]</span>
 </span></code></pre></div>
             </details>
     </div>
@@ -4748,7 +4822,7 @@
 
     <div class="doc doc-contents first">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.engine.DuckDBHandler&lt;/span&gt;" href="./#metaxy.ext.duckdb.engine.DuckDBHandler">DuckDBHandler</a></code>, <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.handlers.native.IbisTableHandler&lt;/span&gt;" href="../../../ibis/#metaxy.ext.ibis.handlers.native.IbisTableHandler">IbisTableHandler</a></code></p>
+              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.engine.DuckDBHandler&lt;/span&gt;" href="./#metaxy.ext.duckdb.engine.DuckDBHandler">DuckDBHandler</a>[<a class="autorefs autorefs-internal" title="&lt;code&gt;metaxy.ext.ducklake.DuckLakeStorageConfig&lt;/code&gt;" href="../../../../storage-formats/ducklake/#metaxy.ext.ducklake.DuckLakeStorageConfig">DuckLakeStorageConfig</a>]</code>, <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.handlers.native.IbisTableHandler&lt;/span&gt;" href="../../../ibis/#metaxy.ext.ibis.handlers.native.IbisTableHandler">IbisTableHandler</a>[<a class="autorefs autorefs-internal" title="&lt;code&gt;metaxy.ext.ducklake.DuckLakeStorageConfig&lt;/code&gt;" href="../../../../storage-formats/ducklake/#metaxy.ext.ducklake.DuckLakeStorageConfig">DuckLakeStorageConfig</a>]</code></p>
 
 
 
@@ -4799,7 +4873,7 @@ the connection.</p>
 
     <div class="doc doc-contents first">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.engine.DuckDBHandler&lt;/span&gt;" href="./#metaxy.ext.duckdb.engine.DuckDBHandler">DuckDBHandler</a></code>, <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOHandler&lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOHandler">IOHandler</a>[&#39;DuckDBBackend&#39;, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.lance.LanceTableIdentifier&lt;/span&gt;
+              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.engine.DuckDBHandler&lt;/span&gt;" href="./#metaxy.ext.duckdb.engine.DuckDBHandler">DuckDBHandler</a>[<a class="autorefs autorefs-internal" title="&lt;code&gt;metaxy.ext.lance.LanceStorageConfig&lt;/code&gt;" href="../../../../storage-formats/lance/#metaxy.ext.lance.LanceStorageConfig">LanceStorageConfig</a>]</code>, <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOHandler&lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOHandler">IOHandler</a>[&#39;DuckDBBackend&#39;, <a class="autorefs autorefs-internal" title="&lt;code&gt;metaxy.ext.lance.LanceStorageConfig&lt;/code&gt;" href="../../../../storage-formats/lance/#metaxy.ext.lance.LanceStorageConfig">LanceStorageConfig</a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.lance.LanceTableIdentifier&lt;/span&gt;
 
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
@@ -4823,8 +4897,8 @@ overwriting the dataset with the remaining rows, because <code>DELETE</code> on 
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>src/metaxy/ext/duckdb/handlers/lance.py</code></summary>
-                    <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__span-0-54"><a id="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-54" name="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-54"></a><a href="#metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-54"><span class="linenos" data-linenos="54 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__span-0-55"><a id="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-55" name="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-55"></a><a href="#metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-55"><span class="linenos" data-linenos="55 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_sql</span> <span class="o">=</span> <span class="n">IbisTableHandler</span><span class="p">()</span>
+                    <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__span-0-55"><a id="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-55" name="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-55"></a><a href="#metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-55"><span class="linenos" data-linenos="55 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__span-0-56"><a id="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-56" name="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-56"></a><a href="#metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-56"><span class="linenos" data-linenos="56 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_sql</span> <span class="o">=</span> <span class="n">IbisTableHandler</span><span class="p">()</span>
 </span></code></pre></div>
                   </details>
 

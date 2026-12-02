@@ -106,6 +106,9 @@
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/databases/clickhouse/</loc>
       </url>
       <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/databases/clickhouse/io-handlers/</loc>
+      </url>
+      <url>
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/databases/postgresql/</loc>
       </url>
       <url>
