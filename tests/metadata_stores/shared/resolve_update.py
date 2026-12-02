@@ -2284,30 +2284,16 @@ class ResolveUpdateTests:
                 # Resolve after upstream change
                 increment_v2 = store.resolve_update(HourlyStats)
 
-                # Should have changed (not added, since sensor_id exists)
-                # With aggregation lineage using window functions, we get N rows per
-                # aggregation group (one per upstream reading), all with identical provenance.
-                # Here sensor s1 has 2 readings (r1, r2), so we expect 2 changed rows.
+                # Should have changed (not added, since sensor_id exists).
+                # Aggregation lineage gives one row per group: sensor s1 with readings r1, r2.
                 changed_df = increment_v2.stale
                 assert changed_df is not None, "Expected changed to not be None"
                 changed_downstream = by_field_maps_to_structs(changed_df.lazy().collect().to_polars())
-                assert len(changed_downstream) == 2, "Expected 2 changed rows (one per reading in aggregation group)"
+                assert len(changed_downstream) == 1, "Expected 1 changed row (one per aggregation group)"
 
-                # All rows in the aggregation group have identical provenance
-                # Pick the first row to check the provenance values
                 updated_prov_by_field = changed_downstream["metaxy_provenance_by_field"][0]
                 updated_avg_temp = updated_prov_by_field["avg_temp"]
                 updated_avg_humidity = updated_prov_by_field["avg_humidity"]
-
-                # Verify all rows in the group have the same provenance (window function behavior)
-                for i in range(len(changed_downstream)):
-                    row_prov = changed_downstream["metaxy_provenance_by_field"][i]
-                    assert row_prov["avg_temp"] == updated_avg_temp, (
-                        f"Row {i} should have same avg_temp provenance as row 0"
-                    )
-                    assert row_prov["avg_humidity"] == updated_avg_humidity, (
-                        f"Row {i} should have same avg_humidity provenance as row 0"
-                    )
 
                 # CRITICAL: avg_temp should change (temperature upstream changed)
                 assert updated_avg_temp != initial_avg_temp, (
@@ -2578,7 +2564,8 @@ class ResolveUpdateTests:
                             "text_size",
                             "chunk_id",
                         ),
-                        lineage=LineageRelationship.aggregation(on=["chunk_id"]),
+                        # dataset has one value per chunk, so it is a group column
+                        lineage=LineageRelationship.aggregation(on=["chunk_id", "dataset"]),
                     ),
                 ],
                 fields=[
@@ -2627,19 +2614,16 @@ class ResolveUpdateTests:
                 f"This indicates that FeatureDep.columns are not being preserved through aggregation lineage."
             )
 
-            # Also verify other requested columns are present
-            expected_columns = {
-                "chunk_id",
-                "dataset",
-                "director_notes_type",
-                "text_path",
-                "text_size",
-            }
-            actual_columns = set(added_df.columns)
-            missing_columns = expected_columns - actual_columns
-            assert not missing_columns, (
-                f"Missing columns in aggregation result: {missing_columns}. Got columns: {actual_columns}"
-            )
+            # Group columns stay flat, one row per group; per-row columns are not in the increment
+            assert not {"director_notes_type", "text_path", "text_size"} & set(added_df.columns)
+            added_df = added_df.sort("chunk_id")
+            assert added_df["chunk_id"].to_list() == ["chunk_1", "chunk_2"]
+            assert added_df["dataset"].to_list() == ["dataset_a", "dataset_b"]
+
+            store.write(DirectorNotesAggregated, increment.new)
+            rerun = store.resolve_update(DirectorNotesAggregated, lazy=False)
+            assert len(rerun.new) == 0
+            assert len(rerun.stale) == 0
 
     def test_aggregation_lineage_provenance_ignores_upstream_row_order(self, store: MetadataStore) -> None:
         """Aggregated provenance must not depend on the physical order of upstream rows.
@@ -2707,7 +2691,7 @@ class ResolveUpdateTests:
         """Test that global_filters work with aggregation lineage when filtering on user columns.
 
         This reproduces the exact bug scenario:
-        - User has aggregation lineage feature with select=(..., "dataset")
+        - User has aggregation lineage feature with select=(..., "dataset") and `dataset` in `on`
         - User calls resolve_update with global_filters=[nw.col("dataset") == "some_value"]
         - Filter should work AND 'dataset' column should be in the result
 
@@ -2737,9 +2721,9 @@ class ResolveUpdateTests:
                 deps=[
                     FeatureDep(
                         feature=UpstreamWithDataset,
-                        # Explicitly request 'dataset' column
+                        # dataset is a group attribute: declaring it in `on` keeps it flat
                         select=("dataset", "group_id"),
-                        lineage=LineageRelationship.aggregation(on=["group_id"]),
+                        lineage=LineageRelationship.aggregation(on=["group_id", "dataset"]),
                     ),
                 ],
                 fields=[
@@ -2787,6 +2771,117 @@ class ResolveUpdateTests:
             groups = set(added_df["group_id"].to_list())
             # ds_a has items in g1 (i1, i2) and g2 (i3), so both groups should be present
             assert groups == {"g1", "g2"}, f"Expected groups {{'g1', 'g2'}}, got {groups}"
+            assert len(added_df) == 2
+
+            # The same global filter applies to the stored downstream feature on the next run
+            store.write(AggregatedByGroup, increment.new)
+            rerun = store.resolve_update(
+                AggregatedByGroup,
+                global_filters=[nw.col("dataset") == "ds_a"],
+                lazy=False,
+            )
+            assert len(rerun.new) == 0
+            assert len(rerun.stale) == 0
+
+    def test_aggregation_lineage_two_deps_with_row_columns_give_one_row_per_group(
+        self,
+        store: MetadataStore,
+        graph: FeatureGraph,
+    ) -> None:
+        """Two aggregation deps that select per-row columns give one row per group.
+
+        The deps do not multiply to N1 × N2 rows, and only the changed group becomes stale.
+        """
+        from metaxy.models.lineage import LineageRelationship
+
+        class Frames(
+            SampleFeature,
+            spec=SampleFeatureSpec(
+                key=FeatureKey(["nest_frames"]),
+                id_columns=("frame_id",),
+                fields=[FieldSpec(key=FieldKey(["pixels"]), code_version="1")],
+            ),
+        ):
+            pass
+
+        class Captions(
+            SampleFeature,
+            spec=SampleFeatureSpec(
+                key=FeatureKey(["nest_captions"]),
+                id_columns=("caption_id",),
+                fields=[FieldSpec(key=FieldKey(["text"]), code_version="1")],
+            ),
+        ):
+            pass
+
+        class Clip(
+            SampleFeature,
+            spec=SampleFeatureSpec(
+                key=FeatureKey(["nest_clip"]),
+                id_columns=("clip_id",),
+                deps=[
+                    FeatureDep(
+                        feature=Frames,
+                        select=("frame_path",),
+                        lineage=LineageRelationship.aggregation(on=["clip_id"]),
+                    ),
+                    FeatureDep(
+                        feature=Captions,
+                        select=("caption",),
+                        lineage=LineageRelationship.aggregation(on=["clip_id"]),
+                    ),
+                ],
+                fields=[FieldSpec(key=FieldKey(["summary"]), code_version="1")],
+            ),
+        ):
+            pass
+
+        with store.open("w"), graph.use():
+            store.write(
+                Frames,
+                pl.DataFrame(
+                    {
+                        "frame_id": ["f1", "f2", "f3", "f4", "f5"],
+                        "clip_id": ["c1", "c1", "c1", "c2", "c2"],
+                        "frame_path": ["/f1", "/f2", "/f3", "/f4", "/f5"],
+                        "metaxy_provenance_by_field": [{"pixels": f"p{i}"} for i in range(1, 6)],
+                    }
+                ),
+            )
+            store.write(
+                Captions,
+                pl.DataFrame(
+                    {
+                        "caption_id": ["k1", "k2", "k3", "k4"],
+                        "clip_id": ["c1", "c1", "c2", "c2"],
+                        "caption": ["a", "b", "c", "d"],
+                        "metaxy_provenance_by_field": [{"text": f"t{i}"} for i in range(1, 5)],
+                    }
+                ),
+            )
+
+            increment = store.resolve_update(Clip, lazy=False)
+            new = increment.new.lazy().collect().to_polars().sort("clip_id")
+            assert new["clip_id"].to_list() == ["c1", "c2"]
+            assert not {"frame_path", "caption"} & set(new.columns)
+            store.write(Clip, increment.new)
+
+            # Change one frame of clip c2 only
+            store.write(
+                Frames,
+                pl.DataFrame(
+                    {
+                        "frame_id": ["f5"],
+                        "clip_id": ["c2"],
+                        "frame_path": ["/f5"],
+                        "metaxy_provenance_by_field": [{"pixels": "p5_changed"}],
+                    }
+                ),
+            )
+            rerun = store.resolve_update(Clip, lazy=False)
+            assert len(rerun.new) == 0
+            stale = rerun.stale.lazy().collect().to_polars()
+            assert stale["clip_id"].to_list() == ["c2"]
 
     # ============= STALENESS PREDICATES =============
 

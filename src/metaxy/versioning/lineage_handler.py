@@ -112,8 +112,8 @@ class IdentityLineageHandler(LineageHandler):
 class AggregationLineageHandler(LineageHandler):
     """Handler for N:1 aggregation lineage.
 
-    Pre-aggregates provenance columns field-by-field so all rows in the same
-    group have identical metaxy values. Does NOT reduce rows.
+    Reduces upstream data to one row per group with a combined provenance hash.
+    Only the group columns (the aggregation `on` list) and the metaxy columns remain.
     """
 
     @property
@@ -132,7 +132,7 @@ class AggregationLineageHandler(LineageHandler):
         df: FrameT,
         hash_algorithm: HashAlgorithm,
     ) -> FrameT:
-        """Aggregate upstream metaxy columns field-by-field using window functions."""
+        """Aggregate upstream metaxy columns per group."""
         upstream_spec = self.plan.parent_features_by_key[self.dep.feature]
         transformer = self.dep_transformer
 

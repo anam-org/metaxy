@@ -4,6 +4,7 @@ CRITICAL: This implementation NEVER materializes lazy expressions.
 All operations stay in the lazy Ibis world for SQL execution.
 """
 
+from collections.abc import Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol, cast
 
@@ -118,39 +119,31 @@ class IbisVersioningEngine(VersioningEngine):
         values = ibis.array([ibis_table[src_col].cast("string") for src_col in field_columns.values()])
         return cast(FrameT, nw.from_native(ibis_table.mutate(**{col_name: ibis.map(keys, values)})))
 
-    def concat_strings_over_groups(
+    def concat_strings_by_group(
         self,
         df: FrameT,
-        source_column: str,
-        target_column: str,
+        columns: Mapping[str, str],
         group_by_columns: list[str],
         order_by_columns: list[str],
         separator: str = "|",
     ) -> FrameT:
-        """Concatenate string values within groups using Ibis window functions.
-
-        Uses group_concat with ordering to concatenate values in deterministic order.
-        All rows in the same group receive identical concatenated values.
-        """
-        import ibis
+        """Reduce to one row per group and concatenate string values with an ordered `group_concat`."""
         import ibis.expr.types
 
         assert df.implementation == nw.Implementation.IBIS, "Only Ibis DataFrames are accepted"
         ibis_table: ibis.expr.types.Table = cast(ibis.expr.types.Table, df.to_native())
-
-        # Create window spec with ordering for deterministic results
-        # Fall back to group_by columns for ordering if no explicit order_by columns
-        effective_order_by = order_by_columns if order_by_columns else group_by_columns
-        window = ibis.window(
-            group_by=group_by_columns,
-            order_by=[ibis_table[col] for col in effective_order_by],
+        result = ibis_table.group_by(group_by_columns).aggregate(
+            **{
+                target: ibis_table[source]
+                .cast("string")
+                .group_concat(
+                    sep=separator,
+                    order_by=[ibis_table[col].asc(nulls_first=False) for col in [*order_by_columns, *columns]],
+                )
+                for source, target in columns.items()
+            }
         )
-
-        # Use group_concat over window to concatenate values
-        concat_expr = ibis_table[source_column].cast("string").group_concat(sep=separator).over(window)
-        ibis_table = ibis_table.mutate(**{target_column: concat_expr})
-
-        return cast(FrameT, nw.from_native(ibis_table))
+        return cast(FrameT, nw.from_native(result))
 
     @staticmethod
     def keep_latest_by_group(
