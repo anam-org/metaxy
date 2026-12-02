@@ -113,12 +113,12 @@ def test_store_config_from_dict_builds_store(tmp_path: Path) -> None:
     store = MetadataStore.from_config(
         StoreConfig(
             engine={"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": str(tmp_path / "m.duckdb")},
-            storage={"type": "metaxy.ext.ibis.engine.IbisStorageConfig", "table_prefix": "dev_"},
+            storage={"type": "metaxy.ext.ibis.engine.IbisStorageConfig", "database": "dev"},
         )
     )
 
     assert isinstance(store.engine, DuckDBEngine)
-    assert store.storage == IbisStorageConfig(table_prefix="dev_")
+    assert store.storage == IbisStorageConfig(database="dev")
 
 
 def test_metaxy_config_default() -> None:
@@ -592,7 +592,7 @@ location = "{dev_path}"
 
     # Set multiple fields for an incomplete store
     monkeypatch.setenv("METAXY_STORES__PROD__ENGINE__CONNECTION_STRING", "clickhouse://localhost")
-    monkeypatch.setenv("METAXY_STORES__PROD__STORAGE__TABLE_PREFIX", "prod_")
+    monkeypatch.setenv("METAXY_STORES__PROD__STORAGE__DATABASE", "prod")
 
     with pytest.warns(UserWarning) as record:
         MetaxyConfig.load(config_file)
@@ -606,7 +606,7 @@ location = "{dev_path}"
     assert "has fields:" in warning_msg
     # Should show nested fields with dot notation
     assert "engine.connection_string" in warning_msg
-    assert "storage.table_prefix" in warning_msg
+    assert "storage.database" in warning_msg
     assert "environment variables" in warning_msg
 
 

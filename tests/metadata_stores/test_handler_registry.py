@@ -141,15 +141,19 @@ class TestFallbackStorage:
 
     @pytest.fixture
     def database(self, tmp_path: Path) -> Path:
-        return tmp_path / "metadata.duckdb"
+        database = tmp_path / "metadata.duckdb"
+        with duckdb.connect(database) as conn:
+            conn.execute("CREATE SCHEMA prod")
+            conn.execute("CREATE SCHEMA dev")
+        return database
 
     @pytest.fixture
     def prod_storage(self) -> IbisStorageConfig:
-        return IbisStorageConfig(table_prefix="prod_")
+        return IbisStorageConfig(database="prod")
 
     @pytest.fixture
     def dev_storage(self) -> IbisStorageConfig:
-        return IbisStorageConfig(table_prefix="dev_")
+        return IbisStorageConfig(database="dev")
 
     @pytest.fixture
     def make_store(self, database: Path) -> Callable[..., MetadataStore]:
@@ -222,8 +226,10 @@ class TestFallbackStorage:
             store.write(upstream, _metadata([1]))
             assert collect_to_polars(store.read(upstream))["sample_uid"].to_list() == [1]
 
-    def test_table_name_comes_from_primary_storage(self, dev_store: MetadataStore, upstream: Any) -> None:
-        assert dev_store.get_table_name(upstream.spec.key) == f"dev_{upstream.spec.key.table_name}"
+    def test_table_identifier_comes_from_primary_storage(self, dev_store: MetadataStore, upstream: Any) -> None:
+        assert dev_store.get_table_identifier(upstream.spec.key) == SQLTableIdentifier(
+            upstream.spec.key.table_name, database="dev"
+        )
 
     def test_table_name_requires_sql_storage(self, tmp_path: Path, upstream: Any) -> None:
         store = MetadataStore(
@@ -256,11 +262,11 @@ class RecordingSQLHandler(IbisSQLHandler):
 
     def on_open(self, conn: Any, mode: AccessMode, storage_config: StorageConfig) -> None:  # noqa: ARG002
         assert isinstance(storage_config, IbisStorageConfig)
-        self.events.append(f"on_open:{mode}:{storage_config.table_prefix}")
+        self.events.append(f"on_open:{mode}:{storage_config.database}")
 
     def on_close(self, conn: Any, storage_config: StorageConfig) -> None:  # noqa: ARG002
         assert isinstance(storage_config, IbisStorageConfig)
-        self.events.append(f"on_close:{storage_config.table_prefix}")
+        self.events.append(f"on_close:{storage_config.database}")
 
     @contextmanager
     def write_scope(self, conn: Any) -> Generator[Self]:  # noqa: ARG002
@@ -284,9 +290,16 @@ class TestHandlerLifecycle:
         return []
 
     @pytest.fixture
-    def engine(self, tmp_path: Path, events: list[str], unused_events: list[str]) -> DuckDBEngine:
+    def database(self, tmp_path: Path) -> Path:
+        database = tmp_path / "metadata.duckdb"
+        with duckdb.connect(database) as conn:
+            conn.execute("CREATE SCHEMA primary_schema")
+        return database
+
+    @pytest.fixture
+    def engine(self, database: Path, events: list[str], unused_events: list[str]) -> DuckDBEngine:
         return DuckDBEngine(
-            database=tmp_path / "metadata.duckdb",
+            database=database,
             handlers=[
                 RecordingSQLHandler(unused_events, storage_type=UnusedStorageConfig),
                 RecordingSQLHandler(events),
@@ -294,12 +307,12 @@ class TestHandlerLifecycle:
         )
 
     @pytest.fixture
-    def primary_storage(self, tmp_path: Path) -> IbisStorageConfig:
-        return IbisStorageConfig(table_prefix="primary_")
+    def primary_storage(self) -> IbisStorageConfig:
+        return IbisStorageConfig(database="primary_schema")
 
     @pytest.fixture
-    def fallback_storage(self, tmp_path: Path) -> IbisStorageConfig:
-        return IbisStorageConfig(table_prefix="fallback_")
+    def fallback_storage(self) -> IbisStorageConfig:
+        return IbisStorageConfig(database="fallback_schema")
 
     @pytest.fixture
     def store(self, engine: DuckDBEngine, primary_storage: IbisStorageConfig) -> MetadataStore:
@@ -316,9 +329,9 @@ class TestHandlerLifecycle:
             collect_to_polars(store.read(upstream))
 
         assert events == [
-            "on_open:w:primary_",
+            "on_open:w:primary_schema",
             *["write_scope:enter", "write_scope:exit"] * 2,
-            "on_close:primary_",
+            "on_close:primary_schema",
         ]
 
     def test_hooks_run_once_per_storage_served_by_the_handler(
@@ -333,10 +346,10 @@ class TestHandlerLifecycle:
             pass
 
         assert events == [
-            "on_open:r:primary_",
-            "on_open:r:fallback_",
-            "on_close:fallback_",
-            "on_close:primary_",
+            "on_open:r:primary_schema",
+            "on_open:r:fallback_schema",
+            "on_close:fallback_schema",
+            "on_close:primary_schema",
         ]
 
     def test_handlers_without_a_storage_are_not_opened(self, store: MetadataStore, unused_events: list[str]) -> None:
@@ -347,10 +360,10 @@ class TestHandlerLifecycle:
 
     def test_handler_resolved_while_open_is_opened(self, engine: DuckDBEngine, unused_events: list[str]) -> None:
         with engine.session("r"):
-            engine.get_handler(UnusedStorageConfig(table_prefix="unused_"))
-            assert unused_events == ["on_open:r:unused_"]
+            engine.get_handler(UnusedStorageConfig(database="unused"))
+            assert unused_events == ["on_open:r:unused"]
 
-        assert unused_events == ["on_open:r:unused_", "on_close:unused_"]
+        assert unused_events == ["on_open:r:unused", "on_close:unused"]
 
 
 class CapturingDeltaHandler(DeltaHandler):
@@ -432,7 +445,7 @@ class TestQualifiedSQLStorage:
     def store(self, database: Path) -> MetadataStore:
         return MetadataStore(
             engine=DuckDBEngine(database=database),
-            storage=IbisStorageConfig(database="analytics", table_prefix="dev_"),
+            storage=IbisStorageConfig(database="analytics"),
             auto_create_tables=True,
         )
 
@@ -442,7 +455,7 @@ class TestQualifiedSQLStorage:
 
     def test_crud_stays_in_schema(self, store: MetadataStore, upstream: Any) -> None:
         table_id = store.get_table_identifier(upstream.spec.key)
-        assert table_id == SQLTableIdentifier(f"dev_{upstream.spec.key.table_name}", database="analytics")
+        assert table_id == SQLTableIdentifier(upstream.spec.key.table_name, database="analytics")
 
         with store.open("w"):
             store.write(upstream, _metadata([1, 2]))
@@ -462,7 +475,7 @@ class TestQualifiedSQLStorage:
             assert store.get_store_metadata(upstream)["resolved_from"]["database"] == "analytics"
 
     def test_display_names_database(self, store: MetadataStore) -> None:
-        assert store.display() == (f"MetadataStore(engine={store.engine.display()}, storage=[analytics.dev_*])")
+        assert store.display() == (f"MetadataStore(engine={store.engine.display()}, storage=[analytics.*])")
 
 
 class TestStorageConfigValidation:
@@ -480,7 +493,7 @@ class TestStorageConfigValidation:
 class TestStoreAccessors:
     def test_accessors_return_components(self, tmp_path: Path) -> None:
         engine = DuckDBEngine(database=":memory:")
-        storage = IbisStorageConfig(table_prefix="dev_")
+        storage = IbisStorageConfig(database="dev")
         fallback = LanceStorageConfig(location=str(tmp_path))
         store = MetadataStore(engine=engine, storage=storage, fallback_storage=[fallback])
 

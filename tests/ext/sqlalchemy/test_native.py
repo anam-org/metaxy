@@ -95,15 +95,13 @@ def test_get_metaxy_system_metadata():
 
 
 def test_system_metadata_is_qualified_with_storage_database():
-    store = MetadataStore(
-        engine=DuckDBEngine(database=":memory:"), storage=IbisStorageConfig(database="analytics", table_prefix="dev_")
-    )
+    store = MetadataStore(engine=DuckDBEngine(database=":memory:"), storage=IbisStorageConfig(database="analytics"))
 
     _, metadata = get_system_slqa_metadata(store)
 
-    table = metadata.tables["analytics.dev_metaxy_system__feature_versions"]
-    assert (table.schema, table.name) == ("analytics", "dev_metaxy_system__feature_versions")
-    assert "analytics.dev_metaxy_system__events" in metadata.tables
+    table = metadata.tables["analytics.metaxy_system__feature_versions"]
+    assert (table.schema, table.name) == ("analytics", "metaxy_system__feature_versions")
+    assert "analytics.metaxy_system__events" in metadata.tables
 
 
 def test_feature_versions_table_columns_match_polars_schema():

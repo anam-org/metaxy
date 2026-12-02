@@ -528,12 +528,9 @@ class DuckLakeStorageConfig(StorageConfig):
     """
 
     ducklake: DuckLakeConfig
-    table_prefix: str = ""
 
     def resolve(self, key: FeatureKey) -> SQLTableIdentifier:
-        return SQLTableIdentifier(
-            table_name=f"{self.table_prefix}{key.table_name}", database=f"{self.ducklake.database_name}.main"
-        )
+        return SQLTableIdentifier(table_name=key.table_name, database=f"{self.ducklake.database_name}.main")
 
     def display(self) -> str:
         return f"ducklake:{self.ducklake.database_name}"
