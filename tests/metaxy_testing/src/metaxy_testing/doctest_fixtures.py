@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import polars as pl
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature import BaseFeature, FeatureGraph
@@ -119,12 +119,12 @@ class DocsStoreFixtures:
 
         # Empty store
         self._store = MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(temp_path / "store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(temp_path / "store"))
         )
 
         # Store with sample data
         self._store_with_data = MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(temp_path / "store_with_data"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(temp_path / "store_with_data"))
         )
 
         # Create a config with both stores pre-configured
@@ -133,11 +133,11 @@ class DocsStoreFixtures:
             store="dev",
             stores={
                 "dev": StoreConfig(
-                    engine={"type": PolarsComputeEngine},
+                    engine={"type": PolarsEngine},
                     storage={"type": DeltaStorageConfig, "location": str(temp_path / "store")},
                 ),
                 "prod": StoreConfig(
-                    engine={"type": PolarsComputeEngine},
+                    engine={"type": PolarsEngine},
                     storage={"type": DeltaStorageConfig, "location": str(temp_path / "store_with_data")},
                 ),
             },

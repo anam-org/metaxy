@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import polars as pl
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.lancedb import LanceDBStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
@@ -19,7 +19,7 @@ def test_lancedb_s3_roundtrip_with_moto(
     feature_cls = test_features["UpstreamFeatureA"]
 
     with MetadataStore(
-        engine=PolarsComputeEngine(),
+        engine=PolarsEngine(),
         storage=LanceDBStorageConfig(location=str(store_uri), connect_kwargs={"storage_options": storage_options}),
     ).open("w") as store:
         metadata = pl.DataFrame(

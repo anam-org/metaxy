@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.engine import IbisComputeEngine
+from metaxy.ext.ibis.engine import IbisEngine
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.versioning.types import HashAlgorithm
 
@@ -14,7 +14,7 @@ if TYPE_CHECKING:
 
 
 @public
-class BigQueryEngine(IbisComputeEngine["BigQueryBackend"]):
+class BigQueryEngine(IbisEngine["BigQueryBackend"]):
     """Compute engine for BigQuery backends using Ibis."""
 
     def __init__(

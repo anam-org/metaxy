@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 import narwhals as nw
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.engine import IbisComputeEngine, IbisSQLHandler
+from metaxy.ext.ibis.engine import IbisEngine, IbisSQLHandler
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.versioning.types import HashAlgorithm
 
@@ -48,7 +48,7 @@ class DataFusionSQLHandler(IbisSQLHandler):
 
 
 @public
-class DataFusionEngine(IbisComputeEngine["DataFusionBackend"]):
+class DataFusionEngine(IbisEngine["DataFusionBackend"]):
     """Compute engine for Apache DataFusion through Ibis.
 
     DataFusion tables live in its session context. Pass a ``SessionContext`` to

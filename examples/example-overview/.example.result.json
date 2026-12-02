@@ -210,7 +210,7 @@
         "command": "metaxy push",
         "returncode": 0,
         "stdout": "cb9c9b30\n",
-        "stderr": "Recorded at: {'name': 'dev', 'display': \n'MetadataStore(engine=PolarsComputeEngine(), \nstorage=[/tmp/pytest-of-dan/pytest-175/test_example_snapshot_example_3/example-o\nverview])', 'resolved_from': {'name': 'dev', 'type': \n'metaxy.metadata_store.base.MetadataStore', 'display': \n'MetadataStore(engine=PolarsComputeEngine(), \nstorage=[/tmp/pytest-of-dan/pytest-175/test_example_snapshot_example_3/example-o\nverview])', 'uri': \n'/tmp/pytest-of-dan/pytest-175/test_example_snapshot_example_3/example-overview/\nmetaxy-system/feature_versions.delta'}}\n✓ Snapshot already recorded (no changes)\n",
+        "stderr": "Recorded at: {'name': 'dev', 'display': \n'MetadataStore(engine=PolarsEngine(), \nstorage=[/tmp/pytest-of-dan/pytest-175/test_example_snapshot_example_3/example-o\nverview])', 'resolved_from': {'name': 'dev', 'type': \n'metaxy.metadata_store.base.MetadataStore', 'display': \n'MetadataStore(engine=PolarsEngine(), \nstorage=[/tmp/pytest-of-dan/pytest-175/test_example_snapshot_example_3/example-o\nverview])', 'uri': \n'/tmp/pytest-of-dan/pytest-175/test_example_snapshot_example_3/example-overview/\nmetaxy-system/feature_versions.delta'}}\n✓ Snapshot already recorded (no changes)\n",
         "timestamp": "2026-12-02T12:28:36.853574",
         "scenario_name": "Initial feature graph",
         "step_name": "push_graph"

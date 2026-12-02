@@ -17,7 +17,7 @@ import pyarrow as pa
 import pytest
 from hypothesis import HealthCheck, given, settings
 from metaxy.config import MetaxyConfig
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
@@ -689,11 +689,11 @@ class MapDtypeTests:
 
             # Set up fallback Delta store with upstream data
             fallback_store = MetadataStore(
-                engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback"))
+                engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback"))
             )
             # Local Delta store with fallback configured
             local_store = MetadataStore(
-                engine=PolarsComputeEngine(),
+                engine=PolarsEngine(),
                 storage=DeltaStorageConfig(location=str(tmp_path / "delta_local")),
                 fallback_stores=[fallback_store],
             )

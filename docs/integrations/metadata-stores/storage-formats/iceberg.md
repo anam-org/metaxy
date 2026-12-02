@@ -14,7 +14,7 @@ generated:
 
 # Metaxy + Apache Iceberg
 
-[Apache Iceberg](https://iceberg.apache.org/) is an open table format for large analytic datasets supporting ACID transactions and schema evolution. To read and write Metaxy metadata from and to Iceberg tables, create a [`MetadataStore`][metaxy.MetadataStore] with an [`IcebergStorageConfig`][metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig]. The storage is built on top of [PyIceberg](https://py.iceberg.apache.org/). With the [`PolarsComputeEngine`][metaxy.ext.polars.engine.PolarsComputeEngine], versioning computations run in memory with Polars.
+[Apache Iceberg](https://iceberg.apache.org/) is an open table format for large analytic datasets supporting ACID transactions and schema evolution. To read and write Metaxy metadata from and to Iceberg tables, create a [`MetadataStore`][metaxy.MetadataStore] with an [`IcebergStorageConfig`][metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig]. The storage is built on top of [PyIceberg](https://py.iceberg.apache.org/). With the [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine], versioning computations run in memory with Polars.
 
 !!! note
     By default, the storage uses a SQLite-backed SQL catalog for local development. You can configure any PyIceberg-supported catalog (REST, Glue, Hive) with [`catalog_properties`](#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_properties).
@@ -28,11 +28,11 @@ pip install 'metaxy[iceberg]'
 ## Usage
 
 ```py
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.iceberg import IcebergStorageConfig
 
 store = mx.MetadataStore(
-    engine=PolarsComputeEngine(),
+    engine=PolarsEngine(),
     storage=IcebergStorageConfig(
         location="s3://my-bucket/warehouse", namespace="ml_features", catalog_properties={"type": "glue"}
     ),
@@ -62,7 +62,7 @@ The storage is configured under `storage` in the store configuration:
 
 ```toml title="metaxy.toml"
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig"

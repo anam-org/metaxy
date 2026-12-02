@@ -37,7 +37,7 @@ The built-in [compute engines](/integrations/metadata-stores/compute-engines/ind
 
 #### Built-in Compute Engines
 
-::: metaxy.ext.polars.engine.PolarsComputeEngine
+::: metaxy.ext.polars.engine.PolarsEngine
     options:
       members: false
       heading_level: 4

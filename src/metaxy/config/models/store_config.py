@@ -51,7 +51,7 @@ class StoreConfig(BaseModel):
         fallback_stores = ["prod"]
 
         [stores.dev.engine]
-        type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+        type = "metaxy.ext.polars.engine.PolarsEngine"
 
         [stores.dev.storage]
         type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"

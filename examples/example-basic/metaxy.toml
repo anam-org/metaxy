@@ -3,7 +3,7 @@ entrypoints = ["example_basic.__entrypoint__"]
 auto_create_tables = true # Enable for development/examples
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"

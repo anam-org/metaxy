@@ -31,7 +31,7 @@ from metaxy import (
     FeatureGraph,
     FeatureKey,
 )
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import (
     HashAlgorithmNotSupportedError,
@@ -1559,9 +1559,7 @@ class ResolveUpdateTests:
             pass
 
         # Use Delta Lake storage which has append mode by default
-        store = MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
-        )
+        store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store")))
 
         with store.open(mode="w"), graph.use():
             # Write upstream metadata for 10 chunks
@@ -1682,11 +1680,11 @@ class ResolveUpdateTests:
 
         # Create fallback store with MORE upstream data
         fallback_store = MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback"))
         )
         # Create local store that reads upstream from fallback
         local_store = MetadataStore(
-            engine=PolarsComputeEngine(),
+            engine=PolarsEngine(),
             storage=DeltaStorageConfig(location=str(tmp_path / "delta_local")),
             fallback_stores=[fallback_store],
         )
@@ -1742,7 +1740,7 @@ class ResolveUpdateTests:
             # Now check status WITHOUT fallback
             # Create a new store without fallback to simulate checking local-only status
             local_only_store = MetadataStore(
-                engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_local_only"))
+                engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_local_only"))
             )
             with local_only_store.open("w"):
                 # Copy upstream and downstream from local_store to local_only_store

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import polars as pl
 from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY, SystemTableStorage
@@ -36,7 +36,7 @@ def test_push_graph_snapshot_stores_feature_schema(tmp_path: Path):
             another_field: int = Field(default=42, description="An integer field")
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             # Push snapshot
             SystemTableStorage(store).push_graph_snapshot()
@@ -106,7 +106,7 @@ def test_feature_schema_differs_between_features(tmp_path: Path):
             field_c: bool = Field(default=True)
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             # Push snapshot
             SystemTableStorage(store).push_graph_snapshot()
@@ -239,7 +239,7 @@ def test_feature_schema_for_feature_without_custom_fields(tmp_path: Path):
             pass  # No custom fields, just inherits from Feature
 
         with MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
         ).open("w") as store:
             # Push snapshot
             SystemTableStorage(store).push_graph_snapshot()

@@ -383,7 +383,7 @@ class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
 
 
 @public
-class IbisComputeEngine(ComputeEngine[IbisConnT], ABC):
+class IbisEngine(ComputeEngine[IbisConnT], ABC):
     """Abstract compute engine for SQL backends using Ibis.
 
     Concrete subclasses (DuckDB, ClickHouse, PostgreSQL, BigQuery) bind `IbisConnT` to their

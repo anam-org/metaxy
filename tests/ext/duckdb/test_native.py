@@ -409,9 +409,9 @@ def test_duckdb_read_mode_read_only_selection(
 ) -> None:
     """DuckDB READ mode sets read_only for remote and existing local DBs, but not :memory: or missing files."""
     # Avoid opening a real backend connection; this test only validates the read_only flag logic in DuckDBEngine.open.
-    from metaxy.ext.ibis.engine import IbisComputeEngine
+    from metaxy.ext.ibis.engine import IbisEngine
 
-    monkeypatch.setattr(IbisComputeEngine, "open", lambda self, mode: None)
+    monkeypatch.setattr(IbisEngine, "open", lambda self, mode: None)
     monkeypatch.setattr(DuckDBEngine, "_load_extensions", lambda self: None)
 
     if database is None:

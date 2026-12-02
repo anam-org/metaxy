@@ -28,7 +28,7 @@ Either TOML-based or environment-based configuration is **required** to use the 
     project = "my_package"
 
     [stores.dev.engine]
-    type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+    type = "metaxy.ext.polars.engine.PolarsEngine"
 
     [stores.dev.storage]
     type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"

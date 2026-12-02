@@ -9,7 +9,7 @@ import narwhals as nw
 from narwhals.typing import FrameT
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.engine import IbisComputeEngine
+from metaxy.ext.ibis.engine import IbisEngine
 from metaxy.ext.ibis.versioning import IbisVersioningEngine
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.types import AccessMode
@@ -68,7 +68,7 @@ class ClickHouseVersioningEngine(IbisVersioningEngine):
 
 
 @public
-class ClickHouseEngine(IbisComputeEngine["ClickHouseBackend"]):
+class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
     """Compute engine for ClickHouse backends using Ibis."""
 
     _versioning_engine_cls = ClickHouseVersioningEngine

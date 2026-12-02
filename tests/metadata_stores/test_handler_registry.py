@@ -15,7 +15,7 @@ from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
 from metaxy.ext.ibis.engine import IbisSQLHandler, IbisStorageConfig
 from metaxy.ext.lance import LanceStorageConfig
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaHandler, DeltaStorageConfig, DeltaTableIdentifier
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import NoHandlerError
@@ -399,7 +399,7 @@ class TestWriteFrameContract:
     @pytest.fixture
     def store(self, tmp_path: Path, handler: CapturingDeltaHandler) -> MetadataStore:
         return MetadataStore(
-            engine=PolarsComputeEngine(handlers=[handler]), storage=DeltaStorageConfig(location=str(tmp_path))
+            engine=PolarsEngine(handlers=[handler]), storage=DeltaStorageConfig(location=str(tmp_path))
         )
 
     @pytest.mark.parametrize(

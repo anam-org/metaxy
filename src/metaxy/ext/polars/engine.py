@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 
 @public
-class PolarsComputeEngine(ComputeEngine[None]):
+class PolarsEngine(ComputeEngine[None]):
     """Compute engine for backends that use Polars for versioning (e.g. Delta, Lance).
 
     Has no persistent connection — handlers receive ``None`` and manage their own I/O.
@@ -66,4 +66,4 @@ class PolarsComputeEngine(ComputeEngine[None]):
         yield PolarsVersioningEngine(plan=plan)
 
     def display(self) -> str:
-        return "PolarsComputeEngine()"
+        return "PolarsEngine()"

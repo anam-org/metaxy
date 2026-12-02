@@ -11,7 +11,7 @@ class _DummySettings(BaseSettings):
     pass
 
 
-ENGINE_TYPE = "metaxy.ext.polars.engine.PolarsComputeEngine"
+ENGINE_TYPE = "metaxy.ext.polars.engine.PolarsEngine"
 
 
 # --- Basic loading ---

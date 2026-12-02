@@ -20,7 +20,7 @@ from metaxy import (
     FieldSpec,
 )
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import (
     HashAlgorithmNotSupportedError,
@@ -169,7 +169,7 @@ def test_fallback_store_warning_issued(
     - Results should match snapshot across different configurations
     """
     fallback_store = MetadataStore(
-        engine=PolarsComputeEngine(),
+        engine=PolarsEngine(),
         storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback")),
         hash_algorithm=hash_algorithm,
     )
@@ -375,7 +375,7 @@ def test_fallback_store_switches_to_polars_components(
 
     # Scenario 2: Upstream in fallback (Polars components)
     fallback_store = MetadataStore(
-        engine=PolarsComputeEngine(),
+        engine=PolarsEngine(),
         storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback")),
         hash_algorithm=hash_algorithm,
     )
@@ -501,7 +501,7 @@ def test_versioning_engine_native_no_error_when_data_is_local_despite_fallback_c
     data is actually local (native format).
     """
     fallback_store = MetadataStore(
-        engine=PolarsComputeEngine(),
+        engine=PolarsEngine(),
         storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback")),
         hash_algorithm=hash_algorithm,
     )
@@ -559,7 +559,7 @@ def test_versioning_engine_native_warns_when_fallback_actually_used(
     the implementation mismatch is due to legitimate fallback access.
     """
     fallback_store = MetadataStore(
-        engine=PolarsComputeEngine(),
+        engine=PolarsEngine(),
         storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback")),
         hash_algorithm=hash_algorithm,
     )
@@ -633,9 +633,9 @@ def test_fallback_stores_opened_on_demand_when_reading(tmp_path: Path, graph: Fe
     branch_path = tmp_path / "branch"
 
     # Create stores with fallback chain
-    branch_store = MetadataStore(engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(branch_path)))
+    branch_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(branch_path)))
     dev_store = MetadataStore(
-        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(dev_path)), fallback_stores=[branch_store]
+        engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(dev_path)), fallback_stores=[branch_store]
     )
 
     # Write data to the fallback (branch) store
@@ -684,11 +684,9 @@ def test_get_store_metadata_respects_fallback_stores(tmp_path: Path, graph: Feat
     fallback_path = tmp_path / "fallback"
 
     # Create stores with fallback chain
-    fallback_store = MetadataStore(
-        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(fallback_path))
-    )
+    fallback_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(fallback_path)))
     primary_store = MetadataStore(
-        engine=PolarsComputeEngine(),
+        engine=PolarsEngine(),
         storage=DeltaStorageConfig(location=str(primary_path)),
         fallback_stores=[fallback_store],
     )
@@ -761,11 +759,9 @@ def test_get_store_metadata_prefers_current_store(tmp_path: Path, graph: Feature
     fallback_path = tmp_path / "fallback"
 
     # Create stores with fallback chain
-    fallback_store = MetadataStore(
-        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(fallback_path))
-    )
+    fallback_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(fallback_path)))
     primary_store = MetadataStore(
-        engine=PolarsComputeEngine(),
+        engine=PolarsEngine(),
         storage=DeltaStorageConfig(location=str(primary_path)),
         fallback_stores=[fallback_store],
     )
@@ -826,10 +822,10 @@ def test_read_with_store_info(tmp_path: Path, graph: FeatureGraph) -> None:
 
     # Create stores with fallback chain
     fallback_store = MetadataStore(
-        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(fallback_path)), name="fallback"
+        engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(fallback_path)), name="fallback"
     )
     primary_store = MetadataStore(
-        engine=PolarsComputeEngine(),
+        engine=PolarsEngine(),
         storage=DeltaStorageConfig(location=str(primary_path)),
         name="primary",
         fallback_stores=[fallback_store],

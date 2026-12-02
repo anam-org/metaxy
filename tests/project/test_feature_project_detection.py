@@ -155,7 +155,7 @@ class TestConfigProjectLoading:
 project = "my_metaxy_project"
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -180,7 +180,7 @@ name = "test"
 project = "pyproject_metaxy"
 
 [tool.metaxy.stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [tool.metaxy.stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
@@ -201,7 +201,7 @@ location = "{delta_path}"
 project = "file_project"
 
 [stores.dev.engine]
-type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
 type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"

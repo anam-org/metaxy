@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from metaxy.config import MetaxyConfig
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
@@ -21,9 +21,7 @@ from metaxy_testing import SampleFeature
 
 @pytest.fixture
 def delta_store(tmp_path: Path) -> MetadataStore:
-    return MetadataStore(
-        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
-    )
+    return MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store")))
 
 
 class TestProjectDetection:

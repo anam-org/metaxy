@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from metaxy import FeatureDep, FeatureKey, FieldKey, FieldSpec
-from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
@@ -325,9 +325,7 @@ def test_feature_definition_version_recorded_in_metadata_store(snapshot: Snapsho
         ):
             pass
 
-        store = MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
-        )
+        store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store")))
 
         with store.open("w"):
             # Record the feature graph snapshot
@@ -381,9 +379,7 @@ def test_feature_definition_version_idempotent_snapshot_recording(tmp_path: Path
         ):
             pass
 
-        store = MetadataStore(
-            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
-        )
+        store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store")))
 
         with store.open("w"):
             # First push
