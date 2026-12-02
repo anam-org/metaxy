@@ -439,7 +439,9 @@
   
 
 
-<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../../../../.." title="Metaxy" class="md-nav__button md-logo" aria-label="Metaxy" data-md-component="logo">
       
@@ -2791,14 +2793,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../storage/" class="md-nav__link ">
+            <a href="../../../storage-formats/" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Storage
+  Storage Formats
 
     
   </span>
@@ -2820,7 +2822,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Storage
+  Storage Formats
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -2834,7 +2836,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../storage/iceberg/" class="md-nav__link">
+      <a href="../../../storage-formats/iceberg/" class="md-nav__link">
         
   
   
@@ -2861,7 +2863,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../storage/delta/" class="md-nav__link">
+      <a href="../../../storage-formats/delta/" class="md-nav__link">
         
   
   
@@ -2888,7 +2890,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../storage/ducklake/" class="md-nav__link">
+      <a href="../../../storage-formats/ducklake/" class="md-nav__link">
         
   
   
@@ -2915,7 +2917,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../storage/lance/" class="md-nav__link">
+      <a href="../../../storage-formats/lance/" class="md-nav__link">
         
   
   
@@ -2942,7 +2944,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../storage/lancedb/" class="md-nav__link">
+      <a href="../../../storage-formats/lancedb/" class="md-nav__link">
         
   
   
@@ -4715,129 +4717,6 @@
               </div>
             
             
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  
-                    
-                    
-                    
-                      
-                    
-                    
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
-                    
-                  
-                  <div class="md-sidebar__inner">
-                    
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#usage" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Usage
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxys-versioning-columns" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Metaxy's Versioning Columns
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#api-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        API Reference
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.ext.postgresql" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;postgresql
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="postgresql">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PostgreSQLEngine
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Configuration
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#supported-storage" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Supported Storage
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
           
           
             <div class="md-content" data-md-component="content">
@@ -5124,7 +5003,7 @@ This convenience for user columns can be disabled by passing a <code>PostgreSQLS
 
     <div class="doc doc-contents first">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisComputeEngine&lt;/span&gt;" href="../../ibis/#metaxy.ext.ibis.engine.IbisComputeEngine">IbisComputeEngine</a>[&#39;PostgresBackend&#39;]</code></p>
+              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisEngine&lt;/span&gt;" href="../../ibis/#metaxy.ext.ibis.engine.IbisEngine">IbisEngine</a>[&#39;PostgresBackend&#39;]</code></p>
 
 
 
@@ -5231,9 +5110,6 @@ This convenience for user columns can be disabled by passing a <code>PostgreSQLS
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">auto_cast_struct_for_jsonb</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
 </span></code></pre></div>
 <p>See the <a href="../../../../../reference/configuration/">configuration reference</a> for the other store options.</p>
-<h2 id="supported-storage">Supported Storage<a class="headerlink" href="#supported-storage" title="Permanent link">&para;</a></h2>
-<p>Besides its native storage, the engine reads and writes the following external storages with its default <a href="./io-handlers/">IO handlers</a>:</p>
-<p>The engine does not support external storage.</p>
 
 
 
@@ -5316,7 +5192,7 @@ This convenience for user columns can be disabled by passing a <code>PostgreSQLS
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../../../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","toc.integrate","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
     
     
       <script src="../../../../../assets/javascripts/bundle.ef37db6d.min.js"></script>

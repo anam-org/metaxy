@@ -439,7 +439,9 @@
   
 
 
-<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Metaxy" class="md-nav__button md-logo" aria-label="Metaxy" data-md-component="logo">
       
@@ -2890,14 +2892,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../integrations/metadata-stores/storage/" class="md-nav__link ">
+            <a href="../../integrations/metadata-stores/storage-formats/" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Storage
+  Storage Formats
 
     
   </span>
@@ -2919,7 +2921,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Storage
+  Storage Formats
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -2933,7 +2935,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/storage/iceberg/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/storage-formats/iceberg/" class="md-nav__link">
         
   
   
@@ -2960,7 +2962,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/storage/delta/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/storage-formats/delta/" class="md-nav__link">
         
   
   
@@ -2987,7 +2989,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/storage/ducklake/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/storage-formats/ducklake/" class="md-nav__link">
         
   
   
@@ -3014,7 +3016,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/storage/lance/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/storage-formats/lance/" class="md-nav__link">
         
   
   
@@ -3041,7 +3043,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/storage/lancedb/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/storage-formats/lancedb/" class="md-nav__link">
         
   
   
@@ -4805,101 +4807,6 @@
               </div>
             
             
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  
-                    
-                    
-                    
-                      
-                    
-                    
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
-                    
-                  
-                  <div class="md-sidebar__inner">
-                    
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#composable" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        🧩 Composable
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#reliable" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        🪨 Reliable
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#scalable" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        📈 Scalable
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#developer-friendly" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        🧑‍💻 Developer Friendly
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#whats-next" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What's Next?
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
           
           
             <div class="md-content" data-md-component="content">
@@ -5002,7 +4909,7 @@
 <p>Bring your own... really everything. Metaxy is a universal glue for metadata. Use it with:</p>
 <div class="annotate">
 <ul>
-<li>Your database or storage format of choice to keep metadata where you want. <a href="../../integrations/metadata-stores/compute-engines/embedded/duckdb/">DuckDB</a>, <a href="../../integrations/metadata-stores/compute-engines/databases/clickhouse/">ClickHouse</a> and <strong>20+ databases</strong> via <a href="https://ibis-project.org/">Ibis</a> (1), <strong>lakehouse storage</strong> formats such as DeltaLake or DuckLake, and other solutions such as <a href="../../integrations/metadata-stores/storage/lancedb/">LanceDB</a>. All of this is available through a unified <a href="../../guide/concepts/metadata-stores/">interface</a>.</li>
+<li>Your database or storage format of choice to keep metadata where you want. <a href="../../integrations/metadata-stores/compute-engines/embedded/duckdb/">DuckDB</a>, <a href="../../integrations/metadata-stores/compute-engines/databases/clickhouse/">ClickHouse</a> and <strong>20+ databases</strong> via <a href="https://ibis-project.org/">Ibis</a> (1), <strong>lakehouse storage</strong> formats such as DeltaLake or DuckLake, and other solutions such as <a href="../../integrations/metadata-stores/storage-formats/lancedb/">LanceDB</a>. All of this is available through a unified <a href="../../guide/concepts/metadata-stores/">interface</a>.</li>
 <li>Your favorite dataframe library: Polars, Pandas, or even run <strong>all Metaxy computations in the DB</strong> thanks to <a href="https://narwhals-dev.github.io/narwhals/">Narwhals</a></li>
 <li>Orchestrators: see the excellent <a href="../../integrations/orchestration/dagster/">Dagster integration</a> <img alt="🐙" aria-hidden="true" class="twemoji" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@16.0.1/assets/svg/1f419.svg" title=":octopus:" /></li>
 <li>Compute frameworks like <a href="../../integrations/compute/ray/">Ray</a>. We totally don't care how <strong>data</strong> (2) is produced or where it is stored.</li>
@@ -5010,7 +4917,7 @@
 </ul>
 </div>
 <ol>
-<li>while we don't (yet) ship native support for all these databases, the base <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisComputeEngine&lt;/span&gt;" href="../../integrations/metadata-stores/compute-engines/ibis/#metaxy.ext.ibis.engine.IbisComputeEngine"><code>IbisComputeEngine</code></a> can be easily extended to handle additional databases</li>
+<li>while we don't (yet) ship native support for all these databases, the base <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisEngine&lt;/span&gt;" href="../../integrations/metadata-stores/compute-engines/ibis/#metaxy.ext.ibis.engine.IbisEngine"><code>IbisEngine</code></a> can be easily extended to handle additional databases</li>
 <li>so not the tables but the actual stuff: images, videos, texts, etc.</li>
 <li>from naive <code>sha256</code> to more sophisticated <a href="https://github.com/MinishLab/semhash">semantic hashing</a></li>
 </ol>
@@ -5132,7 +5039,7 @@
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","toc.integrate","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
     
     
       <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>

@@ -439,7 +439,9 @@
   
 
 
-<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../../../.." title="Metaxy" class="md-nav__button md-logo" aria-label="Metaxy" data-md-component="logo">
       
@@ -2772,14 +2774,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../../integrations/metadata-stores/storage/" class="md-nav__link ">
+            <a href="../../../../integrations/metadata-stores/storage-formats/" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Storage
+  Storage Formats
 
     
   </span>
@@ -2801,7 +2803,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Storage
+  Storage Formats
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -2815,7 +2817,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/storage/iceberg/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/storage-formats/iceberg/" class="md-nav__link">
         
   
   
@@ -2842,7 +2844,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/storage/delta/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/storage-formats/delta/" class="md-nav__link">
         
   
   
@@ -2869,7 +2871,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/storage/ducklake/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/storage-formats/ducklake/" class="md-nav__link">
         
   
   
@@ -2896,7 +2898,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/storage/lance/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/storage-formats/lance/" class="md-nav__link">
         
   
   
@@ -2923,7 +2925,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/storage/lancedb/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/storage-formats/lancedb/" class="md-nav__link">
         
   
   
@@ -4653,10 +4655,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.engine.PolarsComputeEngine" class="md-nav__link">
+  <a href="#metaxy.ext.polars.engine.PolarsEngine" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PolarsComputeEngine
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PolarsEngine
       </span>
     </span>
   </a>
@@ -6176,1470 +6178,6 @@
               </div>
             
             
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  
-                    
-                    
-                    
-                      
-                    
-                    
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
-                    
-                  
-                  <div class="md-sidebar__inner">
-                    
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#metadata-store-interface" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Metadata Store Interface
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;MetadataStore
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="MetadataStore">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore-attributes" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Attributes
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Attributes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.fallback_stores" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;fallback_stores
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.materialization_id" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;materialization_id
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.name" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;name
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.qualified_class_name" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;qualified_class_name
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.engine" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;engine
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.storage" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;storage
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.fallback_storage" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;fallback_storage
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.engine_type" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;engine_type
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.sqlalchemy_url" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;sqlalchemy_url
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.resolve_update" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;resolve_update
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.compute_provenance" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;compute_provenance
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.read" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;read
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.write" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;write
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.write_multi" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;write_multi
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.from_config" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;from_config
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.native_implementation" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;native_implementation
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.open" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;open
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.__enter__" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__enter__
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.validate_hash_algorithm" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;validate_hash_algorithm
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.drop_feature_metadata" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;drop_feature_metadata
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.delete" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;delete
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.rebase" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;rebase
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.read_feature_schema_from_store" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;read_feature_schema_from_store
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.has_feature" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;has_feature
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.get_table_identifier" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_table_identifier
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.get_table_name" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_table_name
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.display" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;display
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.__repr__" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;__repr__
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.find_store_for_feature" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;find_store_for_feature
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.get_store_metadata" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_store_metadata
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.get_store_info" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_store_info
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.calculate_input_progress" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;calculate_input_progress
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.MetadataStore.copy_metadata" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;copy_metadata
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.types.AccessMode" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;AccessMode
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.base.VersioningEngineOptions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;VersioningEngineOptions
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#composition" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Composition
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Composition">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#compute-engines" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Compute Engines
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.compute_engine.ComputeEngine" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ComputeEngine
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="ComputeEngine">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#built-in-compute-engines" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Built-in Compute Engines
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.engine.PolarsComputeEngine" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PolarsComputeEngine
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.duckdb.engine.DuckDBEngine" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DuckDBEngine
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;ClickHouseEngine
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PostgreSQLEngine
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.bigquery.engine.BigQueryEngine" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;BigQueryEngine
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#storages" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Storages
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.storage_config.StorageConfig" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;StorageConfig
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="StorageConfig">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.storage_config.StorageConfig-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.storage_config.StorageConfig.resolve" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;resolve
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.storage_config.StorageConfig.display" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;display
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#built-in-storages" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Built-in Storages
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.ibis.engine.IbisStorageConfig" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;IbisStorageConfig
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="IbisStorageConfig">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.ibis.engine.IbisStorageConfig-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.ibis.engine.IbisStorageConfig.resolve" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;resolve
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.ibis.engine.IbisStorageConfig.display" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;display
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.duckdb.handlers.ducklake.DuckLakeStorageConfig" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DuckLakeStorageConfig
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="DuckLakeStorageConfig">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.duckdb.handlers.ducklake.DuckLakeStorageConfig-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.duckdb.handlers.ducklake.DuckLakeStorageConfig.resolve" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;resolve
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.duckdb.handlers.ducklake.DuckLakeStorageConfig.display" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;display
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DeltaStorageConfig
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="DeltaStorageConfig">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.resolve" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;resolve
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.display" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;display
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;IcebergStorageConfig
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="IcebergStorageConfig">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.resolve" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;resolve
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.display" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;display
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.load_catalog" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;load_catalog
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.lance.LanceStorageConfig" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;LanceStorageConfig
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="LanceStorageConfig">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.lance.LanceStorageConfig-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.lance.LanceStorageConfig.resolve" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;resolve
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.lance.LanceStorageConfig.display" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;display
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.lancedb.LanceDBStorageConfig" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;LanceDBStorageConfig
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="LanceDBStorageConfig">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.lancedb.LanceDBStorageConfig-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.lancedb.LanceDBStorageConfig.resolve" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;resolve
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.lancedb.LanceDBStorageConfig.display" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;display
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#io-handlers" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        IO Handlers
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.io_handler.IOHandler" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;IOHandler
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="IOHandler">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.io_handler.IOHandler-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.io_handler.IOHandler.can_handle" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;can_handle
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.io_handler.IOHandler.read" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;read
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.io_handler.IOHandler.write" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;write
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.io_handler.IOHandler.has_table" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;has_table
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.io_handler.IOHandler.drop" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;drop
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.io_handler.IOHandler.delete" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;delete
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.io_handler.IOHandler.get_store_metadata" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;get_store_metadata
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.io_handler.IOHandler.on_open" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;on_open
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.io_handler.IOHandler.on_close" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;on_close
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.io_handler.IOHandler.write_scope" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;write_scope
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#table-references" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Table References
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.table_ref.TableRef" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;TableRef
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="TableRef">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.table_ref.TableRef-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.table_ref.TableRef.table_parts" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;table_parts
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.table_ref.SQLTableIdentifier" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;SQLTableIdentifier
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="SQLTableIdentifier">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.table_ref.SQLTableIdentifier-attributes" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Attributes
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Attributes">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.table_ref.SQLTableIdentifier.qualified_name" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;qualified_name
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.table_ref.SQLTableIdentifier-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.metadata_store.table_ref.SQLTableIdentifier.table_parts" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;table_parts
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaTableIdentifier" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DeltaTableIdentifier
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="DeltaTableIdentifier">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaTableIdentifier-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaTableIdentifier.table_parts" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;table_parts
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.iceberg.IcebergTableIdentifier" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;IcebergTableIdentifier
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="IcebergTableIdentifier">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.iceberg.IcebergTableIdentifier-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.iceberg.IcebergTableIdentifier.table_parts" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;table_parts
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.lance.LanceTableIdentifier" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;LanceTableIdentifier
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="LanceTableIdentifier">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.lance.LanceTableIdentifier-functions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Methods:
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Methods:">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.lance.LanceTableIdentifier.table_parts" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-method"></code>&nbsp;table_parts
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.lancedb.LanceDBTableIdentifier" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;LanceDBTableIdentifier
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Configuration
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
           
           
             <div class="md-content" data-md-component="content">
@@ -7776,7 +6314,7 @@
 <p>Metaxy abstracts interactions with metadata behind an interface called <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.MetadataStore&lt;/span&gt;" href="./#metaxy.MetadataStore"><code>MetadataStore</code></a>.</p>
 <p>A <code>MetadataStore</code> is composed of a compute engine and one or more storages. The compute engine runs versioning and performs I/O, and the storages describe where and in which format the metadata lives. IO handlers connect the two: each handler knows how one engine reads and writes one kind of storage. To support a new storage format or system, implement a storage and an IO handler for it, as explained in <a href="../../../../examples/custom-metadata-store/">Implementing a Custom Metadata Store</a>.</p>
 <p>Learn how to use metadata stores <a href="../../../../guide/concepts/metadata-stores/">here</a>.</p>
-<p>The built-in <a href="../../../../integrations/metadata-stores/compute-engines/">compute engines</a> and <a href="../../../../integrations/metadata-stores/storage/">storage</a> are documented on the integration pages.</p>
+<p>The built-in <a href="../../../../integrations/metadata-stores/compute-engines/">compute engines</a> and <a href="../../../../integrations/metadata-stores/storage-formats/">storage</a> are documented on the integration pages.</p>
 <hr />
 <h2 id="metadata-store-interface">Metadata Store Interface<a class="headerlink" href="#metadata-store-interface" title="Permanent link">&para;</a></h2>
 
@@ -12039,12 +10577,12 @@ Only handlers that accept the engine's connection type <code>ConnT</code> can be
 
 
 
-<h4 id="metaxy.ext.polars.engine.PolarsComputeEngine" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.polars.engine.PolarsComputeEngine</span>
+<h4 id="metaxy.ext.polars.engine.PolarsEngine" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.polars.engine.PolarsEngine</span>
 
 
-<a href="#metaxy.ext.polars.engine.PolarsComputeEngine" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">PolarsComputeEngine</span><span class="p">(</span>
+<a href="#metaxy.ext.polars.engine.PolarsEngine" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">PolarsEngine</span><span class="p">(</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">*</span><span class="p">,</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOHandler&lt;/span&gt;" href="./#metaxy.metadata_store.io_handler.IOHandler">IOHandler</a></span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">)</span>
@@ -12068,11 +10606,11 @@ Only handlers that accept the engine's connection type <code>ConnT</code> can be
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>src/metaxy/ext/polars/engine.py</code></summary>
-                    <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__span-0-25"><a id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-25" name="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-25"></a><a href="#metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-25"><span class="linenos" data-linenos="25 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">handlers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">IOHandler</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__span-0-26"><a id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-26" name="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-26"></a><a href="#metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-26"><span class="linenos" data-linenos="26 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">handlers</span><span class="o">=</span><span class="n">handlers</span><span class="p">)</span>
-</span><span id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__span-0-27"><a id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-27" name="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-27"></a><a href="#metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-27"><span class="linenos" data-linenos="27 "></span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.versioning</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolarsVersioningEngine</span>
-</span><span id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__span-0-28"><a id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-28" name="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-28"></a><a href="#metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-28"><span class="linenos" data-linenos="28 "></span></a>
-</span><span id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__span-0-29"><a id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-29" name="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-29"></a><a href="#metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-29"><span class="linenos" data-linenos="29 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_versioning_engine_cls</span> <span class="o">=</span> <span class="n">PolarsVersioningEngine</span>
+                    <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-25"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-25" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-25"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-25"><span class="linenos" data-linenos="25 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">handlers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">IOHandler</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-26"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-26" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-26"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-26"><span class="linenos" data-linenos="26 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">handlers</span><span class="o">=</span><span class="n">handlers</span><span class="p">)</span>
+</span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-27"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-27" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-27"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-27"><span class="linenos" data-linenos="27 "></span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.versioning</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolarsVersioningEngine</span>
+</span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-28"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-28" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-28"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-28"><span class="linenos" data-linenos="28 "></span></a>
+</span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-29"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-29" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-29"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-29"><span class="linenos" data-linenos="29 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_versioning_engine_cls</span> <span class="o">=</span> <span class="n">PolarsVersioningEngine</span>
 </span></code></pre></div>
                   </details>
 
@@ -12123,7 +10661,7 @@ Only handlers that accept the engine's connection type <code>ConnT</code> can be
 
     <div class="doc doc-contents first">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisComputeEngine&lt;/span&gt;" href="../../../../integrations/metadata-stores/compute-engines/ibis/#metaxy.ext.ibis.engine.IbisComputeEngine">IbisComputeEngine</a>[&#39;DuckDBBackend&#39;]</code></p>
+              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisEngine&lt;/span&gt;" href="../../../../integrations/metadata-stores/compute-engines/ibis/#metaxy.ext.ibis.engine.IbisEngine">IbisEngine</a>[&#39;DuckDBBackend&#39;]</code></p>
 
 
 
@@ -12205,7 +10743,7 @@ Only handlers that accept the engine's connection type <code>ConnT</code> can be
 
     <div class="doc doc-contents first">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisComputeEngine&lt;/span&gt;" href="../../../../integrations/metadata-stores/compute-engines/ibis/#metaxy.ext.ibis.engine.IbisComputeEngine">IbisComputeEngine</a>[&#39;ClickHouseBackend&#39;]</code></p>
+              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisEngine&lt;/span&gt;" href="../../../../integrations/metadata-stores/compute-engines/ibis/#metaxy.ext.ibis.engine.IbisEngine">IbisEngine</a>[&#39;ClickHouseBackend&#39;]</code></p>
 
 
 
@@ -12283,7 +10821,7 @@ Only handlers that accept the engine's connection type <code>ConnT</code> can be
 
     <div class="doc doc-contents first">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisComputeEngine&lt;/span&gt;" href="../../../../integrations/metadata-stores/compute-engines/ibis/#metaxy.ext.ibis.engine.IbisComputeEngine">IbisComputeEngine</a>[&#39;PostgresBackend&#39;]</code></p>
+              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisEngine&lt;/span&gt;" href="../../../../integrations/metadata-stores/compute-engines/ibis/#metaxy.ext.ibis.engine.IbisEngine">IbisEngine</a>[&#39;PostgresBackend&#39;]</code></p>
 
 
 
@@ -12403,7 +10941,7 @@ Only handlers that accept the engine's connection type <code>ConnT</code> can be
 
     <div class="doc doc-contents first">
             <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisComputeEngine&lt;/span&gt;" href="../../../../integrations/metadata-stores/compute-engines/ibis/#metaxy.ext.ibis.engine.IbisComputeEngine">IbisComputeEngine</a>[&#39;BigQueryBackend&#39;]</code></p>
+              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisEngine&lt;/span&gt;" href="../../../../integrations/metadata-stores/compute-engines/ibis/#metaxy.ext.ibis.engine.IbisEngine">IbisEngine</a>[&#39;BigQueryBackend&#39;]</code></p>
 
 
 
@@ -12513,6 +11051,11 @@ Only handlers that accept the engine's connection type <code>ConnT</code> can be
 </span></code></pre></div>
       </details>
     
+      <p>Config:</p>
+      <ul>
+          <li><code>frozen</code>: <code class="highlight language-python"><span class="kc">True</span></code></li>
+          <li><code>extra</code>: <code class="highlight language-python"><span class="n">forbid</span></code></li>
+      </ul>
 
 
 
@@ -13483,7 +12026,7 @@ one engine.</p>
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig.layout&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage/delta/#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.layout">layout</a></code></b>
+  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig.layout&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage-formats/delta/#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.layout">layout</a></code></b>
               (<code><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Literal&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Literal">Literal</a>[&#39;flat&#39;, &#39;nested&#39;]</code>)
           –
           <div class="doc-md-description">
@@ -13496,7 +12039,7 @@ one engine.</p>
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig.storage_options&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage/delta/#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.storage_options">storage_options</a></code></b>
+  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig.storage_options&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage-formats/delta/#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.storage_options">storage_options</a></code></b>
               (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>]</code>)
           –
           <div class="doc-md-description">
@@ -13509,7 +12052,7 @@ one engine.</p>
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig.write_options&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage/delta/#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.write_options">write_options</a></code></b>
+  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig.write_options&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage-formats/delta/#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.write_options">write_options</a></code></b>
               (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>]</code>)
           –
           <div class="doc-md-description">
@@ -13678,7 +12221,7 @@ one engine.</p>
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.namespace&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage/iceberg/#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.namespace">namespace</a></code></b>
+  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.namespace&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage-formats/iceberg/#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.namespace">namespace</a></code></b>
               (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
           –
           <div class="doc-md-description">
@@ -13691,7 +12234,7 @@ one engine.</p>
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_name&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage/iceberg/#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_name">catalog_name</a></code></b>
+  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_name&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage-formats/iceberg/#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_name">catalog_name</a></code></b>
               (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></code>)
           –
           <div class="doc-md-description">
@@ -13704,7 +12247,7 @@ one engine.</p>
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_properties&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage/iceberg/#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_properties">catalog_properties</a></code></b>
+  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_properties&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage-formats/iceberg/#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_properties">catalog_properties</a></code></b>
               (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>] | None</code>)
           –
           <div class="doc-md-description">
@@ -13718,7 +12261,7 @@ Defaults to a SQLite catalog inside the warehouse.</p>
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.auto_create_namespace&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage/iceberg/#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.auto_create_namespace">auto_create_namespace</a></code></b>
+  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.auto_create_namespace&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage-formats/iceberg/#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.auto_create_namespace">auto_create_namespace</a></code></b>
               (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></code>)
           –
           <div class="doc-md-description">
@@ -13776,11 +12319,6 @@ Defaults to a SQLite catalog inside the warehouse.</p>
 </span></code></pre></div>
       </details>
     
-      <p>Config:</p>
-      <ul>
-          <li><code>frozen</code>: <code class="highlight language-python"><span class="kc">True</span></code></li>
-          <li><code>extra</code>: <code class="highlight language-python"><span class="n">forbid</span></code></li>
-      </ul>
 
 
 
@@ -14057,7 +12595,7 @@ Defaults to a SQLite catalog inside the warehouse.</p>
   &lt;/span&gt;" href="./#metaxy.metadata_store.storage_config.StorageConfig">StorageConfig</a></code></p>
 
         <p>Storage configuration for a <a href="https://lancedb.github.io/lancedb/">LanceDB</a> database at <code>location</code>.</p>
-<p>Unlike <a class="autorefs autorefs-internal" href="../../../../integrations/metadata-stores/storage/lance/#metaxy.ext.lance.LanceStorageConfig"><code>LanceStorageConfig</code></a>, the database can be
+<p>Unlike <a class="autorefs autorefs-internal" href="../../../../integrations/metadata-stores/storage-formats/lance/#metaxy.ext.lance.LanceStorageConfig"><code>LanceStorageConfig</code></a>, the database can be
 a LanceDB Cloud or Enterprise database (<code>db://...</code>), so it is only accessible through the LanceDB client.</p>
 
 
@@ -14069,7 +12607,7 @@ a LanceDB Cloud or Enterprise database (<code>db://...</code>), so it is only ac
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.lancedb.LanceDBStorageConfig.connect_kwargs&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage/lancedb/#metaxy.ext.lancedb.LanceDBStorageConfig.connect_kwargs">connect_kwargs</a></code></b>
+  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.lancedb.LanceDBStorageConfig.connect_kwargs&lt;/code&gt;)" href="../../../../integrations/metadata-stores/storage-formats/lancedb/#metaxy.ext.lancedb.LanceDBStorageConfig.connect_kwargs">connect_kwargs</a></code></b>
               (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>]</code>)
           –
           <div class="doc-md-description">
@@ -14956,7 +13494,7 @@ except in lazy SQL frames, where they can still be <code>Struct</code> columns.<
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-model&quot;&gt;&lt;code&gt;pydantic-model&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt;" href="../../../../integrations/metadata-stores/storage/iceberg/#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig">IcebergStorageConfig</a></span><span class="p">,</span> <span class="n">table_name</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
+  &lt;/span&gt;" href="../../../../integrations/metadata-stores/storage-formats/iceberg/#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig">IcebergStorageConfig</a></span><span class="p">,</span> <span class="n">table_name</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="p">)</span>
 </span></code></pre></div>
 
@@ -15260,7 +13798,7 @@ except in lazy SQL frames, where they can still be <code>Struct</code> columns.<
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","toc.integrate","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
     
     
       <script src="../../../../assets/javascripts/bundle.ef37db6d.min.js"></script>

@@ -439,7 +439,9 @@
   
 
 
-<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../../.." title="Metaxy" class="md-nav__button md-logo" aria-label="Metaxy" data-md-component="logo">
       
@@ -2787,14 +2789,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../storage/" class="md-nav__link ">
+            <a href="../storage-formats/" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Storage
+  Storage Formats
 
     
   </span>
@@ -2816,7 +2818,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Storage
+  Storage Formats
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -2830,7 +2832,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../storage/iceberg/" class="md-nav__link">
+      <a href="../storage-formats/iceberg/" class="md-nav__link">
         
   
   
@@ -2857,7 +2859,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../storage/delta/" class="md-nav__link">
+      <a href="../storage-formats/delta/" class="md-nav__link">
         
   
   
@@ -2884,7 +2886,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../storage/ducklake/" class="md-nav__link">
+      <a href="../storage-formats/ducklake/" class="md-nav__link">
         
   
   
@@ -2911,7 +2913,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../storage/lance/" class="md-nav__link">
+      <a href="../storage-formats/lance/" class="md-nav__link">
         
   
   
@@ -2938,7 +2940,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../storage/lancedb/" class="md-nav__link">
+      <a href="../storage-formats/lancedb/" class="md-nav__link">
         
   
   
@@ -4711,57 +4713,6 @@
               </div>
             
             
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  
-                    
-                    
-                    
-                      
-                    
-                    
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
-                    
-                  
-                  <div class="md-sidebar__inner">
-                    
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#available-compute-engines" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Available Compute Engines
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
           
           
             <div class="md-content" data-md-component="content">
@@ -4896,11 +4847,11 @@
 <p>A compute engine runs the versioning computations of a metadata store and reads and writes its storages. Metaxy delegates as much work as possible to the engine: typically the entire <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-method&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-function-name&quot;&gt;metaxy.MetadataStore.resolve_update&lt;/span&gt;" href="../../../reference/api/metadata-stores/base/#metaxy.MetadataStore.resolve_update"><code>MetadataStore.resolve_update</code></a> runs in the engine.</p>
 <p>There are two kinds of compute engines:</p>
 <ul>
-<li><a href="./embedded/"><strong>Embedded engines</strong></a>, such as Polars, DuckDB and Apache DataFusion, run the computations in the Python process and can read and write external <a href="../storage/">storage</a>.</li>
+<li><a href="./embedded/"><strong>Embedded engines</strong></a>, such as Polars, DuckDB and Apache DataFusion, run the computations in the Python process and can read and write external <a href="../storage-formats/">storage formats</a>.</li>
 <li><a href="./databases/"><strong>Database engines</strong></a>, such as ClickHouse or BigQuery, run the computations on the database server and keep the metadata in the tables of the database.</li>
 </ul>
 <p>To add support for another SQL database, extend the <a href="./ibis/">Ibis</a> compute engine.</p>
-<p>Each engine page lists the external storages that the engine supports, and its IO handlers subpage has the API reference of the handlers that connect the engine to these storages.</p>
+<p>Each engine page lists the external storages that the engine supports, if any, and its IO handlers subpage has the API reference of the handlers that connect the engine to these storages.</p>
 <h2 id="available-compute-engines">Available Compute Engines<a class="headerlink" href="#available-compute-engines" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="./databases/">Database Compute Engines</a></li>
@@ -4989,7 +4940,7 @@
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","toc.integrate","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
     
     
       <script src="../../../assets/javascripts/bundle.ef37db6d.min.js"></script>

@@ -439,7 +439,9 @@
   
 
 
-<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../../../.." title="Metaxy" class="md-nav__button md-logo" aria-label="Metaxy" data-md-component="logo">
       
@@ -2789,14 +2791,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../storage/" class="md-nav__link ">
+            <a href="../../storage-formats/" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Storage
+  Storage Formats
 
     
   </span>
@@ -2818,7 +2820,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Storage
+  Storage Formats
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -2832,7 +2834,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../storage/iceberg/" class="md-nav__link">
+      <a href="../../storage-formats/iceberg/" class="md-nav__link">
         
   
   
@@ -2859,7 +2861,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../storage/delta/" class="md-nav__link">
+      <a href="../../storage-formats/delta/" class="md-nav__link">
         
   
   
@@ -2886,7 +2888,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../storage/ducklake/" class="md-nav__link">
+      <a href="../../storage-formats/ducklake/" class="md-nav__link">
         
   
   
@@ -2913,7 +2915,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../storage/lance/" class="md-nav__link">
+      <a href="../../storage-formats/lance/" class="md-nav__link">
         
   
   
@@ -2940,7 +2942,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../storage/lancedb/" class="md-nav__link">
+      <a href="../../storage-formats/lancedb/" class="md-nav__link">
         
   
   
@@ -4713,74 +4715,6 @@
               </div>
             
             
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  
-                    
-                    
-                    
-                      
-                    
-                    
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
-                    
-                  
-                  <div class="md-sidebar__inner">
-                    
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.ext.ibis.engine" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;engine
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="engine">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.ibis.engine.IbisComputeEngine" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;IbisComputeEngine
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
           
           
             <div class="md-content" data-md-component="content">
@@ -4942,7 +4876,7 @@
 
 
 <h1 id="metaxy-ibis">Metaxy + Ibis<a class="headerlink" href="#metaxy-ibis" title="Permanent link">&para;</a></h1>
-<p>Metaxy uses <a href="https://ibis-project.org/">Ibis</a> as a portable dataframe abstraction for SQL-based metadata stores. The <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisComputeEngine&lt;/span&gt;" href="./#metaxy.ext.ibis.engine.IbisComputeEngine"><code>IbisComputeEngine</code></a> is the base class for the compute engines of all SQL-backed stores. Its <a href="./io-handlers/">IO handler</a> reads and writes the tables of the engine's database.</p>
+<p>Metaxy uses <a href="https://ibis-project.org/">Ibis</a> as a portable dataframe abstraction for SQL-based metadata stores. The <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisEngine&lt;/span&gt;" href="./#metaxy.ext.ibis.engine.IbisEngine"><code>IbisEngine</code></a> is the base class for the compute engines of all SQL-backed stores. Its <a href="./io-handlers/">IO handler</a> reads and writes the tables of the engine's database.</p>
 
 
 <div class="doc doc-object doc-module">
@@ -4993,12 +4927,12 @@
 
 
 
-<h3 id="metaxy.ext.ibis.engine.IbisComputeEngine" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.ibis.engine.IbisComputeEngine</span>
+<h3 id="metaxy.ext.ibis.engine.IbisEngine" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.ibis.engine.IbisEngine</span>
 
 
-<a href="#metaxy.ext.ibis.engine.IbisComputeEngine" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">IbisComputeEngine</span><span class="p">(</span>
+<a href="#metaxy.ext.ibis.engine.IbisEngine" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">IbisEngine</span><span class="p">(</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">*</span><span class="p">,</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">connection_string</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">backend</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
@@ -5027,19 +4961,19 @@ Ibis backend, must implement <code>_create_hash_functions</code> and may provide
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>src/metaxy/ext/ibis/engine.py</code></summary>
-                    <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-395"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-395" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-395"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-395"><span class="linenos" data-linenos="395 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-396"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-396" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-396"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-396"><span class="linenos" data-linenos="396 "></span></a>    <span class="bp">self</span><span class="p">,</span>
-</span><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-397"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-397" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-397"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-397"><span class="linenos" data-linenos="397 "></span></a>    <span class="o">*</span><span class="p">,</span>
-</span><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-398"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-398" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-398"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-398"><span class="linenos" data-linenos="398 "></span></a>    <span class="n">connection_string</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-399"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-399" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-399"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-399"><span class="linenos" data-linenos="399 "></span></a>    <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-400"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-400" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-400"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-400"><span class="linenos" data-linenos="400 "></span></a>    <span class="n">connection_params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-401"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-401" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-401"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-401"><span class="linenos" data-linenos="401 "></span></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">IOHandler</span><span class="p">[</span><span class="n">IbisConnT</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-402"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-402" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-402"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-402"><span class="linenos" data-linenos="402 "></span></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-403"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-403" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-403"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-403"><span class="linenos" data-linenos="403 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">handlers</span><span class="o">=</span><span class="n">handlers</span><span class="p">)</span>
-</span><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-404"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-404" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-404"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-404"><span class="linenos" data-linenos="404 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">connection_string</span> <span class="o">=</span> <span class="n">connection_string</span>
-</span><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-405"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-405" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-405"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-405"><span class="linenos" data-linenos="405 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span>
-</span><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-406"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-406" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-406"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-406"><span class="linenos" data-linenos="406 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">connection_params</span> <span class="o">=</span> <span class="n">connection_params</span> <span class="ow">or</span> <span class="p">{}</span>
-</span><span id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__span-0-407"><a id="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-407" name="metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-407"></a><a href="#metaxy.ext.ibis.engine.IbisComputeEngine--source--__codelineno-0-407"><span class="linenos" data-linenos="407 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="p">:</span> <span class="n">IbisConnT</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+                    <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-395"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-395" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-395"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-395"><span class="linenos" data-linenos="395 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-396"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-396" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-396"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-396"><span class="linenos" data-linenos="396 "></span></a>    <span class="bp">self</span><span class="p">,</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-397"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-397" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-397"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-397"><span class="linenos" data-linenos="397 "></span></a>    <span class="o">*</span><span class="p">,</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-398"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-398" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-398"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-398"><span class="linenos" data-linenos="398 "></span></a>    <span class="n">connection_string</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-399"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-399" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-399"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-399"><span class="linenos" data-linenos="399 "></span></a>    <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-400"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-400" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-400"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-400"><span class="linenos" data-linenos="400 "></span></a>    <span class="n">connection_params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-401"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-401" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-401"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-401"><span class="linenos" data-linenos="401 "></span></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">IOHandler</span><span class="p">[</span><span class="n">IbisConnT</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-402"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-402" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-402"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-402"><span class="linenos" data-linenos="402 "></span></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-403"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-403" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-403"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-403"><span class="linenos" data-linenos="403 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">handlers</span><span class="o">=</span><span class="n">handlers</span><span class="p">)</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-404"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-404" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-404"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-404"><span class="linenos" data-linenos="404 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">connection_string</span> <span class="o">=</span> <span class="n">connection_string</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-405"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-405" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-405"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-405"><span class="linenos" data-linenos="405 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-406"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-406" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-406"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-406"><span class="linenos" data-linenos="406 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">connection_params</span> <span class="o">=</span> <span class="n">connection_params</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-407"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-407" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-407"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-407"><span class="linenos" data-linenos="407 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_conn</span><span class="p">:</span> <span class="n">IbisConnT</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 </span></code></pre></div>
                   </details>
 
@@ -5145,7 +5079,7 @@ Ibis backend, must implement <code>_create_hash_functions</code> and may provide
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","toc.integrate","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
     
     
       <script src="../../../../assets/javascripts/bundle.ef37db6d.min.js"></script>

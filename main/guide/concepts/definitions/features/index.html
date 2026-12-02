@@ -439,7 +439,9 @@
   
 
 
-<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../../../.." title="Metaxy" class="md-nav__button md-logo" aria-label="Metaxy" data-md-component="logo">
       
@@ -2887,14 +2889,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../../integrations/metadata-stores/storage/" class="md-nav__link ">
+            <a href="../../../../integrations/metadata-stores/storage-formats/" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Storage
+  Storage Formats
 
     
   </span>
@@ -2916,7 +2918,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Storage
+  Storage Formats
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -2930,7 +2932,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/storage/iceberg/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/storage-formats/iceberg/" class="md-nav__link">
         
   
   
@@ -2957,7 +2959,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/storage/delta/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/storage-formats/delta/" class="md-nav__link">
         
   
   
@@ -2984,7 +2986,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/storage/ducklake/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/storage-formats/ducklake/" class="md-nav__link">
         
   
   
@@ -3011,7 +3013,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/storage/lance/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/storage-formats/lance/" class="md-nav__link">
         
   
   
@@ -3038,7 +3040,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/storage/lancedb/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/storage-formats/lancedb/" class="md-nav__link">
         
   
   
@@ -4802,96 +4804,6 @@
               </div>
             
             
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  
-                    
-                    
-                    
-                      
-                    
-                    
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
-                    
-                  
-                  <div class="md-sidebar__inner">
-                    
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#feature-definitions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Feature Definitions
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Feature Definitions">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#field-level-lineage" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Field-Level Lineage
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#attaching-custom-metadata" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Attaching custom metadata
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#reusing-feature-definitions" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Reusing Feature Definitions
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
           
           
             <div class="md-content" data-md-component="content">
@@ -5096,7 +5008,7 @@ Doing this will ensure that newer samples are never written over older ones.</p>
 <p>That's it! Easy.</p>
 <div class="admonition question annotate">
 <p class="admonition-title">Why classes?</p>
-<p>Some of the tooling Metaxy is aiming to integrate with, such as <a href="../../../../integrations/plugins/sqlmodel/">SQLModel</a> or <a href="../../../../integrations/metadata-stores/storage/lancedb/">Lance</a> is using class-based table definitions.
+<p>Some of the tooling Metaxy is aiming to integrate with, such as <a href="../../../../integrations/plugins/sqlmodel/">SQLModel</a> or <a href="../../../../integrations/metadata-stores/storage-formats/lancedb/">Lance</a> is using class-based table definitions.
 It was practical to start from this interface, since it's somewhat more complicated to implement and support.
 More feature definition and registration methods are likely to be introduced in the future, since Metaxy doesn't
 use the class information in any way (1).
@@ -5253,7 +5165,7 @@ This metadata does not influence graph topology or the versioning system.</p>
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","toc.integrate","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
     
     
       <script src="../../../../assets/javascripts/bundle.ef37db6d.min.js"></script>

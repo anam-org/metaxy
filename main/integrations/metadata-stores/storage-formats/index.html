@@ -8,42 +8,42 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Learn how to use Delta Lake to store Metaxy metadata.">
+        <meta name="description" content="Storage formats that Metaxy metadata stores can keep metadata in.">
       
       
       
-        <link rel="canonical" href="https://docs.metaxy.io/main/integrations/metadata-stores/storage/delta/">
+        <link rel="canonical" href="https://docs.metaxy.io/main/integrations/metadata-stores/storage-formats/">
       
       
       
       
-        <link rel="prev" href="../iceberg/">
+        <link rel="prev" href="../compute-engines/ibis/io-handlers/">
       
       
-        <link rel="next" href="../ducklake/">
+        <link rel="next" href="./iceberg/">
       
       
         
       
       
-      <link rel="icon" href="../../../../assets/favicon.ico">
+      <link rel="icon" href="../../../assets/favicon.ico">
       <meta name="generator" content="zensical-0.1.4">
     
     
       
-        <title>Metaxy + Delta Lake - Metaxy</title>
+        <title>Storage Formats - Metaxy</title>
       
     
     
       
         
       
-      <link rel="stylesheet" href="../../../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/modern/main.5cb9f1ba.min.css">
       
         
           
         
-        <link rel="stylesheet" href="../../../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+        <link rel="stylesheet" href="../../../assets/stylesheets/modern/palette.b60ce83d.min.css">
       
       
       
@@ -69,26 +69,26 @@
       
     
     
-      <link rel="stylesheet" href="../../../../css/code_select.css">
+      <link rel="stylesheet" href="../../../css/code_select.css">
     
-    <script>__md_scope=new URL("../../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
     
     
   <meta property="og:type" content="website" />
-<meta property="og:title" content="Metaxy + Delta Lake - Metaxy" />
-<meta property="og:description" content="Learn how to use Delta Lake to store Metaxy metadata." />
-<meta property="og:image" content="https://docs.metaxy.io/main/assets/images/social/integrations/metadata-stores/storage/delta.png" />
+<meta property="og:title" content="Storage Formats - Metaxy" />
+<meta property="og:description" content="Storage formats that Metaxy metadata stores can keep metadata in." />
+<meta property="og:image" content="https://docs.metaxy.io/main/assets/images/social/integrations/metadata-stores/storage-formats/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:url" content="https://docs.metaxy.io/main/integrations/metadata-stores/storage/delta/" />
+<meta property="og:url" content="https://docs.metaxy.io/main/integrations/metadata-stores/storage-formats/" />
 <meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:title" content="Metaxy + Delta Lake - Metaxy" />
-<meta property="twitter:description" content="Learn how to use Delta Lake to store Metaxy metadata." />
-<meta property="twitter:image" content="https://docs.metaxy.io/main/assets/images/social/integrations/metadata-stores/storage/delta.png" />
+<meta property="twitter:title" content="Storage Formats - Metaxy" />
+<meta property="twitter:description" content="Storage formats that Metaxy metadata stores can keep metadata in." />
+<meta property="twitter:image" content="https://docs.metaxy.io/main/assets/images/social/integrations/metadata-stores/storage-formats/index.png" />
 </head>
   
   
@@ -116,7 +116,7 @@
           <div class="md-banner__inner md-grid md-typeset">
             
             You're viewing <strong>unstable</strong> documentation for the development version.
-    <a href="../../../../..">
+    <a href="../../../..">
       <strong>Switch to the latest stable release</strong>
     </a>
           </div>
@@ -136,9 +136,9 @@
 
 <header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="../../../.." title="Metaxy" class="md-header__button md-logo" aria-label="Metaxy" data-md-component="logo">
+    <a href="../../.." title="Metaxy" class="md-header__button md-logo" aria-label="Metaxy" data-md-component="logo">
       
-  <img src="../../../../assets/metaxy.svg" alt="Metaxy">
+  <img src="../../../assets/metaxy.svg" alt="Metaxy">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer">
@@ -156,7 +156,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Metaxy + Delta Lake
+              Storage Formats
             
           </span>
         </div>
@@ -266,7 +266,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../../guide/" class="md-tabs__link">
+        <a href="../../../guide/" class="md-tabs__link">
           
   
   📖 User Guide
@@ -306,7 +306,7 @@
     
     
       <li class="md-tabs__item md-tabs__item--active">
-        <a href="../../../" class="md-tabs__link">
+        <a href="../../" class="md-tabs__link">
           
   
   🧩 Integrations
@@ -344,7 +344,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../../examples/" class="md-tabs__link">
+        <a href="../../../examples/" class="md-tabs__link">
           
   
   💻 Examples
@@ -386,7 +386,7 @@
     
     
       <li class="md-tabs__item">
-        <a href="../../../../reference/" class="md-tabs__link">
+        <a href="../../../reference/" class="md-tabs__link">
           
   
   📚 Reference
@@ -403,7 +403,7 @@
   
   
     <li class="md-tabs__item">
-      <a href="../../../../changelog/" class="md-tabs__link">
+      <a href="../../../changelog/" class="md-tabs__link">
         
   
   📝 Changelog
@@ -439,11 +439,13 @@
   
 
 
-<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="../../../.." title="Metaxy" class="md-nav__button md-logo" aria-label="Metaxy" data-md-component="logo">
+    <a href="../../.." title="Metaxy" class="md-nav__button md-logo" aria-label="Metaxy" data-md-component="logo">
       
-  <img src="../../../../assets/metaxy.svg" alt="Metaxy">
+  <img src="../../../assets/metaxy.svg" alt="Metaxy">
 
     </a>
     Metaxy
@@ -503,7 +505,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../../guide/" class="md-nav__link ">
+            <a href="../../../guide/" class="md-nav__link ">
               
   
   
@@ -573,7 +575,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../.." class="md-nav__link ">
+            <a href="../../.." class="md-nav__link ">
               
   
   
@@ -616,7 +618,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../metaxy/pitch/" class="md-nav__link">
+      <a href="../../../metaxy/pitch/" class="md-nav__link">
         
   
   
@@ -643,7 +645,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../metaxy/design/" class="md-nav__link">
+      <a href="../../../metaxy/design/" class="md-nav__link">
         
   
   
@@ -679,7 +681,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/quickstart/quickstart/" class="md-nav__link">
+      <a href="../../../guide/quickstart/quickstart/" class="md-nav__link">
         
   
   
@@ -741,7 +743,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../../guide/concepts/" class="md-nav__link ">
+            <a href="../../../guide/concepts/" class="md-nav__link ">
               
   
   
@@ -841,7 +843,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/metadata-stores/" class="md-nav__link">
+      <a href="../../../guide/concepts/metadata-stores/" class="md-nav__link">
         
   
   
@@ -868,7 +870,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/external-storage/" class="md-nav__link">
+      <a href="../../../guide/concepts/external-storage/" class="md-nav__link">
         
   
   
@@ -965,7 +967,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/definitions/features/" class="md-nav__link">
+      <a href="../../../guide/concepts/definitions/features/" class="md-nav__link">
         
   
   
@@ -992,7 +994,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/definitions/optional-dependencies/" class="md-nav__link">
+      <a href="../../../guide/concepts/definitions/optional-dependencies/" class="md-nav__link">
         
   
   
@@ -1019,7 +1021,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/definitions/relationship/" class="md-nav__link">
+      <a href="../../../guide/concepts/definitions/relationship/" class="md-nav__link">
         
   
   
@@ -1046,7 +1048,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/definitions/external-features/" class="md-nav__link">
+      <a href="../../../guide/concepts/definitions/external-features/" class="md-nav__link">
         
   
   
@@ -1082,7 +1084,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/versioning/" class="md-nav__link">
+      <a href="../../../guide/concepts/versioning/" class="md-nav__link">
         
   
   
@@ -1109,7 +1111,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/projects/" class="md-nav__link">
+      <a href="../../../guide/concepts/projects/" class="md-nav__link">
         
   
   
@@ -1136,7 +1138,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/filters/" class="md-nav__link">
+      <a href="../../../guide/concepts/filters/" class="md-nav__link">
         
   
   
@@ -1163,7 +1165,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/syntactic-sugar/" class="md-nav__link">
+      <a href="../../../guide/concepts/syntactic-sugar/" class="md-nav__link">
         
   
   
@@ -1260,7 +1262,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/lifecycle/development/" class="md-nav__link">
+      <a href="../../../guide/concepts/lifecycle/development/" class="md-nav__link">
         
   
   
@@ -1287,7 +1289,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/lifecycle/testing/" class="md-nav__link">
+      <a href="../../../guide/concepts/lifecycle/testing/" class="md-nav__link">
         
   
   
@@ -1314,7 +1316,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/lifecycle/deployment/" class="md-nav__link">
+      <a href="../../../guide/concepts/lifecycle/deployment/" class="md-nav__link">
         
   
   
@@ -1341,7 +1343,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/concepts/lifecycle/connecting-external-consumers/" class="md-nav__link">
+      <a href="../../../guide/concepts/lifecycle/connecting-external-consumers/" class="md-nav__link">
         
   
   
@@ -1377,7 +1379,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../guide/qa/" class="md-nav__link">
+      <a href="../../../guide/qa/" class="md-nav__link">
         
   
   
@@ -1450,7 +1452,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../" class="md-nav__link ">
+            <a href="../../" class="md-nav__link ">
               
   
   
@@ -1521,7 +1523,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../orchestration/" class="md-nav__link ">
+            <a href="../../orchestration/" class="md-nav__link ">
               
   
   
@@ -1591,7 +1593,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../orchestration/dagster/" class="md-nav__link ">
+            <a href="../../orchestration/dagster/" class="md-nav__link ">
               
   
   
@@ -1634,7 +1636,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../orchestration/dagster/metaxify/" class="md-nav__link">
+      <a href="../../orchestration/dagster/metaxify/" class="md-nav__link">
         
   
   
@@ -1661,7 +1663,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../orchestration/dagster/api/" class="md-nav__link">
+      <a href="../../orchestration/dagster/api/" class="md-nav__link">
         
   
   
@@ -1738,7 +1740,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../" class="md-nav__link ">
+            <a href="../" class="md-nav__link ">
               
   
   
@@ -1810,7 +1812,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../compute-engines/" class="md-nav__link ">
+            <a href="../compute-engines/" class="md-nav__link ">
               
   
   
@@ -1882,7 +1884,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../compute-engines/embedded/" class="md-nav__link ">
+            <a href="../compute-engines/embedded/" class="md-nav__link ">
               
   
   
@@ -1950,7 +1952,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../compute-engines/embedded/datafusion/" class="md-nav__link ">
+            <a href="../compute-engines/embedded/datafusion/" class="md-nav__link ">
               
   
   
@@ -1993,7 +1995,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../compute-engines/embedded/datafusion/io-handlers/" class="md-nav__link">
+      <a href="../compute-engines/embedded/datafusion/io-handlers/" class="md-nav__link">
         
   
   
@@ -2054,7 +2056,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../compute-engines/embedded/duckdb/" class="md-nav__link ">
+            <a href="../compute-engines/embedded/duckdb/" class="md-nav__link ">
               
   
   
@@ -2097,7 +2099,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../compute-engines/embedded/duckdb/io-handlers/" class="md-nav__link">
+      <a href="../compute-engines/embedded/duckdb/io-handlers/" class="md-nav__link">
         
   
   
@@ -2158,7 +2160,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../compute-engines/embedded/polars/" class="md-nav__link ">
+            <a href="../compute-engines/embedded/polars/" class="md-nav__link ">
               
   
   
@@ -2201,7 +2203,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../compute-engines/embedded/polars/io-handlers/" class="md-nav__link">
+      <a href="../compute-engines/embedded/polars/io-handlers/" class="md-nav__link">
         
   
   
@@ -2275,7 +2277,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../compute-engines/databases/" class="md-nav__link ">
+            <a href="../compute-engines/databases/" class="md-nav__link ">
               
   
   
@@ -2343,7 +2345,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../compute-engines/databases/bigquery/" class="md-nav__link ">
+            <a href="../compute-engines/databases/bigquery/" class="md-nav__link ">
               
   
   
@@ -2386,7 +2388,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../compute-engines/databases/bigquery/io-handlers/" class="md-nav__link">
+      <a href="../compute-engines/databases/bigquery/io-handlers/" class="md-nav__link">
         
   
   
@@ -2447,7 +2449,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../compute-engines/databases/clickhouse/" class="md-nav__link ">
+            <a href="../compute-engines/databases/clickhouse/" class="md-nav__link ">
               
   
   
@@ -2490,7 +2492,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../compute-engines/databases/clickhouse/io-handlers/" class="md-nav__link">
+      <a href="../compute-engines/databases/clickhouse/io-handlers/" class="md-nav__link">
         
   
   
@@ -2551,7 +2553,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../compute-engines/databases/postgresql/" class="md-nav__link ">
+            <a href="../compute-engines/databases/postgresql/" class="md-nav__link ">
               
   
   
@@ -2594,7 +2596,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../compute-engines/databases/postgresql/io-handlers/" class="md-nav__link">
+      <a href="../compute-engines/databases/postgresql/io-handlers/" class="md-nav__link">
         
   
   
@@ -2664,7 +2666,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../compute-engines/ibis/" class="md-nav__link ">
+            <a href="../compute-engines/ibis/" class="md-nav__link ">
               
   
   
@@ -2707,7 +2709,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../compute-engines/ibis/io-handlers/" class="md-nav__link">
+      <a href="../compute-engines/ibis/io-handlers/" class="md-nav__link">
         
   
   
@@ -2787,14 +2789,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../" class="md-nav__link ">
+            <a href="././" class="md-nav__link md-nav__link--active">
               
   
   
   <span class="md-ellipsis">
     
   
-  Storage
+  Storage Formats
 
     
   </span>
@@ -2804,7 +2806,7 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_2_3_3" id="__nav_2_3_3_label" tabindex="0">
+              <label class="md-nav__link md-nav__link--active" for="__nav_2_3_3" id="__nav_2_3_3_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
@@ -2816,7 +2818,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Storage
+  Storage Formats
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -2830,7 +2832,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../iceberg/" class="md-nav__link">
+      <a href="./iceberg/" class="md-nav__link">
         
   
   
@@ -2854,36 +2856,10 @@
                   
   
   
-    
   
   
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      
-      
-      
-        
-      
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Delta Lake
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="././" class="md-nav__link md-nav__link--active">
+    <li class="md-nav__item">
+      <a href="./delta/" class="md-nav__link">
         
   
   
@@ -2898,177 +2874,6 @@
   
 
       </a>
-      
-        
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#installation" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Installation
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#usage" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Usage
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#api-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        API Reference
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;delta
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="delta">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DeltaStorageConfig
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Configuration
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Configuration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DeltaStorageConfig
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="DeltaStorageConfig">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.location" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;location
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.layout" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;layout
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.storage_options" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;storage_options
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.write_options" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;write_options
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#supported-compute-engines" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Supported Compute Engines
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
     </li>
   
 
@@ -3081,7 +2886,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../ducklake/" class="md-nav__link">
+      <a href="./ducklake/" class="md-nav__link">
         
   
   
@@ -3108,7 +2913,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../lance/" class="md-nav__link">
+      <a href="./lance/" class="md-nav__link">
         
   
   
@@ -3135,7 +2940,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../lancedb/" class="md-nav__link">
+      <a href="./lancedb/" class="md-nav__link">
         
   
   
@@ -3238,7 +3043,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../compute/ray/" class="md-nav__link">
+      <a href="../../compute/ray/" class="md-nav__link">
         
   
   
@@ -3304,7 +3109,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../plugins/" class="md-nav__link ">
+            <a href="../../plugins/" class="md-nav__link ">
               
   
   
@@ -3347,7 +3152,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../plugins/sqlmodel/" class="md-nav__link">
+      <a href="../../plugins/sqlmodel/" class="md-nav__link">
         
   
   
@@ -3374,7 +3179,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../plugins/sqlalchemy/" class="md-nav__link">
+      <a href="../../plugins/sqlalchemy/" class="md-nav__link">
         
   
   
@@ -3470,7 +3275,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../ai/claude/" class="md-nav__link">
+      <a href="../../ai/claude/" class="md-nav__link">
         
   
   
@@ -3497,7 +3302,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../ai/mcp/" class="md-nav__link">
+      <a href="../../ai/mcp/" class="md-nav__link">
         
   
   
@@ -3574,7 +3379,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../../examples/" class="md-nav__link ">
+            <a href="../../../examples/" class="md-nav__link ">
               
   
   
@@ -3617,7 +3422,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../examples/basic/" class="md-nav__link">
+      <a href="../../../examples/basic/" class="md-nav__link">
         
   
   
@@ -3644,7 +3449,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../examples/aggregation/" class="md-nav__link">
+      <a href="../../../examples/aggregation/" class="md-nav__link">
         
   
   
@@ -3671,7 +3476,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../examples/expansion/" class="md-nav__link">
+      <a href="../../../examples/expansion/" class="md-nav__link">
         
   
   
@@ -3698,7 +3503,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../examples/ducklake/" class="md-nav__link">
+      <a href="../../../examples/ducklake/" class="md-nav__link">
         
   
   
@@ -3725,7 +3530,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../examples/custom-metadata-store/" class="md-nav__link">
+      <a href="../../../examples/custom-metadata-store/" class="md-nav__link">
         
   
   
@@ -3797,7 +3602,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../../reference/" class="md-nav__link ">
+            <a href="../../../reference/" class="md-nav__link ">
               
   
   
@@ -3871,7 +3676,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../../reference/api/" class="md-nav__link ">
+            <a href="../../../reference/api/" class="md-nav__link ">
               
   
   
@@ -3914,7 +3719,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/initialization/" class="md-nav__link">
+      <a href="../../../reference/api/initialization/" class="md-nav__link">
         
   
   
@@ -3980,7 +3785,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../../reference/api/definitions/" class="md-nav__link ">
+            <a href="../../../reference/api/definitions/" class="md-nav__link ">
               
   
   
@@ -4023,7 +3828,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/definitions/feature-spec/" class="md-nav__link">
+      <a href="../../../reference/api/definitions/feature-spec/" class="md-nav__link">
         
   
   
@@ -4050,7 +3855,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/definitions/feature/" class="md-nav__link">
+      <a href="../../../reference/api/definitions/feature/" class="md-nav__link">
         
   
   
@@ -4077,7 +3882,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/definitions/field/" class="md-nav__link">
+      <a href="../../../reference/api/definitions/field/" class="md-nav__link">
         
   
   
@@ -4104,7 +3909,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/definitions/fields-mapping/" class="md-nav__link">
+      <a href="../../../reference/api/definitions/fields-mapping/" class="md-nav__link">
         
   
   
@@ -4131,7 +3936,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/definitions/relationship/" class="md-nav__link">
+      <a href="../../../reference/api/definitions/relationship/" class="md-nav__link">
         
   
   
@@ -4158,7 +3963,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/definitions/graph/" class="md-nav__link">
+      <a href="../../../reference/api/definitions/graph/" class="md-nav__link">
         
   
   
@@ -4185,7 +3990,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/definitions/filters/" class="md-nav__link">
+      <a href="../../../reference/api/definitions/filters/" class="md-nav__link">
         
   
   
@@ -4212,7 +4017,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/definitions/feature-selection/" class="md-nav__link">
+      <a href="../../../reference/api/definitions/feature-selection/" class="md-nav__link">
         
   
   
@@ -4305,7 +4110,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/metadata-stores/base/" class="md-nav__link">
+      <a href="../../../reference/api/metadata-stores/base/" class="md-nav__link">
         
   
   
@@ -4332,7 +4137,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/metadata-stores/exceptions/" class="md-nav__link">
+      <a href="../../../reference/api/metadata-stores/exceptions/" class="md-nav__link">
         
   
   
@@ -4429,7 +4234,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/types/" class="md-nav__link">
+      <a href="../../../reference/api/types/" class="md-nav__link">
         
   
   
@@ -4456,7 +4261,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/constants/" class="md-nav__link">
+      <a href="../../../reference/api/constants/" class="md-nav__link">
         
   
   
@@ -4483,7 +4288,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/utils/" class="md-nav__link">
+      <a href="../../../reference/api/utils/" class="md-nav__link">
         
   
   
@@ -4510,7 +4315,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/api/config/" class="md-nav__link">
+      <a href="../../../reference/api/config/" class="md-nav__link">
         
   
   
@@ -4555,7 +4360,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/configuration/" class="md-nav__link">
+      <a href="../../../reference/configuration/" class="md-nav__link">
         
   
   
@@ -4582,7 +4387,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/cli/" class="md-nav__link">
+      <a href="../../../reference/cli/" class="md-nav__link">
         
   
   
@@ -4609,7 +4414,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/system-columns/" class="md-nav__link">
+      <a href="../../../reference/system-columns/" class="md-nav__link">
         
   
   
@@ -4636,7 +4441,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../reference/system-tables/" class="md-nav__link">
+      <a href="../../../reference/system-tables/" class="md-nav__link">
         
   
   
@@ -4718,7 +4523,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../publications/2026-introducing-metaxy/paper/" class="md-nav__link">
+      <a href="../../../publications/2026-introducing-metaxy/paper/" class="md-nav__link">
         
   
   
@@ -4811,7 +4616,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../slides/2026-introducing-metaxy/intro/" class="md-nav__link">
+      <a href="../../../slides/2026-introducing-metaxy/intro/" class="md-nav__link">
         
   
   
@@ -4882,7 +4687,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../changelog/" class="md-nav__link">
+      <a href="../../../changelog/" class="md-nav__link">
         
   
   
@@ -4907,196 +4712,6 @@
                 </div>
               </div>
             
-            
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  
-                    
-                    
-                    
-                      
-                    
-                    
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
-                    
-                  
-                  <div class="md-sidebar__inner">
-                    
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#installation" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Installation
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#usage" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Usage
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#api-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        API Reference
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;delta
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="delta">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DeltaStorageConfig
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Configuration
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Configuration">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DeltaStorageConfig
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="DeltaStorageConfig">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.location" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;location
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.layout" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;layout
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.storage_options" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;storage_options
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.write_options" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;write_options
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#supported-compute-engines" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Supported Compute Engines
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
             
           
           
@@ -5136,7 +4751,7 @@
     
     
       <li class="md-path__item">
-        <a href="../../../" class="md-path__link">
+        <a href="../../" class="md-path__link">
           
   
   <span class="md-ellipsis">
@@ -5168,7 +4783,7 @@
     
     
       <li class="md-path__item">
-        <a href="../../" class="md-path__link">
+        <a href="../" class="md-path__link">
           
   
   <span class="md-ellipsis">
@@ -5206,11 +4821,11 @@
     
     
       <li class="md-path__item">
-        <a href="../" class="md-path__link">
+        <a href="././" class="md-path__link">
           
   
   <span class="md-ellipsis">
-    Storage
+    Storage Formats
   </span>
 
         </a>
@@ -5232,512 +4847,21 @@
   
 
 
-<h1 id="metaxy-delta-lake">Metaxy + Delta Lake<a class="headerlink" href="#metaxy-delta-lake" title="Permanent link">&para;</a></h1>
-<p><a href="https://delta.io/">Delta Lake</a> is an open-source lakehouse storage format with ACID transactions and schema enforcement. To use Metaxy with Delta Lake, create a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.MetadataStore&lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.MetadataStore"><code>MetadataStore</code></a> with a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig&lt;/span&gt;
-
-
-  &lt;span class=&quot;doc doc-labels&quot;&gt;
-      &lt;small class=&quot;doc doc-label doc-label-pydantic-model&quot;&gt;&lt;code&gt;pydantic-model&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt;" href="./#metaxy.ext.polars.handlers.delta.DeltaStorageConfig"><code>DeltaStorageConfig</code></a>. The store persists metadata as Delta tables. With the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.engine.PolarsComputeEngine&lt;/span&gt;" href="../../compute-engines/embedded/polars/#metaxy.ext.polars.engine.PolarsComputeEngine"><code>PolarsComputeEngine</code></a>, versioning computations run in memory with Polars.</p>
-<p>It supports the local filesystem and remote object stores.</p>
-<h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
-<div class="language-shell highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;metaxy[delta]&#39;</span>
-</span></code></pre></div>
-<h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h2>
-<div class="language-py highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolarsComputeEngine</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.handlers.delta</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaStorageConfig</span>
-</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span>
-</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">engine</span><span class="o">=</span><span class="n">PolarsComputeEngine</span><span class="p">(),</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">storage</span><span class="o">=</span><span class="n">DeltaStorageConfig</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="s2">&quot;s3://my-bucket/metaxy&quot;</span><span class="p">,</span> <span class="n">storage_options</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;AWS_REGION&quot;</span><span class="p">:</span> <span class="s2">&quot;us-west-2&quot;</span><span class="p">}),</span>
-</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">)</span>
-</span></code></pre></div>
-<h2 id="api-reference">API Reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h2>
-<!-- dprint-ignore-start -->
-
-
-<div class="doc doc-object doc-module">
-
-
-
-<h2 id="metaxy.ext.polars.handlers.delta" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-module"></code>            <span class="doc doc-object-name doc-module-name">metaxy.ext.polars.handlers.delta</span>
-
-
-<a href="#metaxy.ext.polars.handlers.delta" class="headerlink" title="Permanent link">&para;</a></h2>
-
-    <div class="doc doc-contents first">
-
-        <p>Delta Lake storage implemented with delta-rs.</p>
-
-
-
-
-
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
-
-
-  </div>
-
-    </div>
-
+<h1 id="storage-formats">Storage Formats<a class="headerlink" href="#storage-formats" title="Permanent link">&para;</a></h1>
+<p>A storage format describes in which format and where a metadata store keeps its metadata, for example Delta tables in an object store or the tables of a SQL database. A <a href="../compute-engines/">compute engine</a> reads and writes it. Learn more in <a href="../../../guide/concepts/external-storage/">External Storage</a>.</p>
+<p>Each storage format page lists the compute engines that can read and write it.</p>
+<div class="admonition success">
+<p class="admonition-title">Recommended</p>
+<p><a href="./delta/">Delta Lake</a> with the <a href="../compute-engines/embedded/polars/">Polars</a> compute engine is an excellent choice for a metadata store with no infrastructure requirements.</p>
 </div>
-
-<div class="doc doc-object doc-class">
-
-
-
-<h3 id="metaxy.ext.polars.handlers.delta.DeltaStorageConfig" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.polars.handlers.delta.DeltaStorageConfig</span>
-
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-pydantic-model"><code>pydantic-model</code></small>
-  </span>
-
-<a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig" class="headerlink" title="Permanent link">&para;</a></h3>
-
-
-    <div class="doc doc-contents first">
-            <p class="doc doc-class-bases">
-              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.storage_config.StorageConfig&lt;/span&gt;
-
-
-  &lt;span class=&quot;doc doc-labels&quot;&gt;
-      &lt;small class=&quot;doc doc-label doc-label-pydantic-model&quot;&gt;&lt;code&gt;pydantic-model&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.storage_config.StorageConfig">StorageConfig</a></code></p>
-
-        <p>Storage configuration for Delta Lake tables under <code>location</code>.</p>
-<p>Local paths are resolved to absolute paths.</p>
-
-
-<p><span class="doc-section-title">Attributes:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;layout&lt;/span&gt;
-
-
-  &lt;span class=&quot;doc doc-labels&quot;&gt;
-      &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig.layout&lt;/code&gt;)" href="./#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.layout">layout</a></code></b>
-              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Literal&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Literal">Literal</a>[&#39;flat&#39;, &#39;nested&#39;]</code>)
-          –
-          <div class="doc-md-description">
-            <p><code>"nested"</code> stores each feature in a directory per key part, <code>"flat"</code> in one directory per feature.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;storage_options&lt;/span&gt;
-
-
-  &lt;span class=&quot;doc doc-labels&quot;&gt;
-      &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig.storage_options&lt;/code&gt;)" href="./#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.storage_options">storage_options</a></code></b>
-              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>]</code>)
-          –
-          <div class="doc-md-description">
-            <p>Storage backend options passed to delta-rs.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;write_options&lt;/span&gt;
-
-
-  &lt;span class=&quot;doc doc-labels&quot;&gt;
-      &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig.write_options&lt;/code&gt;)" href="./#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.write_options">write_options</a></code></b>
-              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>]</code>)
-          –
-          <div class="doc-md-description">
-            <p>Options passed to <a class="autorefs autorefs-external" href="https://delta-io.github.io/delta-rs/latest/api/delta_writer/#deltalake.write_deltalake"><code>deltalake.write_deltalake</code></a>.</p>
-          </div>
-        </li>
-    </ul>
-
-      <details><summary>Show JSON schema:</summary>
-        <div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Storage configuration for Delta Lake tables under `location`.\n\nLocal paths are resolved to absolute paths.\n\nAttributes:\n    layout: `\&quot;nested\&quot;` stores each feature in a directory per key part, `\&quot;flat\&quot;` in one directory per feature.\n    storage_options: Storage backend options passed to delta-rs.\n    write_options: Options passed to [`deltalake.write_deltalake`][deltalake.write_deltalake].&quot;</span><span class="p">,</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">&quot;location&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Location&quot;</span><span class="p">,</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="p">},</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="nt">&quot;layout&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">      </span><span class="nt">&quot;default&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;nested&quot;</span><span class="p">,</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">      </span><span class="nt">&quot;enum&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">        </span><span class="s2">&quot;flat&quot;</span><span class="p">,</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">        </span><span class="s2">&quot;nested&quot;</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">      </span><span class="p">],</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Layout&quot;</span><span class="p">,</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span>
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="p">},</span>
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">    </span><span class="nt">&quot;storage_options&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">      </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Storage Options&quot;</span><span class="p">,</span>
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span>
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span><span class="p">},</span>
-</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">    </span><span class="nt">&quot;write_options&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">      </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Write Options&quot;</span><span class="p">,</span>
-</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span>
-</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">    </span><span class="p">}</span>
-</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">  </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">    </span><span class="s2">&quot;location&quot;</span>
-</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">  </span><span class="p">],</span>
-</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">  </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;DeltaStorageConfig&quot;</span><span class="p">,</span>
-</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span>
-</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="p">}</span>
-</span></code></pre></div>
-      </details>
-    
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
-
-
-  </div>
-
-    </div>
-
-</div><!-- dprint-ignore-end -->
-
-<h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
-<p>The storage is configured under <code>storage</code> in the store configuration:</p>
-<div class="language-toml highlight"><span class="filename">metaxy.toml</span><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">[stores.dev.engine]</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.polars.engine.PolarsComputeEngine&quot;</span>
-</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="k">[stores.dev.storage]</span>
-</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.polars.handlers.delta.DeltaStorageConfig&quot;</span>
-</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;s3://my-bucket/metaxy&quot;</span>
-</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="k">[stores.dev.storage.storage_options]</span>
-</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">AWS_REGION</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;us-west-2&quot;</span>
-</span></code></pre></div>
-<!-- dprint-ignore-start -->
-
-
-<div class="doc doc-object doc-class">
-
-
-
-<a id="metaxy.ext.polars.handlers.delta.DeltaStorageConfig"></a>
-    <div class="doc doc-contents first">
-
-        <p>Storage configuration for Delta Lake tables under <code>location</code>.</p>
-<p>Local paths are resolved to absolute paths.</p>
-
-
-<p><span class="doc-section-title">Attributes:</span></p>
-    <ul>
-        <li class="doc-section-item field-body">
-          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;layout&lt;/span&gt;
-
-
-  &lt;span class=&quot;doc doc-labels&quot;&gt;
-      &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig.layout&lt;/code&gt;)" href="./#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.layout">layout</a></code></b>
-              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Literal&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Literal">Literal</a>[&#39;flat&#39;, &#39;nested&#39;]</code>)
-          –
-          <div class="doc-md-description">
-            <p><code>"nested"</code> stores each feature in a directory per key part, <code>"flat"</code> in one directory per feature.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;storage_options&lt;/span&gt;
-
-
-  &lt;span class=&quot;doc doc-labels&quot;&gt;
-      &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig.storage_options&lt;/code&gt;)" href="./#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.storage_options">storage_options</a></code></b>
-              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>]</code>)
-          –
-          <div class="doc-md-description">
-            <p>Storage backend options passed to delta-rs.</p>
-          </div>
-        </li>
-        <li class="doc-section-item field-body">
-          <b><code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-attribute&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-attribute-name&quot;&gt;write_options&lt;/span&gt;
-
-
-  &lt;span class=&quot;doc doc-labels&quot;&gt;
-      &lt;small class=&quot;doc doc-label doc-label-pydantic-field&quot;&gt;&lt;code&gt;pydantic-field&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt; (&lt;code&gt;metaxy.ext.polars.handlers.delta.DeltaStorageConfig.write_options&lt;/code&gt;)" href="./#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.write_options">write_options</a></code></b>
-              (<code><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a>[<a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>]</code>)
-          –
-          <div class="doc-md-description">
-            <p>Options passed to <a class="autorefs autorefs-external" href="https://delta-io.github.io/delta-rs/latest/api/delta_writer/#deltalake.write_deltalake"><code>deltalake.write_deltalake</code></a>.</p>
-          </div>
-        </li>
-    </ul>
-
-      <details><summary>Show JSON schema:</summary>
-        <div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Storage configuration for Delta Lake tables under `location`.\n\nLocal paths are resolved to absolute paths.\n\nAttributes:\n    layout: `\&quot;nested\&quot;` stores each feature in a directory per key part, `\&quot;flat\&quot;` in one directory per feature.\n    storage_options: Storage backend options passed to delta-rs.\n    write_options: Options passed to [`deltalake.write_deltalake`][deltalake.write_deltalake].&quot;</span><span class="p">,</span>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">&quot;location&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Location&quot;</span><span class="p">,</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="p">},</span>
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="nt">&quot;layout&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">      </span><span class="nt">&quot;default&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;nested&quot;</span><span class="p">,</span>
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">      </span><span class="nt">&quot;enum&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">        </span><span class="s2">&quot;flat&quot;</span><span class="p">,</span>
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">        </span><span class="s2">&quot;nested&quot;</span>
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">      </span><span class="p">],</span>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Layout&quot;</span><span class="p">,</span>
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span>
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="p">},</span>
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">    </span><span class="nt">&quot;storage_options&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">      </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Storage Options&quot;</span><span class="p">,</span>
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span>
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span><span class="p">},</span>
-</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">    </span><span class="nt">&quot;write_options&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">      </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Write Options&quot;</span><span class="p">,</span>
-</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span>
-</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">    </span><span class="p">}</span>
-</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">  </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">    </span><span class="s2">&quot;location&quot;</span>
-</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">  </span><span class="p">],</span>
-</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">  </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;DeltaStorageConfig&quot;</span><span class="p">,</span>
-</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span>
-</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="p">}</span>
-</span></code></pre></div>
-      </details>
-    
-
-
-
-
-
-<div class="doc doc-children">
-
-
-
-
-
-
-
-
-
-
-
-
-  </div>
-
-    </div>
-
-</div>
-
-<div class="doc doc-object doc-attribute">
-
-
-
-<h4 id="metaxy.ext.polars.handlers.delta.DeltaStorageConfig.location" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">location</span>
-
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
-  </span>
-
-<a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.location" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">location</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents first">
-
-    </div>
-
-</div><div class="tabbed-set tabbed-alternate" data-tabs="1:3"><input checked="checked" id="configuration-metaxytoml" name="__tabbed_1" type="radio" /><input id="configuration-pyprojecttoml" name="__tabbed_1" type="radio" /><input id="configuration-environment-variable" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="configuration-metaxytoml">metaxy.toml</label><label for="configuration-pyprojecttoml">pyproject.toml</label><label for="configuration-environment-variable">Environment Variable</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="k">[stores.dev.storage]</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
-</span></code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">[tool.metaxy.stores.dev.storage]</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
-</span></code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_STORES__DEV__STORAGE__LOCATION</span><span class="o">=</span>...
-</span></code></pre></div>
-</div>
-</div>
-</div>
-
-
-<div class="doc doc-object doc-attribute">
-
-
-
-<h4 id="metaxy.ext.polars.handlers.delta.DeltaStorageConfig.layout" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">layout</span>
-
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
-  </span>
-
-<a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.layout" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">layout</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Literal&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Literal">Literal</a></span><span class="p">[</span><span class="s1">&#39;flat&#39;</span><span class="p">,</span> <span class="s1">&#39;nested&#39;</span><span class="p">]</span> <span class="o">=</span> <span class="s1">&#39;nested&#39;</span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents first">
-
-    </div>
-
-</div><div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="configuration-metaxytoml_1" name="__tabbed_2" type="radio" /><input id="configuration-pyprojecttoml_1" name="__tabbed_2" type="radio" /><input id="configuration-environment-variable_1" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="configuration-metaxytoml_1">metaxy.toml</label><label for="configuration-pyprojecttoml_1">pyproject.toml</label><label for="configuration-environment-variable_1">Environment Variable</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="k">[stores.dev.storage]</span>
-</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;nested&quot;</span>
-</span></code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">[tool.metaxy.stores.dev.storage]</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">layout</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;nested&quot;</span>
-</span></code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_STORES__DEV__STORAGE__LAYOUT</span><span class="o">=</span>nested
-</span></code></pre></div>
-</div>
-</div>
-</div>
-
-
-<div class="doc doc-object doc-attribute">
-
-
-
-<h4 id="metaxy.ext.polars.handlers.delta.DeltaStorageConfig.storage_options" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">storage_options</span>
-
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
-  </span>
-
-<a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.storage_options" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">storage_options</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents first">
-
-    </div>
-
-</div><div class="tabbed-set tabbed-alternate" data-tabs="3:3"><input checked="checked" id="configuration-metaxytoml_2" name="__tabbed_3" type="radio" /><input id="configuration-pyprojecttoml_2" name="__tabbed_3" type="radio" /><input id="configuration-environment-variable_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="configuration-metaxytoml_2">metaxy.toml</label><label for="configuration-pyprojecttoml_2">pyproject.toml</label><label for="configuration-environment-variable_2">Environment Variable</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">[stores.dev.storage]</span>
-</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="n">storage_options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{}</span>
-</span></code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">[tool.metaxy.stores.dev.storage]</span>
-</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="n">storage_options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{}</span>
-</span></code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_STORES__DEV__STORAGE__STORAGE_OPTIONS</span><span class="o">={}</span>
-</span></code></pre></div>
-</div>
-</div>
-</div>
-
-
-<div class="doc doc-object doc-attribute">
-
-
-
-<h4 id="metaxy.ext.polars.handlers.delta.DeltaStorageConfig.write_options" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">write_options</span>
-
-
-  <span class="doc doc-labels">
-      <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
-  </span>
-
-<a href="#metaxy.ext.polars.handlers.delta.DeltaStorageConfig.write_options" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">write_options</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span>
-</span></code></pre></div>
-
-    <div class="doc doc-contents first">
-
-    </div>
-
-</div><div class="tabbed-set tabbed-alternate" data-tabs="4:3"><input checked="checked" id="configuration-metaxytoml_3" name="__tabbed_4" type="radio" /><input id="configuration-pyprojecttoml_3" name="__tabbed_4" type="radio" /><input id="configuration-environment-variable_3" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="configuration-metaxytoml_3">metaxy.toml</label><label for="configuration-pyprojecttoml_3">pyproject.toml</label><label for="configuration-environment-variable_3">Environment Variable</label></div>
-<div class="tabbed-content">
-<div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">[stores.dev.storage]</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="n">write_options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{}</span>
-</span></code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">[tool.metaxy.stores.dev.storage]</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">write_options</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{}</span>
-</span></code></pre></div>
-</div>
-<div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_STORES__DEV__STORAGE__WRITE_OPTIONS</span><span class="o">={}</span>
-</span></code></pre></div>
-</div>
-</div>
-</div>
-<!-- dprint-ignore-end -->
-
-<h2 id="supported-compute-engines">Supported Compute Engines<a class="headerlink" href="#supported-compute-engines" title="Permanent link">&para;</a></h2>
-<p>The following compute engines can read and write this storage:</p>
-<table>
-<thead>
-<tr>
-<th>Compute Engine</th>
-<th>IO Handler</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="../../compute-engines/embedded/polars/"><code>PolarsComputeEngine</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.delta.DeltaHandler&lt;/span&gt;" href="../../compute-engines/embedded/polars/io-handlers/#metaxy.ext.polars.handlers.delta.DeltaHandler"><code>DeltaHandler</code></a></td>
-</tr>
-</tbody>
-</table>
+<h2 id="available-storage-formats">Available Storage Formats<a class="headerlink" href="#available-storage-formats" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="./delta/">Metaxy + Delta Lake</a></li>
+<li><a href="./ducklake/">Metaxy + DuckLake</a></li>
+<li><a href="./iceberg/">Metaxy + Apache Iceberg</a></li>
+<li><a href="./lance/">Metaxy + Lance</a></li>
+<li><a href="./lancedb/">Metaxy + LanceDB</a></li>
+</ul>
 
 
 
@@ -5820,15 +4944,15 @@
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","toc.integrate","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.ef37db6d.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.ef37db6d.min.js"></script>
       
       
-        <script src="../../../../javascripts/telemetry.js"></script>
+        <script src="../../../javascripts/telemetry.js"></script>
       
-        <script src="../../../../javascripts/glossary-tooltips.js"></script>
+        <script src="../../../javascripts/glossary-tooltips.js"></script>
       
     
   </body>

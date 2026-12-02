@@ -145,22 +145,22 @@
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/ibis/io-handlers/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage-formats/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage/delta/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage-formats/delta/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage/ducklake/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage-formats/ducklake/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage/iceberg/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage-formats/iceberg/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage/lance/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage-formats/lance/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage/lancedb/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage-formats/lancedb/</loc>
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/integrations/orchestration/</loc>

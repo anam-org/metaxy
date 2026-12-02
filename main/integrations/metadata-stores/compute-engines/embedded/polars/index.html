@@ -439,7 +439,9 @@
   
 
 
-<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../../../../.." title="Metaxy" class="md-nav__button md-logo" aria-label="Metaxy" data-md-component="logo">
       
@@ -2791,14 +2793,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../storage/" class="md-nav__link ">
+            <a href="../../../storage-formats/" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Storage
+  Storage Formats
 
     
   </span>
@@ -2820,7 +2822,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Storage
+  Storage Formats
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -2834,7 +2836,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../storage/iceberg/" class="md-nav__link">
+      <a href="../../../storage-formats/iceberg/" class="md-nav__link">
         
   
   
@@ -2861,7 +2863,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../storage/delta/" class="md-nav__link">
+      <a href="../../../storage-formats/delta/" class="md-nav__link">
         
   
   
@@ -2888,7 +2890,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../storage/ducklake/" class="md-nav__link">
+      <a href="../../../storage-formats/ducklake/" class="md-nav__link">
         
   
   
@@ -2915,7 +2917,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../storage/lance/" class="md-nav__link">
+      <a href="../../../storage-formats/lance/" class="md-nav__link">
         
   
   
@@ -2942,7 +2944,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../storage/lancedb/" class="md-nav__link">
+      <a href="../../../storage-formats/lancedb/" class="md-nav__link">
         
   
   
@@ -4715,118 +4717,6 @@
               </div>
             
             
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  
-                    
-                    
-                    
-                      
-                    
-                    
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
-                    
-                  
-                  <div class="md-sidebar__inner">
-                    
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#usage" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Usage
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#api-reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        API Reference
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.engine" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-module"></code>&nbsp;engine
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="engine">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#metaxy.ext.polars.engine.PolarsComputeEngine" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;PolarsComputeEngine
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#configuration" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Configuration
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#supported-storage" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Supported Storage
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
           
           
             <div class="md-content" data-md-component="content">
@@ -5022,14 +4912,42 @@
 
 
 <h1 id="metaxy-polars">Metaxy + Polars<a class="headerlink" href="#metaxy-polars" title="Permanent link">&para;</a></h1>
-<p><a href="https://pola.rs/">Polars</a> is an in-memory DataFrame library. The <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.engine.PolarsComputeEngine&lt;/span&gt;" href="./#metaxy.ext.polars.engine.PolarsComputeEngine"><code>PolarsComputeEngine</code></a> runs versioning computations in the Python process with Polars, and reads and writes metadata in open storage formats such as <a href="../../../storage/delta/">Delta Lake</a> and <a href="../../../storage/iceberg/">Apache Iceberg</a>. It does not require any infrastructure, so it is a good choice for local development, tests and branch deployments.</p>
+<p><a href="https://pola.rs/">Polars</a> is an in-memory DataFrame library. The <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.engine.PolarsEngine&lt;/span&gt;" href="./#metaxy.ext.polars.engine.PolarsEngine"><code>PolarsEngine</code></a> runs versioning computations in the Python process with Polars, and reads and writes metadata in open storage formats such as <a href="../../../storage-formats/delta/">Delta Lake</a> and <a href="../../../storage-formats/iceberg/">Apache Iceberg</a>. It does not require any infrastructure, so it is a good choice for local development, tests and branch deployments.</p>
 <p>The engine has no storage of its own. A store with the Polars engine must be given a <a href="../../../../../guide/concepts/external-storage/">storage</a>.</p>
 <h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h2>
-<div class="language-py highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolarsComputeEngine</span>
+<div class="language-py highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolarsEngine</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.handlers.delta</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaStorageConfig</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="n">PolarsComputeEngine</span><span class="p">(),</span> <span class="n">storage</span><span class="o">=</span><span class="n">DeltaStorageConfig</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="s2">&quot;/path/to/metaxy&quot;</span><span class="p">))</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="n">PolarsEngine</span><span class="p">(),</span> <span class="n">storage</span><span class="o">=</span><span class="n">DeltaStorageConfig</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="s2">&quot;/path/to/metaxy&quot;</span><span class="p">))</span>
 </span></code></pre></div>
+<h2 id="supported-storage-formats">Supported Storage Formats<a class="headerlink" href="#supported-storage-formats" title="Permanent link">&para;</a></h2>
+<p>The engine reads and writes the following storages with its default <a href="./io-handlers/">IO handlers</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Storage</th>
+<th>IO Handler</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../../../storage-formats/delta/"><code>DeltaStorageConfig</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.delta.DeltaHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.delta.DeltaHandler"><code>DeltaHandler</code></a></td>
+</tr>
+<tr>
+<td><a href="../../../storage-formats/iceberg/"><code>IcebergStorageConfig</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.iceberg.IcebergHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.iceberg.IcebergHandler"><code>IcebergHandler</code></a></td>
+</tr>
+<tr>
+<td><a href="../../../storage-formats/lance/"><code>LanceStorageConfig</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.lancedb.LanceDBHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.lancedb.LanceDBHandler"><code>LanceDBHandler</code></a></td>
+</tr>
+<tr>
+<td><a href="../../../storage-formats/lancedb/"><code>LanceDBStorageConfig</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.lancedb.LanceDBHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.lancedb.LanceDBHandler"><code>LanceDBHandler</code></a></td>
+</tr>
+</tbody>
+</table>
 <h2 id="api-reference">API Reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h2>
 <!-- dprint-ignore-start -->
 
@@ -5078,12 +4996,12 @@
 
 
 
-<h3 id="metaxy.ext.polars.engine.PolarsComputeEngine" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.polars.engine.PolarsComputeEngine</span>
+<h3 id="metaxy.ext.polars.engine.PolarsEngine" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.polars.engine.PolarsEngine</span>
 
 
-<a href="#metaxy.ext.polars.engine.PolarsComputeEngine" class="headerlink" title="Permanent link">&para;</a></h3>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">PolarsComputeEngine</span><span class="p">(</span>
+<a href="#metaxy.ext.polars.engine.PolarsEngine" class="headerlink" title="Permanent link">&para;</a></h3>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">PolarsEngine</span><span class="p">(</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">*</span><span class="p">,</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOHandler&lt;/span&gt;" href="../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOHandler">IOHandler</a></span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="p">)</span>
@@ -5107,11 +5025,11 @@
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>src/metaxy/ext/polars/engine.py</code></summary>
-                    <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__span-0-25"><a id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-25" name="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-25"></a><a href="#metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-25"><span class="linenos" data-linenos="25 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">handlers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">IOHandler</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__span-0-26"><a id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-26" name="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-26"></a><a href="#metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-26"><span class="linenos" data-linenos="26 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">handlers</span><span class="o">=</span><span class="n">handlers</span><span class="p">)</span>
-</span><span id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__span-0-27"><a id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-27" name="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-27"></a><a href="#metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-27"><span class="linenos" data-linenos="27 "></span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.versioning</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolarsVersioningEngine</span>
-</span><span id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__span-0-28"><a id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-28" name="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-28"></a><a href="#metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-28"><span class="linenos" data-linenos="28 "></span></a>
-</span><span id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__span-0-29"><a id="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-29" name="metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-29"></a><a href="#metaxy.ext.polars.engine.PolarsComputeEngine--source--__codelineno-0-29"><span class="linenos" data-linenos="29 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_versioning_engine_cls</span> <span class="o">=</span> <span class="n">PolarsVersioningEngine</span>
+                    <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-25"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-25" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-25"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-25"><span class="linenos" data-linenos="25 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">handlers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">IOHandler</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-26"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-26" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-26"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-26"><span class="linenos" data-linenos="26 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">handlers</span><span class="o">=</span><span class="n">handlers</span><span class="p">)</span>
+</span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-27"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-27" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-27"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-27"><span class="linenos" data-linenos="27 "></span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.versioning</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolarsVersioningEngine</span>
+</span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-28"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-28" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-28"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-28"><span class="linenos" data-linenos="28 "></span></a>
+</span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-29"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-29" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-29"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-29"><span class="linenos" data-linenos="29 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_versioning_engine_cls</span> <span class="o">=</span> <span class="n">PolarsVersioningEngine</span>
 </span></code></pre></div>
                   </details>
 
@@ -5138,41 +5056,13 @@
 
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <div class="language-toml highlight"><span class="filename">metaxy.toml</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[stores.dev.engine]</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.polars.engine.PolarsComputeEngine&quot;</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.polars.engine.PolarsEngine&quot;</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="k">[stores.dev.storage]</span>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.polars.handlers.delta.DeltaStorageConfig&quot;</span>
 </span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;/path/to/metaxy&quot;</span>
 </span></code></pre></div>
 <p>See the <a href="../../../../../reference/configuration/">configuration reference</a> for the other store options.</p>
-<h2 id="supported-storage">Supported Storage<a class="headerlink" href="#supported-storage" title="Permanent link">&para;</a></h2>
-<p>The engine reads and writes the following storages with its default <a href="./io-handlers/">IO handlers</a>:</p>
-<table>
-<thead>
-<tr>
-<th>Storage</th>
-<th>IO Handler</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="../../../storage/delta/"><code>DeltaStorageConfig</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.delta.DeltaHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.delta.DeltaHandler"><code>DeltaHandler</code></a></td>
-</tr>
-<tr>
-<td><a href="../../../storage/iceberg/"><code>IcebergStorageConfig</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.iceberg.IcebergHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.iceberg.IcebergHandler"><code>IcebergHandler</code></a></td>
-</tr>
-<tr>
-<td><a href="../../../storage/lance/"><code>LanceStorageConfig</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.lancedb.LanceDBHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.lancedb.LanceDBHandler"><code>LanceDBHandler</code></a></td>
-</tr>
-<tr>
-<td><a href="../../../storage/lancedb/"><code>LanceDBStorageConfig</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.lancedb.LanceDBHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.lancedb.LanceDBHandler"><code>LanceDBHandler</code></a></td>
-</tr>
-</tbody>
-</table>
 
 
 
@@ -5255,7 +5145,7 @@
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../../../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../../../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","toc.integrate","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
     
     
       <script src="../../../../../assets/javascripts/bundle.ef37db6d.min.js"></script>

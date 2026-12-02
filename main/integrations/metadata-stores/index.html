@@ -8,7 +8,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Available compute engines and storage for Metaxy metadata stores.">
+        <meta name="description" content="Available compute engines and storage formats for Metaxy metadata stores.">
       
       
       
@@ -79,7 +79,7 @@
     
   <meta property="og:type" content="website" />
 <meta property="og:title" content="Metadata Store Integrations - Metaxy" />
-<meta property="og:description" content="Available compute engines and storage for Metaxy metadata stores." />
+<meta property="og:description" content="Available compute engines and storage formats for Metaxy metadata stores." />
 <meta property="og:image" content="https://docs.metaxy.io/main/assets/images/social/integrations/metadata-stores/index.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
@@ -87,7 +87,7 @@
 <meta property="og:url" content="https://docs.metaxy.io/main/integrations/metadata-stores/" />
 <meta property="twitter:card" content="summary_large_image" />
 <meta property="twitter:title" content="Metadata Store Integrations - Metaxy" />
-<meta property="twitter:description" content="Available compute engines and storage for Metaxy metadata stores." />
+<meta property="twitter:description" content="Available compute engines and storage formats for Metaxy metadata stores." />
 <meta property="twitter:image" content="https://docs.metaxy.io/main/assets/images/social/integrations/metadata-stores/index.png" />
 </head>
   
@@ -439,7 +439,9 @@
   
 
 
-<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Metaxy" class="md-nav__button md-logo" aria-label="Metaxy" data-md-component="logo">
       
@@ -2785,14 +2787,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="./storage/" class="md-nav__link ">
+            <a href="./storage-formats/" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Storage
+  Storage Formats
 
     
   </span>
@@ -2814,7 +2816,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Storage
+  Storage Formats
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -2828,7 +2830,7 @@
   
   
     <li class="md-nav__item">
-      <a href="./storage/iceberg/" class="md-nav__link">
+      <a href="./storage-formats/iceberg/" class="md-nav__link">
         
   
   
@@ -2855,7 +2857,7 @@
   
   
     <li class="md-nav__item">
-      <a href="./storage/delta/" class="md-nav__link">
+      <a href="./storage-formats/delta/" class="md-nav__link">
         
   
   
@@ -2882,7 +2884,7 @@
   
   
     <li class="md-nav__item">
-      <a href="./storage/ducklake/" class="md-nav__link">
+      <a href="./storage-formats/ducklake/" class="md-nav__link">
         
   
   
@@ -2909,7 +2911,7 @@
   
   
     <li class="md-nav__item">
-      <a href="./storage/lance/" class="md-nav__link">
+      <a href="./storage-formats/lance/" class="md-nav__link">
         
   
   
@@ -2936,7 +2938,7 @@
   
   
     <li class="md-nav__item">
-      <a href="./storage/lancedb/" class="md-nav__link">
+      <a href="./storage-formats/lancedb/" class="md-nav__link">
         
   
   
@@ -4709,68 +4711,6 @@
               </div>
             
             
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  
-                    
-                    
-                    
-                      
-                    
-                    
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
-                    
-                  
-                  <div class="md-sidebar__inner">
-                    
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#choosing-the-right-metadata-store" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Choosing the Right Metadata Store
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#reference" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Reference
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
           
           
             <div class="md-content" data-md-component="content">
@@ -4880,10 +4820,10 @@
 </ol>
 </li>
 <li>
-<p>A <a href="./storage/"><strong>storage</strong></a> describes where the metadata lives and in which format. A store without an explicit storage uses the native storage of its engine, for example the tables of the database that the engine connects to.</p>
+<p>A <a href="./storage-formats/"><strong>storage format</strong></a> describes in which format and where the metadata lives. A store without an explicit storage uses the native storage of its engine, for example the tables of the database that the engine connects to.</p>
 </li>
 </ul>
-<p>An engine supports a storage if one of its IO handlers can read and write it. Each engine page lists the storages it supports, and each storage page lists the engines that support it. Learn more in <a href="../../guide/concepts/external-storage/">External Storage</a>.</p>
+<p>An engine supports a storage if one of its IO handlers can read and write it. Each engine page lists the external storages it supports, if any, and each storage format page lists the engines that can read and write it. Learn more in <a href="../../guide/concepts/external-storage/">External Storage</a>.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Metaxy does not handle infrastructure setup. Make sure to have large tables partitioned as appropriate for your use case.</p>
@@ -4898,7 +4838,7 @@
 <p>For development, testing, branch deployments, and other scenarios where you want to keep things simple, consider an embedded engine with a storage format that needs no infrastructure.</p>
 <div class="admonition example">
 <p class="admonition-title">Example</p>
-<p>The <a href="./compute-engines/embedded/polars/">Polars</a> engine with <a href="./storage/delta/">Delta Lake</a> storage is an excellent choice for a metadata store with no infrastructure requirements.</p>
+<p>The <a href="./compute-engines/embedded/polars/">Polars</a> engine with <a href="./storage-formats/delta/">Delta Lake</a> storage is an excellent choice for a metadata store with no infrastructure requirements.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
@@ -4991,7 +4931,7 @@ For example, using DuckDB with files requires <a href="https://duckdb.org/docs/s
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","toc.integrate","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
     
     
       <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>

@@ -439,7 +439,9 @@
   
 
 
-<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="Metaxy" class="md-nav__button md-logo" aria-label="Metaxy" data-md-component="logo">
       
@@ -2907,14 +2909,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../integrations/metadata-stores/storage/" class="md-nav__link ">
+            <a href="../../integrations/metadata-stores/storage-formats/" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Storage
+  Storage Formats
 
     
   </span>
@@ -2936,7 +2938,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Storage
+  Storage Formats
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -2950,7 +2952,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/storage/iceberg/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/storage-formats/iceberg/" class="md-nav__link">
         
   
   
@@ -2977,7 +2979,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/storage/delta/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/storage-formats/delta/" class="md-nav__link">
         
   
   
@@ -3004,7 +3006,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/storage/ducklake/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/storage-formats/ducklake/" class="md-nav__link">
         
   
   
@@ -3031,7 +3033,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/storage/lance/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/storage-formats/lance/" class="md-nav__link">
         
   
   
@@ -3058,7 +3060,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/storage/lancedb/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/storage-formats/lancedb/" class="md-nav__link">
         
   
   
@@ -4822,118 +4824,6 @@
               </div>
             
             
-              
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
-                <div class="md-sidebar__scrollwrap">
-                  
-                    
-                    
-                    
-                      
-                    
-                    
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
-                    
-                  
-                  <div class="md-sidebar__inner">
-                    
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#storage" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Storage
-      </span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Storage">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#table-schema" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Table Schema
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#metadata-operations" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Metadata Operations
-      </span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#dataframe-api" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        DataFrame API
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#compute" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Compute
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#whats-next" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        🚀 What's Next?
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-                  </div>
-                </div>
-              </div>
-            
           
           
             <div class="md-content" data-md-component="content">
@@ -5202,7 +5092,7 @@ Provenance columns hold <strong>static</strong> versioning information entirely 
 <p class="annotate">This allows metadata store implementations to reuse the same code. Currently only a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.MetadataStore&lt;/span&gt;" href="../../reference/api/metadata-stores/base/#metaxy.MetadataStore">thin subset</a> requires storage-specific implementations (1).</p>
 <p>(1) such as providing database-specific hashing syntax and some other operations</p>
 <h2 id="compute">Compute<a class="headerlink" href="#compute" title="Permanent link">&para;</a></h2>
-<p class="annotate">Increment resolution in Metaxy involves running computations: every time the user requests an increment for a given <a href="../../guide/concepts/definitions/features/">feature</a>, Metaxy has to join upstream features, hash their versions, and filter out samples that have already been processed. This can be performed either <strong>locally</strong> (typically favored in development environments) or <strong>remotely</strong> (achieves better performance in production). Metaxy supports both options: database <a href="../../integrations/metadata-stores/compute-engines/">compute engines</a> for remote compute, and embedded compute engines with external <a href="../../integrations/metadata-stores/storage/">storage</a> for local compute (1).</p>
+<p class="annotate">Increment resolution in Metaxy involves running computations: every time the user requests an increment for a given <a href="../../guide/concepts/definitions/features/">feature</a>, Metaxy has to join upstream features, hash their versions, and filter out samples that have already been processed. This can be performed either <strong>locally</strong> (typically favored in development environments) or <strong>remotely</strong> (achieves better performance in production). Metaxy supports both options: database <a href="../../integrations/metadata-stores/compute-engines/">compute engines</a> for remote compute, and embedded compute engines with external <a href="../../integrations/metadata-stores/storage-formats/">storage</a> for local compute (1).</p>
 <ol>
 <li>e.g. Polars or DuckDB</li>
 </ol>
@@ -5316,7 +5206,7 @@ Provenance columns hold <strong>static</strong> versioning information entirely 
       
         
         
-      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.code.copy","content.code.select","content.code.annotate","content.tabs.link","content.tooltips","navigation.instant","navigation.tracking","navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.path","navigation.top","navigation.indexes","toc.integrate","search.suggest","search.highlight","search.share"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"default":["stable"],"provider":"mike"}}</script>
     
     
       <script src="../../assets/javascripts/bundle.ef37db6d.min.js"></script>
