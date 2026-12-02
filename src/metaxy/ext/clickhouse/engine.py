@@ -78,7 +78,7 @@ class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
         connection_string: str | None = None,
         *,
         connection_params: dict[str, Any] | None = None,
-        handlers: Sequence[IOHandler[ClickHouseBackend, Any]] | None = None,
+        handlers: Sequence[IOHandler[ClickHouseBackend, Any, Any]] | None = None,
     ) -> None:
         if connection_string is None and connection_params is None:
             raise ValueError(
@@ -93,7 +93,7 @@ class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
             handlers=handlers,
         )
 
-    def _create_default_handlers(self) -> list[IOHandler[ClickHouseBackend, Any]]:
+    def _create_default_handlers(self) -> list[IOHandler[ClickHouseBackend, Any, Any]]:
         from metaxy.ext.clickhouse.handlers.native import ClickHouseTableHandler
 
         return [ClickHouseTableHandler()]

@@ -50,7 +50,7 @@ class IbisEngine(ComputeEngine[IbisConnT], ABC):
         connection_string: str | None = None,
         backend: str | None = None,
         connection_params: dict[str, Any] | None = None,
-        handlers: Sequence[IOHandler[IbisConnT, Any]] | None = None,
+        handlers: Sequence[IOHandler[IbisConnT, Any, Any]] | None = None,
     ) -> None:
         super().__init__(handlers=handlers)
         self.connection_string = connection_string
@@ -66,7 +66,7 @@ class IbisEngine(ComputeEngine[IbisConnT], ABC):
 
     # --- lifecycle -----------------------------------------------------------
 
-    def _create_default_handlers(self) -> list[IOHandler[IbisConnT, Any]]:
+    def _create_default_handlers(self) -> list[IOHandler[IbisConnT, Any, Any]]:
         return [IbisTableHandler()]
 
     def native_storage(self) -> IbisStorageConfig:

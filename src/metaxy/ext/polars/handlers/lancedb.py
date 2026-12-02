@@ -21,7 +21,7 @@ from metaxy.utils import collect_to_polars
 
 
 @public
-class PolarsLanceDBHandler(IOHandler[None, LanceTableIdentifier]):
+class PolarsLanceDBHandler(IOHandler[None, LanceStorageConfig | LanceDBStorageConfig, LanceTableIdentifier]):
     """Reads and writes Lance tables with [LanceDB](https://lancedb.github.io/lancedb/) and Polars.
 
     Serves both LanceDB databases and plain Lance dataset directories, which are valid LanceDB databases.
@@ -30,9 +30,6 @@ class PolarsLanceDBHandler(IOHandler[None, LanceTableIdentifier]):
 
     def __init__(self) -> None:
         self._connections: dict[str, Any] = {}
-
-    def can_handle(self, storage_config: StorageConfig) -> bool:
-        return isinstance(storage_config, LanceStorageConfig | LanceDBStorageConfig)
 
     def connection(self, database: str, connect_kwargs: dict[str, Any]) -> Any:
         """Return the LanceDB connection to `database`, opening it on first use."""

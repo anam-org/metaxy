@@ -12,7 +12,7 @@ A metadata store pairs a compute engine with [external storage](../guide/concept
 
 ## Adding a Storage Format
 
-Implement three classes: a `TableRef` that identifies one table, a `StorageConfig` that resolves feature keys into table references, and an `IOHandler` that reads and writes those tables. The example below stores each feature in a Parquet file and uses the Polars compute engine. This engine has no connection, so the handler receives `None` as `conn`.
+Implement three classes: a `TableRef` that identifies one table, a `StorageConfig` that resolves feature keys into table references, and an `IOHandler` that reads and writes those tables. The example below stores each feature in a Parquet file and uses the Polars compute engine. The type arguments of `IOHandler` are the connection type of the engine, the storage type and the table reference type. The Polars engine has no connection, so the handler receives `None` as `conn`. The handler serves every storage of its storage type.
 
 ```py
 from collections.abc import Sequence
@@ -44,10 +44,7 @@ class ParquetStorageConfig(StorageConfig):
         return ParquetFile(Path(self.directory) / f"{key.table_name}.parquet")
 
 
-class ParquetHandler(IOHandler[None, ParquetFile]):
-    def can_handle(self, storage_config: StorageConfig) -> bool:
-        return isinstance(storage_config, ParquetStorageConfig)
-
+class ParquetHandler(IOHandler[None, ParquetStorageConfig, ParquetFile]):
     def read(
         self,
         conn: None,
