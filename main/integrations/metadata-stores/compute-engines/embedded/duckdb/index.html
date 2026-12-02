@@ -4733,22 +4733,30 @@
 </span></code></pre></div>
 <p>DuckDB can also store features in a <a href="../../../storage-formats/ducklake/">DuckLake</a> catalog or in <a href="https://lance.org/">Lance</a> datasets.</p>
 <h2 id="supported-storage-formats">Supported Storage Formats<a class="headerlink" href="#supported-storage-formats" title="Permanent link">&para;</a></h2>
-<p>Besides its native storage, the engine reads and writes the following external storages with its default <a href="./io-handlers/">IO handlers</a>:</p>
+<p>Besides its native storage, the engine supports the following external storages with its default <a href="./io-handlers/">IO handlers</a>:</p>
 <table>
 <thead>
 <tr>
 <th>Storage</th>
 <th>IO Handler</th>
+<th>Access</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td><a href="../../../storage-formats/delta/"><code>DeltaStorageConfig</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader&lt;/span&gt;" href="io-handlers/#metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader"><code>DuckDBDeltaReader</code></a></td>
+<td>read only</td>
+</tr>
+<tr>
 <td><a href="../../../storage-formats/ducklake/"><code>DuckLakeStorageConfig</code></a></td>
 <td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler"><code>DuckDBDuckLakeHandler</code></a></td>
+<td>read and write</td>
 </tr>
 <tr>
 <td><a href="../../../storage-formats/lance/"><code>LanceStorageConfig</code></a></td>
 <td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler"><code>DuckDBLanceHandler</code></a></td>
+<td>read and write</td>
 </tr>
 </tbody>
 </table>

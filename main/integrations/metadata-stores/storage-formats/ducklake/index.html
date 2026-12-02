@@ -5301,18 +5301,20 @@
 <p><a href="https://ducklake.select">DuckLake</a> is a modern LakeHouse which uses a relational database as metadata catalog.</p>
 <p>Currently, there is only one production-ready implementation of DuckLake - via DuckDB. A <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.MetadataStore&lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.MetadataStore"><code>MetadataStore</code></a> with the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.engine.DuckDBEngine&lt;/span&gt;" href="../../compute-engines/embedded/duckdb/#metaxy.ext.duckdb.engine.DuckDBEngine"><code>DuckDBEngine</code></a> compute engine can use a <a class="autorefs autorefs-internal" href="./#metaxy.ext.ducklake.DuckLakeStorageConfig"><code>DuckLakeStorageConfig</code></a> as its <a href="../../../../guide/concepts/external-storage/">external storage</a>. The engine attaches the DuckLake catalog to its DuckDB connection. Learn more about the DuckDB integration <a href="../../compute-engines/embedded/duckdb/">here</a>.</p>
 <h2 id="compatible-compute-engines">Compatible Compute Engines<a class="headerlink" href="#compatible-compute-engines" title="Permanent link">&para;</a></h2>
-<p>The following compute engines can read and write this storage:</p>
+<p>The following compute engines support this storage:</p>
 <table>
 <thead>
 <tr>
 <th>Compute Engine</th>
 <th>IO Handler</th>
+<th>Access</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="../../compute-engines/embedded/duckdb/"><code>DuckDBEngine</code></a></td>
 <td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler&lt;/span&gt;" href="../../compute-engines/embedded/duckdb/io-handlers/#metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler"><code>DuckDBDuckLakeHandler</code></a></td>
+<td>read and write</td>
 </tr>
 </tbody>
 </table>

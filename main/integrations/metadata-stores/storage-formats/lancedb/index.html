@@ -4880,18 +4880,20 @@ Each feature gets its own Lance table.</p>
   &lt;/span&gt;" href="./#metaxy.ext.lancedb.LanceDBStorageConfig"><code>LanceDBStorageConfig</code></a> is a LanceDB database, which can also be a LanceDB Cloud or Enterprise database. Only the LanceDB client can access it, so it requires the Polars compute engine and the <code>lancedb</code> extras.</p>
 </div>
 <h2 id="compatible-compute-engines">Compatible Compute Engines<a class="headerlink" href="#compatible-compute-engines" title="Permanent link">&para;</a></h2>
-<p>The following compute engines can read and write this storage:</p>
+<p>The following compute engines support this storage:</p>
 <table>
 <thead>
 <tr>
 <th>Compute Engine</th>
 <th>IO Handler</th>
+<th>Access</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="../../compute-engines/embedded/polars/"><code>PolarsEngine</code></a></td>
 <td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler&lt;/span&gt;" href="../../compute-engines/embedded/polars/io-handlers/#metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler"><code>PolarsLanceDBHandler</code></a></td>
+<td>read and write</td>
 </tr>
 </tbody>
 </table>
@@ -5011,6 +5013,11 @@ a LanceDB Cloud or Enterprise database (<code>db://...</code>), so it is only ac
 </span></code></pre></div>
       </details>
     
+      <p>Config:</p>
+      <ul>
+          <li><code>frozen</code>: <code class="highlight language-python"><span class="kc">True</span></code></li>
+          <li><code>extra</code>: <code class="highlight language-python"><span class="n">forbid</span></code></li>
+      </ul>
 
 
 
@@ -5100,6 +5107,11 @@ a LanceDB Cloud or Enterprise database (<code>db://...</code>), so it is only ac
 </span></code></pre></div>
       </details>
     
+      <p>Config:</p>
+      <ul>
+          <li><code>frozen</code>: <code class="highlight language-python"><span class="kc">True</span></code></li>
+          <li><code>extra</code>: <code class="highlight language-python"><span class="n">forbid</span></code></li>
+      </ul>
 
 
 

@@ -4697,30 +4697,35 @@
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="n">PolarsEngine</span><span class="p">(),</span> <span class="n">storage</span><span class="o">=</span><span class="n">DeltaStorageConfig</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="s2">&quot;/path/to/metaxy&quot;</span><span class="p">))</span>
 </span></code></pre></div>
 <h2 id="supported-storage-formats">Supported Storage Formats<a class="headerlink" href="#supported-storage-formats" title="Permanent link">&para;</a></h2>
-<p>The engine reads and writes the following storages with its default <a href="./io-handlers/">IO handlers</a>:</p>
+<p>The engine supports the following storages with its default <a href="./io-handlers/">IO handlers</a>:</p>
 <table>
 <thead>
 <tr>
 <th>Storage</th>
 <th>IO Handler</th>
+<th>Access</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="../../../storage-formats/delta/"><code>DeltaStorageConfig</code></a></td>
 <td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.delta.PolarsDeltaHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.delta.PolarsDeltaHandler"><code>PolarsDeltaHandler</code></a></td>
+<td>read and write</td>
 </tr>
 <tr>
 <td><a href="../../../storage-formats/iceberg/"><code>IcebergStorageConfig</code></a></td>
 <td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.iceberg.PolarsIcebergHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.iceberg.PolarsIcebergHandler"><code>PolarsIcebergHandler</code></a></td>
+<td>read and write</td>
 </tr>
 <tr>
 <td><a href="../../../storage-formats/lance/"><code>LanceStorageConfig</code></a></td>
 <td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.lance.PolarsLanceHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.lance.PolarsLanceHandler"><code>PolarsLanceHandler</code></a></td>
+<td>read and write</td>
 </tr>
 <tr>
 <td><a href="../../../storage-formats/lancedb/"><code>LanceDBStorageConfig</code></a></td>
 <td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler"><code>PolarsLanceDBHandler</code></a></td>
+<td>read and write</td>
 </tr>
 </tbody>
 </table>

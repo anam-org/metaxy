@@ -2093,6 +2093,8 @@
     
       
     
+      
+    
     
   
   
@@ -4500,6 +4502,10 @@
         
       
     
+      
+        
+      
+    
     
   
   
@@ -4570,6 +4576,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DuckDBLanceHandler
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;DuckDBDeltaReader
       </span>
     </span>
   </a>
@@ -4779,7 +4796,7 @@
 
 
 <h1 id="duckdb-io-handlers">DuckDB IO Handlers<a class="headerlink" href="#duckdb-io-handlers" title="Permanent link">&para;</a></h1>
-<p>An <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOHandler&lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOHandler">IO handler</a> reads and writes one kind of storage through the connection of a compute engine. The DuckDB engine registers the handlers below by default. Handlers that need DuckDB extensions extend <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.engine.DuckDBHandler&lt;/span&gt;" href="./#metaxy.ext.duckdb.engine.DuckDBHandler"><code>DuckDBHandler</code></a>. Learn more about IO handlers in <a href="../../../../../../examples/custom-metadata-store/">Implementing a Custom Metadata Store</a>.</p>
+<p>An <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOHandler&lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOHandler">IO handler</a> reads and writes one kind of storage through the connection of a compute engine. An <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOReader&lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOReader">IO reader</a> only reads it, so it serves only fallback storages. The DuckDB engine registers the handlers and readers below by default. Handlers that need DuckDB extensions extend <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.engine.DuckDBHandler&lt;/span&gt;" href="./#metaxy.ext.duckdb.engine.DuckDBHandler"><code>DuckDBHandler</code></a>. Learn more about IO handlers in <a href="../../../../../../examples/custom-metadata-store/">Implementing a Custom Metadata Store</a>.</p>
 <!-- dprint-ignore-start -->
 
 
@@ -4960,6 +4977,91 @@ overwriting the dataset with the remaining rows, because <code>DELETE</code> on 
 </span><span id="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__span-0-56"><a id="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-56" name="metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-56"></a><a href="#metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler--source--__codelineno-0-56"><span class="linenos" data-linenos="56 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_sql</span> <span class="o">=</span> <span class="n">IbisTableHandler</span><span class="p">()</span>
 </span></code></pre></div>
                   </details>
+
+
+
+<div class="doc doc-children">
+
+
+
+
+
+
+
+
+
+
+
+
+  </div>
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-class">
+
+
+
+<h2 id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader</span>
+
+
+<a href="#metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader" class="headerlink" title="Permanent link">&para;</a></h2>
+
+
+    <div class="doc doc-contents first">
+            <p class="doc doc-class-bases">
+              Bases: <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.engine.DuckDBHandler&lt;/span&gt;" href="./#metaxy.ext.duckdb.engine.DuckDBHandler">DuckDBHandler</a>[<a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.delta.DeltaStorageConfig&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-pydantic-model&quot;&gt;&lt;code&gt;pydantic-model&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../../../storage-formats/delta/#metaxy.ext.delta.DeltaStorageConfig">DeltaStorageConfig</a>]</code>, <code><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOReader&lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOReader">IOReader</a>[&#39;DuckDBBackend&#39;, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.delta.DeltaStorageConfig&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-pydantic-model&quot;&gt;&lt;code&gt;pydantic-model&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../../../storage-formats/delta/#metaxy.ext.delta.DeltaStorageConfig">DeltaStorageConfig</a>, <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.delta.DeltaTableIdentifier&lt;/span&gt;
+
+
+  &lt;span class=&quot;doc doc-labels&quot;&gt;
+      &lt;small class=&quot;doc doc-label doc-label-dataclass&quot;&gt;&lt;code&gt;dataclass&lt;/code&gt;&lt;/small&gt;
+  &lt;/span&gt;" href="../../../../../../reference/api/metadata-stores/base/#metaxy.ext.delta.DeltaTableIdentifier">DeltaTableIdentifier</a>]</code></p>
+
+
+
+        <p>Reads Delta Lake tables with DuckDB's <a href="https://duckdb.org/docs/stable/core_extensions/delta"><code>delta</code></a> extension.</p>
+<p>DuckDB scans the tables, so versioning computations on them run in DuckDB. The tables can be local or in S3.
+For S3, the reader creates a DuckDB secret for the bucket from the storage options of the storage: the
+<code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, <code>AWS_SESSION_TOKEN</code>, <code>AWS_REGION</code> and <code>AWS_ENDPOINT_URL</code> options.
+Without credentials, DuckDB uses the AWS credential chain.</p>
+
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="language-py highlight"><pre><span></span><code><span id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__span-0-1"><a id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-1" name="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-1" href="#metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">metaxy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mx</span>
+</span><span id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__span-0-2"><a id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-2" name="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-2" href="#metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.delta</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaStorageConfig</span>
+</span><span id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__span-0-3"><a id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-3" name="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-3" href="#metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.duckdb.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">DuckDBEngine</span>
+</span><span id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__span-0-4"><a id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-4" name="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-4" href="#metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-4"></a>
+</span><span id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__span-0-5"><a id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-5" name="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-5" href="#metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-5"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span>
+</span><span id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__span-0-6"><a id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-6" name="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-6" href="#metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-6"></a>    <span class="n">engine</span><span class="o">=</span><span class="n">DuckDBEngine</span><span class="p">(</span><span class="n">database</span><span class="o">=</span><span class="s2">&quot;:memory:&quot;</span><span class="p">),</span>
+</span><span id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__span-0-7"><a id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-7" name="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-7" href="#metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-7"></a>    <span class="n">fallback_storage</span><span class="o">=</span><span class="p">[</span><span class="n">DeltaStorageConfig</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="s2">&quot;s3://prod-bucket/metaxy&quot;</span><span class="p">)],</span>
+</span><span id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__span-0-8"><a id="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-8" name="metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-8" href="#metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader--__codelineno-0-8"></a><span class="p">)</span>
+</span></code></pre></div>
+</details>        <div class="admonition warning">
+<p class="admonition-title">Read only</p>
+<p>DuckDB cannot create Delta Lake tables, delete their rows or drop them, so a Delta Lake storage can only be
+a fallback storage of a store with the DuckDB engine.</p>
+</div>
+
+
+
+
+
+
+
+
 
 
 
