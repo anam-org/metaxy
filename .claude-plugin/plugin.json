@@ -4,6 +4,6 @@
   "author": {
     "name": "Anam"
   },
-  "skills": "./.claude-plugin/skills/",
+  "skills": "./src/metaxy/ext/mcp/skills/",
   "mcpServers": "./.claude-plugin/.mcp.json"
 }
