@@ -56,6 +56,7 @@ nav = [
         "integrations/metadata-stores/databases/index.md",
         { "BigQuery" = "integrations/metadata-stores/databases/bigquery.md" },
         { "ClickHouse" = "integrations/metadata-stores/databases/clickhouse.md" },
+        { "Apache DataFusion" = "integrations/metadata-stores/databases/datafusion.md" },
         { "DuckDB" = "integrations/metadata-stores/databases/duckdb.md" },
         { "LanceDB" = "integrations/metadata-stores/databases/lancedb.md" },
         { "Ibis" = "integrations/metadata-stores/databases/ibis.md" },

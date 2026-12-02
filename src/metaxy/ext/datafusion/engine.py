@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from narwhals.typing import FrameT
 
     from metaxy.metadata_store.table_ref import SQLTableIdentifier
+    from metaxy.metadata_store.types import AccessMode
     from metaxy.models.feature_spec import Partition
 
 
@@ -81,14 +82,35 @@ class DataFusionEngine(IbisComputeEngine["DataFusionBackend"]):
             context = SessionContext()
         super().__init__(backend="datafusion", connection_params={"config": context}, handlers=handlers)
 
+    def open(self, mode: AccessMode) -> None:  # noqa: ARG002
+        from metaxy.ext.datafusion._ibis import connect
+
+        self._conn = connect(self.connection_params["config"])
+
     def _create_default_handlers(self) -> list[IOHandler[DataFusionBackend, Any]]:
         return [DataFusionSQLHandler()]
 
     def _create_hash_functions(self) -> dict:
         import ibis
+        import polars as pl
+        import polars_hash
+        import pyarrow as pa
 
         @ibis.udf.scalar.builtin(name="md5")
         def md5(value: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
             ...
 
-        return {HashAlgorithm.MD5: lambda expr: md5(expr.cast("string"))}
+        @ibis.udf.scalar.pyarrow(signature=(("string",), "uint64"), volatility="immutable")
+        def metaxy_xxhash64(values: pa.Array) -> pa.Array:
+            # Spark's xxhash64 uses seed 42. Reuse Metaxy's seed-zero hash.
+            return (
+                pl.DataFrame({"value": values})
+                .select(polars_hash.col("value").nchash.xxhash64())
+                .to_series()
+                .to_arrow()
+            )
+
+        return {
+            HashAlgorithm.MD5: lambda expr: md5(expr.cast("string")),
+            HashAlgorithm.XXHASH64: lambda expr: metaxy_xxhash64(expr.cast("string")).cast("string"),
+        }

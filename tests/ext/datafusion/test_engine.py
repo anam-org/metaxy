@@ -18,19 +18,25 @@ from metaxy_testing.parametric import feature_metadata_strategy
 pytestmark = pytest.mark.ibis
 
 
-def test_datafusion_engine_uses_shared_context_and_executes_md5() -> None:
+def test_datafusion_engine_uses_shared_context_and_executes_hashes() -> None:
     context = SessionContext()
     engine = DataFusionEngine(context)
     table_key = FeatureKey(["shared"])
 
     with engine.session("w"):
         assert engine.connection.con is context
-        engine.connection.create_table("registered", {"value": ["abc"]})
+        engine.connection.create_table("registered", {"value": ["a"]})
         assert "registered" in engine.connection.list_tables()
 
         ibis_table = engine.connection.table("registered")
-        hash_fn = engine._create_hash_functions()[HashAlgorithm.MD5]
-        assert engine.connection.execute(hash_fn(ibis_table.value)).tolist() == ["900150983cd24fb0d6963f7d28e17f72"]
+        hash_functions = engine._create_hash_functions()
+        hashes = ibis_table.select(
+            md5=hash_functions[HashAlgorithm.MD5](ibis_table.value),
+            xxhash64=hash_functions[HashAlgorithm.XXHASH64](ibis_table.value),
+        )
+        assert hashes.to_pyarrow().to_pylist() == [
+            {"md5": "0cc175b9c0f1b6a831c399e269772661", "xxhash64": "15154266338359012955"}
+        ]
 
         storage = IbisStorageConfig()
         engine.write(
@@ -74,10 +80,12 @@ def test_datafusion_engine_default_hash_algorithm_is_md5() -> None:
 
 
 def test_datafusion_versioning_maps_multivalue_rows_with_nulls() -> None:
-    context = ibis.datafusion.connect()
-    frame = nw.from_native(context.create_table("map_input", {"source": ["x", None, "z"]}), eager_only=False)
+    with DataFusionEngine().session("w") as engine:
+        frame = nw.from_native(
+            engine.connection.create_table("map_input", {"source": ["x", None, "z"]}), eager_only=False
+        )
 
-    result = DataFusionVersioningEngine.build_map_column(frame, "mapped", {"field": "source"}).collect()
+        result = DataFusionVersioningEngine.build_map_column(frame, "mapped", {"field": "source"}).collect()
 
     assert result.to_dict(as_series=False)["mapped"] == [[("field", "x")], [("field", None)], [("field", "z")]]
 
@@ -121,7 +129,7 @@ def test_datafusion_store_resolves_and_reopens_with_native_versioning(graph: Fea
         project_version=graph.project_version,
         num_rows=3,
     ).example()
-    store = MetadataStore(engine=DataFusionEngine(), hash_algorithm=HashAlgorithm.MD5)
+    store = MetadataStore(engine=DataFusionEngine(), hash_algorithm=HashAlgorithm.XXHASH64)
 
     with graph.use(), store.open("w"):
         root_increment = store.resolve_update(Upstream, samples=samples)

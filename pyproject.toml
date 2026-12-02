@@ -70,7 +70,7 @@ clickhouse = [
 ]
 datafusion = [
   "ibis-framework[datafusion]>=11.0.0",
-  "datafusion>=51.0.0,<52", # Ibis uses the DataFusion 51 scalar UDF API.
+  "datafusion>=51.0.0",
 ]
 duckdb = [
   "ibis-framework[duckdb]>=11.0.0",
