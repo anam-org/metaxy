@@ -19,7 +19,7 @@
 ["","git-sha",["github.com/dagger/sdk-helpers","refs/tags/v1.0.6"],"16e5bf2837eb1dc840a1c9ad7d6dba385f0038d3"]
 ["","git-sha",["github.com/dagger/sdk-helpers","refs/tags/v1.0.8"],"31dafd0c74d9a08faa00c09dce87a5af072e7a9d"]
 ["","git-sha",["github.com/dagger/skill","refs/tags/v0.0.2"],"858b46163af932ef07a9566cdf63f752170fbd65"]
-["","git-sha",["github.com/typesafe-ai/daggerverse","main"],"da71169c25d6344a5ceab2d282963960f675d8a3"]
+["","git-sha",["github.com/typesafe-ai/daggerverse","main"],"adca0550c2ce9ba877682a3e1675846db854866e"]
 ["","oci-sha",["docker.io/library/alpine:3.22"],"sha256:2e0b81d60597f449baa56dc25d355367869d2dca4cd57e866f1e2b52af3eb55f"]
 ["","oci-sha",["docker.io/library/busybox:1.38.0"],"sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4"]
 ["","oci-sha",["docker.io/library/golang:1.25-alpine"],"sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59"]
