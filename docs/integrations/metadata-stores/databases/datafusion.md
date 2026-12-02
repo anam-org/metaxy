@@ -22,4 +22,4 @@ xxHash64 is the default hash algorithm.
 
 Native tables live in memory for the lifetime of the engine's DataFusion session. Pass an existing `datafusion.SessionContext` to share registered tables with other DataFusion code.
 
-`MetadataStore.delete()` supports soft deletion. Set `soft=False` to delete rows permanently from native in-memory tables with DataFusion 52 or later.
+`MetadataStore.delete()` supports soft deletion for native DataFusion tables. Requests for hard deletion raise `NotImplementedError`.

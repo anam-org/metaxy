@@ -1,13 +1,10 @@
 from __future__ import annotations
 
-from pathlib import Path
-
 import ibis
 import narwhals as nw
 import pyarrow as pa
-import pyarrow.parquet as pq
 import pytest
-from datafusion import SessionContext, __version__
+from datafusion import SessionContext
 from metaxy import FeatureDep, FeatureGraph, MetadataStore
 from metaxy.ext.datafusion import DataFusionEngine
 from metaxy.ext.datafusion.engine import DataFusionVersioningEngine
@@ -17,7 +14,6 @@ from metaxy.utils import collect_to_arrow
 from metaxy.versioning.types import HashAlgorithm
 from metaxy_testing.models import SampleFeature, SampleFeatureSpec
 from metaxy_testing.parametric import feature_metadata_strategy
-from packaging.version import Version
 
 pytestmark = pytest.mark.ibis
 
@@ -90,47 +86,23 @@ def test_datafusion_versioning_maps_multivalue_rows_with_nulls() -> None:
     assert result.to_dict(as_series=False)["mapped"] == [[("field", "x")], [("field", None)], [("field", "z")]]
 
 
-def test_datafusion_hard_delete(tmp_path: Path) -> None:
-    context = SessionContext()
-    engine = DataFusionEngine(context)
-    storage = IbisStorageConfig(database="datafusion.public", table_prefix="Delete_")
-    key = FeatureKey(["native"])
-    external_key = FeatureKey(["external"])
-    parquet_path = tmp_path / "external.parquet"
-    expected_external = pa.table({"value": [1, 2, None, 3]})
-    pq.write_table(expected_external, parquet_path)
-    context.register_parquet('"Delete_external"', parquet_path)
+def test_datafusion_hard_delete_is_explicitly_unsupported_and_preserves_rows() -> None:
+    engine = DataFusionEngine()
+    storage = IbisStorageConfig()
+    key = FeatureKey(["delete_test"])
 
     with engine.session("w"):
-        context.sql(
-            'CREATE TABLE datafusion.public."Delete_native" AS SELECT * FROM (VALUES (1), (2), (NULL), (3)) t(value)'
-        ).collect()
-        predicate = [nw.col("value") > 1]
-        if Version(__version__) < Version("52.0.0"):
-            with pytest.raises(NotImplementedError, match="requires DataFusion 52"):
-                engine.delete(key, storage, predicate)
-            remaining = engine.read(key, storage)
-            assert remaining is not None
-            assert remaining.collect().sort("value", nulls_last=True).to_dict(as_series=False) == {
-                "value": [1, 2, 3, None]
-            }
-            return
-
-        engine.delete(key, storage, predicate)
+        engine.write(
+            key,
+            nw.from_native(ibis.memtable({"value": [1, 2, None, 3]})),
+            storage,
+            auto_create_tables=True,
+        )
+        with pytest.raises(NotImplementedError, match="does not support hard deletion"):
+            engine.delete(key, storage, [nw.col("value") > 1])
         remaining = engine.read(key, storage)
         assert remaining is not None
-        assert remaining.collect().sort("value", nulls_last=True).to_dict(as_series=False) == {"value": [1, None]}
-        engine.delete(key, storage, None)
-        empty = engine.read(key, storage)
-        assert empty is not None
-        assert len(empty.collect()) == 0
-
-        with pytest.raises(Exception, match="DELETE operation on table"):
-            engine.delete(external_key, storage, predicate)
-        external = engine.read(external_key, storage)
-        assert external is not None
-        assert collect_to_arrow(external).equals(expected_external)
-        assert pq.read_table(parquet_path).equals(expected_external)
+        assert remaining.collect().sort("value", nulls_last=True).to_dict(as_series=False) == {"value": [1, 2, 3, None]}
 
 
 def test_datafusion_store_resolves_and_reopens_with_native_versioning(graph: FeatureGraph) -> None:
@@ -172,16 +144,15 @@ def test_datafusion_store_resolves_and_reopens_with_native_versioning(graph: Fea
         store.delete(Upstream, nw.col("sample_uid") == samples["sample_uid"][0])
         assert store.read(Upstream).collect().to_polars().height == 2
         assert store.read(Upstream, include_soft_deleted=True).collect().to_polars().height == 3
-        if Version(__version__) >= Version("52.0.0"):
+        with pytest.raises(NotImplementedError, match="does not support hard deletion"):
             store.delete(
                 Upstream,
-                nw.col("sample_uid") == samples["sample_uid"][0],
+                nw.col("sample_uid") == samples["sample_uid"][1],
                 soft=False,
+                with_feature_history=True,
+                with_sample_history=True,
             )
-            assert (
-                store.read(Upstream, include_soft_deleted=True, with_sample_history=True).collect().to_polars().height
-                == 2
-            )
+        assert store.read(Upstream, include_soft_deleted=True).collect().to_polars().height == 3
 
     with graph.use(), store.open("r"):
         assert store.read(Upstream).collect().to_polars().height == 2

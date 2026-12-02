@@ -6,13 +6,10 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 import narwhals as nw
-from packaging.version import Version
-from sqlglot import exp
 
 from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisComputeEngine, IbisSQLHandler
 from metaxy.ext.ibis.versioning import IbisVersioningEngine, _build_ibis_map
-from metaxy.metadata_store.exceptions import TableNotFoundError
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.versioning.types import HashAlgorithm
 
@@ -58,19 +55,9 @@ class DataFusionSQLHandler(IbisSQLHandler):
         super().create_table(conn, table_id, obj, partitions=partitions)
 
     def delete(self, conn: SQLBackend, table_id: SQLTableIdentifier, filters: Sequence[nw.Expr] | None) -> None:
-        backend = cast("DataFusionBackend", conn)
-        if Version(backend.version) < Version("52.0.0"):
-            raise NotImplementedError("Hard deletion requires DataFusion 52 or later.")
-
-        if not filters and self._get_filtered_ibis_lazy(conn, table_id) is None:
-            raise TableNotFoundError(f"Table '{table_id.qualified_name}' does not exist.")
-
-        *database_parts, table_name = table_id.table_parts()
-        schema = database_parts[-1] if database_parts else None
-        catalog = database_parts[-2] if len(database_parts) > 1 else None
-        table = exp.table_(table_name, db=schema, catalog=catalog, quoted=True)
-        predicate = self.filters_to_sql_predicate(conn, table_id, filters) if filters else None
-        backend.raw_sql(exp.delete(table, where=predicate, dialect=backend.dialect)).collect()
+        raise NotImplementedError(
+            "DataFusion does not support hard deletion; use MetadataStore.delete(..., soft=True) instead."
+        )
 
 
 @public
