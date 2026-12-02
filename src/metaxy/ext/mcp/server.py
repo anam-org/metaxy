@@ -203,11 +203,12 @@ def _register_tools(server: FastMCP) -> None:
         return definition.spec.model_dump(mode="json")
 
     @server.tool()
-    def list_stores() -> list[dict[str, str]]:
+    def list_stores() -> list[dict[str, str | None]]:
         """List all configured metadata stores.
 
         Returns:
-            List of dictionaries with 'name' and 'type' for each store
+            List of dictionaries with the 'name' of each store and the import paths of its
+            'engine' and primary 'storage' ('storage' is None when the engine's native storage is used)
         """
         metaxy_ctx = _get_metaxy_context()
         config = metaxy_ctx.config
@@ -215,9 +216,8 @@ def _register_tools(server: FastMCP) -> None:
         return [
             {
                 "name": name,
-                "type": store_config.type
-                if isinstance(store_config.type, str)
-                else f"{store_config.type.__module__}.{store_config.type.__qualname__}",
+                "engine": store_config.engine.type,
+                "storage": store_config.storage.type if store_config.storage is not None else None,
             }
             for name, store_config in config.stores.items()
         ]
@@ -231,7 +231,7 @@ def _register_tools(server: FastMCP) -> None:
 
         Returns:
             Human-readable display string for the store
-            (e.g., "DuckDBMetadataStore(database=/tmp/db.duckdb)")
+            (e.g., "[dev] MetadataStore(engine=DuckDBEngine(...), storage=[...])")
         """
         metaxy_ctx = _get_metaxy_context()
         config = metaxy_ctx.config

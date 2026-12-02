@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Annotated, Any
 
 import cyclopts
 import narwhals as nw
+from rich.markup import escape
 from rich.table import Table
 
 from metaxy.cli.console import console, data_console, error_console
@@ -244,7 +245,7 @@ def status(
                     status_str = icon
 
                 # Format store metadata for Info column
-                info_str = str(status.store_metadata) if status.store_metadata else ""
+                info_str = escape(str(status.store_metadata)) if status.store_metadata else ""
 
                 # For root features or no-input cases, show "-" for Missing/Stale/Orphaned
                 if status.is_root_feature or no_input:

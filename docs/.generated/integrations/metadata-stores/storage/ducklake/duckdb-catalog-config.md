@@ -19,19 +19,19 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.catalog]
+    [stores.dev.storage.ducklake.catalog]
     uri = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.catalog]
+    [tool.metaxy.stores.dev.storage.ducklake.catalog]
     uri = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__CATALOG__URI=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__CATALOG__URI=...
     ```

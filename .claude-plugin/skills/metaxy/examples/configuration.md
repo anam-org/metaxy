@@ -17,16 +17,20 @@ entrypoints = ["src/my_project/features"]
 # auto_create_tables = true
 
 # Development store
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-[stores.dev.config]
-root_path = "${HOME}/.metaxy/metadata"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "${HOME}/.metaxy/metadata"
 
 # Production store with S3
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-[stores.prod.config]
-root_path = "s3://my-bucket/metadata"
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+
+[stores.prod.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "s3://my-bucket/metadata"
 ```
 
 ## pyproject.toml
@@ -36,28 +40,31 @@ root_path = "s3://my-bucket/metadata"
 store = "dev"
 entrypoints = ["src/my_project/features"]
 
-[tool.metaxy.stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-[tool.metaxy.stores.dev.config]
-root_path = "/tmp/metaxy/metadata"
+[tool.metaxy.stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+
+[tool.metaxy.stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "/tmp/metaxy/metadata"
 ```
 
 ## Environment Variable Templating
 
 ```toml
-[stores.branch]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-[stores.branch.config]
-root_path = "s3://my-bucket/${BRANCH_NAME}/metadata"
+[stores.branch.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
+
+[stores.branch.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "s3://my-bucket/${BRANCH_NAME}/metadata"
 ```
 
 ## Config Inheritance (for Monorepos)
 
 ```toml
 # base.toml (shared store definitions)
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-[stores.dev.config]
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "${HOME}/.metaxy/shared.duckdb"
 ```
 
@@ -89,8 +96,8 @@ import metaxy as mx
 
 with mx.MetaxyConfig(
     stores={"dev": mx.StoreConfig(
-        type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-        config={"root_path": "/tmp/metaxy"},
+        engine={"type": "metaxy.ext.polars.engine.PolarsComputeEngine"},
+        storage={"type": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig", "location": "/tmp/metaxy"},
     )}
 ).use() as config:
     store = config.get_store("dev")

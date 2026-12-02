@@ -7,7 +7,7 @@ import ibis.expr.datatypes as dt
 import polars as pl
 import pytest
 from metaxy import BaseFeature, FeatureDefinition, HashAlgorithm
-from metaxy.ext.clickhouse import ClickHouseMetadataStore, ClickHouseSQLHandler
+from metaxy.ext.clickhouse import ClickHouseSQLHandler
 from metaxy.ext.clickhouse.engine import ClickHouseEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature import FeatureGraph
@@ -28,15 +28,15 @@ from tests.metadata_stores.shared import (
 
 
 @pytest.fixture
-def clickhouse_store(clickhouse_db: str) -> ClickHouseMetadataStore:
-    """ClickHouseMetadataStore with default settings."""
-    return ClickHouseMetadataStore(clickhouse_db)
+def clickhouse_store(clickhouse_db: str) -> MetadataStore:
+    """MetadataStore with default settings."""
+    return MetadataStore(engine=ClickHouseEngine(clickhouse_db))
 
 
 @pytest.fixture
-def clickhouse_store_no_autocreate(clickhouse_db: str) -> ClickHouseMetadataStore:
-    """ClickHouseMetadataStore with auto_create_tables=False."""
-    return ClickHouseMetadataStore(clickhouse_db, auto_create_tables=False)
+def clickhouse_store_no_autocreate(clickhouse_db: str) -> MetadataStore:
+    """MetadataStore with auto_create_tables=False."""
+    return MetadataStore(engine=ClickHouseEngine(clickhouse_db), auto_create_tables=False)
 
 
 @pytest.mark.ibis
@@ -56,14 +56,11 @@ class TestClickHouse(
     @pytest.fixture
     def store(self, request: pytest.FixtureRequest) -> MetadataStore:
         connection_string = request.getfixturevalue("clickhouse_db")
-        return ClickHouseMetadataStore(
-            connection_string=connection_string,
-            hash_algorithm=HashAlgorithm.XXHASH64,
-        )
+        return MetadataStore(engine=ClickHouseEngine(connection_string), hash_algorithm=HashAlgorithm.XXHASH64)
 
 
 def test_clickhouse_table_naming(
-    clickhouse_store: ClickHouseMetadataStore, test_graph: FeatureGraph, test_features: dict[str, FeatureDefinition]
+    clickhouse_store: MetadataStore, test_graph: FeatureGraph, test_features: dict[str, FeatureDefinition]
 ) -> None:
     """Test that feature keys are converted to table names correctly."""
     with clickhouse_store.open("w") as store:
@@ -81,7 +78,7 @@ def test_clickhouse_table_naming(
 
 
 def test_clickhouse_uses_ibis_backend(
-    clickhouse_store: ClickHouseMetadataStore, test_graph: FeatureGraph, test_features: dict[str, FeatureDefinition]
+    clickhouse_store: MetadataStore, test_graph: FeatureGraph, test_features: dict[str, FeatureDefinition]
 ) -> None:
     """Test that ClickHouse store uses Ibis backend."""
     with clickhouse_store as store:
@@ -89,7 +86,7 @@ def test_clickhouse_uses_ibis_backend(
 
 
 def test_clickhouse_connection_requires_open_store(
-    clickhouse_store: ClickHouseMetadataStore, test_graph: FeatureGraph, test_features: dict[str, FeatureDefinition]
+    clickhouse_store: MetadataStore, test_graph: FeatureGraph, test_features: dict[str, FeatureDefinition]
 ) -> None:
     """The engine connection is only available while the store is open."""
     from metaxy.metadata_store import StoreNotOpenError
@@ -109,7 +106,7 @@ def test_clickhouse_connection_requires_open_store(
 _UNMATCHED_LEFT_JOIN_SQL = "SELECT r.v FROM (SELECT 1 AS k) AS l LEFT JOIN (SELECT 2 AS k, 'x' AS v) AS r ON l.k = r.k"
 
 
-def test_clickhouse_left_join_produces_nulls(clickhouse_store: ClickHouseMetadataStore) -> None:
+def test_clickhouse_left_join_produces_nulls(clickhouse_store: MetadataStore) -> None:
     """Unmatched LEFT JOIN rows yield NULL instead of the column type's default value."""
     with clickhouse_store.open():
         assert clickhouse_store._engine.connection.con.query(_UNMATCHED_LEFT_JOIN_SQL).result_rows == [(None,)]
@@ -117,8 +114,8 @@ def test_clickhouse_left_join_produces_nulls(clickhouse_store: ClickHouseMetadat
 
 def test_clickhouse_left_join_produces_nulls_with_connection_params(clickhouse_server: dict[str, Any]) -> None:
     """join_use_nulls is enforced for stores configured with connection_params, overriding user settings."""
-    store = ClickHouseMetadataStore(
-        connection_params={**clickhouse_server, "settings": {"join_use_nulls": 0}},
+    store = MetadataStore(
+        engine=ClickHouseEngine(connection_params={**clickhouse_server, "settings": {"join_use_nulls": 0}})
     )
     with store.open():
         assert store.engine.connection.con.query(_UNMATCHED_LEFT_JOIN_SQL).result_rows == [(None,)]
@@ -130,7 +127,7 @@ def test_clickhouse_persistence(
     """Test that data persists across different store instances."""
 
     # Write data in first instance
-    with ClickHouseMetadataStore(clickhouse_db).open("w") as store1:
+    with MetadataStore(engine=ClickHouseEngine(clickhouse_db)).open("w") as store1:
         metadata = pl.DataFrame(
             {
                 "sample_uid": [1, 2, 3],
@@ -144,7 +141,7 @@ def test_clickhouse_persistence(
         store1.write(test_features["UpstreamFeatureA"], metadata)
 
     # Read data in second instance
-    with ClickHouseMetadataStore(clickhouse_db) as store2:
+    with MetadataStore(engine=ClickHouseEngine(clickhouse_db)) as store2:
         result = collect_to_polars(store2.read(test_features["UpstreamFeatureA"]))
 
         assert len(result) == 3
@@ -171,7 +168,7 @@ def test_clickhouse_hash_algorithms(
         HashAlgorithm.XXHASH32,
         HashAlgorithm.XXHASH64,
     ]:
-        with ClickHouseMetadataStore(clickhouse_db, hash_algorithm=algorithm).open("w") as store:
+        with MetadataStore(engine=ClickHouseEngine(clickhouse_db), hash_algorithm=algorithm).open("w") as store:
             # Drop the feature metadata before each iteration to ensure clean state
             # Since we're testing the same feature with different hash algorithms
             store.drop_feature_metadata(test_features["UpstreamFeatureA"])
@@ -197,7 +194,7 @@ def test_clickhouse_xxh3_hash_functions_build_native_expressions() -> None:
     from metaxy.config import MetaxyConfig
 
     with MetaxyConfig().use():
-        store = ClickHouseMetadataStore("clickhouse://localhost/default")
+        store = MetadataStore(engine=ClickHouseEngine("clickhouse://localhost/default"))
 
     assert isinstance(store.engine, ClickHouseEngine)
     hash_functions = store.engine._create_hash_functions()
@@ -215,16 +212,13 @@ def test_clickhouse_config_instantiation(
     config = MetaxyConfig(
         stores={
             "clickhouse_store": StoreConfig(
-                type="metaxy.ext.clickhouse.ClickHouseMetadataStore",
-                config={
-                    "connection_string": clickhouse_db,
-                },
+                engine={"type": "metaxy.ext.clickhouse.engine.ClickHouseEngine", "connection_string": clickhouse_db}
             )
         }
     )
 
     store = config.get_store("clickhouse_store")
-    assert isinstance(store, ClickHouseMetadataStore)
+    assert isinstance(store, MetadataStore)
     assert store.hash_algorithm == HashAlgorithm.XXHASH32
 
     # Verify store can be opened
@@ -239,8 +233,8 @@ def test_clickhouse_config_with_connection_params(test_graph, test_features: dic
     config = MetaxyConfig(
         stores={
             "clickhouse_store": StoreConfig(
-                type="metaxy.ext.clickhouse.ClickHouseMetadataStore",
-                config={
+                engine={
+                    "type": "metaxy.ext.clickhouse.engine.ClickHouseEngine",
                     "connection_params": {
                         "host": "localhost",
                         "port": 9000,
@@ -248,13 +242,13 @@ def test_clickhouse_config_with_connection_params(test_graph, test_features: dic
                         "user": "default",
                         "password": "",
                     },
-                },
+                }
             )
         }
     )
 
     store = config.get_store("clickhouse_store")
-    assert isinstance(store, ClickHouseMetadataStore)
+    assert isinstance(store, MetadataStore)
 
 
 def test_clickhouse_config_with_hash_algorithm(
@@ -267,17 +261,14 @@ def test_clickhouse_config_with_hash_algorithm(
     config = MetaxyConfig(
         stores={
             "clickhouse_store": StoreConfig(
-                type="metaxy.ext.clickhouse.ClickHouseMetadataStore",
-                config={
-                    "connection_string": clickhouse_db,
-                    "hash_algorithm": "md5",
-                },
+                engine={"type": "metaxy.ext.clickhouse.engine.ClickHouseEngine", "connection_string": clickhouse_db},
+                hash_algorithm="md5",
             )
         }
     )
 
     store = config.get_store("clickhouse_store")
-    assert isinstance(store, ClickHouseMetadataStore)
+    assert isinstance(store, MetadataStore)
     assert store.hash_algorithm == HashAlgorithm.MD5
 
     with store.open("w"):
@@ -293,32 +284,26 @@ def test_clickhouse_config_with_fallback_stores(
     config = MetaxyConfig(
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.clickhouse.ClickHouseMetadataStore",
-                config={
-                    "connection_string": clickhouse_db,
-                    "fallback_stores": ["prod"],
-                },
+                engine={"type": "metaxy.ext.clickhouse.engine.ClickHouseEngine", "connection_string": clickhouse_db},
+                fallback_stores=["prod"],
             ),
             "prod": StoreConfig(
-                type="metaxy.ext.clickhouse.ClickHouseMetadataStore",
-                config={
-                    "connection_string": clickhouse_db,
-                },
+                engine={"type": "metaxy.ext.clickhouse.engine.ClickHouseEngine", "connection_string": clickhouse_db}
             ),
         }
     )
 
     dev_store = config.get_store("dev")
-    assert isinstance(dev_store, ClickHouseMetadataStore)
+    assert isinstance(dev_store, MetadataStore)
     assert len(dev_store.fallback_stores) == 1
-    assert isinstance(dev_store.fallback_stores[0], ClickHouseMetadataStore)
+    assert isinstance(dev_store.fallback_stores[0], MetadataStore)
 
     with dev_store.open("w"):
         assert dev_store._is_open
 
 
 def test_clickhouse_json_column_type(
-    clickhouse_store_no_autocreate: ClickHouseMetadataStore,
+    clickhouse_store_no_autocreate: MetadataStore,
     test_graph: FeatureGraph,
     test_features: dict[str, FeatureDefinition],
 ) -> None:
@@ -413,7 +398,7 @@ def test_clickhouse_json_column_type(
 
 
 def test_clickhouse_map_column_type(
-    clickhouse_store_no_autocreate: ClickHouseMetadataStore,
+    clickhouse_store_no_autocreate: MetadataStore,
     test_graph: FeatureGraph,
     test_features: dict[str, FeatureDefinition],
 ) -> None:
@@ -494,7 +479,7 @@ def test_clickhouse_map_column_type(
 
 
 def test_clickhouse_map_column_empty_table_read(
-    clickhouse_store_no_autocreate: ClickHouseMetadataStore,
+    clickhouse_store_no_autocreate: MetadataStore,
     test_graph: FeatureGraph,
     test_features: dict[str, FeatureDefinition],
 ) -> None:
@@ -547,7 +532,7 @@ def test_clickhouse_map_column_empty_table_read(
 
 
 def test_clickhouse_map_column_resolve_update_write(
-    clickhouse_store_no_autocreate: ClickHouseMetadataStore,
+    clickhouse_store_no_autocreate: MetadataStore,
     test_graph: FeatureGraph,
     test_features: dict[str, FeatureDefinition],
 ) -> None:
@@ -633,7 +618,7 @@ def test_clickhouse_map_column_resolve_update_write(
 
 
 def test_clickhouse_map_column_write_from_ibis_struct(
-    clickhouse_store_no_autocreate: ClickHouseMetadataStore,
+    clickhouse_store_no_autocreate: MetadataStore,
     test_graph: FeatureGraph,
     test_features: dict[str, FeatureDefinition],
 ) -> None:
@@ -739,7 +724,7 @@ def test_clickhouse_map_column_write_from_ibis_struct(
 
 
 def test_clickhouse_user_defined_map_column(
-    clickhouse_store_no_autocreate: ClickHouseMetadataStore,
+    clickhouse_store_no_autocreate: MetadataStore,
     test_graph: FeatureGraph,
     test_features: dict[str, FeatureDefinition],
 ) -> None:
@@ -856,7 +841,7 @@ def test_clickhouse_ibis_type_to_polars_delegates_non_map(ch_handler: ClickHouse
     assert ch_handler.ibis_type_to_polars(dt.UUID()) == pl.String
 
 
-def clickhouse_partition_key(store: ClickHouseMetadataStore, feature: type[BaseFeature]) -> str:
+def clickhouse_partition_key(store: MetadataStore, feature: type[BaseFeature]) -> str:
     """The `PARTITION BY` expression of the table of `feature`."""
     [(partition_key,)] = store._engine.connection.con.query(
         "SELECT partition_key FROM system.tables WHERE database = currentDatabase() AND name = %(name)s",
@@ -866,7 +851,7 @@ def clickhouse_partition_key(store: ClickHouseMetadataStore, feature: type[BaseF
 
 
 def test_clickhouse_partitions_tables(
-    clickhouse_store: ClickHouseMetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
+    clickhouse_store: MetadataStore, partitioned_feature: type[BaseFeature], partitioned_rows: pl.DataFrame
 ) -> None:
     """A partitioned feature's table is a MergeTree with `PARTITION BY` on the partition columns."""
     with clickhouse_store.open("w"):
@@ -878,7 +863,7 @@ def test_clickhouse_partitions_tables(
 
 
 def test_clickhouse_partitions_tables_with_transforms(
-    clickhouse_store: ClickHouseMetadataStore,
+    clickhouse_store: MetadataStore,
     transform_partitioned_feature: type[BaseFeature],
     transform_partitioned_rows: pl.DataFrame,
 ) -> None:
@@ -893,7 +878,7 @@ def test_clickhouse_partitions_tables_with_transforms(
 
 @pytest.mark.parametrize("case", PARTITION_FILTER_CASES)
 def test_clickhouse_pushes_partition_filters_into_the_scans(
-    clickhouse_store: ClickHouseMetadataStore, request: pytest.FixtureRequest, case: str
+    clickhouse_store: MetadataStore, request: pytest.FixtureRequest, case: str
 ) -> None:
     """A read's filter on partition columns prunes the other partitions in the scans below the deduplication."""
     import ibis

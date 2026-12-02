@@ -11,7 +11,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import polars as pl
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
+from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature import BaseFeature, FeatureGraph
 from metaxy.models.feature_spec import FeatureDep, FeatureKey, FeatureSpec
 
@@ -101,8 +103,8 @@ class DocsStoreFixtures:
     def __init__(self, graph: FeatureGraph):
         self.graph = graph
         self._exit_stack: ExitStack | None = None
-        self._store: DeltaMetadataStore | None = None
-        self._store_with_data: DeltaMetadataStore | None = None
+        self._store: MetadataStore | None = None
+        self._store_with_data: MetadataStore | None = None
         self._config: MetaxyConfig | None = None
 
     def setup(self) -> None:
@@ -116,10 +118,14 @@ class DocsStoreFixtures:
         temp_path = Path(temp_dir)
 
         # Empty store
-        self._store = DeltaMetadataStore(root_path=temp_path / "store")
+        self._store = MetadataStore(
+            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(temp_path / "store"))
+        )
 
         # Store with sample data
-        self._store_with_data = DeltaMetadataStore(root_path=temp_path / "store_with_data")
+        self._store_with_data = MetadataStore(
+            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(temp_path / "store_with_data"))
+        )
 
         # Create a config with both stores pre-configured
         self._config = MetaxyConfig(
@@ -127,12 +133,12 @@ class DocsStoreFixtures:
             store="dev",
             stores={
                 "dev": StoreConfig(
-                    type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                    config={"root_path": str(temp_path / "store")},
+                    engine={"type": PolarsComputeEngine},
+                    storage={"type": DeltaStorageConfig, "location": str(temp_path / "store")},
                 ),
                 "prod": StoreConfig(
-                    type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                    config={"root_path": str(temp_path / "store_with_data")},
+                    engine={"type": PolarsComputeEngine},
+                    storage={"type": DeltaStorageConfig, "location": str(temp_path / "store_with_data")},
                 ),
             },
         )
@@ -156,14 +162,14 @@ class DocsStoreFixtures:
             self._store_with_data = None
 
     @property
-    def store(self) -> DeltaMetadataStore:
+    def store(self) -> MetadataStore:
         """Empty store for write examples."""
         if self._store is None:
             raise RuntimeError("Store fixtures not set up. Call setup() first.")
         return self._store
 
     @property
-    def store_with_data(self) -> DeltaMetadataStore:
+    def store_with_data(self) -> MetadataStore:
         """Store pre-populated with sample data."""
         if self._store_with_data is None:
             raise RuntimeError("Store fixtures not set up. Call setup() first.")

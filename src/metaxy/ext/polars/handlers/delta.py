@@ -13,7 +13,6 @@ from narwhals.typing import Frame
 from pydantic import AfterValidator, Field
 
 from metaxy._decorators import public
-from metaxy.metadata_store.base import MetadataStore, MetadataStoreConfig
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import TableRef
@@ -21,41 +20,6 @@ from metaxy.metadata_store.utils import normalize_location, sanitize_uri
 from metaxy.models.feature_spec import Partition
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
-
-
-@public
-class DeltaMetadataStoreConfig(MetadataStoreConfig):
-    """Configuration for DeltaMetadataStore.
-
-    Example:
-        ```toml title="metaxy.toml"
-        [stores.dev]
-        type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-
-        [stores.dev.config]
-        root_path = "s3://my-bucket/metaxy"
-        layout = "nested"
-
-        [stores.dev.config.storage_options]
-        AWS_REGION = "us-west-2"
-        ```
-    """
-
-    root_path: str | Path = Field(
-        description="Base directory or URI where feature tables are stored.",
-    )
-    storage_options: dict[str, Any] | None = Field(
-        default=None,
-        description="Storage backend options passed to delta-rs.",
-    )
-    layout: Literal["flat", "nested"] = Field(
-        default="nested",
-        description="Directory layout for feature tables ('nested' or 'flat').",
-    )
-    delta_write_options: dict[str, Any] | None = Field(
-        default=None,
-        description="Options passed to [`deltalake.write_deltalake`][deltalake.write_deltalake].",
-    )
 
 
 @public
@@ -208,76 +172,3 @@ class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
         return deltalake.DeltaTable(
             str(table_id.uri), storage_options=table_id.storage_options or None, without_files=without_files
         )
-
-
-@public
-class DeltaMetadataStore(MetadataStore):
-    """
-    Delta Lake metadata store backed by [delta-rs](https://github.com/delta-io/delta-rs).
-
-    It stores feature metadata in Delta Lake tables located under ``root_path``.
-    It uses the Polars versioning engine for provenance calculations.
-
-    Example:
-
-        ```py
-        from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
-
-        store = DeltaMetadataStore(
-            root_path="s3://my-bucket/metaxy",
-            storage_options={"AWS_REGION": "us-west-2"},
-        )
-        ```
-    """
-
-    def __init__(
-        self,
-        root_path: str | Path | None = None,
-        *,
-        storage_options: dict[str, Any] | None = None,
-        fallback_stores: list[MetadataStore] | None = None,
-        layout: Literal["flat", "nested"] = "nested",
-        delta_write_options: dict[str, Any] | None = None,
-        **kwargs: Any,
-    ) -> None:
-        if root_path is None:
-            raise ValueError("root_path is required")
-
-        from metaxy.ext.polars.engine import PolarsComputeEngine
-
-        if layout not in ("flat", "nested"):
-            raise ValueError(f"Invalid layout: {layout}. Must be 'flat' or 'nested'.")
-
-        super().__init__(
-            engine=PolarsComputeEngine(),
-            storage=DeltaStorageConfig(
-                location=str(root_path),
-                layout=layout,
-                storage_options=storage_options or {},
-                write_options=delta_write_options or {},
-            ),
-            fallback_stores=fallback_stores,
-            versioning_engine="polars",
-            **kwargs,
-        )
-
-    @property
-    def _delta_storage(self) -> DeltaStorageConfig:
-        assert isinstance(self._storage, DeltaStorageConfig)
-        return self._storage
-
-    @property
-    def _root_uri(self) -> str:
-        return self._delta_storage.location
-
-    def _feature_uri(self, feature_key: FeatureKey) -> str:
-        """Return the URI of the Delta table that holds `feature_key`."""
-        return str(self._delta_storage.resolve(feature_key).uri)
-
-    def display(self) -> str:
-        """Return human-readable representation of the store."""
-        return f"DeltaMetadataStore(path={self._root_uri})"
-
-    @classmethod
-    def config_model(cls) -> type[DeltaMetadataStoreConfig]:
-        return DeltaMetadataStoreConfig

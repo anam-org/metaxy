@@ -9,7 +9,6 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from metaxy.ext.duckdb import (
-    DuckDBMetadataStore,
     DuckLakeAttachmentManager,
     DuckLakeConfig,
     DuckLakeStorageConfig,
@@ -20,7 +19,9 @@ from metaxy.ext.duckdb import (
     S3StorageConfig,
     format_attach_options,
 )
+from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.duckdb.handlers.ducklake import DuckDBDuckLakeHandler
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.models.feature import FeatureGraph
 from metaxy.models.feature_definition import FeatureDefinition
@@ -196,11 +197,13 @@ def test_non_motherduck_requires_storage() -> None:
 
 
 def test_duckdb_store_accepts_motherduck_ducklake_config() -> None:
-    """DuckDBMetadataStore should accept MotherDuck DuckLake config and include ducklake extension."""
-    store = DuckDBMetadataStore(
-        database=":memory:",
-        ducklake=DuckLakeConfig.model_validate(
-            {"catalog": {"type": "motherduck", "database": "my_lake"}, "alias": "lake"}
+    """MetadataStore should accept MotherDuck DuckLake config and include ducklake extension."""
+    store = MetadataStore(
+        engine=DuckDBEngine(":memory:"),
+        storage=DuckLakeStorageConfig(
+            ducklake=DuckLakeConfig.model_validate(
+                {"catalog": {"type": "motherduck", "database": "my_lake"}, "alias": "lake"}
+            )
         ),
     )
 
@@ -237,11 +240,10 @@ def _ducklake_config_payload() -> dict[str, object]:
 
 
 def test_duckdb_store_accepts_ducklake_config() -> None:
-    """DuckDBMetadataStore should accept ducklake configuration inline."""
-    store = DuckDBMetadataStore(
-        database=":memory:",
-        extensions=["json"],
-        ducklake=DuckLakeConfig.model_validate(_ducklake_config_payload()),
+    """MetadataStore should accept ducklake configuration inline."""
+    store = MetadataStore(
+        engine=DuckDBEngine(":memory:", extensions=["json"]),
+        storage=DuckLakeStorageConfig(ducklake=DuckLakeConfig.model_validate(_ducklake_config_payload())),
     )
 
     assert isinstance(store.storage, DuckLakeStorageConfig)
@@ -314,10 +316,8 @@ def test_ducklake_store_read_write_roundtrip(
             }
         )
 
-        store = DuckDBMetadataStore(
-            database=db_path,
-            extensions=["json"],
-            ducklake=ducklake_config,
+        store = MetadataStore(
+            engine=DuckDBEngine(db_path, extensions=["json"]), storage=DuckLakeStorageConfig(ducklake=ducklake_config)
         )
 
         # Explicit write mode for clarity (bare `with store:` defaults to auto_create_tables env var)
@@ -379,10 +379,9 @@ def test_ducklake_e2e_with_dependencies(
             )
 
             # Create store - this will actually attach DuckLake (no mocking)
-            store = DuckDBMetadataStore(
-                database=db_path,
-                extensions=["json"],
-                ducklake=ducklake_config,
+            store = MetadataStore(
+                engine=DuckDBEngine(db_path, extensions=["json"]),
+                storage=DuckLakeStorageConfig(ducklake=ducklake_config),
             )
 
             # Test 1: Write upstream feature metadata
@@ -483,10 +482,9 @@ def test_ducklake_e2e_with_dependencies(
 
             # Test 5: Verify persistence by reopening the store
             # Reopen store and verify data persisted through DuckLake
-            store2 = DuckDBMetadataStore(
-                database=db_path,
-                extensions=["json"],
-                ducklake=ducklake_config,
+            store2 = MetadataStore(
+                engine=DuckDBEngine(db_path, extensions=["json"]),
+                storage=DuckLakeStorageConfig(ducklake=ducklake_config),
             )
 
             with store2.open("w"):
@@ -596,10 +594,8 @@ def test_ducklake_s3_storage_roundtrip(
             }
         )
 
-        store = DuckDBMetadataStore(
-            database=db_path,
-            extensions=["json"],
-            ducklake=ducklake_config,
+        store = MetadataStore(
+            engine=DuckDBEngine(db_path, extensions=["json"]), storage=DuckLakeStorageConfig(ducklake=ducklake_config)
         )
 
         with store.open("w"):

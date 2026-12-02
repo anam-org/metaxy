@@ -154,11 +154,12 @@ class TestConfigProjectLoading:
             f"""
 project = "my_metaxy_project"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.dev.config]
-root_path = "{delta_path}"
+[stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{delta_path}"
 """
         )
 
@@ -178,11 +179,12 @@ name = "test"
 [tool.metaxy]
 project = "pyproject_metaxy"
 
-[tool.metaxy.stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[tool.metaxy.stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[tool.metaxy.stores.dev.config]
-root_path = "{delta_path}"
+[tool.metaxy.stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{delta_path}"
 """
         )
 
@@ -198,11 +200,12 @@ root_path = "{delta_path}"
             f"""
 project = "file_project"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[stores.dev.config]
-root_path = "{delta_path}"
+[stores.dev.storage]
+type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+location = "{delta_path}"
 """
         )
 

@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 
 @public
 class ExtensionSpec(BaseModel):
-    """DuckDB extension specification accepted by DuckDBMetadataStore."""
+    """DuckDB extension specification accepted by [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine]."""
 
     name: str
     repository: str = "core"

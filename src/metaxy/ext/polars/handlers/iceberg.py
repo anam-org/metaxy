@@ -14,10 +14,9 @@ if TYPE_CHECKING:
 import narwhals as nw
 import polars as pl
 from narwhals.typing import Frame
-from pydantic import AfterValidator, Field
+from pydantic import AfterValidator
 
 from metaxy._decorators import public
-from metaxy.metadata_store.base import MetadataStore, MetadataStoreConfig
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import TableRef
@@ -43,45 +42,6 @@ def _strip_casts() -> Callable[[Any], Any]:
         return node
 
     return _transform
-
-
-@public
-class IcebergMetadataStoreConfig(MetadataStoreConfig):
-    """Configuration for IcebergMetadataStore.
-
-    Example:
-        ```toml title="metaxy.toml"
-        [stores.dev]
-        type = "metaxy.ext.polars.handlers.iceberg.IcebergMetadataStore"
-
-        [stores.dev.config]
-        warehouse = "/path/to/warehouse"
-        namespace = "metaxy"
-
-        [stores.dev.config.catalog_properties]
-        type = "sql"
-        ```
-    """
-
-    warehouse: str | Path = Field(
-        description="Warehouse directory or URI where Iceberg tables are stored.",
-    )
-    namespace: str = Field(
-        default="metaxy",
-        description="Iceberg namespace for feature tables.",
-    )
-    catalog_name: str = Field(
-        default="metaxy",
-        description="Name of the Iceberg catalog.",
-    )
-    catalog_properties: dict[str, str] | None = Field(
-        default=None,
-        description="Properties passed to pyiceberg.catalog.load_catalog.",
-    )
-    auto_create_namespace: bool = Field(
-        default=True,
-        description="Automatically create the namespace on first write if it does not exist.",
-    )
 
 
 @public
@@ -271,83 +231,3 @@ def _ensure_table(
             for partition in partitions:
                 update.add_field(partition.column, transforms[partition.transform]())
     return table
-
-
-@public
-class IcebergMetadataStore(MetadataStore):
-    """Apache Iceberg metadata store backed by [PyIceberg](https://py.iceberg.apache.org/).
-
-    Stores feature metadata in Iceberg tables managed by a PyIceberg catalog.
-    It uses the Polars versioning engine for provenance calculations.
-
-    Example:
-
-        ```py
-        from metaxy.ext.polars.handlers.iceberg import IcebergMetadataStore
-
-        store = IcebergMetadataStore(
-            warehouse="s3://my-bucket/warehouse",
-            namespace="ml_features",
-            catalog_properties={"type": "glue"},
-        )
-        ```
-    """
-
-    def __init__(
-        self,
-        warehouse: str | Path | None = None,
-        *,
-        namespace: str = "metaxy",
-        catalog_name: str = "metaxy",
-        catalog_properties: dict[str, str] | None = None,
-        auto_create_namespace: bool = True,
-        fallback_stores: list[MetadataStore] | None = None,
-        **kwargs: Any,
-    ) -> None:
-        if warehouse is None:
-            raise ValueError("warehouse is required")
-
-        from metaxy.ext.polars.engine import PolarsComputeEngine
-
-        super().__init__(
-            engine=PolarsComputeEngine(),
-            storage=IcebergStorageConfig(
-                location=str(warehouse),
-                namespace=namespace,
-                catalog_name=catalog_name,
-                catalog_properties=catalog_properties,
-                auto_create_namespace=auto_create_namespace,
-            ),
-            fallback_stores=fallback_stores,
-            versioning_engine="polars",
-            **kwargs,
-        )
-
-    @property
-    def _iceberg_storage(self) -> IcebergStorageConfig:
-        assert isinstance(self._storage, IcebergStorageConfig)
-        return self._storage
-
-    @property
-    def namespace(self) -> str:
-        return self._iceberg_storage.namespace
-
-    @property
-    def catalog(self) -> Catalog:
-        """Return the PyIceberg catalog instance. Raises if the store is not open."""
-        if not self._is_open:
-            raise RuntimeError("IcebergMetadataStore is not open. Call open() first.")
-        handler = self.engine.get_handler(self._iceberg_storage)
-        assert isinstance(handler, IcebergHandler)
-        return handler.catalog(self._iceberg_storage)
-
-    def _table_identifier(self, feature_key: FeatureKey) -> TableIdentifier:
-        return self._iceberg_storage.resolve(feature_key).identifier
-
-    def display(self) -> str:
-        """Return human-readable representation of the store."""
-        return f"IcebergMetadataStore(warehouse={self._iceberg_storage.location})"
-
-    @classmethod
-    def config_model(cls) -> type[IcebergMetadataStoreConfig]:
-        return IcebergMetadataStoreConfig

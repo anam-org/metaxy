@@ -106,19 +106,6 @@ layer = "ext"
 depends_on = ["metaxy._decorators", "metaxy.ext.polars"]
 
 [[modules]]
-path = "metaxy.ext.metadata_stores"
-layer = "ext"
-depends_on = [
-  "metaxy.ext.lancedb",
-  "metaxy.ext.polars",
-  "metaxy.ext.postgresql",
-  "metaxy.ext.duckdb",
-  "metaxy._warnings",
-  "metaxy.ext.bigquery",
-  "metaxy.ext.clickhouse",
-]
-
-[[modules]]
 path = "metaxy.ext.mcp"
 layer = "ext"
 depends_on = ["metaxy"]
@@ -153,7 +140,7 @@ depends_on = ["metaxy", "metaxy.ext.sqlalchemy", "metaxy._decorators"]
 [[modules]]
 path = "metaxy.config"
 layer = "core"
-depends_on = ["metaxy._decorators", "metaxy.models", "metaxy._hashing"]
+depends_on = ["metaxy._decorators", "metaxy.models", "metaxy._hashing", "metaxy.metadata_store.base"]
 
 [[modules]]
 path = "metaxy.entrypoints"

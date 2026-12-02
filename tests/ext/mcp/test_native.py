@@ -104,9 +104,7 @@ class TestGetConfig:
         result = await _call_tool(mcp_client, "get_config")
 
         assert "dev" in result["stores"]
-        # Full config serialization uses type as the field name
-        assert "type" in result["stores"]["dev"]
-        assert "DuckDBMetadataStore" in result["stores"]["dev"]["type"]
+        assert result["stores"]["dev"]["engine"]["type"] == "metaxy.ext.duckdb.engine.DuckDBEngine"
 
 
 class TestListFeatures:
@@ -196,14 +194,12 @@ class TestListStores:
         names = [s["name"] for s in result]
         assert "dev" in names
 
-    async def test_stores_have_type(self, mcp_client: Client) -> None:
+    async def test_stores_have_engine_and_storage(self, mcp_client: Client) -> None:
         _create_test_features()
 
         result = await _call_tool(mcp_client, "list_stores")
 
-        for store in result:
-            assert "type" in store
-            assert isinstance(store["type"], str)
+        assert {"name": "dev", "engine": "metaxy.ext.duckdb.engine.DuckDBEngine", "storage": None} in result
 
 
 class TestGetStore:

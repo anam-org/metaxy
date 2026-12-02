@@ -50,11 +50,11 @@ def require_fixture(request: pytest.FixtureRequest, name: str) -> Any:
 
         class MyStoreCases:
             def case_duckdb(self, tmp_path: Path) -> MetadataStore:
-                return DuckDBMetadataStore(database=tmp_path / "test.duckdb")
+                return MetadataStore(engine=DuckDBEngine(tmp_path / "test.duckdb"))
 
             def case_clickhouse(self, request) -> MetadataStore:
                 conn = require_fixture(request, "clickhouse_db")
-                return ClickHouseMetadataStore(connection_string=conn)
+                return MetadataStore(engine=ClickHouseEngine(conn))
     """
     return request.getfixturevalue(name)
 
@@ -98,8 +98,7 @@ def config(tmp_path_factory):
         project="test",
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.duckdb.DuckDBMetadataStore",
-                config={"database": data_dir / "test.duckdb"},
+                engine={"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": data_dir / "test.duckdb"},
             )
         },
     )

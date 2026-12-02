@@ -119,16 +119,13 @@ Handlers passed to the engine are tried before its default handlers, in order, a
 The handler and the storage can be configured in `metaxy.toml` too. Keyword arguments of the handler's constructor are given next to its `type`:
 
 ```toml title="metaxy.toml"
-[stores.dev]
-type = "metaxy.MetadataStore"
-
-[stores.dev.config.engine]
+[stores.dev.engine]
 type = "metaxy.ext.polars.engine.PolarsComputeEngine"
 
-[[stores.dev.config.handlers]]
+[[stores.dev.handlers]]
 type = "my_project.storage.ParquetHandler"
 
-[stores.dev.config.storage]
+[stores.dev.storage]
 type = "my_project.storage.ParquetStorageConfig"
 directory = "/data/metaxy"
 ```

@@ -8,7 +8,39 @@
         members: false
 
 
-::: metaxy.StoreConfig.type
+::: metaxy.StoreConfig.engine
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+::: metaxy.StoreConfig.handlers
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+::: metaxy.StoreConfig.storage
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+::: metaxy.StoreConfig.fallback_storage
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+::: metaxy.StoreConfig.fallback_stores
     options:
         heading_level: 4
         show_root_heading: true
@@ -20,24 +52,24 @@
 
     ```toml
     [stores.dev]
-    type = "..."
+    fallback_stores = []
     ```
 
 === "pyproject.toml"
 
     ```toml
     [tool.metaxy.stores.dev]
-    type = "..."
+    fallback_stores = []
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__TYPE=...
+    export METAXY_STORES__DEV__FALLBACK_STORES=[]
     ```
 
 
-::: metaxy.StoreConfig.config
+::: metaxy.StoreConfig.hash_algorithm
     options:
         heading_level: 4
         show_root_heading: true
@@ -49,18 +81,76 @@
 
     ```toml
     [stores.dev]
-    config = {}
+    hash_algorithm = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
     [tool.metaxy.stores.dev]
-    config = {}
+    hash_algorithm = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG={}
+    export METAXY_STORES__DEV__HASH_ALGORITHM=...
+    ```
+
+
+::: metaxy.StoreConfig.versioning_engine
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    [stores.dev]
+    versioning_engine = "auto"
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy.stores.dev]
+    versioning_engine = "auto"
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_STORES__DEV__VERSIONING_ENGINE=auto
+    ```
+
+
+::: metaxy.StoreConfig.auto_create_tables
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    [stores.dev]
+    auto_create_tables = false
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy.stores.dev]
+    auto_create_tables = false
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_STORES__DEV__AUTO_CREATE_TABLES=...
     ```

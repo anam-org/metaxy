@@ -35,21 +35,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake]
+    [stores.dev.storage.ducklake]
     alias = "ducklake"
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake]
+    [tool.metaxy.stores.dev.storage.ducklake]
     alias = "ducklake"
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__ALIAS=ducklake
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__ALIAS=ducklake
     ```
 
 
@@ -64,21 +64,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake]
+    [stores.dev.storage.ducklake]
     attach_options = {}
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake]
+    [tool.metaxy.stores.dev.storage.ducklake]
     attach_options = {}
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__ATTACH_OPTIONS={}
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__ATTACH_OPTIONS={}
     ```
 
 
@@ -93,19 +93,19 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake]
+    [stores.dev.storage.ducklake]
     data_inlining_row_limit = 0
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake]
+    [tool.metaxy.stores.dev.storage.ducklake]
     data_inlining_row_limit = 0
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__DATA_INLINING_ROW_LIMIT=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__DATA_INLINING_ROW_LIMIT=...
     ```

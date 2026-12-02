@@ -21,6 +21,6 @@ def test_expansion_runbook(tmp_path):
     # Run the runbook with a temporary test directory
     with RunbookRunner.runner_for_project(
         example_dir=example_dir,
-        env_overrides={"METAXY_STORES__DEV__CONFIG__ROOT_PATH": str(test_db)},
+        env_overrides={"METAXY_STORES__DEV__STORAGE__LOCATION": str(test_db)},
     ) as runner:
         runner.run()

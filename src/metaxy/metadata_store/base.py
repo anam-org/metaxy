@@ -2,19 +2,17 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Generator, Mapping, Sequence
+from collections.abc import Generator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager
 from datetime import UTC, datetime
 from types import TracebackType
-from typing import TYPE_CHECKING, Any, Literal, Self, TypeAlias, TypeVar, cast, overload
+from typing import TYPE_CHECKING, Any, Literal, Self, TypeAlias, cast, overload
 
 import narwhals as nw
 from narwhals.typing import Frame, FrameT, IntoFrame
-from pydantic import BaseModel, ConfigDict, Field, ImportString
-from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from metaxy._decorators import public
-from metaxy.config import MetaxyConfig
+from metaxy.config import MetaxyConfig, StoreConfig
 from metaxy.metadata_store.compute_engine import ComputeEngine
 from metaxy.metadata_store.exceptions import (
     FeatureNotFoundError,
@@ -60,114 +58,6 @@ from metaxy.versioning.types import HashAlgorithm, Increment, LazyIncrement
 
 if TYPE_CHECKING:
     from metaxy.ext.polars.versioning import PolarsVersioningEngine
-
-
-# TypeVar for config types - used for typing from_config method
-MetadataStoreConfigT = TypeVar("MetadataStoreConfigT", bound="MetadataStoreConfig")
-
-
-@public
-class MetadataStoreConfig(BaseSettings):
-    """Base configuration class for metadata stores.
-
-    This class defines common configuration fields shared by all metadata store types.
-    Store-specific config classes should inherit from this and add their own fields.
-
-    Example:
-        ```toml title="metaxy.toml"
-        [stores.dev]
-        type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-        [stores.dev.config]
-        database = "metadata.db"
-        hash_algorithm = "md5"
-        ```
-    """
-
-    model_config = SettingsConfigDict(frozen=True, extra="forbid")
-
-    fallback_stores: list[str] = Field(
-        default_factory=list,
-        description="List of fallback store names to search when features are not found in the current store.",
-    )
-
-    hash_algorithm: HashAlgorithm | None = Field(
-        default=None,
-        description="Hash algorithm for versioning. If None, uses store's default.",
-    )
-
-    versioning_engine: Literal["auto", "native", "polars"] = Field(
-        default="auto",
-        description="Which versioning engine to use: 'auto' (prefer native), 'native', or 'polars'.",
-    )
-
-
-@public
-class ComponentConfig(BaseModel):
-    """A store component (a compute engine, a storage or an IO handler) given by its import path and constructor arguments.
-
-    Example:
-        ```toml title="metaxy.toml"
-        [stores.dev.config.engine]
-        type = "metaxy.ext.duckdb.engine.DuckDBEngine"
-        database = "metadata.db"
-        ```
-    """
-
-    model_config = ConfigDict(extra="allow", frozen=True)
-
-    type: ImportString[Callable[..., Any]] = Field(description="Full import path to the component class.")
-
-    def build(self, **kwargs: Any) -> Any:
-        """Construct the component. `kwargs` are passed to the constructor along with the configured arguments."""
-        return self.type(**(self.model_extra or {}), **kwargs)
-
-
-@public
-class ComposedMetadataStoreConfig(MetadataStoreConfig):
-    """Configuration for a [`MetadataStore`][metaxy.MetadataStore] composed of a compute engine and storages.
-
-    Example:
-        ```toml title="metaxy.toml"
-        [stores.dev]
-        type = "metaxy.MetadataStore"
-
-        [stores.dev.config.engine]
-        type = "metaxy.ext.polars.engine.PolarsComputeEngine"
-
-        [stores.dev.config.storage]
-        type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
-        location = "s3://my-bucket/dev"
-
-        [[stores.dev.config.fallback_storage]]
-        type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
-        location = "s3://my-bucket/prod"
-        ```
-
-    Example: Custom IO handler
-        ```toml title="metaxy.toml"
-        [[stores.dev.config.handlers]]
-        type = "my_project.storage.MyFormatHandler"
-        ```
-    """
-
-    engine: ComponentConfig = Field(description="Compute engine that runs versioning and performs I/O.")
-    handlers: list[ComponentConfig] = Field(
-        default_factory=list,
-        description="Extra IO handlers for the engine. They are tried before the engine's default handlers.",
-    )
-    storage: ComponentConfig | None = Field(
-        default=None,
-        description="Primary storage. If not set, the engine's native storage is used.",
-    )
-    fallback_storage: list[ComponentConfig] = Field(
-        default_factory=list,
-        description="Read-only storages, read through the same engine after the primary storage.",
-    )
-    auto_create_tables: bool | None = Field(
-        default=None,
-        description="Whether to create tables automatically when writing new features.",
-    )
 
 
 VersioningEngineOptions: TypeAlias = Literal["auto", "native", "polars"]
@@ -235,23 +125,6 @@ def _by_field_columns_to_maps(df: Frame) -> Frame:
     if isinstance(df, nw.DataFrame):
         return nw.from_native(convert_structs_to_maps(df.to_polars(), by_field_columns))
     return df
-
-
-def _build_components(config: ComposedMetadataStoreConfig) -> dict[str, Any]:
-    """Construct the engine and storages of `config` as `MetadataStore` arguments."""
-    handlers = [component.build() for component in config.handlers]
-    for handler in handlers:
-        if not isinstance(handler, IOHandler):
-            raise TypeError(f"`handlers` must build IOHandlers, got {type(handler).__name__}.")
-    engine = config.engine.build(handlers=handlers) if handlers else config.engine.build()
-    if not isinstance(engine, ComputeEngine):
-        raise TypeError(f"`engine` must build a ComputeEngine, got {type(engine).__name__}.")
-    storage = config.storage.build() if config.storage is not None else None
-    fallback_storage = [component.build() for component in config.fallback_storage]
-    for built in [storage, *fallback_storage]:
-        if built is not None and not isinstance(built, StorageConfig):
-            raise TypeError(f"Storages must build a StorageConfig, got {type(built).__name__}.")
-    return {"engine": engine, "storage": storage, "fallback_storage": fallback_storage}
 
 
 @public
@@ -1186,54 +1059,49 @@ class MetadataStore:
             )
 
     @classmethod
-    def config_model(cls) -> type[MetadataStoreConfig]:
-        """Return the configuration model class for this store type."""
-        return ComposedMetadataStoreConfig
+    def from_config(cls, config: StoreConfig, **kwargs: Any) -> Self:
+        """Create a store from its configuration.
 
-    @classmethod
-    def from_config(cls, config: MetadataStoreConfig, **kwargs: Any) -> Self:
-        """Create a store instance from a configuration object.
-
-        This method creates a store by:
-        1. Converting the config to a dict
-        2. Resolving fallback store names to actual store instances
-        3. Calling the store's __init__ with the config parameters
+        Fallback store names are resolved through the active [`MetaxyConfig`][metaxy.MetaxyConfig].
 
         Args:
-            config: Configuration object (should be the type returned by config_model())
+            config: The store configuration.
             **kwargs: Additional arguments passed directly to the store constructor
-                (e.g., materialization_id for runtime parameters not in config)
-
-        Returns:
-            A new store instance configured according to the config object
+                (e.g., `name` or `materialization_id`).
 
         Example:
-            <!-- skip next -->
             ```python
-            from metaxy.ext.duckdb import (
-                DuckDBMetadataStore,
-                DuckDBMetadataStoreConfig,
-            )
+            config = mx.StoreConfig(engine={"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"})
 
-            config = DuckDBMetadataStoreConfig(
-                database="metadata.db",
-                fallback_stores=["prod"],
-            )
-
-            store = DuckDBMetadataStore.from_config(config)
+            store = mx.MetadataStore.from_config(config)
             ```
         """
         from metaxy.metadata_store.fallback import FallbackStoreList
 
-        config_dict = config.model_dump(exclude_unset=True)
-        fallback_store_names = config_dict.pop("fallback_stores", [])
-        if isinstance(config, ComposedMetadataStoreConfig):
-            config_dict.pop("handlers", None)
-            config_dict |= _build_components(config)
-        store = cls(**config_dict, **kwargs)
-        if fallback_store_names:
+        handlers = [component.build() for component in config.handlers]
+        for handler in handlers:
+            if not isinstance(handler, IOHandler):
+                raise TypeError(f"`handlers` must build IOHandlers, got {type(handler).__name__}.")
+        engine = config.engine.build(handlers=handlers) if handlers else config.engine.build()
+        if not isinstance(engine, ComputeEngine):
+            raise TypeError(f"`engine` must build a ComputeEngine, got {type(engine).__name__}.")
+        storage = config.storage.build() if config.storage is not None else None
+        fallback_storage = [component.build() for component in config.fallback_storage]
+        for built in [storage, *fallback_storage]:
+            if built is not None and not isinstance(built, StorageConfig):
+                raise TypeError(f"Storages must build a StorageConfig, got {type(built).__name__}.")
+        store = cls(
+            engine,
+            storage=storage,
+            fallback_storage=fallback_storage,
+            hash_algorithm=config.hash_algorithm,
+            versioning_engine=config.versioning_engine,
+            auto_create_tables=config.auto_create_tables,
+            **kwargs,
+        )
+        if config.fallback_stores:
             store._fallback_stores = FallbackStoreList(
-                fallback_store_names,
+                config.fallback_stores,
                 config=MetaxyConfig.get(),
                 parent_hash_algorithm=store.hash_algorithm,
             )

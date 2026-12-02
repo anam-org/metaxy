@@ -705,6 +705,6 @@ class TestSourceProperty:
             feature_schema=schema_dict,
             feature_class_path="pkg.Cls",
             project="proj",
-            source="DuckDBMetadataStore(database=/path/to/db)",
+            source="MetadataStore(engine=DuckDBEngine(database=/path/to/db), storage=[])",
         )
-        assert definition.source == "DuckDBMetadataStore(database=/path/to/db)"
+        assert definition.source == "MetadataStore(engine=DuckDBEngine(database=/path/to/db), storage=[])"

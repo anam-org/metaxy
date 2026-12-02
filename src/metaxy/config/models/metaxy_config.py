@@ -20,7 +20,7 @@ from typing_extensions import deprecated
 from metaxy._decorators import public
 from metaxy.config.metaxy_source import MetaxyTomlSource, discover_config_with_parents
 from metaxy.config.models.plugin_config import PluginConfig
-from metaxy.config.models.store_config import StoreConfig
+from metaxy.config.models.store_config import ComponentConfig, StoreConfig
 from metaxy.config.utils import _collect_dict_keys, _remove_none_values
 from metaxy.models.feature_selection import FeatureSelection
 
@@ -45,6 +45,11 @@ _config_override: ContextVar["MetaxyConfig | None"] = ContextVar("_config_overri
 # Used by load() to pass the config file path into settings_customise_sources
 # without monkey-patching the classmethod.
 _toml_file_override: ContextVar[Path | None] = ContextVar("_toml_file_override")
+
+
+def _has_engine_type(store_config: dict[str, Any]) -> bool:
+    engine = store_config.get("engine")
+    return isinstance(engine, ComponentConfig) or (isinstance(engine, dict) and "type" in engine)
 
 
 @public
@@ -135,8 +140,8 @@ class MetaxyConfig(BaseSettings):
     def _filter_incomplete_stores(cls, data: Any) -> Any:
         """Filter out incomplete store configs (e.g. from random environment variables).
 
-        When env vars like METAXY_STORES__PROD__CONFIG__CONNECTION_STRING are set
-        without METAXY_STORES__PROD__TYPE, pydantic-settings creates a partial dict
+        When env vars like METAXY_STORES__PROD__ENGINE__CONNECTION_STRING are set
+        without METAXY_STORES__PROD__ENGINE__TYPE, pydantic-settings creates a partial dict
         that would fail validation. This validator removes such incomplete entries
         and emits a warning.
         """
@@ -151,14 +156,13 @@ class MetaxyConfig(BaseSettings):
         complete_stores = {}
 
         for name, config in stores.items():
-            is_complete = isinstance(config, StoreConfig) or (isinstance(config, dict) and ("type" in config))
-            if is_complete:
+            if isinstance(config, StoreConfig) or (isinstance(config, dict) and _has_engine_type(config)):
                 complete_stores[name] = config
             else:
                 fields = _collect_dict_keys(config) if isinstance(config, dict) else []
                 fields_hint = f" (has fields: {', '.join(fields)})" if fields else ""
                 warnings.warn(
-                    f"Ignoring incomplete store config '{name}': missing required 'type' field{fields_hint}. "
+                    f"Ignoring incomplete store config '{name}': missing required 'engine.type' field{fields_hint}. "
                     f"This is typically caused by environment variables.",
                     UserWarning,
                     stacklevel=2,
@@ -515,9 +519,8 @@ class MetaxyConfig(BaseSettings):
             Instantiated metadata store
 
         Raises:
-            ValueError: If store name not found in config, or if fallback stores
-                have different hash algorithms than the parent store
-            ImportError: If store class cannot be imported
+            InvalidConfigError: If the store is not found in config, if a store component cannot be built,
+                or if fallback stores have different hash algorithms than the parent store
 
         Example:
             ```py
@@ -527,7 +530,7 @@ class MetaxyConfig(BaseSettings):
             store = config.get_store()
             ```
         """
-        from metaxy._hashing import HashAlgorithm
+        from metaxy.metadata_store.base import MetadataStore
 
         if len(self.stores) == 0:
             raise InvalidConfigError.from_config(
@@ -544,84 +547,30 @@ class MetaxyConfig(BaseSettings):
             )
 
         store_config = self.stores[name]
+        config_overrides = {key: value for key, value in kwargs.items() if key in StoreConfig.model_fields}
+        constructor_kwargs = {key: value for key, value in kwargs.items() if key not in config_overrides}
 
-        # Get store class (lazily imported on first access)
-        try:
-            store_class = store_config.type_cls
-        except Exception as e:
-            raise InvalidConfigError.from_config(
-                self,
-                f"Failed to import store class '{store_config.type}' for store '{name}': {e}",
-            ) from e
+        if config_overrides:
+            try:
+                store_config = StoreConfig.model_validate(store_config.model_dump() | config_overrides)
+            except Exception as e:
+                raise InvalidConfigError.from_config(
+                    self,
+                    f"Failed to validate config for store '{name}': {e}",
+                ) from e
 
-        # Extract configuration and prepare for typed config model
-        config_copy = store_config.config.copy()
-
-        # Get hash_algorithm from config (if specified) and convert to enum
-        configured_hash_algorithm = config_copy.get("hash_algorithm")
-        if configured_hash_algorithm is not None:
-            # Convert string to enum if needed
-            if isinstance(configured_hash_algorithm, str):
-                configured_hash_algorithm = HashAlgorithm(configured_hash_algorithm)
-                config_copy["hash_algorithm"] = configured_hash_algorithm
-        else:
-            # Don't set a default here - let the store choose its own default
-            configured_hash_algorithm = None
-
-        # Get the store's config model class and create typed config
-        config_model_cls = store_class.config_model()
-
-        # Get auto_create_tables from global config only if the config model supports it
-        if (
-            "auto_create_tables" not in config_copy
-            and self.auto_create_tables is not None
-            and "auto_create_tables" in config_model_cls.model_fields
-        ):
-            # Use global setting from MetaxyConfig if not specified per-store
-            config_copy["auto_create_tables"] = self.auto_create_tables
-
-        # Separate kwargs into config fields and extra constructor args
-        config_fields = set(config_model_cls.model_fields.keys())
-        extra_kwargs = {}
-        for key, value in kwargs.items():
-            if key in config_fields:
-                config_copy[key] = value
-            else:
-                extra_kwargs[key] = value
-
-        try:
-            typed_config = config_model_cls.model_validate(config_copy)
-        except Exception as e:
-            raise InvalidConfigError.from_config(
-                self,
-                f"Failed to validate config for store '{name}': {e}",
-            ) from e
-
-        # Instantiate using from_config() - fallback stores are resolved via MetaxyConfig.get()
-        # Use self.use() to ensure this config is available for fallback resolution
+        # Fallback store names are resolved through `MetaxyConfig.get()`, so this config must be active
         try:
             with self.use():
-                store = store_class.from_config(typed_config, name=name, **extra_kwargs)
+                store = MetadataStore.from_config(store_config, name=name, **constructor_kwargs)
         except InvalidConfigError:
             # Don't re-wrap InvalidConfigError (e.g., from nested fallback store resolution)
             raise
         except Exception as e:
             raise InvalidConfigError.from_config(
                 self,
-                f"Failed to instantiate store '{name}' ({store_class.__name__}): {e}",
+                f"Failed to instantiate store '{name}': {e}",
             ) from e
-
-        # Verify the store actually uses the hash algorithm we configured
-        # (in case a store subclass overrides the default or ignores the parameter)
-        # Only check if we explicitly configured a hash algorithm
-        if isinstance(configured_hash_algorithm, HashAlgorithm) and store.hash_algorithm != configured_hash_algorithm:
-            raise InvalidConfigError.from_config(
-                self,
-                f"Store '{name}' ({store_class.__name__}) was configured with "
-                f"hash_algorithm='{configured_hash_algorithm.value}' but is using "
-                f"'{store.hash_algorithm.value}'. The store class may have overridden "
-                f"the hash algorithm. All stores must use the same hash algorithm.",
-            )
 
         return store
 

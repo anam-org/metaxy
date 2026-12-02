@@ -19,7 +19,9 @@ import polars.testing as pl_testing
 import pytest
 from metaxy import BaseFeature, FeatureDep, FeatureGraph
 from metaxy.config import MetaxyConfig
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
+from metaxy.metadata_store import MetadataStore
 from metaxy.utils import collect_to_polars
 from metaxy.versioning.types import HashAlgorithm
 from metaxy_testing.models import SampleFeature, SampleFeatureSpec
@@ -79,7 +81,11 @@ def test_hash_algorithm_produces_consistent_hashes(
     parent_df = upstream_data["parent"]
 
     # Create store with specific hash algorithm
-    store = DeltaMetadataStore(root_path=tmp_path / "store", hash_algorithm=hash_algorithm)
+    store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        hash_algorithm=hash_algorithm,
+    )
 
     with store.open("w"), graph.use():
         # Write parent metadata
@@ -181,7 +187,11 @@ def test_hash_truncation(
 
     parent_df = upstream_data["parent"]
 
-    store = DeltaMetadataStore(root_path=tmp_path / "store", hash_algorithm=hash_algorithm)
+    store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        hash_algorithm=hash_algorithm,
+    )
 
     with store.open("w"), graph.use():
         # Write parent metadata
@@ -246,7 +256,11 @@ def test_field_level_provenance_structure(
         "child": ChildFeature.feature_version(),
     }
 
-    store = DeltaMetadataStore(root_path=tmp_path / "store", hash_algorithm=hash_algorithm)
+    store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        hash_algorithm=hash_algorithm,
+    )
 
     with store.open("w"), graph.use():
         # Generate test data

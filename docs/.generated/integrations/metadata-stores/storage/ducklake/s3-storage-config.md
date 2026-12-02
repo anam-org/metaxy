@@ -19,21 +19,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.storage]
+    [stores.dev.storage.ducklake.storage]
     key_id = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.storage]
+    [tool.metaxy.stores.dev.storage.ducklake.storage]
     key_id = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__STORAGE__KEY_ID=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__STORAGE__KEY_ID=...
     ```
 
 
@@ -48,21 +48,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.storage]
+    [stores.dev.storage.ducklake.storage]
     secret = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.storage]
+    [tool.metaxy.stores.dev.storage.ducklake.storage]
     secret = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__STORAGE__SECRET=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__STORAGE__SECRET=...
     ```
 
 
@@ -77,21 +77,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.storage]
+    [stores.dev.storage.ducklake.storage]
     endpoint = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.storage]
+    [tool.metaxy.stores.dev.storage.ducklake.storage]
     endpoint = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__STORAGE__ENDPOINT=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__STORAGE__ENDPOINT=...
     ```
 
 
@@ -106,21 +106,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.storage]
+    [stores.dev.storage.ducklake.storage]
     bucket = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.storage]
+    [tool.metaxy.stores.dev.storage.ducklake.storage]
     bucket = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__STORAGE__BUCKET=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__STORAGE__BUCKET=...
     ```
 
 
@@ -135,21 +135,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.storage]
+    [stores.dev.storage.ducklake.storage]
     prefix = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.storage]
+    [tool.metaxy.stores.dev.storage.ducklake.storage]
     prefix = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__STORAGE__PREFIX=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__STORAGE__PREFIX=...
     ```
 
 
@@ -164,21 +164,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.storage]
+    [stores.dev.storage.ducklake.storage]
     region = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.storage]
+    [tool.metaxy.stores.dev.storage.ducklake.storage]
     region = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__STORAGE__REGION=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__STORAGE__REGION=...
     ```
 
 
@@ -193,21 +193,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.storage]
+    [stores.dev.storage.ducklake.storage]
     url_style = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.storage]
+    [tool.metaxy.stores.dev.storage.ducklake.storage]
     url_style = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__STORAGE__URL_STYLE=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__STORAGE__URL_STYLE=...
     ```
 
 
@@ -222,21 +222,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.storage]
+    [stores.dev.storage.ducklake.storage]
     use_ssl = false
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.storage]
+    [tool.metaxy.stores.dev.storage.ducklake.storage]
     use_ssl = false
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__STORAGE__USE_SSL=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__STORAGE__USE_SSL=...
     ```
 
 
@@ -251,21 +251,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.storage]
+    [stores.dev.storage.ducklake.storage]
     scope = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.storage]
+    [tool.metaxy.stores.dev.storage.ducklake.storage]
     scope = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__STORAGE__SCOPE=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__STORAGE__SCOPE=...
     ```
 
 
@@ -280,21 +280,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.storage]
+    [stores.dev.storage.ducklake.storage]
     data_path = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.storage]
+    [tool.metaxy.stores.dev.storage.ducklake.storage]
     data_path = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__STORAGE__DATA_PATH=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__STORAGE__DATA_PATH=...
     ```
 
 
@@ -309,21 +309,21 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.storage]
+    [stores.dev.storage.ducklake.storage]
     secret_name = "..."
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.storage]
+    [tool.metaxy.stores.dev.storage.ducklake.storage]
     secret_name = "..."
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__STORAGE__SECRET_NAME=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__STORAGE__SECRET_NAME=...
     ```
 
 
@@ -338,19 +338,19 @@
 === "metaxy.toml"
 
     ```toml
-    [stores.dev.config.ducklake.storage]
+    [stores.dev.storage.ducklake.storage]
     secret_parameters = {}
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [tool.metaxy.stores.dev.config.ducklake.storage]
+    [tool.metaxy.stores.dev.storage.ducklake.storage]
     secret_parameters = {}
     ```
 
 === "Environment Variable"
 
     ```bash
-    export METAXY_STORES__DEV__CONFIG__DUCKLAKE__STORAGE__SECRET_PARAMETERS=...
+    export METAXY_STORES__DEV__STORAGE__DUCKLAKE__STORAGE__SECRET_PARAMETERS=...
     ```

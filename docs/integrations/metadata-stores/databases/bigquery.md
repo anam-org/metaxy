@@ -1,12 +1,6 @@
 ---
 title: "Metaxy + BigQuery"
 description: "Learn how to use BigQuery as a Metaxy metadata store."
-generated:
-  bigquery-metadata-store-config:
-    kind: config
-    class: metaxy.ext.bigquery.BigQueryMetadataStoreConfig
-    path_prefix: stores.dev.config
-    header_level: 3
 ---
 
 # Metaxy + BigQuery
@@ -15,12 +9,29 @@ generated:
 
     This functionality is experimental.
 
-[BigQuery](https://cloud.google.com/bigquery) is a serverless data warehouse managed by Google Cloud. To use Metaxy with BigQuery, configure [`BigQueryMetadataStore`][metaxy.ext.bigquery.BigQueryMetadataStore]. Versioning computations run natively in BigQuery.
+[BigQuery](https://cloud.google.com/bigquery) is a serverless data warehouse managed by Google Cloud. To use Metaxy with BigQuery, create a [`MetadataStore`][metaxy.MetadataStore] with the [`BigQueryEngine`][metaxy.ext.bigquery.engine.BigQueryEngine] compute engine. Versioning computations run natively in BigQuery.
 
 ## Installation
 
 ```shell
 pip install 'metaxy[bigquery]'
+```
+
+## Usage
+
+The engine stores feature tables in a BigQuery dataset. Credentials can come from the environment, from a service account file, or from a credentials object:
+
+<!-- skip next -->
+```py
+from metaxy.ext.bigquery import BigQueryEngine
+
+store = mx.MetadataStore(
+    engine=BigQueryEngine(
+        project_id="my-project",
+        dataset_id="my_dataset",
+        credentials_path="/path/to/service-account.json",
+    )
+)
 ```
 
 ## Partitioning
@@ -36,7 +47,7 @@ BigQuery partitions a table by one date or timestamp expression. A feature store
       show_root_heading: true
       heading_level: 2
 
-::: metaxy.ext.bigquery.BigQueryMetadataStore
+::: metaxy.ext.bigquery.engine.BigQueryEngine
     options:
       members: false
       heading_level: 3
@@ -44,6 +55,12 @@ BigQuery partitions a table by one date or timestamp expression. A feature store
 
 ## Configuration
 
-<!-- dprint-ignore-start -->
---8<-- ".generated/integrations/metadata-stores/databases/bigquery/bigquery-metadata-store-config.md"
-<!-- dprint-ignore-end -->
+```toml title="metaxy.toml"
+[stores.dev.engine]
+type = "metaxy.ext.bigquery.engine.BigQueryEngine"
+project_id = "my-project"
+dataset_id = "my_dataset"
+credentials_path = "/path/to/service-account.json"
+```
+
+See the [configuration reference](../../../reference/configuration.md) for the other store options.

@@ -26,10 +26,8 @@ class TestLockCommand:
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -56,10 +54,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -119,10 +115,8 @@ database = "{store_path}"
 store = "dev"
 auto_create_tables = true
 
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.dev.config]
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -148,10 +142,8 @@ database = "{store_path}"
 store = "dev"
 auto_create_tables = true
 
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.dev.config]
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -188,10 +180,8 @@ database = "{store_path}"
 store = "dev"
 auto_create_tables = true
 
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.dev.config]
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         project = TempMetaxyProject(tmp_path / "project", config_content=config)
@@ -230,10 +220,8 @@ database = "{store_path}"
 store = "dev"
 auto_create_tables = true
 
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.dev.config]
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         project = TempMetaxyProject(tmp_path / "project", config_content=config)
@@ -267,10 +255,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -306,10 +292,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -356,10 +340,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -409,10 +391,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -457,10 +437,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -485,10 +463,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -532,10 +508,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -560,10 +534,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -608,10 +580,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -636,10 +606,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -698,10 +666,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -727,10 +693,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -762,7 +726,7 @@ def test_load_all_features_from_store_warns_on_invalid_feature(tmp_path: Path):
     import warnings
 
     from metaxy import BaseFeature, FeatureGraph, FeatureKey, FieldKey, FieldSpec
-    from metaxy.ext.duckdb import DuckDBMetadataStore
+    from metaxy.ext.duckdb import DuckDBEngine
     from metaxy.metadata_store.system.storage import SystemTableStorage
     from metaxy.utils.lock_file import _load_all_features_from_store
     from metaxy_testing.models import SampleFeatureSpec
@@ -791,12 +755,12 @@ def test_load_all_features_from_store_warns_on_invalid_feature(tmp_path: Path):
         ):
             pass
 
-        with DuckDBMetadataStore(database=store_path).open("w") as store:
+        with MetadataStore(engine=DuckDBEngine(store_path)).open("w") as store:
             storage = SystemTableStorage(store)
             storage.push_graph_snapshot()
 
     # Corrupt one feature's spec in the store
-    with DuckDBMetadataStore(database=store_path).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(store_path)).open("w") as store:
         store.engine.connection.raw_sql(
             "UPDATE metaxy_system__feature_versions "
             "SET feature_spec = 'not valid json' "
@@ -806,7 +770,7 @@ def test_load_all_features_from_store_warns_on_invalid_feature(tmp_path: Path):
     # Load features - should warn about the corrupted one and return the valid one
     from metaxy._warnings import InvalidStoredFeatureWarning
 
-    with DuckDBMetadataStore(database=store_path) as store:
+    with MetadataStore(engine=DuckDBEngine(store_path)) as store:
         storage = SystemTableStorage(store)
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
@@ -1160,7 +1124,7 @@ def test_generate_lock_file_errors_on_missing_transitive_dependency(tmp_path: Pa
     """Test that generate_lock_file errors when a transitive dependency is not in store."""
     import pytest
     from metaxy import BaseFeature, FeatureDep, FeatureGraph, FeatureKey, FieldKey, FieldSpec
-    from metaxy.ext.duckdb import DuckDBMetadataStore
+    from metaxy.ext.duckdb import DuckDBEngine
     from metaxy.metadata_store.exceptions import FeatureNotFoundError
     from metaxy.metadata_store.system.storage import SystemTableStorage
     from metaxy.utils.lock_file import generate_lock_file
@@ -1201,12 +1165,12 @@ def test_generate_lock_file_errors_on_missing_transitive_dependency(tmp_path: Pa
         ):
             pass
 
-        with DuckDBMetadataStore(database=store_path).open("w") as store:
+        with MetadataStore(engine=DuckDBEngine(store_path)).open("w") as store:
             storage = SystemTableStorage(store)
             storage.push_graph_snapshot()
 
     # Now delete chain/c from the store to simulate missing transitive dep
-    with DuckDBMetadataStore(database=store_path).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(store_path)).open("w") as store:
         store.engine.connection.raw_sql("DELETE FROM metaxy_system__feature_versions WHERE feature_key = 'chain/c'")
 
     # Consumer graph: local feature depends on A
@@ -1224,6 +1188,6 @@ def test_generate_lock_file_errors_on_missing_transitive_dependency(tmp_path: Pa
             pass
 
         # Try to generate lock file - should fail because chain/c is missing
-        store = DuckDBMetadataStore(database=store_path)
+        store = MetadataStore(engine=DuckDBEngine(store_path))
         with pytest.raises(FeatureNotFoundError, match="chain/c"):
             generate_lock_file(store, tmp_path / "metaxy.lock", exclude_project="consumer")

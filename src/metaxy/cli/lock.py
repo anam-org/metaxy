@@ -5,6 +5,7 @@ from operator import or_
 from typing import Annotated
 
 import cyclopts
+from rich.markup import escape
 from rich.status import Status
 
 from metaxy.cli.console import console, error_console
@@ -135,6 +136,6 @@ def lock(
 
     lock_link = f"[link={output_path.as_uri()}]{relative_path}[/link]"
     if result.changed:
-        console.print(f"Updated {lock_link} from {metadata_store} in [bold]{elapsed:.2f}s[/bold].")
+        console.print(f"Updated {lock_link} from {escape(str(metadata_store))} in [bold]{elapsed:.2f}s[/bold].")
     else:
         console.print(f"Lock file {lock_link} is up to date [dim]({elapsed:.2f}s)[/dim].")

@@ -17,6 +17,8 @@ import pyarrow as pa
 import pytest
 from hypothesis import HealthCheck, given, settings
 from metaxy.config import MetaxyConfig
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.utils import collect_to_arrow, collect_to_polars
@@ -655,7 +657,6 @@ class MapDtypeTests:
            joins it with local downstream data, and computes the increment.
         """
         from metaxy import FeatureDep, FeatureKey
-        from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
         from metaxy.models.field import FieldSpec
         from metaxy.models.types import FieldKey
         from metaxy_testing.models import SampleFeature, SampleFeatureSpec
@@ -687,10 +688,13 @@ class MapDtypeTests:
                 pass
 
             # Set up fallback Delta store with upstream data
-            fallback_store = DeltaMetadataStore(root_path=tmp_path / "delta_fallback")
+            fallback_store = MetadataStore(
+                engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback"))
+            )
             # Local Delta store with fallback configured
-            local_store = DeltaMetadataStore(
-                root_path=tmp_path / "delta_local",
+            local_store = MetadataStore(
+                engine=PolarsComputeEngine(),
+                storage=DeltaStorageConfig(location=str(tmp_path / "delta_local")),
                 fallback_stores=[fallback_store],
             )
 

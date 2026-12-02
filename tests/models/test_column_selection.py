@@ -6,7 +6,10 @@ import narwhals as nw
 import polars as pl
 import pytest
 from metaxy import BaseFeature, FeatureDep, FeatureGraph, FeatureKey
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy.models.plan import FeaturePlan
 from metaxy.versioning.validation import validate_column_configuration
@@ -1031,7 +1034,6 @@ class TestColumnSelection:
         """Test that columns and rename fields are properly serialized when pushing graph snapshot."""
         import json
 
-        from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
         from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY
 
         # Create features with columns and rename specified
@@ -1059,7 +1061,9 @@ class TestColumnSelection:
             pass
 
         # Create store and push snapshot
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(
+            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
+        ).open("w") as store:
             _ = SystemTableStorage(store).push_graph_snapshot()
 
             # Read the snapshot from feature_versions table

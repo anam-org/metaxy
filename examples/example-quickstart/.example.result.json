@@ -75,7 +75,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:55.059441",
+        "timestamp": "2026-12-02T12:28:40.134212",
         "scenario_name": "Initial pipeline run",
         "step_name": null
       },
@@ -85,7 +85,7 @@
         "returncode": 0,
         "stdout": "Quickstart Pipeline\n============================================================\n\n[Video] 3 new, 0 stale\n[Video] Wrote 3 samples\n\n[Audio] 3 new, 0 stale\n[Audio] Wrote 3 samples\n\n✅ Pipeline complete!\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:55.710484",
+        "timestamp": "2026-12-02T12:28:40.816394",
         "scenario_name": "Initial pipeline run",
         "step_name": "initial_run"
       },
@@ -95,7 +95,7 @@
         "returncode": 0,
         "stdout": "Quickstart Pipeline\n============================================================\n\n[Video] 0 new, 0 stale\n\n[Audio] 0 new, 0 stale\n\nNo changes detected (idempotent)\n\n✅ Pipeline complete!\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:56.346710",
+        "timestamp": "2026-12-02T12:28:41.498193",
         "scenario_name": "Idempotent rerun",
         "step_name": "idempotent_run"
       }

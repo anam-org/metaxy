@@ -7,6 +7,9 @@ import metaxy as mx
 import narwhals as nw
 import polars as pl
 import pytest
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
+from metaxy.metadata_store import MetadataStore
 
 
 @pytest.fixture
@@ -271,13 +274,14 @@ class TestMetaxyIOManagerLoadInput:
         metadata to the LOADED_INPUT event.
         """
         import metaxy.ext.dagster as mxd
-        from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
 
         # Create fallback and primary stores
         fallback_path = tmp_path / "fallback"
         primary_path = tmp_path / "primary"
 
-        fallback_store = DeltaMetadataStore(root_path=fallback_path)
+        fallback_store = MetadataStore(
+            engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(fallback_path))
+        )
 
         # Write upstream data to fallback store only
         with fallback_store.open("w"):
@@ -296,15 +300,16 @@ class TestMetaxyIOManagerLoadInput:
 
         # Configure MetaxyConfig with primary store having fallback
         fallback_store_config = mx.StoreConfig(
-            type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-            config={"root_path": str(fallback_path)},
+            engine={"type": "metaxy.ext.polars.engine.PolarsComputeEngine"},
+            storage={
+                "type": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig",
+                "location": str(fallback_path),
+            },
         )
         primary_store_config = mx.StoreConfig(
-            type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-            config={
-                "root_path": str(primary_path),
-                "fallback_stores": ["fallback"],
-            },
+            engine={"type": "metaxy.ext.polars.engine.PolarsComputeEngine"},
+            storage={"type": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig", "location": str(primary_path)},
+            fallback_stores=["fallback"],
         )
 
         with mx.MetaxyConfig(stores={"dev": primary_store_config, "fallback": fallback_store_config}).use():

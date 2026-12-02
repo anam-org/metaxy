@@ -16,6 +16,7 @@ from metaxy import (
     MetadataStore,
     sync_external_features,
 )
+from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy.models.feature import FeatureDefinition, FeatureGraph
 from metaxy_testing.models import SampleFeatureSpec
@@ -1053,7 +1054,6 @@ def test_sync_external_features_warns_on_invalid_stored_feature(tmp_path: Path) 
     import warnings
 
     from metaxy._warnings import InvalidStoredFeatureWarning
-    from metaxy.ext.duckdb import DuckDBMetadataStore
 
     store_path = tmp_path / "store.duckdb"
 
@@ -1079,12 +1079,12 @@ def test_sync_external_features_warns_on_invalid_stored_feature(tmp_path: Path) 
         ):
             pass
 
-        with DuckDBMetadataStore(database=store_path).open("w") as store:
+        with MetadataStore(engine=DuckDBEngine(store_path)).open("w") as store:
             storage = SystemTableStorage(store)
             storage.push_graph_snapshot()
 
     # Corrupt one feature's spec in the store
-    with DuckDBMetadataStore(database=store_path).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(store_path)).open("w") as store:
         store.engine.connection.raw_sql(
             "UPDATE metaxy_system__feature_versions "
             "SET feature_spec = 'not valid json' "
@@ -1116,7 +1116,7 @@ def test_sync_external_features_warns_on_invalid_stored_feature(tmp_path: Path) 
 
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            result = sync_external_features(DuckDBMetadataStore(database=store_path))
+            result = sync_external_features(MetadataStore(engine=DuckDBEngine(store_path)))
 
     # Valid feature was loaded successfully
     assert len(result) == 1

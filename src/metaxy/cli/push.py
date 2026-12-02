@@ -3,6 +3,7 @@
 from typing import Annotated
 
 import cyclopts
+from rich.markup import escape
 
 from metaxy.cli.console import console, data_console, error_console
 
@@ -70,7 +71,7 @@ def push(
 
         store_metadata = metadata_store.get_store_metadata(FEATURE_VERSIONS_KEY)
         if store_metadata:
-            console.print(f"[dim]Recorded at: {store_metadata}[/dim]")
+            console.print(f"[dim]Recorded at: {escape(str(store_metadata))}[/dim]")
 
         # Scenario 1: New snapshot (computational changes)
         if not result.already_pushed:

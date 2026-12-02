@@ -149,8 +149,8 @@ def sybil_setup(namespace):
         - mxd: The metaxy.ext.dagster module
         - nw: The narwhals module
         - graph: The active FeatureGraph instance for this document
-        - store: A DeltaMetadataStore with sample MyFeature data
-        - empty_store: An empty DeltaMetadataStore in a temporary directory
+        - store: A Delta Lake metadata store with sample MyFeature data
+        - empty_store: An empty Delta Lake metadata store in a temporary directory
         - config: A MetaxyConfig with "dev" and "prod" stores configured
         - MyFeature: A pre-defined feature class for examples
 

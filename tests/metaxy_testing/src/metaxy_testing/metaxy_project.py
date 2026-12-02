@@ -931,16 +931,12 @@ class TempMetaxyProject(MetaxyProject):
 store = "dev"
 auto_create_tables = true
 
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.dev.config]
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{dev_db_path}"
 
-[stores.staging]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.staging.config]
+[stores.staging.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{staging_db_path}"
 '''
         (self.project_dir / "metaxy.toml").write_text(config_content)

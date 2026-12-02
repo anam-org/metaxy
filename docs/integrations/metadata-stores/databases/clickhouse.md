@@ -1,17 +1,11 @@
 ---
 title: "Metaxy + ClickHouse"
 description: "Learn how to use ClickHouse as a Metaxy metadata store."
-generated:
-  clickhouse-metadata-store-config:
-    kind: config
-    class: metaxy.ext.clickhouse.ClickHouseMetadataStoreConfig
-    path_prefix: stores.dev.config
-    header_level: 3
 ---
 
 # Metaxy + ClickHouse
 
-[ClickHouse](https://clickhouse.com/) is a (1) column-oriented OLAP database designed for real-time analytics. To use Metaxy with ClickHouse, configure [`ClickHouseMetadataStore`][metaxy.ext.clickhouse.ClickHouseMetadataStore]. Versioning computations run natively in ClickHouse, making it well-suited for high-throughput production workloads.
+[ClickHouse](https://clickhouse.com/) is a (1) column-oriented OLAP database designed for real-time analytics. To use Metaxy with ClickHouse, create a [`MetadataStore`][metaxy.MetadataStore] with the [`ClickHouseEngine`][metaxy.ext.clickhouse.engine.ClickHouseEngine] compute engine. Versioning computations run natively in ClickHouse, making it well-suited for high-throughput production workloads.
 { .annotate }
 
 1. extremely fast
@@ -20,6 +14,21 @@ generated:
 
 ```shell
 pip install 'metaxy[clickhouse]'
+```
+
+## Usage
+
+The engine connects with a connection string or with Ibis connection parameters:
+
+```py
+from metaxy.ext.clickhouse import ClickHouseEngine
+
+store = mx.MetadataStore(engine=ClickHouseEngine("clickhouse://localhost:8443/default"))
+
+store = mx.MetadataStore(
+    engine=ClickHouseEngine(connection_params={"host": "localhost", "port": 8443, "database": "default"}),
+    hash_algorithm=mx.HashAlgorithm.XXHASH64,
+)
 ```
 
 ## Metaxy's Versioning Struct Columns
@@ -60,7 +69,7 @@ pip install clickhouse-sqlalchemy
     connection_string = "clickhouse+native://user:pass@localhost:9000/default"
     ```
 
-    The `ClickHouseMetadataStore.sqlalchemy_url` property is tweaked to return the native connection string variant.
+    For a ClickHouse store, the [`MetadataStore.sqlalchemy_url`][metaxy.MetadataStore.sqlalchemy_url] property returns the native connection string variant.
 
 ??? note "Alternative: ClickHouse Connect"
 
@@ -88,7 +97,7 @@ pip install clickhouse-sqlalchemy
       show_root_heading: true
       heading_level: 2
 
-::: metaxy.ext.clickhouse.ClickHouseMetadataStore
+::: metaxy.ext.clickhouse.engine.ClickHouseEngine
     options:
       members: false
       heading_level: 3
@@ -96,6 +105,10 @@ pip install clickhouse-sqlalchemy
 
 ## Configuration
 
-<!-- dprint-ignore-start -->
---8<-- ".generated/integrations/metadata-stores/databases/clickhouse/clickhouse-metadata-store-config.md"
-<!-- dprint-ignore-end -->
+```toml title="metaxy.toml"
+[stores.dev.engine]
+type = "metaxy.ext.clickhouse.engine.ClickHouseEngine"
+connection_string = "clickhouse://localhost:8443/default"
+```
+
+See the [configuration reference](../../../reference/configuration.md) for the other store options.

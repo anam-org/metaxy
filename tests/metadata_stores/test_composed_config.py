@@ -49,9 +49,7 @@ POLARS_ENGINE = "metaxy.ext.polars.engine.PolarsComputeEngine"
 @pytest.fixture
 def make_config() -> Callable[..., MetaxyConfig]:
     def make(**stores: dict[str, Any]) -> MetaxyConfig:
-        return MetaxyConfig(
-            stores={name: StoreConfig(type="metaxy.MetadataStore", config=config) for name, config in stores.items()}
-        )
+        return MetaxyConfig(stores={name: StoreConfig.model_validate(config) for name, config in stores.items()})
 
     return make
 

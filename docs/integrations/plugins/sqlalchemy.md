@@ -64,13 +64,13 @@ config.set_main_option("sqlalchemy.url", url)
 You can configure separate metadata stores for different environments:
 
 ```toml title="metaxy.toml"
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-config = { database = "dev_metadata.duckdb" }
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
+database = "dev_metadata.duckdb"
 
-[stores.prod]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-config = { database = "prod_metadata.duckdb" }
+[stores.prod.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
+database = "prod_metadata.duckdb"
 ```
 
 Then create multiple Alembic directories and register them with Alembic:

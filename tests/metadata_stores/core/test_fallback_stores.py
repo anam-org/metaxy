@@ -19,8 +19,9 @@ from metaxy import (
     FieldKey,
     FieldSpec,
 )
-from metaxy.ext.duckdb import DuckDBMetadataStore
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.duckdb.engine import DuckDBEngine
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import (
     HashAlgorithmNotSupportedError,
     MetadataStore,
@@ -75,8 +76,8 @@ def create_store_for_fallback(
     """
     if store_type == "duckdb":
         db_path = tmp_path / f"fallback_test_{suffix}_{hash_algorithm.value}.duckdb"
-        return DuckDBMetadataStore(
-            db_path,
+        return MetadataStore(
+            engine=DuckDBEngine(db_path),
             hash_algorithm=hash_algorithm,
             versioning_engine=versioning_engine,
             fallback_stores=fallback_stores,
@@ -167,8 +168,9 @@ def test_fallback_store_warning_issued(
     - resolve_update() should switch to Polars components and issue warning
     - Results should match snapshot across different configurations
     """
-    fallback_store = DeltaMetadataStore(
-        root_path=tmp_path / "delta_fallback",
+    fallback_store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback")),
         hash_algorithm=hash_algorithm,
     )
 
@@ -372,8 +374,9 @@ def test_fallback_store_switches_to_polars_components(
         }
 
     # Scenario 2: Upstream in fallback (Polars components)
-    fallback_store = DeltaMetadataStore(
-        root_path=tmp_path / "delta_fallback",
+    fallback_store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback")),
         hash_algorithm=hash_algorithm,
     )
 
@@ -497,8 +500,9 @@ def test_versioning_engine_native_no_error_when_data_is_local_despite_fallback_c
     versioning_engine="native" should work without errors or warnings because the
     data is actually local (native format).
     """
-    fallback_store = DeltaMetadataStore(
-        root_path=tmp_path / "delta_fallback",
+    fallback_store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback")),
         hash_algorithm=hash_algorithm,
     )
 
@@ -554,8 +558,9 @@ def test_versioning_engine_native_warns_when_fallback_actually_used(
     versioning_engine="native" should issue a warning but not raise an error, because
     the implementation mismatch is due to legitimate fallback access.
     """
-    fallback_store = DeltaMetadataStore(
-        root_path=tmp_path / "delta_fallback",
+    fallback_store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "delta_fallback")),
         hash_algorithm=hash_algorithm,
     )
 
@@ -613,7 +618,6 @@ def test_fallback_stores_opened_on_demand_when_reading(tmp_path: Path, graph: Fe
     being raised (or worse, being masked as FeatureNotFoundError).
     """
     from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
     from metaxy_testing.models import SampleFeatureSpec
 
     class TestFeature(
@@ -629,8 +633,10 @@ def test_fallback_stores_opened_on_demand_when_reading(tmp_path: Path, graph: Fe
     branch_path = tmp_path / "branch"
 
     # Create stores with fallback chain
-    branch_store = DeltaMetadataStore(root_path=branch_path)
-    dev_store = DeltaMetadataStore(root_path=dev_path, fallback_stores=[branch_store])
+    branch_store = MetadataStore(engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(branch_path)))
+    dev_store = MetadataStore(
+        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(dev_path)), fallback_stores=[branch_store]
+    )
 
     # Write data to the fallback (branch) store
     with branch_store.open(mode="w"):
@@ -663,7 +669,6 @@ def test_get_store_metadata_respects_fallback_stores(tmp_path: Path, graph: Feat
     actually found when it doesn't exist in the current store.
     """
     from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
     from metaxy_testing.models import SampleFeatureSpec
 
     class TestFeature(
@@ -679,8 +684,14 @@ def test_get_store_metadata_respects_fallback_stores(tmp_path: Path, graph: Feat
     fallback_path = tmp_path / "fallback"
 
     # Create stores with fallback chain
-    fallback_store = DeltaMetadataStore(root_path=fallback_path)
-    primary_store = DeltaMetadataStore(root_path=primary_path, fallback_stores=[fallback_store])
+    fallback_store = MetadataStore(
+        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(fallback_path))
+    )
+    primary_store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(primary_path)),
+        fallback_stores=[fallback_store],
+    )
 
     # Write data to the fallback store only
     with fallback_store.open(mode="w"):
@@ -735,7 +746,6 @@ def test_get_store_metadata_prefers_current_store(tmp_path: Path, graph: Feature
     metadata from the current store (not the fallback).
     """
     from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
     from metaxy_testing.models import SampleFeatureSpec
 
     class TestFeature(
@@ -751,8 +761,14 @@ def test_get_store_metadata_prefers_current_store(tmp_path: Path, graph: Feature
     fallback_path = tmp_path / "fallback"
 
     # Create stores with fallback chain
-    fallback_store = DeltaMetadataStore(root_path=fallback_path)
-    primary_store = DeltaMetadataStore(root_path=primary_path, fallback_stores=[fallback_store])
+    fallback_store = MetadataStore(
+        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(fallback_path))
+    )
+    primary_store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(primary_path)),
+        fallback_stores=[fallback_store],
+    )
 
     metadata = pl.DataFrame(
         {
@@ -794,7 +810,6 @@ def test_read_with_store_info(tmp_path: Path, graph: FeatureGraph) -> None:
     actually contained the feature (which may be a fallback store).
     """
     from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
     from metaxy_testing.models import SampleFeatureSpec
 
     class TestFeature(
@@ -810,8 +825,15 @@ def test_read_with_store_info(tmp_path: Path, graph: FeatureGraph) -> None:
     fallback_path = tmp_path / "fallback"
 
     # Create stores with fallback chain
-    fallback_store = DeltaMetadataStore(root_path=fallback_path, name="fallback")
-    primary_store = DeltaMetadataStore(root_path=primary_path, name="primary", fallback_stores=[fallback_store])
+    fallback_store = MetadataStore(
+        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(fallback_path)), name="fallback"
+    )
+    primary_store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(primary_path)),
+        name="primary",
+        fallback_stores=[fallback_store],
+    )
 
     # Write data to the fallback store only
     with fallback_store.open(mode="w"):
@@ -860,7 +882,6 @@ def test_read_with_store_info(tmp_path: Path, graph: FeatureGraph) -> None:
 def test_store_info_of_a_resolved_fallback_store(tmp_path: Path, graph: FeatureGraph) -> None:
     """A fallback store returned by `read(with_store_info=True)` reports its store info after the read closed it."""
     from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
-    from metaxy.ext.duckdb import DuckDBMetadataStore
     from metaxy_testing.models import SampleFeatureSpec
 
     class TestFeature(
@@ -872,11 +893,11 @@ def test_store_info_of_a_resolved_fallback_store(tmp_path: Path, graph: FeatureG
     ):
         pass
 
-    fallback_store = DuckDBMetadataStore(
-        database=tmp_path / "fallback.duckdb", name="fallback", auto_create_tables=True
+    fallback_store = MetadataStore(
+        engine=DuckDBEngine(tmp_path / "fallback.duckdb"), name="fallback", auto_create_tables=True
     )
-    primary_store = DuckDBMetadataStore(
-        database=tmp_path / "primary.duckdb", name="primary", fallback_stores=[fallback_store]
+    primary_store = MetadataStore(
+        engine=DuckDBEngine(tmp_path / "primary.duckdb"), name="primary", fallback_stores=[fallback_store]
     )
     with fallback_store.open(mode="w"):
         fallback_store.write(

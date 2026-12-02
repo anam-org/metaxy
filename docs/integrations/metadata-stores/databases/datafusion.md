@@ -27,3 +27,17 @@ xxHash64 is the default hash algorithm. It produces the same hashes as the Polar
 Native tables live in memory for the lifetime of the engine's DataFusion session. Pass an existing `datafusion.SessionContext` to share registered tables with other DataFusion code.
 
 `MetadataStore.delete()` supports soft deletion for native DataFusion tables. Requests for hard deletion raise `NotImplementedError`.
+
+## Configuration
+
+The engine is configured under `engine` in the store configuration:
+
+```toml title="metaxy.toml"
+[stores.dev]
+auto_create_tables = true
+
+[stores.dev.engine]
+type = "metaxy.ext.datafusion.DataFusionEngine"
+```
+
+See the [configuration reference](../../../reference/configuration.md) for the other store options.

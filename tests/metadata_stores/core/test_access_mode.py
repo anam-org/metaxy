@@ -8,8 +8,10 @@ from typing import Any
 
 import polars as pl
 import pytest
-from metaxy.ext.duckdb import DuckDBEngine, DuckDBMetadataStore
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.duckdb import DuckDBEngine
+from metaxy.ext.polars.engine import PolarsComputeEngine
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import StoreNotOpenError
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy.models.feature import FeatureGraph
@@ -20,12 +22,12 @@ def test_explicit_read_mode(tmp_path: Path) -> None:
     db_path = tmp_path / "test.duckdb"
 
     # First create the database
-    store = DuckDBMetadataStore(db_path, auto_create_tables=True)
+    store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True)
     with store.open("w"):
         pass  # Just create the DB
 
     # Open in READ mode explicitly
-    store2 = DuckDBMetadataStore(db_path, auto_create_tables=False)
+    store2 = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=False)
     with store2:
         # Should be open
         assert store2._is_open
@@ -34,7 +36,7 @@ def test_explicit_read_mode(tmp_path: Path) -> None:
 def test_explicit_write_mode(tmp_path: Path) -> None:
     """Test that stores can be opened explicitly in WRITE mode."""
     db_path = tmp_path / "test.duckdb"
-    store = DuckDBMetadataStore(db_path, auto_create_tables=True)
+    store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True)
 
     # Open in WRITE mode explicitly
     with store.open("w"):
@@ -44,7 +46,7 @@ def test_explicit_write_mode(tmp_path: Path) -> None:
 def test_write_in_write_mode(tmp_path: Path, test_graph: FeatureGraph, test_features: dict[str, Any]) -> None:
     """Test that write works when opened in WRITE mode."""
     db_path = tmp_path / "test.duckdb"
-    store = DuckDBMetadataStore(db_path, auto_create_tables=True)
+    store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True)
 
     # Open in WRITE mode and write
     with store.open("w"):
@@ -69,7 +71,7 @@ def test_read_in_read_mode(tmp_path: Path, test_graph: FeatureGraph, test_featur
     db_path = tmp_path / "test.duckdb"
 
     # First, create the table and write data in WRITE mode
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w") as store:
         metadata = pl.DataFrame(
             {
                 "sample_uid": ["s1"],
@@ -79,7 +81,7 @@ def test_read_in_read_mode(tmp_path: Path, test_graph: FeatureGraph, test_featur
         store.write(test_features["UpstreamFeatureA"], metadata)
 
     # Now open in READ mode and read
-    store = DuckDBMetadataStore(db_path, auto_create_tables=False)
+    store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=False)
     with store:
         df = store._read_feature(test_features["UpstreamFeatureA"])
         assert df is not None
@@ -88,7 +90,7 @@ def test_read_in_read_mode(tmp_path: Path, test_graph: FeatureGraph, test_featur
 def _read_from_store(db_path: Path, result_queue: Any) -> None:
     """Helper function to read from store in a separate process."""
     try:
-        store = DuckDBMetadataStore(db_path)
+        store = MetadataStore(engine=DuckDBEngine(db_path))
         with store:
             # Try to list tables
             tables = store.engine.connection.list_tables()
@@ -106,7 +108,7 @@ def test_concurrent_read_access_duckdb(tmp_path: Path, test_graph: FeatureGraph,
     db_path = tmp_path / "test.duckdb"
 
     # First, create the database and write some data
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w") as store:
         metadata = pl.DataFrame(
             {
                 "sample_uid": ["s1"],
@@ -169,7 +171,7 @@ def _write_to_store(db_path: Path, sample_id: str, result_queue: Any) -> None:
             ):
                 pass
 
-        store = DuckDBMetadataStore(db_path, auto_create_tables=True)
+        store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True)
         with store.open("w"):
             metadata = pl.DataFrame(
                 {
@@ -195,7 +197,7 @@ def test_write_mode_exclusive_lock_duckdb(
     db_path = tmp_path / "test.duckdb"
 
     # Create the database first
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w") as store:
         metadata = pl.DataFrame(
             {
                 "sample_uid": ["s0"],
@@ -205,7 +207,7 @@ def test_write_mode_exclusive_lock_duckdb(
         store.write(test_features["UpstreamFeatureA"], metadata)
 
     # Open in WRITE mode explicitly
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w") as store:
         # Should be able to write
         metadata2 = pl.DataFrame(
             {
@@ -221,18 +223,18 @@ def test_mode_parameter_passed_to_open(tmp_path: Path) -> None:
     db_path = tmp_path / "test.duckdb"
 
     # First create the database
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w"):
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w"):
         pass  # Just create the DB
 
     # Open with READ mode (default)
-    store = DuckDBMetadataStore(db_path, auto_create_tables=False)
+    store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=False)
     with store:
         # Check that read_only flag is set in connection params (READ mode is default)
         assert isinstance(store.engine, DuckDBEngine)
         assert store.engine.connection_params.get("read_only") is True
 
     # Open with WRITE mode
-    store2 = DuckDBMetadataStore(db_path, auto_create_tables=False)
+    store2 = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=False)
     with store2.open("w"):
         # Check that read_only flag is not set (WRITE mode)
         # Note: the flag may be removed by open() or set to False
@@ -241,9 +243,13 @@ def test_mode_parameter_passed_to_open(tmp_path: Path) -> None:
 
 
 def test_store_modes(test_graph: FeatureGraph, test_features: dict[str, Any], tmp_path: Path) -> None:
-    """Test that DeltaMetadataStore works with explicit modes."""
-    store_read = DeltaMetadataStore(root_path=tmp_path / "delta_read")
-    store_write = DeltaMetadataStore(root_path=tmp_path / "delta_write")
+    """Test that a Delta Lake store works with explicit modes."""
+    store_read = MetadataStore(
+        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_read"))
+    )
+    store_write = MetadataStore(
+        engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_write"))
+    )
 
     # Read mode
     with store_read:
@@ -266,11 +272,11 @@ def test_mode_reset_between_opens(tmp_path: Path) -> None:
     db_path = tmp_path / "test.duckdb"
 
     # First create the database
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w"):
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w"):
         pass  # Just create the DB
 
     # Now test reopening
-    store = DuckDBMetadataStore(db_path, auto_create_tables=False)
+    store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=False)
 
     # First open (READ)
     with store:
@@ -292,7 +298,7 @@ def test_record_feature_graph_snapshot_uses_write_mode(tmp_path: Path, test_grap
     db_path = tmp_path / "test.duckdb"
 
     # Open with WRITE mode
-    store = DuckDBMetadataStore(db_path, auto_create_tables=True)
+    store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True)
 
     with store.open("w"):
         result = SystemTableStorage(store).push_graph_snapshot()
@@ -306,7 +312,7 @@ def test_drop_feature_metadata_in_write_mode(
     db_path = tmp_path / "test.duckdb"
 
     # Create some data first
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w") as store:
         metadata = pl.DataFrame(
             {
                 "sample_uid": ["s1"],
@@ -316,7 +322,7 @@ def test_drop_feature_metadata_in_write_mode(
         store.write(test_features["UpstreamFeatureA"], metadata)
 
     # Now open in WRITE mode to drop
-    store = DuckDBMetadataStore(db_path, auto_create_tables=False)
+    store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=False)
     with store.open("w"):
         # Dropping should work
         store.drop_feature_metadata(test_features["UpstreamFeatureA"])
@@ -327,17 +333,17 @@ def test_with_store_pattern_works(tmp_path: Path) -> None:
     db_path = tmp_path / "test.duckdb"
 
     # Create the DB first
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w"):
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w"):
         pass
 
     # with store: always opens in READ mode regardless of auto_create_tables
-    store = DuckDBMetadataStore(db_path, auto_create_tables=True)
+    store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True)
     with store:
         assert store._is_open
         assert store._access_mode == "r"
     assert not store._is_open
 
-    store2 = DuckDBMetadataStore(db_path, auto_create_tables=False)
+    store2 = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=False)
     with store2:
         assert store2._is_open
         assert store2._access_mode == "r"
@@ -349,10 +355,10 @@ def test_write_in_read_mode_raises(tmp_path: Path, test_graph: FeatureGraph, tes
     db_path = tmp_path / "test.duckdb"
 
     # Create the DB first
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w"):
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w"):
         pass
 
-    store = DuckDBMetadataStore(db_path, auto_create_tables=False)
+    store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=False)
     with store:
         metadata = pl.DataFrame(
             {
@@ -369,7 +375,7 @@ def test_drop_in_read_mode_raises(tmp_path: Path, test_graph: FeatureGraph, test
     db_path = tmp_path / "test.duckdb"
 
     # Create with data
-    with DuckDBMetadataStore(db_path, auto_create_tables=True).open("w") as store:
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w") as store:
         metadata = pl.DataFrame(
             {
                 "sample_uid": ["s1"],
@@ -378,7 +384,7 @@ def test_drop_in_read_mode_raises(tmp_path: Path, test_graph: FeatureGraph, test
         )
         store.write(test_features["UpstreamFeatureA"], metadata)
 
-    store = DuckDBMetadataStore(db_path, auto_create_tables=False)
+    store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=False)
     with store:
         with pytest.raises(StoreNotOpenError, match="open in read mode"):
             store.drop_feature_metadata(test_features["UpstreamFeatureA"])
@@ -387,10 +393,14 @@ def test_drop_in_read_mode_raises(tmp_path: Path, test_graph: FeatureGraph, test
 def test_nested_write_mode_escalates(tmp_path: Path, test_graph: FeatureGraph, test_features: dict[str, Any]) -> None:
     """Nested open("w") inside open("r") allows writes in the inner block.
 
-    Uses DeltaMetadataStore because Delta has no physical read-only connection
+    Uses Delta Lake storage because Delta has no physical read-only connection
     constraint (unlike DuckDB which locks the connection mode at open time).
     """
-    store = DeltaMetadataStore(root_path=tmp_path / "store", auto_create_tables=True)
+    store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        auto_create_tables=True,
+    )
     with store:
         assert store._access_mode == "r"
 
@@ -408,10 +418,14 @@ def test_nested_write_mode_escalates(tmp_path: Path, test_graph: FeatureGraph, t
 def test_nested_write_mode_restores(tmp_path: Path, test_graph: FeatureGraph, test_features: dict[str, Any]) -> None:
     """After nested open("w") exits, mode reverts to "r".
 
-    Uses DeltaMetadataStore because Delta has no physical read-only connection
+    Uses Delta Lake storage because Delta has no physical read-only connection
     constraint (unlike DuckDB which locks the connection mode at open time).
     """
-    store = DeltaMetadataStore(root_path=tmp_path / "store", auto_create_tables=True)
+    store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        auto_create_tables=True,
+    )
     with store:
         assert store._access_mode == "r"
 
@@ -435,7 +449,11 @@ def test_nested_write_mode_restores(tmp_path: Path, test_graph: FeatureGraph, te
 
 def test_nested_with_store_read_read(tmp_path: Path) -> None:
     """Nested `with store:` inside `with store:` keeps store open after inner exit."""
-    store = DeltaMetadataStore(root_path=tmp_path / "store", auto_create_tables=True)
+    store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        auto_create_tables=True,
+    )
     with store:
         assert store._is_open
         assert len(store._mode_stack) == 1
@@ -456,7 +474,11 @@ def test_nested_with_store_read_read(tmp_path: Path) -> None:
 
 def test_nested_with_store_write_read(tmp_path: Path, test_graph: FeatureGraph, test_features: dict[str, Any]) -> None:
     """Nested `with store:` (read) inside `with store.open("w"):` preserves write mode after inner exit."""
-    store = DeltaMetadataStore(root_path=tmp_path / "store", auto_create_tables=True)
+    store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        auto_create_tables=True,
+    )
     with store.open("w"):
         assert store._is_open
         assert store._access_mode == "w"
@@ -485,7 +507,11 @@ def test_nested_with_store_write_read(tmp_path: Path, test_graph: FeatureGraph, 
 
 def test_nested_three_levels_deep(tmp_path: Path) -> None:
     """Three levels of nesting unwind correctly."""
-    store = DeltaMetadataStore(root_path=tmp_path / "store", auto_create_tables=True)
+    store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        auto_create_tables=True,
+    )
     with store:
         assert len(store._mode_stack) == 1
 
@@ -508,7 +534,11 @@ def test_nested_three_levels_deep(tmp_path: Path) -> None:
 
 def test_nested_with_store_exit_stack_cleanup(tmp_path: Path) -> None:
     """Exit stack is empty after all contexts exit."""
-    store = DeltaMetadataStore(root_path=tmp_path / "store", auto_create_tables=True)
+    store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        auto_create_tables=True,
+    )
     assert len(store._exit_stack) == 0
 
     with store:
@@ -524,7 +554,11 @@ def test_nested_with_store_exit_stack_cleanup(tmp_path: Path) -> None:
 
 def test_nested_with_store_exception_in_inner(tmp_path: Path) -> None:
     """Inner exception properly unwinds both nesting levels."""
-    store = DeltaMetadataStore(root_path=tmp_path / "store", auto_create_tables=True)
+    store = MetadataStore(
+        engine=PolarsComputeEngine(),
+        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        auto_create_tables=True,
+    )
 
     with pytest.raises(ValueError, match="test error"):
         with store:
