@@ -22,6 +22,8 @@ from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 store = mx.MetadataStore(engine=PolarsComputeEngine(), storage=DeltaStorageConfig(location="/path/to/metaxy"))
 ```
 
+--8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/polars/index/storages.md"
+
 ## API Reference
 
 <!-- dprint-ignore-start -->
@@ -49,5 +51,3 @@ location = "/path/to/metaxy"
 ```
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/polars/index/storages.md"

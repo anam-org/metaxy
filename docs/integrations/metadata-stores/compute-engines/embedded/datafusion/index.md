@@ -32,6 +32,8 @@ Native tables live in memory for the lifetime of the engine's DataFusion session
 
 `MetadataStore.delete()` supports soft deletion for native DataFusion tables. Requests for hard deletion raise `NotImplementedError`.
 
+--8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/datafusion/index/storages.md"
+
 ## API Reference
 
 <!-- dprint-ignore-start -->
@@ -60,5 +62,3 @@ type = "metaxy.ext.datafusion.DataFusionEngine"
 ```
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/datafusion/index/storages.md"

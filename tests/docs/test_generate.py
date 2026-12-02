@@ -96,7 +96,7 @@ def test_generate_engine_storages_block_without_native_storage(storage_support_d
     generate(storage_support_docs_dir, EXAMPLES_DIR)
 
     assert (storage_support_docs_dir / ".generated" / "engines" / "polars" / "storages.md").read_text() == (
-        "## Supported Storage\n\n"
+        "## Supported Storage Formats\n\n"
         "The engine reads and writes the following storages with its default [IO handlers](./io-handlers.md):\n\n"
         "| Storage | IO Handler |\n"
         "| --- | --- |\n"
@@ -109,7 +109,7 @@ def test_generate_storage_engines_block(storage_support_docs_dir: Path) -> None:
     generate(storage_support_docs_dir, EXAMPLES_DIR)
 
     assert (storage_support_docs_dir / ".generated" / "storage" / "ducklake" / "engines.md").read_text() == (
-        "## Supported Compute Engines\n\n"
+        "## Compatible Compute Engines\n\n"
         "The following compute engines can read and write this storage:\n\n"
         "| Compute Engine | IO Handler |\n"
         "| --- | --- |\n"
@@ -159,6 +159,6 @@ def test_generate_engine_storages_block_with_native_storage(storage_support_docs
         (storage_support_docs_dir / ".generated" / "engines" / "duckdb" / "storages.md")
         .read_text()
         .startswith(
-            "## Supported Storage\n\nBesides its native storage, the engine reads and writes the following external storages"
+            "## Supported Storage Formats\n\nBesides its native storage, the engine reads and writes the following external storages"
         )
     )

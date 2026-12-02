@@ -30,6 +30,8 @@ store = mx.MetadataStore(
 )
 ```
 
+--8<-- ".generated/integrations/metadata-stores/storage/lance/engines.md"
+
 ## Configuration
 
 The storage is configured under `storage` in the store configuration:
@@ -47,5 +49,3 @@ location = "s3://my-bucket/metaxy"
 <!-- dprint-ignore-start -->
 --8<-- ".generated/integrations/metadata-stores/storage/lance/lance-storage-config.md"
 <!-- dprint-ignore-end -->
-
---8<-- ".generated/integrations/metadata-stores/storage/lance/engines.md"

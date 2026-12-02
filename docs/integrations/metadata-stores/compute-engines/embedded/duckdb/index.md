@@ -49,6 +49,8 @@ store = mx.MetadataStore(engine=DuckDBEngine("metadata.db"), storage=IbisStorage
 
 DuckDB can also store features in a [DuckLake](../../../storage/ducklake.md) catalog or in [Lance](https://lance.org/) datasets.
 
+--8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/duckdb/index/storages.md"
+
 ## API Reference
 
 <!-- dprint-ignore-start -->
@@ -85,5 +87,3 @@ threads = "4"
 ```
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/duckdb/index/storages.md"

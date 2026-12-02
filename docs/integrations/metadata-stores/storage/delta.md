@@ -36,6 +36,8 @@ store = mx.MetadataStore(
 )
 ```
 
+--8<-- ".generated/integrations/metadata-stores/storage/delta/engines.md"
+
 ## API Reference
 
 <!-- dprint-ignore-start -->
@@ -70,5 +72,3 @@ AWS_REGION = "us-west-2"
 <!-- dprint-ignore-start -->
 --8<-- ".generated/integrations/metadata-stores/storage/delta/delta-storage-config.md"
 <!-- dprint-ignore-end -->
-
---8<-- ".generated/integrations/metadata-stores/storage/delta/engines.md"

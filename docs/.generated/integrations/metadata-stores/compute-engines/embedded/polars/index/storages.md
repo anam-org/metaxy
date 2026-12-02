@@ -1,4 +1,4 @@
-## Supported Storage
+## Supported Storage Formats
 
 The engine reads and writes the following storages with its default [IO handlers](./io-handlers.md):
 

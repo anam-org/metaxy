@@ -86,7 +86,7 @@ class StorageSupport:
             if _uninitialized(engine_cls).native_storage() is not None
             else "The engine reads and writes the following storages"
         )
-        return f"## Supported Storage\n\n{intro} with its default [IO handlers](./io-handlers.md):\n\n{table}"
+        return f"## Supported Storage Formats\n\n{intro} with its default [IO handlers](./io-handlers.md):\n\n{table}"
 
     def render_storage(self, page: Path, storage: str) -> str:
         """A section with the documented compute engines that support `storage`, or nothing if none does."""
@@ -94,6 +94,4 @@ class StorageSupport:
         table = _table("Compute Engine", page, self.engines, lambda engine_cls: find_handler(engine_cls, storage_cls))
         if not table:
             return ""
-        return (
-            f"## Supported Compute Engines\n\nThe following compute engines can read and write this storage:\n\n{table}"
-        )
+        return f"## Compatible Compute Engines\n\nThe following compute engines can read and write this storage:\n\n{table}"

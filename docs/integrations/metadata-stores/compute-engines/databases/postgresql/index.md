@@ -39,6 +39,8 @@ Metaxy's [`Map`](../../../../../guide/concepts/metadata-stores.md#map-datatype) 
 As a convenience feature, the default [`PostgreSQLSQLHandler`][metaxy.ext.postgresql.handlers.native.PostgreSQLSQLHandler] also automatically json-encodes user-defined `pl.Struct` columns when writing metadata and parses them back to `pl.Struct` when reading.
 This convenience for user columns can be disabled by passing a `PostgreSQLSQLHandler` with `auto_cast_struct_for_jsonb=False` to the engine. Metaxy's versioning columns are always converted.
 
+--8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/storages.md"
+
 ## API Reference
 
 ::: metaxy.ext.postgresql
@@ -66,5 +68,3 @@ auto_cast_struct_for_jsonb = false
 ```
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/storages.md"

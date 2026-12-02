@@ -1,4 +1,4 @@
-## Supported Compute Engines
+## Compatible Compute Engines
 
 The following compute engines can read and write this storage:
 
