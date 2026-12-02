@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 
 from metaxy import FeatureDep, FeatureKey, FieldKey, FieldSpec
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy_testing.models import SampleFeatureSpec

@@ -4,20 +4,20 @@ description: "Learn how to use Apache Iceberg to store Metaxy metadata."
 generated:
   engines:
     kind: storage-engines
-    storage: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig
+    storage: metaxy.ext.iceberg.IcebergStorageConfig
   iceberg-storage-config:
     kind: config
-    class: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig
+    class: metaxy.ext.iceberg.IcebergStorageConfig
     path_prefix: stores.dev.storage
     header_level: 3
 ---
 
 # Metaxy + Apache Iceberg
 
-[Apache Iceberg](https://iceberg.apache.org/) is an open table format for large analytic datasets supporting ACID transactions and schema evolution. To read and write Metaxy metadata from and to Iceberg tables, create a [`MetadataStore`][metaxy.MetadataStore] with an [`IcebergStorageConfig`][metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig]. The storage is built on top of [PyIceberg](https://py.iceberg.apache.org/). With the [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine], versioning computations run in memory with Polars.
+[Apache Iceberg](https://iceberg.apache.org/) is an open table format for large analytic datasets supporting ACID transactions and schema evolution. To read and write Metaxy metadata from and to Iceberg tables, create a [`MetadataStore`][metaxy.MetadataStore] with an [`IcebergStorageConfig`][metaxy.ext.iceberg.IcebergStorageConfig]. The storage is built on top of [PyIceberg](https://py.iceberg.apache.org/). With the [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine], versioning computations run in memory with Polars.
 
 !!! note
-    By default, the storage uses a SQLite-backed SQL catalog for local development. You can configure any PyIceberg-supported catalog (REST, Glue, Hive) with [`catalog_properties`](#metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_properties).
+    By default, the storage uses a SQLite-backed SQL catalog for local development. You can configure any PyIceberg-supported catalog (REST, Glue, Hive) with [`catalog_properties`](#metaxy.ext.iceberg.IcebergStorageConfig.catalog_properties).
 
 ## Installation
 
@@ -29,7 +29,7 @@ pip install 'metaxy[iceberg]'
 
 ```py
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.iceberg import IcebergStorageConfig
+from metaxy.ext.iceberg import IcebergStorageConfig
 
 store = mx.MetadataStore(
     engine=PolarsEngine(),
@@ -44,13 +44,13 @@ store = mx.MetadataStore(
 ## API Reference
 
 <!-- dprint-ignore-start -->
-::: metaxy.ext.polars.handlers.iceberg
+::: metaxy.ext.iceberg
     options:
       members: false
       show_root_heading: true
       heading_level: 2
 
-::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig
+::: metaxy.ext.iceberg.IcebergStorageConfig
     options:
       members: false
       heading_level: 3
@@ -65,7 +65,7 @@ The storage is configured under `storage` in the store configuration:
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig"
+type = "metaxy.ext.iceberg.IcebergStorageConfig"
 location = "/path/to/warehouse"
 namespace = "metaxy"
 

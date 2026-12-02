@@ -1,4 +1,4 @@
-::: metaxy.ext.duckdb.SQLiteCatalogConfig
+::: metaxy.ext.ducklake.SQLiteCatalogConfig
     options:
         heading_level: 4
         show_root_heading: false
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.duckdb.SQLiteCatalogConfig.uri
+::: metaxy.ext.ducklake.SQLiteCatalogConfig.uri
     options:
         heading_level: 5
         show_root_heading: true

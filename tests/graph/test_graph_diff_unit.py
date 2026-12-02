@@ -3,8 +3,8 @@
 from typing import Any
 
 import pytest
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.graph.diff.diff_models import (
     AddedNode,
     FieldChange,

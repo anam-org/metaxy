@@ -107,6 +107,11 @@ pip install clickhouse-sqlalchemy
     options:
       members: false
       heading_level: 3
+
+::: metaxy.ext.clickhouse.handlers.native.ClickHouseTableHandler
+    options:
+      members: false
+      heading_level: 3
 <!-- dprint-ignore-end -->
 
 ## Configuration

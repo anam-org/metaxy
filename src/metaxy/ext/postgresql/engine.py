@@ -49,9 +49,9 @@ class PostgreSQLEngine(IbisEngine["PostgresBackend"]):
         )
 
     def _create_default_handlers(self) -> list[IOHandler[PostgresBackend, Any]]:
-        from metaxy.ext.postgresql.handlers.native import PostgreSQLSQLHandler
+        from metaxy.ext.postgresql.handlers.native import PostgreSQLTableHandler
 
-        return [PostgreSQLSQLHandler()]
+        return [PostgreSQLTableHandler()]
 
     def _create_hash_functions(self) -> dict:
         return {}

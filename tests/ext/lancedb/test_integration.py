@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import polars as pl
+from metaxy.ext.lancedb import LanceDBStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.lancedb import LanceDBStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.utils import collect_to_polars

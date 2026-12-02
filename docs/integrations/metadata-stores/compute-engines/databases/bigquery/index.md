@@ -57,6 +57,11 @@ BigQuery partitions a table by one date or timestamp expression. A feature store
     options:
       members: false
       heading_level: 3
+
+::: metaxy.ext.bigquery.handlers.native.BigQueryTableHandler
+    options:
+      members: false
+      heading_level: 3
 <!-- dprint-ignore-end -->
 
 ## Configuration

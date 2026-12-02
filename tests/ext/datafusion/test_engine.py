@@ -7,7 +7,7 @@ import pytest
 from datafusion import SessionContext
 from metaxy import FeatureDep, FeatureGraph, MetadataStore
 from metaxy.ext.datafusion import DataFusionEngine
-from metaxy.ext.ibis.engine import IbisStorageConfig
+from metaxy.ext.ibis import IbisStorageConfig
 from metaxy.ext.ibis.versioning import IbisVersioningEngine
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_arrow

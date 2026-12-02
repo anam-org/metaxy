@@ -18,8 +18,8 @@ from metaxy import (
     MetadataStore,
 )
 from metaxy.config import MetaxyConfig
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store.system.storage import SystemTableStorage
 from metaxy.models.lineage import LineageRelationship
 from metaxy.utils import collect_to_polars

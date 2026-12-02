@@ -31,7 +31,7 @@ Either TOML-based or environment-based configuration is **required** to use the 
     type = "metaxy.ext.polars.engine.PolarsEngine"
 
     [stores.dev.storage]
-    type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+    type = "metaxy.ext.delta.DeltaStorageConfig"
     location = "${HOME}/.metaxy/metadata"
     ```
 
@@ -55,7 +55,7 @@ Metaxy supports templating environment variables in configuration files using th
 
     ```toml {title="metaxy.toml"}
     [stores.branch.storage]
-    type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+    type = "metaxy.ext.delta.DeltaStorageConfig"
     location = "s3://my-bucket/${BRANCH_NAME}"
     ```
 

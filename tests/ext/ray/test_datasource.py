@@ -10,8 +10,8 @@ import polars as pl
 import pyarrow as pa
 import pytest
 import ray
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.utils import collect_to_polars
 
@@ -313,7 +313,7 @@ entrypoints = ["{RAY_FEATURES_MODULE}"]
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorageConfig"
 location = "{delta_root.as_posix()}"
 '''
     config_path.write_text(config_content)

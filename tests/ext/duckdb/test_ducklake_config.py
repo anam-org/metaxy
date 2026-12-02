@@ -8,8 +8,10 @@ import polars as pl
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
-from metaxy.ext.duckdb import (
-    DuckLakeAttachmentManager,
+from metaxy.ext.duckdb import DuckLakeAttachmentManager
+from metaxy.ext.duckdb.engine import DuckDBEngine
+from metaxy.ext.duckdb.handlers.ducklake import DuckDBDuckLakeHandler
+from metaxy.ext.ducklake import (
     DuckLakeConfig,
     DuckLakeStorageConfig,
     GCSStorageConfig,
@@ -19,8 +21,6 @@ from metaxy.ext.duckdb import (
     S3StorageConfig,
     format_attach_options,
 )
-from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.duckdb.handlers.ducklake import DuckDBDuckLakeHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.models.feature import FeatureGraph

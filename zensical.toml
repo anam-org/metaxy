@@ -58,10 +58,7 @@ nav = [
         "integrations/metadata-stores/compute-engines/index.md",
         { "Embedded" = [
           "integrations/metadata-stores/compute-engines/embedded/index.md",
-          { "Apache DataFusion" = [
-            "integrations/metadata-stores/compute-engines/embedded/datafusion/index.md",
-            { "IO Handlers" = "integrations/metadata-stores/compute-engines/embedded/datafusion/io-handlers.md" },
-          ] },
+          { "Apache DataFusion" = "integrations/metadata-stores/compute-engines/embedded/datafusion/index.md" },
           { "DuckDB" = [
             "integrations/metadata-stores/compute-engines/embedded/duckdb/index.md",
             { "IO Handlers" = "integrations/metadata-stores/compute-engines/embedded/duckdb/io-handlers.md" },
@@ -73,23 +70,11 @@ nav = [
         ] },
         { "Databases" = [
           "integrations/metadata-stores/compute-engines/databases/index.md",
-          { "BigQuery" = [
-            "integrations/metadata-stores/compute-engines/databases/bigquery/index.md",
-            { "IO Handlers" = "integrations/metadata-stores/compute-engines/databases/bigquery/io-handlers.md" },
-          ] },
-          { "ClickHouse" = [
-            "integrations/metadata-stores/compute-engines/databases/clickhouse/index.md",
-            { "IO Handlers" = "integrations/metadata-stores/compute-engines/databases/clickhouse/io-handlers.md" },
-          ] },
-          { "PostgreSQL" = [
-            "integrations/metadata-stores/compute-engines/databases/postgresql/index.md",
-            { "IO Handlers" = "integrations/metadata-stores/compute-engines/databases/postgresql/io-handlers.md" },
-          ] },
+          { "BigQuery" = "integrations/metadata-stores/compute-engines/databases/bigquery/index.md" },
+          { "ClickHouse" = "integrations/metadata-stores/compute-engines/databases/clickhouse/index.md" },
+          { "PostgreSQL" = "integrations/metadata-stores/compute-engines/databases/postgresql/index.md" },
         ] },
-        { "Ibis" = [
-          "integrations/metadata-stores/compute-engines/ibis/index.md",
-          { "IO Handlers" = "integrations/metadata-stores/compute-engines/ibis/io-handlers.md" },
-        ] },
+        { "Ibis" = "integrations/metadata-stores/compute-engines/ibis/index.md" },
       ] },
       { "Storage Formats" = [
         "integrations/metadata-stores/storage-formats/index.md",

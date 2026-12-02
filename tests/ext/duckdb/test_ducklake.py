@@ -5,8 +5,8 @@ from pathlib import Path
 import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
-from metaxy.ext.duckdb import DuckLakeStorageConfig
 from metaxy.ext.duckdb.engine import DuckDBEngine
+from metaxy.ext.ducklake import DuckLakeStorageConfig
 from metaxy.metadata_store import MetadataStore
 
 from tests.metadata_stores.shared import (
@@ -39,7 +39,7 @@ class TestDuckDBDuckLake(
 ):
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
-        from metaxy.ext.duckdb import DuckLakeConfig
+        from metaxy.ext.ducklake import DuckLakeConfig
 
         return MetadataStore(
             engine=DuckDBEngine(tmp_path / "test_ducklake.duckdb"),
@@ -57,7 +57,7 @@ class TestDuckDBDuckLake(
 
     @pytest.fixture
     def named_store(self, tmp_path: Path) -> MetadataStore:
-        from metaxy.ext.duckdb import DuckLakeConfig
+        from metaxy.ext.ducklake import DuckLakeConfig
 
         return MetadataStore(
             engine=DuckDBEngine(tmp_path / "test_ducklake.duckdb"),
@@ -77,7 +77,7 @@ class TestDuckDBDuckLake(
 
 @pytest.fixture
 def ducklake_store(tmp_path: Path) -> MetadataStore:
-    from metaxy.ext.duckdb import DuckLakeConfig
+    from metaxy.ext.ducklake import DuckLakeConfig
 
     return MetadataStore(
         engine=DuckDBEngine(tmp_path / "test_ducklake.duckdb"),

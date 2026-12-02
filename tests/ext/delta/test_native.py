@@ -8,8 +8,8 @@ from pathlib import Path
 import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.models.types import FeatureKey

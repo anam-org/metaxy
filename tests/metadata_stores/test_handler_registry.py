@@ -11,12 +11,14 @@ import duckdb
 import narwhals as nw
 import polars as pl
 import pytest
+from metaxy.ext.delta import DeltaStorageConfig, DeltaTableIdentifier
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
-from metaxy.ext.ibis.engine import IbisSQLHandler, IbisStorageConfig
+from metaxy.ext.ibis import IbisStorageConfig
+from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.ext.lance import LanceStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaHandler, DeltaStorageConfig, DeltaTableIdentifier
+from metaxy.ext.polars.handlers.delta import PolarsDeltaHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import NoHandlerError
 from metaxy.metadata_store.storage_config import StorageConfig
@@ -48,13 +50,13 @@ class TestHandlerRegistry:
         sc = IbisStorageConfig()
         handler = engine.get_handler(sc)
         assert engine._defaults_loaded
-        assert isinstance(handler, IbisSQLHandler)
+        assert isinstance(handler, IbisTableHandler)
 
     def test_get_handler_returns_capable_handler(self) -> None:
         engine = DuckDBEngine(database=":memory:")
         sc = IbisStorageConfig()
         handler = engine.get_handler(sc)
-        assert isinstance(handler, IbisSQLHandler)
+        assert isinstance(handler, IbisTableHandler)
 
     def test_get_handler_raises_no_handler_error(self) -> None:
         engine = DuckDBEngine(database=":memory:")
@@ -63,7 +65,7 @@ class TestHandlerRegistry:
             engine.get_handler(sc)
 
     def test_user_override_takes_priority(self) -> None:
-        custom_handler = IbisSQLHandler()
+        custom_handler = IbisTableHandler()
         engine = DuckDBEngine(
             database=":memory:",
             handlers=[custom_handler],
@@ -117,7 +119,7 @@ class TestMultiStorageHandlerResolution:
     def test_handler_resolution_for_sql_storage(self, multi_store: MetadataStore) -> None:
         assert multi_store.storage is not None
         handler = multi_store.engine.get_handler(multi_store.storage)
-        assert isinstance(handler, IbisSQLHandler)
+        assert isinstance(handler, IbisTableHandler)
 
     def test_handler_resolution_for_lance_storage(self, multi_store: MetadataStore) -> None:
         handler = multi_store.engine.get_handler(multi_store.fallback_storage[0])
@@ -249,8 +251,8 @@ class UnusedStorageConfig(IbisStorageConfig):
     """Storage that no store in these tests uses."""
 
 
-class RecordingSQLHandler(IbisSQLHandler):
-    """SQL handler that records its lifecycle events."""
+class RecordingSQLHandler(IbisTableHandler):
+    """Table handler that records its lifecycle events."""
 
     def __init__(self, events: list[str], *, storage_type: type[StorageConfig] = IbisStorageConfig) -> None:
         super().__init__()
@@ -366,7 +368,7 @@ class TestHandlerLifecycle:
         assert unused_events == ["on_open:r:unused", "on_close:unused"]
 
 
-class CapturingDeltaHandler(DeltaHandler):
+class CapturingDeltaHandler(PolarsDeltaHandler):
     """Delta handler that records the schema of every frame it writes."""
 
     def __init__(self) -> None:

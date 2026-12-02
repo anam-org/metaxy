@@ -138,13 +138,13 @@ directory = "/data/metaxy"
 
 !!! tip
 
-    The built-in handlers, such as [`IbisSQLHandler`][metaxy.ext.ibis.engine.IbisSQLHandler] and [`DeltaHandler`][metaxy.ext.polars.handlers.delta.DeltaHandler], are public. Subclass one of them to change how a built-in storage is read or written, and pass it to the engine like any other handler.
+    The built-in handlers, such as [`IbisTableHandler`][metaxy.ext.ibis.handlers.native.IbisTableHandler] and [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler], are public. Subclass one of them to change how a built-in storage is read or written, and pass it to the engine like any other handler.
 
 ## Adding a Compute Engine
 
 A compute engine owns the connection to a system, runs the versioning computations and provides the default IO handlers for the storages that the system can access.
 
-For a database that [Ibis](https://ibis-project.org/) supports, subclass [`IbisEngine`][metaxy.ext.ibis.engine.IbisEngine]. It provides the connection, the SQL handler and the versioning computations, so you only describe how the database computes hashes:
+For a database that [Ibis](https://ibis-project.org/) supports, subclass [`IbisEngine`][metaxy.ext.ibis.engine.IbisEngine]. It provides the connection, the table handler and the versioning computations, so you only describe how the database computes hashes:
 
 <!-- skip next -->
 ```py

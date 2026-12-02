@@ -1,4 +1,4 @@
-::: metaxy.ext.duckdb.PostgresCatalogConfig
+::: metaxy.ext.ducklake.PostgresCatalogConfig
     options:
         heading_level: 4
         show_root_heading: false
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.duckdb.PostgresCatalogConfig.database
+::: metaxy.ext.ducklake.PostgresCatalogConfig.database
     options:
         heading_level: 5
         show_root_heading: true
@@ -37,7 +37,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.PostgresCatalogConfig.user
+::: metaxy.ext.ducklake.PostgresCatalogConfig.user
     options:
         heading_level: 5
         show_root_heading: true
@@ -66,7 +66,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.PostgresCatalogConfig.password
+::: metaxy.ext.ducklake.PostgresCatalogConfig.password
     options:
         heading_level: 5
         show_root_heading: true
@@ -95,7 +95,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.PostgresCatalogConfig.host
+::: metaxy.ext.ducklake.PostgresCatalogConfig.host
     options:
         heading_level: 5
         show_root_heading: true
@@ -124,7 +124,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.PostgresCatalogConfig.port
+::: metaxy.ext.ducklake.PostgresCatalogConfig.port
     options:
         heading_level: 5
         show_root_heading: true
@@ -153,7 +153,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.PostgresCatalogConfig.secret_name
+::: metaxy.ext.ducklake.PostgresCatalogConfig.secret_name
     options:
         heading_level: 5
         show_root_heading: true
@@ -182,7 +182,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.PostgresCatalogConfig.secret_parameters
+::: metaxy.ext.ducklake.PostgresCatalogConfig.secret_parameters
     options:
         heading_level: 5
         show_root_heading: true

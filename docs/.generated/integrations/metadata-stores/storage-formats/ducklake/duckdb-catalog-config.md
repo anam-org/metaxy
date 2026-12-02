@@ -1,4 +1,4 @@
-::: metaxy.ext.duckdb.DuckDBCatalogConfig
+::: metaxy.ext.ducklake.DuckDBCatalogConfig
     options:
         heading_level: 4
         show_root_heading: false
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.duckdb.DuckDBCatalogConfig.uri
+::: metaxy.ext.ducklake.DuckDBCatalogConfig.uri
     options:
         heading_level: 5
         show_root_heading: true

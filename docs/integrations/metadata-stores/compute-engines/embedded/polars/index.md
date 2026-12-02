@@ -17,7 +17,7 @@ The engine has no storage of its own. A store with the Polars engine must be giv
 
 ```py
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorageConfig
 
 store = mx.MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location="/path/to/metaxy"))
 ```
@@ -46,7 +46,7 @@ store = mx.MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(locat
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorageConfig"
 location = "/path/to/metaxy"
 ```
 

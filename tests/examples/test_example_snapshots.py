@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import tomli as tomllib
 
-DELTA_STORAGE = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+DELTA_STORAGE = "metaxy.ext.delta.DeltaStorageConfig"
 
 
 def _storage_type(config: dict) -> str:

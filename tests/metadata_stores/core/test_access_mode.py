@@ -8,9 +8,9 @@ from typing import Any
 
 import polars as pl
 import pytest
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.duckdb import DuckDBEngine
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import StoreNotOpenError
 from metaxy.metadata_store.system import SystemTableStorage

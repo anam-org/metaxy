@@ -7,7 +7,7 @@ import ibis.expr.datatypes as dt
 import polars as pl
 import pytest
 from metaxy import BaseFeature, FeatureDefinition, HashAlgorithm
-from metaxy.ext.clickhouse import ClickHouseSQLHandler
+from metaxy.ext.clickhouse import ClickHouseTableHandler
 from metaxy.ext.clickhouse.engine import ClickHouseEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature import FeatureGraph
@@ -817,17 +817,17 @@ def test_clickhouse_user_defined_map_column(
 
 
 @pytest.fixture
-def ch_handler() -> ClickHouseSQLHandler:
-    """ClickHouse SQL handler for type conversion tests (no connection needed)."""
-    return ClickHouseSQLHandler()
+def ch_handler() -> ClickHouseTableHandler:
+    """ClickHouse table handler for type conversion tests (no connection needed)."""
+    return ClickHouseTableHandler()
 
 
-def test_clickhouse_ibis_map_type_to_polars(ch_handler: ClickHouseSQLHandler) -> None:
+def test_clickhouse_ibis_map_type_to_polars(ch_handler: ClickHouseTableHandler) -> None:
     result = ch_handler.ibis_type_to_polars(dt.Map(key_type=dt.String(), value_type=dt.Int64()))
     assert result == pl.List(pl.Struct({"key": pl.String, "value": pl.Int64}))
 
 
-def test_clickhouse_ibis_type_to_polars_nested_map(ch_handler: ClickHouseSQLHandler) -> None:
+def test_clickhouse_ibis_type_to_polars_nested_map(ch_handler: ClickHouseTableHandler) -> None:
     nested = dt.Map(
         key_type=dt.String(),
         value_type=dt.Map(key_type=dt.String(), value_type=dt.Float64()),
@@ -836,7 +836,7 @@ def test_clickhouse_ibis_type_to_polars_nested_map(ch_handler: ClickHouseSQLHand
     assert ch_handler.ibis_type_to_polars(nested) == pl.List(pl.Struct({"key": pl.String, "value": inner}))
 
 
-def test_clickhouse_ibis_type_to_polars_delegates_non_map(ch_handler: ClickHouseSQLHandler) -> None:
+def test_clickhouse_ibis_type_to_polars_delegates_non_map(ch_handler: ClickHouseTableHandler) -> None:
     assert ch_handler.ibis_type_to_polars(dt.String()) == pl.String
     assert ch_handler.ibis_type_to_polars(dt.UUID()) == pl.String
 

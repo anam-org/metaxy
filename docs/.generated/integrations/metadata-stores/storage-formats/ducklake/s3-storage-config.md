@@ -1,4 +1,4 @@
-::: metaxy.ext.duckdb.S3StorageConfig
+::: metaxy.ext.ducklake.S3StorageConfig
     options:
         heading_level: 4
         show_root_heading: false
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.duckdb.S3StorageConfig.key_id
+::: metaxy.ext.ducklake.S3StorageConfig.key_id
     options:
         heading_level: 5
         show_root_heading: true
@@ -37,7 +37,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.S3StorageConfig.secret
+::: metaxy.ext.ducklake.S3StorageConfig.secret
     options:
         heading_level: 5
         show_root_heading: true
@@ -66,7 +66,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.S3StorageConfig.endpoint
+::: metaxy.ext.ducklake.S3StorageConfig.endpoint
     options:
         heading_level: 5
         show_root_heading: true
@@ -95,7 +95,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.S3StorageConfig.bucket
+::: metaxy.ext.ducklake.S3StorageConfig.bucket
     options:
         heading_level: 5
         show_root_heading: true
@@ -124,7 +124,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.S3StorageConfig.prefix
+::: metaxy.ext.ducklake.S3StorageConfig.prefix
     options:
         heading_level: 5
         show_root_heading: true
@@ -153,7 +153,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.S3StorageConfig.region
+::: metaxy.ext.ducklake.S3StorageConfig.region
     options:
         heading_level: 5
         show_root_heading: true
@@ -182,7 +182,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.S3StorageConfig.url_style
+::: metaxy.ext.ducklake.S3StorageConfig.url_style
     options:
         heading_level: 5
         show_root_heading: true
@@ -211,7 +211,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.S3StorageConfig.use_ssl
+::: metaxy.ext.ducklake.S3StorageConfig.use_ssl
     options:
         heading_level: 5
         show_root_heading: true
@@ -240,7 +240,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.S3StorageConfig.scope
+::: metaxy.ext.ducklake.S3StorageConfig.scope
     options:
         heading_level: 5
         show_root_heading: true
@@ -269,7 +269,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.S3StorageConfig.data_path
+::: metaxy.ext.ducklake.S3StorageConfig.data_path
     options:
         heading_level: 5
         show_root_heading: true
@@ -298,7 +298,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.S3StorageConfig.secret_name
+::: metaxy.ext.ducklake.S3StorageConfig.secret_name
     options:
         heading_level: 5
         show_root_heading: true
@@ -327,7 +327,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.S3StorageConfig.secret_parameters
+::: metaxy.ext.ducklake.S3StorageConfig.secret_parameters
     options:
         heading_level: 5
         show_root_heading: true

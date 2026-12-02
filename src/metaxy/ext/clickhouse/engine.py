@@ -94,9 +94,9 @@ class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
         )
 
     def _create_default_handlers(self) -> list[IOHandler[ClickHouseBackend, Any]]:
-        from metaxy.ext.clickhouse.handlers.native import ClickHouseSQLHandler
+        from metaxy.ext.clickhouse.handlers.native import ClickHouseTableHandler
 
-        return [ClickHouseSQLHandler()]
+        return [ClickHouseTableHandler()]
 
     def open(self, mode: AccessMode) -> None:
         super().open(mode)

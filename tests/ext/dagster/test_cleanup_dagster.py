@@ -9,8 +9,8 @@ import metaxy.ext.dagster as mxd
 import polars as pl
 import pytest
 from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
 from metaxy_testing.models import SampleFeatureSpec

@@ -4,7 +4,8 @@ import polars as pl
 
 import metaxy as mx
 from example_ducklake.definitions import DuckLakeDemoFeature
-from metaxy.ext.duckdb import DuckDBEngine, DuckLakeStorageConfig
+from metaxy.ext.duckdb import DuckDBEngine
+from metaxy.ext.ducklake import DuckLakeStorageConfig
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
 
 

@@ -5,8 +5,9 @@ Requires MOTHERDUCK_TOKEN environment variable. Skipped automatically when not s
 
 import polars as pl
 import pytest
-from metaxy.ext.duckdb import DuckLakeAttachmentManager, DuckLakeConfig, DuckLakeStorageConfig
+from metaxy.ext.duckdb import DuckLakeAttachmentManager
 from metaxy.ext.duckdb.engine import DuckDBEngine
+from metaxy.ext.ducklake import DuckLakeConfig, DuckLakeStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.utils import collect_to_polars

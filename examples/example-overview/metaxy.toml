@@ -6,5 +6,5 @@ auto_create_tables = true # Enable for development/examples
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorageConfig"
 location = "/tmp/example_overview"

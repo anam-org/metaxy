@@ -1,4 +1,4 @@
-::: metaxy.ext.duckdb.GCSStorageConfig
+::: metaxy.ext.ducklake.GCSStorageConfig
     options:
         heading_level: 4
         show_root_heading: false
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.duckdb.GCSStorageConfig.key_id
+::: metaxy.ext.ducklake.GCSStorageConfig.key_id
     options:
         heading_level: 5
         show_root_heading: true
@@ -37,7 +37,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.GCSStorageConfig.secret
+::: metaxy.ext.ducklake.GCSStorageConfig.secret
     options:
         heading_level: 5
         show_root_heading: true
@@ -66,7 +66,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.GCSStorageConfig.data_path
+::: metaxy.ext.ducklake.GCSStorageConfig.data_path
     options:
         heading_level: 5
         show_root_heading: true
@@ -95,7 +95,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.GCSStorageConfig.secret_name
+::: metaxy.ext.ducklake.GCSStorageConfig.secret_name
     options:
         heading_level: 5
         show_root_heading: true
@@ -124,7 +124,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.GCSStorageConfig.secret_parameters
+::: metaxy.ext.ducklake.GCSStorageConfig.secret_parameters
     options:
         heading_level: 5
         show_root_heading: true

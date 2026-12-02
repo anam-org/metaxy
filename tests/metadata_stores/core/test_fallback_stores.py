@@ -19,9 +19,9 @@ from metaxy import (
     FieldKey,
     FieldSpec,
 )
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import (
     HashAlgorithmNotSupportedError,
     MetadataStore,

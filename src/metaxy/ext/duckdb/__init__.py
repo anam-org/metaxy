@@ -1,13 +1,11 @@
 """DuckDB metadata store extension."""
 
 from metaxy.ext.duckdb.engine import DuckDBEngine, ExtensionSpec
-from metaxy.ext.duckdb.handlers.ducklake import (
+from metaxy.ext.duckdb.handlers.ducklake import DuckDBDuckLakeHandler, DuckDBPyConnection, DuckLakeAttachmentManager
+from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
+from metaxy.ext.ducklake import (
     DuckDBCatalogConfig,
-    DuckDBDuckLakeHandler,
-    DuckDBPyConnection,
-    DuckLakeAttachmentManager,
     DuckLakeConfig,
-    DuckLakeStorageConfig,
     GCSStorageConfig,
     LocalStorageConfig,
     MotherDuckCatalogConfig,
@@ -18,7 +16,6 @@ from metaxy.ext.duckdb.handlers.ducklake import (
     build_secret_sql,
     format_attach_options,
 )
-from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
 
 __all__ = [
     "DuckDBCatalogConfig",
@@ -28,7 +25,6 @@ __all__ = [
     "DuckDBPyConnection",
     "DuckLakeAttachmentManager",
     "DuckLakeConfig",
-    "DuckLakeStorageConfig",
     "ExtensionSpec",
     "GCSStorageConfig",
     "LocalStorageConfig",
