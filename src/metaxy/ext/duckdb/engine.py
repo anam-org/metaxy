@@ -156,6 +156,7 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
         super().close()
 
     def _create_default_handlers(self) -> list[IOReader[DuckDBBackend, Any, Any]]:
+        from metaxy.ext.duckdb.handlers.delta import DuckDBDeltaReader
         from metaxy.ext.duckdb.handlers.ducklake import DuckDBDuckLakeHandler
         from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
 
@@ -163,6 +164,7 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
             DuckDBDuckLakeHandler(),
             IbisTableHandler(),
             DuckDBLanceHandler(),
+            DuckDBDeltaReader(),
         ]
 
     def _create_hash_functions(self) -> dict:
