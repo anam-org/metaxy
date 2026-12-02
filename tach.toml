@@ -73,7 +73,7 @@ depends_on = ["metaxy.ext.ibis", "metaxy._decorators"]
 [[modules]]
 path = "metaxy.ext.clickhouse"
 layer = "ext"
-depends_on = ["metaxy._decorators", "metaxy.ext.ibis"]
+depends_on = ["metaxy._decorators", "metaxy.ext.delta", "metaxy.ext.ibis"]
 
 [[modules]]
 path = "metaxy.ext.delta"

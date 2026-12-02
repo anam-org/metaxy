@@ -140,16 +140,22 @@ def test_generate_example_file_block_writes_patched_file(docs_dir: Path) -> None
     )
 
 
-def test_generate_engine_storages_block_without_external_storage(storage_support_docs_dir: Path) -> None:
+def test_generate_engine_storages_block_without_external_storage(docs_dir: Path) -> None:
+    """ClickHouse documented next to DuckLake only, which it does not support."""
     write_page(
-        storage_support_docs_dir / "engines" / "clickhouse.md",
+        docs_dir / "engines" / "clickhouse.md",
         "generated:\n  storages:\n    kind: engine-storages\n    engine: metaxy.ext.clickhouse.engine.ClickHouseEngine\n",
         "",
     )
+    write_page(
+        docs_dir / "storage" / "ducklake.md",
+        "generated:\n  engines:\n    kind: storage-engines\n    storage: metaxy.ext.ducklake.DuckLakeStorageConfig\n",
+        "",
+    )
 
-    generate(storage_support_docs_dir, EXAMPLES_DIR)
+    generate(docs_dir, EXAMPLES_DIR)
 
-    assert (storage_support_docs_dir / ".generated" / "engines" / "clickhouse" / "storages.md").read_text() == ""
+    assert (docs_dir / ".generated" / "engines" / "clickhouse" / "storages.md").read_text() == ""
 
 
 def test_generate_engine_storages_block_with_native_storage(storage_support_docs_dir: Path) -> None:

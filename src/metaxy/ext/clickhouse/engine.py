@@ -94,9 +94,10 @@ class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
         )
 
     def _create_default_handlers(self) -> list[IOHandler[ClickHouseBackend, Any, Any]]:
+        from metaxy.ext.clickhouse.handlers.delta import ClickHouseDeltaHandler
         from metaxy.ext.clickhouse.handlers.native import ClickHouseTableHandler
 
-        return [ClickHouseTableHandler()]
+        return [ClickHouseTableHandler(), ClickHouseDeltaHandler()]
 
     def open(self, mode: AccessMode) -> None:
         super().open(mode)

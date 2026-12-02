@@ -71,7 +71,10 @@ nav = [
         { "Databases" = [
           "integrations/metadata-stores/compute-engines/databases/index.md",
           { "BigQuery" = "integrations/metadata-stores/compute-engines/databases/bigquery/index.md" },
-          { "ClickHouse" = "integrations/metadata-stores/compute-engines/databases/clickhouse/index.md" },
+          { "ClickHouse" = [
+            "integrations/metadata-stores/compute-engines/databases/clickhouse/index.md",
+            { "IO Handlers" = "integrations/metadata-stores/compute-engines/databases/clickhouse/io-handlers.md" },
+          ] },
           { "PostgreSQL" = "integrations/metadata-stores/compute-engines/databases/postgresql/index.md" },
         ] },
         { "Ibis" = "integrations/metadata-stores/compute-engines/ibis/index.md" },
