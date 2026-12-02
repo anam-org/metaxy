@@ -33,7 +33,7 @@ uv run pytest    # Run tests (add -k "pattern" to filter)
 
 ## Guardrails
 
-**Git commits**: Do not create commits unless explicitly requested. When asked to commit, follow standard git workflow.
+**Git commits**: Do not create commits unless the user asked to commit or to open a pull request. When asked, follow standard git workflow. Never add `Co-Authored-By` trailers or other agent attribution to commits or pull requests.
 
 **Tests**:
 
