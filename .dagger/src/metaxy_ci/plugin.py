@@ -39,7 +39,7 @@ async def _check_plugin_paths(plugin: Directory) -> None:
 async def validate(ws: Workspace) -> None:
     """Validate the plugin manifest with `claude plugin validate` and the paths it references."""
     tracer = get_tracer()
-    plugin = ws.directory("/", include=[".claude-plugin/**"])
+    plugin = ws.directory("/", include=[".claude-plugin/**", "src/metaxy/ext/mcp/skills/**"])
     with tracer.start_as_current_span("install Claude Code"):
         claude = await (
             core()

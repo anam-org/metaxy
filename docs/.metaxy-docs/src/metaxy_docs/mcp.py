@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+import inspect
 import re
 from typing import Any
 
@@ -57,8 +58,8 @@ def _generate_tool_doc(tool: Any, header_level: int = 3) -> str:
     header_prefix = "#" * header_level
     lines = [f"{header_prefix} `{tool.name}`", ""]
 
-    # Parse docstring to separate description from Args/Returns sections
-    description = tool.description or ""
+    # FastMCP strips the Args and Returns sections from tool descriptions, so parse the full docstring
+    description = inspect.getdoc(tool.fn) or ""
     desc_parts = description.split("\n\nArgs:")
     main_desc = desc_parts[0].strip()
 

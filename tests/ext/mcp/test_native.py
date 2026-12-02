@@ -6,11 +6,14 @@ through the MCP protocol rather than calling implementation functions directly.
 
 from __future__ import annotations
 
+from importlib.resources import files
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import polars as pl
 import pytest
 from fastmcp import Client
+from fastmcp.skills import SkillsClientExtension
 from metaxy import FeatureKey, FieldKey, FieldSpec, MetaxyConfig
 from metaxy.ext.mcp.server import create_server
 from metaxy.models.feature import BaseFeature
@@ -31,7 +34,7 @@ async def mcp_client(config: MetaxyConfig) -> AsyncIterator[Client]:
     _ = config
     server = create_server()
 
-    async with Client(server) as client:
+    async with Client(server, extensions=[SkillsClientExtension()]) as client:
         yield client
 
 
@@ -369,3 +372,20 @@ class TestGetMetadata:
 
         uids = [row["sample_uid"] for row in result["rows"]]
         assert uids == ["c", "b", "a"]
+
+
+class TestSkills:
+    async def test_lists_metaxy_skill(self, mcp_client: Client) -> None:
+        skills = await mcp_client.list_skills()
+
+        assert [skill.frontmatter.name for skill in skills] == ["metaxy"]
+        assert skills[0].uri == "skill://metaxy/SKILL.md"
+
+    async def test_reads_skill_files(self, mcp_client: Client) -> None:
+        skill = await mcp_client.read_skill("skill://metaxy/SKILL.md")
+
+        skill_dir = Path(str(files("metaxy.ext.mcp") / "skills" / "metaxy"))
+        assert set(skill.files) == {
+            path.relative_to(skill_dir).as_posix() for path in skill_dir.rglob("*") if path.is_file()
+        }
+        assert skill.files["SKILL.md"] == (skill_dir / "SKILL.md").read_bytes()

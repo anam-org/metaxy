@@ -6,10 +6,12 @@ Exposes Metaxy's feature graph and metadata store operations to AI assistants.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from textwrap import dedent
 from typing import TYPE_CHECKING, Any
 
 from fastmcp import FastMCP
+from fastmcp.skills.provider import SkillsDirectoryProvider
 
 import metaxy as mx
 from metaxy import FeatureGraph, MetaxyConfig, coerce_to_feature_key, init
@@ -55,6 +57,7 @@ def create_server() -> FastMCP:
             Use `list_features(verbose=True)` for field-level dependency lineage."""),
         version=mx.__version__,
         website_url="https://docs.metaxy.io/",
+        providers=[SkillsDirectoryProvider(Path(__file__).parent / "skills")],
     )
     _register_tools(server)
     return server
