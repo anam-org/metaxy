@@ -24,15 +24,14 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
 
-      - name: Install Dagger
-        run: curl -fsSL https://dl.dagger.io/dagger/install.sh | DAGGER_VERSION=1.0.0-beta.30 BIN_DIR="$HOME/.local/bin" sh
-
       - name: Delete the docs preview
+        uses: dagger/dagger-for-github@v8.4.1
         env:
-          DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}
           GITHUB_TOKEN: ${{ github.token }}
-          DOCS_VERSION: pr-${{ github.event.pull_request.number }}
-        run: >
-          dagger call --engine=cloud delete-docs
-          --version "$DOCS_VERSION"
-          --github-token env://GITHUB_TOKEN
+        with:
+          version: 1.0.0-beta.30
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+          call: >-
+            --engine=cloud delete-docs
+            --version pr-${{ github.event.pull_request.number }}
+            --github-token env://GITHUB_TOKEN
