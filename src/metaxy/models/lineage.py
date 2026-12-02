@@ -27,7 +27,7 @@ class LineageRelationshipType(str, Enum):
     EXPANSION = "1:N"
 
 
-class BaseLineageRelationship(BaseModel, ABC):
+class _BaseLineageRelationship(BaseModel, ABC):
     """Base class for lineage relationship configurations.
 
     Lineage relationships define the cardinality and transformation pattern
@@ -53,7 +53,7 @@ class BaseLineageRelationship(BaseModel, ABC):
 
 
 @public
-class IdentityRelationship(BaseLineageRelationship):
+class IdentityRelationship(_BaseLineageRelationship):
     """One-to-one relationship where each child row maps to exactly one parent row.
 
     This is the default relationship type. Parent and child features share the same
@@ -78,7 +78,7 @@ class IdentityRelationship(BaseLineageRelationship):
 
 
 @public
-class AggregationRelationship(BaseLineageRelationship):
+class AggregationRelationship(_BaseLineageRelationship):
     """Many-to-one relationship where multiple parent rows aggregate to one child row.
 
     Parent features have more granular ID columns than the child. The child aggregates
@@ -111,7 +111,7 @@ class AggregationRelationship(BaseLineageRelationship):
 
 
 @public
-class ExpansionRelationship(BaseLineageRelationship):
+class ExpansionRelationship(_BaseLineageRelationship):
     """One-to-many relationship where one parent row expands to multiple child rows.
 
     Child features have more granular ID columns than the parent. Each parent row

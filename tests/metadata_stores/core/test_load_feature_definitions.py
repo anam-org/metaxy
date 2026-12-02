@@ -278,7 +278,7 @@ def test_feature_depending_on_loaded_definition(store: MetadataStore) -> None:
 
     The dependency should not produce an error at definition time - it should
     only error if the dependency is not eventually loaded before operations
-    that require it (like get_feature_plan).
+    that require it (like _get_feature_plan).
     """
     # First, save a feature to the store
     source_graph = FeatureGraph()
@@ -327,7 +327,7 @@ def test_feature_depending_on_loaded_definition(store: MetadataStore) -> None:
         assert FeatureKey(["downstream"]) in new_graph.feature_definitions_by_key
 
         # And we can get the feature plan (which validates dependencies)
-        plan = new_graph.get_feature_plan(FeatureKey(["downstream"]))
+        plan = new_graph._get_feature_plan(FeatureKey(["downstream"]))
         assert plan.deps is not None
         assert len(plan.deps) == 1
         assert plan.deps[0].key == FeatureKey(["upstream"])
@@ -518,7 +518,7 @@ def test_snapshot_with_unresolved_external_dependency_succeeds(store: MetadataSt
             pass
 
         # Creating a snapshot should succeed - external features are excluded
-        snapshot = new_graph.to_snapshot()
+        snapshot = new_graph._to_snapshot()
 
         # Only the non-external feature should be in the snapshot
         assert "local_downstream" in snapshot
@@ -583,7 +583,7 @@ def test_snapshot_succeeds_after_loading_external_dependencies(store: MetadataSt
         assert new_graph.get_feature_definition(["shared_upstream"]).is_external is False
 
         # And creating a snapshot should succeed
-        snapshot = new_graph.to_snapshot()
+        snapshot = new_graph._to_snapshot()
 
         # Both features should be in the snapshot
         assert "shared_upstream" in snapshot
@@ -635,7 +635,7 @@ def test_external_features_never_pushed_to_metadata_store(store: MetadataStore) 
         assert FeatureKey(["external_only"]) in new_graph.feature_definitions_by_key
 
         # Snapshot should only contain the non-external feature
-        snapshot = new_graph.to_snapshot()
+        snapshot = new_graph._to_snapshot()
         assert "original_feature" in snapshot
         assert "external_only" not in snapshot
 

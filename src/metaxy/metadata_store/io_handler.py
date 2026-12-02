@@ -36,11 +36,13 @@ class IOHandler(ABC, Generic[ConnectionT, TableRefT]):
 
     Type parameters:
 
-    - `ConnectionT`: the compute engine's connection type (e.g. `SQLBackend`). It is
+    - `ConnectionT`: the connection type of the
+      [compute engine][metaxy.metadata_store.compute_engine.ComputeEngine], for example an Ibis [`SQLBackend`](https://ibis-project.org/reference/connection). It is
       contravariant: a handler that accepts any `SQLBackend` can serve a DuckDB engine,
       but a handler that requires a DuckDB connection cannot serve a ClickHouse engine.
 
-    - `TableRefT`: the table reference type (e.g. `SQLTableIdentifier`)
+    - `TableRefT`: the [`TableRef`][metaxy.metadata_store.table_ref.TableRef] type, for example
+      [`SQLTableIdentifier`][metaxy.metadata_store.table_ref.SQLTableIdentifier].
     """
 
     @abstractmethod

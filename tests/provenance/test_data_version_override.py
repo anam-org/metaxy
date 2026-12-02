@@ -78,7 +78,7 @@ def test_basic_data_version_override(graph: FeatureGraph, snapshot) -> None:
     )
 
     # Get child plan and engine
-    child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+    child_plan = graph._get_feature_plan(ChildFeature.spec().key)
     engine = PolarsVersioningEngine(child_plan)
 
     # Compute child provenance from parent
@@ -195,7 +195,7 @@ def test_propagation_chain_with_data_version(graph: FeatureGraph, snapshot) -> N
     )
 
     # Compute B from A
-    b_plan = graph.get_feature_plan(FeatureB.spec().key)
+    b_plan = graph._get_feature_plan(FeatureB.spec().key)
     b_engine = PolarsVersioningEngine(b_plan)
     b_result = b_engine.load_upstream_with_provenance(
         upstream={FeatureKey(["feature_a"]): a_df},
@@ -204,7 +204,7 @@ def test_propagation_chain_with_data_version(graph: FeatureGraph, snapshot) -> N
     )
 
     # Compute C from B (keep as lazy frame)
-    c_plan = graph.get_feature_plan(FeatureC.spec().key)
+    c_plan = graph._get_feature_plan(FeatureC.spec().key)
     c_engine = PolarsVersioningEngine(c_plan)
     c_result = c_engine.load_upstream_with_provenance(
         upstream={FeatureKey(["feature_b"]): b_result},
@@ -322,7 +322,7 @@ def test_selective_field_override(graph: FeatureGraph, snapshot) -> None:
         ).lazy()
     )
 
-    child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+    child_plan = graph._get_feature_plan(ChildFeature.spec().key)
     engine = PolarsVersioningEngine(child_plan)
 
     result = engine.load_upstream_with_provenance(
@@ -410,7 +410,7 @@ def test_default_behavior_no_override(graph: FeatureGraph, snapshot) -> None:
         ).lazy()
     )
 
-    child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+    child_plan = graph._get_feature_plan(ChildFeature.spec().key)
     engine = PolarsVersioningEngine(child_plan)
 
     result = engine.load_upstream_with_provenance(
@@ -526,7 +526,7 @@ def test_multiple_upstreams_with_overrides(graph: FeatureGraph, snapshot) -> Non
         ).lazy()
     )
 
-    child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+    child_plan = graph._get_feature_plan(ChildFeature.spec().key)
     engine = PolarsVersioningEngine(child_plan)
 
     result = engine.load_upstream_with_provenance(
@@ -620,7 +620,7 @@ def test_data_version_propagation_with_renames(graph: FeatureGraph, snapshot) ->
         ).lazy()
     )
 
-    child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+    child_plan = graph._get_feature_plan(ChildFeature.spec().key)
     engine = PolarsVersioningEngine(child_plan)
 
     # First verify that renames are applied correctly
@@ -721,7 +721,7 @@ def test_data_version_cleanup_in_result(graph: FeatureGraph, snapshot) -> None:
         ).lazy()
     )
 
-    child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+    child_plan = graph._get_feature_plan(ChildFeature.spec().key)
     engine = PolarsVersioningEngine(child_plan)
 
     result = engine.load_upstream_with_provenance(

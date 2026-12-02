@@ -60,7 +60,7 @@ def test_hash_algorithm_produces_consistent_hashes(
     ):
         pass
 
-    child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+    child_plan = graph._get_feature_plan(ChildFeature.spec().key)
     feature_versions = {
         "parent": ParentFeature.feature_version(),
         "child": ChildFeature.feature_version(),
@@ -163,7 +163,7 @@ def test_hash_truncation(
     ):
         pass
 
-    child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+    child_plan = graph._get_feature_plan(ChildFeature.spec().key)
     feature_versions = {
         "parent": ParentFeature.feature_version(),
         "child": ChildFeature.feature_version(),
@@ -240,7 +240,7 @@ def test_field_level_provenance_structure(
     ):
         pass
 
-    child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+    child_plan = graph._get_feature_plan(ChildFeature.spec().key)
     feature_versions = {
         "parent": ParentFeature.feature_version(),
         "child": ChildFeature.feature_version(),

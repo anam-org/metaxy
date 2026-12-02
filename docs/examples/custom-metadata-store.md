@@ -145,9 +145,9 @@ directory = "/data/metaxy"
 
 ## Adding a Compute Engine
 
-A compute engine owns the connection to a system, runs the versioning computations and provides the default IO handlers for the storages that the system can access. Subclass [`ComputeEngine`][metaxy.metadata_store.compute_engine.ComputeEngine] and implement its abstract methods: the connection lifecycle, the default handlers, the default hash algorithm and a versioning engine.
+A compute engine owns the connection to a system, runs the versioning computations and provides the default IO handlers for the storages that the system can access.
 
-For a database that [Ibis](https://ibis-project.org/) supports, subclass [`IbisComputeEngine`][metaxy.ext.ibis.engine.IbisComputeEngine] instead. It provides the connection, the SQL handler and the versioning engine, so you only describe how the database computes hashes:
+For a database that [Ibis](https://ibis-project.org/) supports, subclass [`IbisComputeEngine`][metaxy.ext.ibis.engine.IbisComputeEngine]. It provides the connection, the SQL handler and the versioning computations, so you only describe how the database computes hashes:
 
 <!-- skip next -->
 ```py

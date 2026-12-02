@@ -121,7 +121,7 @@ def test_provenance_snapshot(
             )
 
             upstream_data = {"parent": parent_data}
-            child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+            child_plan = graph._get_feature_plan(ChildFeature.spec().key)
 
         elif lineage_case == "aggregation":
             # Aggregation lineage: Multiple readings per sensor -> one aggregated row
@@ -192,7 +192,7 @@ def test_provenance_snapshot(
             )
 
             upstream_data = {"sensor_readings": readings_data}
-            child_plan = graph.get_feature_plan(AggregatedStats.spec().key)
+            child_plan = graph._get_feature_plan(AggregatedStats.spec().key)
 
         elif lineage_case == "expansion":
             # Expansion lineage: One video -> multiple frames
@@ -249,7 +249,7 @@ def test_provenance_snapshot(
             )
 
             upstream_data = {"video": video_data}
-            child_plan = graph.get_feature_plan(VideoFrames.spec().key)
+            child_plan = graph._get_feature_plan(VideoFrames.spec().key)
 
         else:
             raise ValueError(f"Unknown lineage case: {lineage_case}")

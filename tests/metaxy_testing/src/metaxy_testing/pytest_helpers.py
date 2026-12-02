@@ -151,7 +151,7 @@ def add_metaxy_provenance_column(
     # Coerce to feature key and get plan from active graph
     feature_key = coerce_to_feature_key(feature)
     graph = current_graph()
-    plan = graph.get_feature_plan(feature_key)
+    plan = graph._get_feature_plan(feature_key)
 
     # Create engine
     engine = PolarsVersioningEngine(plan=plan)

@@ -202,7 +202,7 @@ class TestFeaturePlanHelpers:
         # Verify downstream registered in graph
         assert FeatureKey(["test", "downstream"]) in graph.feature_definitions_by_key
 
-        plan = graph.get_feature_plan(FeatureKey(["test", "downstream"]))
+        plan = graph._get_feature_plan(FeatureKey(["test", "downstream"]))
 
         # Should return only deps with optional=True
         optional_deps = plan.optional_deps
@@ -239,7 +239,7 @@ class TestFeaturePlanHelpers:
         # Verify downstream registered in graph
         assert FeatureKey(["test", "downstream"]) in graph.feature_definitions_by_key
 
-        plan = graph.get_feature_plan(FeatureKey(["test", "downstream"]))
+        plan = graph._get_feature_plan(FeatureKey(["test", "downstream"]))
 
         # Should return only deps with optional=False
         required_deps = plan.required_deps
@@ -274,7 +274,7 @@ class TestFeaturePlanHelpers:
         # Verify downstream registered in graph
         assert FeatureKey(["test", "downstream"]) in graph.feature_definitions_by_key
 
-        plan = graph.get_feature_plan(FeatureKey(["test", "downstream"]))
+        plan = graph._get_feature_plan(FeatureKey(["test", "downstream"]))
 
         # All deps are required
         assert len(plan.optional_deps) == 0
@@ -304,7 +304,7 @@ class TestFeaturePlanHelpers:
         # Verify downstream registered in graph
         assert FeatureKey(["test", "downstream"]) in graph.feature_definitions_by_key
 
-        plan = graph.get_feature_plan(FeatureKey(["test", "downstream"]))
+        plan = graph._get_feature_plan(FeatureKey(["test", "downstream"]))
 
         # All deps are optional
         assert len(plan.optional_deps) == 2

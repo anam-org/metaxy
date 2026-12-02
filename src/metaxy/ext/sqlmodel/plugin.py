@@ -284,7 +284,7 @@ class BaseSQLModelFeature(SQLModel, BaseFeature, metaclass=SQLModelFeatureMeta, 
         ```
     """
 
-    # Override the frozen config from Feature's FrozenBaseModel
+    # Override the frozen config from Feature's _FrozenBaseModel
     # SQLModel instances need to be mutable for ORM operations
     model_config = {"frozen": False}  # ty: ignore[invalid-assignment]
 

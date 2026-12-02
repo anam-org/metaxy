@@ -222,7 +222,6 @@ def feature(
 
 def _collect_feature_data(graph: FeatureGraph, feature_key: FeatureKey) -> dict[str, Any]:
     """Collect all data for a single feature."""
-    from metaxy.models.plan import FQFieldKey
 
     definition = graph.feature_definitions_by_key[feature_key]
     feature_spec = definition.spec
@@ -230,12 +229,12 @@ def _collect_feature_data(graph: FeatureGraph, feature_key: FeatureKey) -> dict[
     is_root = not feature_spec.deps
 
     # Get the feature plan for resolved field dependencies
-    feature_plan = graph.get_feature_plan(feature_key) if not is_root else None
+    feature_plan = graph._get_feature_plan(feature_key) if not is_root else None
 
     # Build fields info with dependencies
     fields_info: list[dict[str, Any]] = []
     for field_key, field_spec in feature_spec.fields_by_key.items():
-        field_version = graph.get_field_version(FQFieldKey(feature=feature_key, field=field_key))
+        field_version = graph.get_field_version(feature_key, field_key)
         field_data: dict[str, Any] = {
             "key": field_spec.key.to_string(),
             "code_version": field_spec.code_version,

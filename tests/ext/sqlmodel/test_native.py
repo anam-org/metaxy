@@ -516,7 +516,7 @@ def test_graph_snapshot_inclusion(snapshot: SnapshotAssertion) -> None:
     graph = FeatureGraph.get_active()
 
     # Create snapshot
-    snapshot_data = graph.to_snapshot()
+    snapshot_data = graph._to_snapshot()
 
     # Check feature in snapshot
     feature_key_str = "snapshot/test"
@@ -1241,7 +1241,7 @@ def test_sqlmodel_id_columns_in_snapshot(snapshot: SnapshotAssertion) -> None:
     graph = FeatureGraph.get_active()
 
     # Create snapshot
-    snapshot_data = graph.to_snapshot()
+    snapshot_data = graph._to_snapshot()
 
     # Check feature in snapshot
     feature_key_str = "snapshot/ids"

@@ -9,7 +9,7 @@ from sqlglot import exp
 from sqlglot.errors import ParseError
 
 from metaxy._decorators import public
-from metaxy.models.bases import FrozenBaseModel
+from metaxy.models.bases import _FrozenBaseModel
 
 LiteralValue = bool | int | float | str | None
 
@@ -25,7 +25,7 @@ class OperandInfo(NamedTuple):
     is_column: bool
 
 
-class NarwhalsFilter(FrozenBaseModel):
+class NarwhalsFilter(_FrozenBaseModel):
     """Pydantic model for serializable Narwhals filter expressions."""
 
     expression: sqlglot.exp.Expression

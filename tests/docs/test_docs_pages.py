@@ -55,6 +55,80 @@ def test_documented_api_is_public(identifier: str, griffe_modules: griffe.Module
     )
 
 
+def _is_public(obj: griffe.Object) -> bool:
+    return bool({decorator.callable_path for decorator in getattr(obj, "decorators", [])} & PUBLIC_DECORATORS)
+
+
+def _resolve(modules: griffe.ModulesCollection, path: str) -> griffe.Object | None:
+    head, *parts = path.split(".")
+    obj: griffe.Object | griffe.Alias | None = modules.members.get(head)
+    for part in parts:
+        if obj is None:
+            return None
+        obj = (obj.final_target if isinstance(obj, griffe.Alias) else obj).members.get(part)
+    return obj.final_target if isinstance(obj, griffe.Alias) else obj
+
+
+def _public_surface(module: griffe.Module) -> list[griffe.Object]:
+    """Public classes and functions, and the members of public classes that are not private."""
+    surface: list[griffe.Object] = []
+    for member in module.members.values():
+        if isinstance(member, griffe.Module):
+            surface.extend(_public_surface(member))
+        elif isinstance(member, (griffe.Class, griffe.Function)) and _is_public(member):
+            surface.append(member)
+            if isinstance(member, griffe.Class):
+                surface.extend(
+                    sub
+                    for name, sub in member.members.items()
+                    if not isinstance(sub, griffe.Alias) and (not name.startswith("_") or name == "__init__")
+                )
+    return surface
+
+
+def _referenced_paths(obj: griffe.Object) -> list[str]:
+    if isinstance(obj, griffe.Function):
+        exprs = [param.annotation for param in obj.parameters] + [obj.returns]
+    elif isinstance(obj, griffe.Attribute):
+        exprs = [obj.annotation]
+    elif isinstance(obj, griffe.Class):
+        exprs = list(obj.bases)
+    else:
+        exprs = []
+    return [
+        name.canonical_path
+        for expr in exprs
+        if isinstance(expr, griffe.Expr)
+        for name in expr.iterate(flat=True)
+        if isinstance(name, griffe.ExprName)
+    ]
+
+
+def test_public_api_references_only_public_classes(griffe_modules: griffe.ModulesCollection) -> None:
+    """Annotations and base classes of public objects only reference public metaxy classes.
+
+    Type aliases and TypeVars are followed to the classes they name, such as a TypeVar bound.
+    Functions, such as validators in `Annotated` metadata, and private base classes, such as `_Key`, are allowed.
+    """
+    violations: set[str] = set()
+    for obj in _public_surface(griffe_modules["metaxy"]):
+        queue = _referenced_paths(obj)
+        seen: set[str] = set()
+        while queue:
+            path = queue.pop()
+            if path in seen or not path.startswith("metaxy."):
+                continue
+            seen.add(path)
+            target = _resolve(griffe_modules, path)
+            if isinstance(target, griffe.Attribute) and isinstance(target.value, griffe.Expr):
+                queue.extend(
+                    name.canonical_path for name in target.value.iterate(flat=True) if isinstance(name, griffe.ExprName)
+                )
+            elif isinstance(target, griffe.Class) and not target.name.startswith("_") and not _is_public(target):
+                violations.add(f"{obj.path} references non-public {target.path}")
+    assert not violations, "\n".join(sorted(violations))
+
+
 def test_glossary_links_resolve() -> None:
     pages = {page.relative_to(DOCS_DIR).with_suffix("").as_posix() for page in DOCS_DIR.rglob("*.md")}
     pages |= {page.removesuffix("/index") for page in pages if page.endswith("/index")}

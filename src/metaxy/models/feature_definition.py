@@ -14,7 +14,7 @@ from pydantic import Field, Json, PrivateAttr, TypeAdapter, field_serializer, fi
 
 from metaxy._decorators import public
 from metaxy._hashing import truncate_hash
-from metaxy.models.bases import FrozenBaseModel
+from metaxy.models.bases import _FrozenBaseModel
 from metaxy.models.feature_spec import FeatureSpec
 from metaxy.models.types import CoercibleToFieldKey, FeatureKey, ValidatedFieldKeyAdapter
 
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 
 @public
-class FeatureDefinition(FrozenBaseModel):
+class FeatureDefinition(_FrozenBaseModel):
     """Complete feature definition wrapping all feature information.
 
     Attributes:

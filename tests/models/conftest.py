@@ -45,15 +45,15 @@ def parent_field_lookups(monkeypatch: pytest.MonkeyPatch) -> list[FQFieldKey]:
 
 @pytest.fixture
 def feature_plan_requests(monkeypatch: pytest.MonkeyPatch) -> list[FeatureKey]:
-    """Record the feature key of each `FeatureGraph.get_feature_plan` call."""
+    """Record the feature key of each `FeatureGraph._get_feature_plan` call."""
     requests: list[FeatureKey] = []
-    original = FeatureGraph.get_feature_plan
+    original = FeatureGraph._get_feature_plan
 
     def spy(graph: FeatureGraph, key: CoercibleToFeatureKey) -> FeaturePlan:
         requests.append(ValidatedFeatureKeyAdapter.validate_python(key))
         return original(graph, key)
 
-    monkeypatch.setattr(FeatureGraph, "get_feature_plan", spy)
+    monkeypatch.setattr(FeatureGraph, "_get_feature_plan", spy)
     return requests
 
 

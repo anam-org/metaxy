@@ -113,7 +113,7 @@ def test_narwhals_joiner_empty_upstream(graph: FeatureGraph):
     ):
         pass
 
-    plan = graph.get_feature_plan(SourceFeature.spec().key)
+    plan = graph._get_feature_plan(SourceFeature.spec().key)
 
     # No upstream refs for source feature
     joined, mapping = joiner.join_upstream(
@@ -175,7 +175,7 @@ def test_composite_key(graph: FeatureGraph):
     ):
         pass
 
-    plan = graph.get_feature_plan(CompositeKeyFeature.spec().key)
+    plan = graph._get_feature_plan(CompositeKeyFeature.spec().key)
 
     # Create empty frame
     joined, _ = joiner.join_upstream(
@@ -238,7 +238,7 @@ def test_joining_with_custom_id_columns(graph: FeatureGraph):
         ).lazy()
     )
 
-    plan = graph.get_feature_plan(TargetFeature.spec().key)
+    plan = graph._get_feature_plan(TargetFeature.spec().key)
 
     # Join should work with custom ID column
     joined, mapping = joiner.join_upstream(

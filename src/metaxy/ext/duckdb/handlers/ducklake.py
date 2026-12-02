@@ -27,7 +27,7 @@ from metaxy.models.types import FeatureKey
 # ---------------------------------------------------------------------------
 
 
-class DuckLakeComponentConfig(BaseModel):
+class _DuckLakeComponentConfig(BaseModel):
     """Base for DuckLake catalog and storage backend configs.
 
     Each backend declares the DuckDB extensions it needs via
@@ -40,7 +40,7 @@ class DuckLakeComponentConfig(BaseModel):
 
 
 @public
-class DuckDBCatalogConfig(DuckLakeComponentConfig):
+class DuckDBCatalogConfig(_DuckLakeComponentConfig):
     """DuckDB file-based metadata backend for [DuckLake](https://ducklake.select/)."""
 
     type: Literal["duckdb"] = "duckdb"
@@ -51,7 +51,7 @@ class DuckDBCatalogConfig(DuckLakeComponentConfig):
 
 
 @public
-class SQLiteCatalogConfig(DuckLakeComponentConfig):
+class SQLiteCatalogConfig(_DuckLakeComponentConfig):
     """SQLite file-based metadata backend for [DuckLake](https://ducklake.select/)."""
 
     type: Literal["sqlite"] = "sqlite"
@@ -62,7 +62,7 @@ class SQLiteCatalogConfig(DuckLakeComponentConfig):
 
 
 @public
-class PostgresCatalogConfig(DuckLakeComponentConfig):
+class PostgresCatalogConfig(_DuckLakeComponentConfig):
     """PostgreSQL metadata backend for [DuckLake](https://ducklake.select/)."""
 
     type: Literal["postgres"] = "postgres"
@@ -111,7 +111,7 @@ class PostgresCatalogConfig(DuckLakeComponentConfig):
 
 
 @public
-class MotherDuckCatalogConfig(DuckLakeComponentConfig):
+class MotherDuckCatalogConfig(_DuckLakeComponentConfig):
     """[MotherDuck](https://motherduck.com/)-managed metadata backend for [DuckLake](https://ducklake.select/)."""
 
     type: Literal["motherduck"] = "motherduck"
@@ -131,7 +131,7 @@ class MotherDuckCatalogConfig(DuckLakeComponentConfig):
 
 
 @public
-class LocalStorageConfig(DuckLakeComponentConfig):
+class LocalStorageConfig(_DuckLakeComponentConfig):
     """Local filesystem storage backend for DuckLake."""
 
     type: Literal["local"] = "local"
@@ -142,7 +142,7 @@ class LocalStorageConfig(DuckLakeComponentConfig):
 
 
 @public
-class S3StorageConfig(DuckLakeComponentConfig):
+class S3StorageConfig(_DuckLakeComponentConfig):
     """[S3 storage](https://duckdb.org/docs/stable/core_extensions/httpfs/s3api) backend for DuckLake."""
 
     type: Literal["s3"] = "s3"
@@ -230,7 +230,7 @@ class S3StorageConfig(DuckLakeComponentConfig):
 
 
 @public
-class R2StorageConfig(DuckLakeComponentConfig):
+class R2StorageConfig(_DuckLakeComponentConfig):
     """Cloudflare R2 storage backend for [DuckLake](https://ducklake.select/).
 
     Uses the DuckDB [`TYPE R2`](https://duckdb.org/docs/stable/core_extensions/httpfs/s3api#r2-secrets) secret.
@@ -277,7 +277,7 @@ class R2StorageConfig(DuckLakeComponentConfig):
 
 
 @public
-class GCSStorageConfig(DuckLakeComponentConfig):
+class GCSStorageConfig(_DuckLakeComponentConfig):
     """Google Cloud Storage backend for [DuckLake](https://ducklake.select/).
 
     Uses the DuckDB [`TYPE GCS`](https://duckdb.org/docs/stable/core_extensions/httpfs/s3api#gcs-secrets) secret.

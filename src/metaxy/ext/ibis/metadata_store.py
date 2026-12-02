@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import Field
 
+from metaxy._decorators import public
 from metaxy.metadata_store.base import (
     MetadataStoreConfig,
 )
@@ -18,6 +19,7 @@ if TYPE_CHECKING:
     pass
 
 
+@public
 class IbisMetadataStoreConfig(MetadataStoreConfig):
     """Base configuration for Ibis-backed metadata stores.
 

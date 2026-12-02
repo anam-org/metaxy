@@ -288,7 +288,7 @@ def test_feature_spec_version_stored_in_snapshot(snapshot: SnapshotAssertion) ->
             pass
 
         # Get snapshot dict
-        snapshot_dict = graph.to_snapshot()
+        snapshot_dict = graph._to_snapshot()
 
         # Should have the feature
         feature_key_str = "snapshot/test"

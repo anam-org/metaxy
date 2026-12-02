@@ -150,7 +150,7 @@ def test_narwhals_joiner_default_id_columns(graph: FeatureGraph):
         ).lazy()
     )
 
-    plan = graph.get_feature_plan(TargetFeature.spec().key)
+    plan = graph._get_feature_plan(TargetFeature.spec().key)
 
     joined, mapping = joiner.join_upstream(
         upstream_refs={"upstream": upstream_metadata},
@@ -210,7 +210,7 @@ def test_narwhals_joiner_custom_single_id_column(graph: FeatureGraph):
         ).lazy()
     )
 
-    plan = graph.get_feature_plan(TargetFeature.spec().key)
+    plan = graph._get_feature_plan(TargetFeature.spec().key)
 
     joined, mapping = joiner.join_upstream(
         upstream_refs={"upstream": upstream_metadata},
@@ -308,7 +308,7 @@ def test_narwhals_joiner_composite_key(graph: FeatureGraph):
         ).lazy()
     )
 
-    plan = graph.get_feature_plan(TargetFeature.spec().key)
+    plan = graph._get_feature_plan(TargetFeature.spec().key)
 
     joined, mapping = joiner.join_upstream(
         upstream_refs={
@@ -349,7 +349,7 @@ def test_narwhals_joiner_empty_upstream_custom_id(graph: FeatureGraph):
     ):
         pass
 
-    plan = graph.get_feature_plan(SourceFeature.spec().key)
+    plan = graph._get_feature_plan(SourceFeature.spec().key)
 
     # No upstream refs for source feature
     joined, mapping = joiner.join_upstream(
@@ -565,7 +565,7 @@ def test_joiner_preserves_all_id_columns_in_result(graph: FeatureGraph):
         pass
 
     # Create empty upstream (source feature)
-    plan = graph.get_feature_plan(TripleKeyFeature.spec().key)
+    plan = graph._get_feature_plan(TripleKeyFeature.spec().key)
 
     joined, mapping = joiner.join_upstream(
         upstream_refs={},

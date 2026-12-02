@@ -171,7 +171,7 @@ def test_postgresql_create_versioning_engine_uses_polars_without_hash_functions(
     """PostgreSQL should construct PolarsVersioningEngine without hash_functions kwarg."""
     with clean_pg_store.open(mode="w") as store:
         plan = store._resolve_feature_plan(test_features["UpstreamFeatureA"].key)
-        with store._create_versioning_engine(plan) as engine:
+        with store._create_native_versioning_engine(plan) as engine:
             assert isinstance(engine, PolarsVersioningEngine)
 
 

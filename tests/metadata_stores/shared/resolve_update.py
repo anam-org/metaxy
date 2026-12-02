@@ -90,7 +90,7 @@ class FeatureGraphCases:
         ):
             pass
 
-        leaf_plan = graph.get_feature_plan(LeafFeature.spec().key)
+        leaf_plan = graph._get_feature_plan(LeafFeature.spec().key)
         upstream_features = {RootFeature.spec().key: RootFeature}
 
         return graph, upstream_features, leaf_plan
@@ -140,7 +140,7 @@ class FeatureGraphCases:
         ):
             pass
 
-        leaf_plan = graph.get_feature_plan(LeafFeature.spec().key)
+        leaf_plan = graph._get_feature_plan(LeafFeature.spec().key)
         upstream_features = {
             RootFeature.spec().key: RootFeature,
             BranchAFeature.spec().key: BranchAFeature,
@@ -171,7 +171,7 @@ class FeatureGraphCases:
         ):
             pass
 
-        leaf_plan = graph.get_feature_plan(LeafFeature.spec().key)
+        leaf_plan = graph._get_feature_plan(LeafFeature.spec().key)
         upstream_features = {RootFeature.spec().key: RootFeature}
 
         return graph, upstream_features, leaf_plan
@@ -210,7 +210,7 @@ class FeatureGraphCases:
         ):
             pass
 
-        child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+        child_plan = graph._get_feature_plan(ChildFeature.spec().key)
         upstream_features = {
             RequiredParent.spec().key: RequiredParent,
             OptionalParent.spec().key: OptionalParent,
@@ -360,7 +360,7 @@ class OptionalDependencyCases:
         ):
             pass
 
-        child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+        child_plan = graph._get_feature_plan(ChildFeature.spec().key)
         upstream_features = {
             OptionalA.spec().key: OptionalA,
             OptionalB.spec().key: OptionalB,
@@ -659,7 +659,7 @@ class ResolveUpdateTests:
         ):
             pass
 
-        child_plan = graph.get_feature_plan(Child.spec().key)
+        child_plan = graph._get_feature_plan(Child.spec().key)
 
         # Get feature versions
         feature_versions = {

@@ -145,7 +145,7 @@ def test_upstream_metadata_strategy_single_upstream(graph: FeatureGraph) -> None
     ):
         pass
 
-    plan = graph.get_feature_plan(FeatureKey(["child"]))
+    plan = graph._get_feature_plan(FeatureKey(["child"]))
 
     # Get versions from graph
     feature_versions = {
@@ -220,7 +220,7 @@ def test_upstream_metadata_strategy_multiple_upstreams(graph: FeatureGraph) -> N
     ):
         pass
 
-    plan = graph.get_feature_plan(FeatureKey(["child"]))
+    plan = graph._get_feature_plan(FeatureKey(["child"]))
 
     # Get versions from graph
     feature_versions = {
@@ -280,7 +280,7 @@ def test_upstream_metadata_strategy_no_deps(graph: FeatureGraph) -> None:
     ):
         pass
 
-    plan = graph.get_feature_plan(FeatureKey(["root"]))
+    plan = graph._get_feature_plan(FeatureKey(["root"]))
 
     @given(
         upstream_metadata_strategy(
@@ -319,7 +319,7 @@ def test_upstream_metadata_strategy_missing_version_error(graph: FeatureGraph) -
     ):
         pass
 
-    plan = graph.get_feature_plan(FeatureKey(["child"]))
+    plan = graph._get_feature_plan(FeatureKey(["child"]))
 
     # Missing the parent version
     with pytest.raises(ValueError, match="Feature version for 'parent' not found"):
@@ -383,7 +383,7 @@ def test_downstream_metadata_strategy_single_upstream(graph: FeatureGraph) -> No
     ):
         pass
 
-    plan = graph.get_feature_plan(FeatureKey(["child"]))
+    plan = graph._get_feature_plan(FeatureKey(["child"]))
 
     # Get versions from graph
     feature_versions = {
@@ -473,7 +473,7 @@ def test_downstream_metadata_strategy_multiple_upstreams(graph: FeatureGraph) ->
     ):
         pass
 
-    plan = graph.get_feature_plan(FeatureKey(["child"]))
+    plan = graph._get_feature_plan(FeatureKey(["child"]))
 
     # Get versions from graph
     feature_versions = {
@@ -547,7 +547,7 @@ def test_downstream_metadata_strategy_no_truncation(graph: FeatureGraph) -> None
     ):
         pass
 
-    plan = graph.get_feature_plan(FeatureKey(["child"]))
+    plan = graph._get_feature_plan(FeatureKey(["child"]))
 
     feature_versions = {
         "parent": ParentFeature.feature_version(),

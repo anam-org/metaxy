@@ -329,7 +329,7 @@ class MetadataStore:
         self._fallback_storage: tuple[StorageConfig, ...] = tuple(fallback_storage)
         for storage_config in self._read_storages():
             engine.get_handler(storage_config)
-        self.versioning_engine_cls = engine.versioning_engine_cls
+        self._versioning_engine_cls = engine._versioning_engine_cls
 
         if auto_create_tables is None:
             from metaxy.config import MetaxyConfig
@@ -344,11 +344,16 @@ class MetadataStore:
 
         from metaxy.metadata_store.fallback import FallbackStoreList
 
-        self.fallback_stores: FallbackStoreList = (
+        self._fallback_stores = (
             fallback_stores
             if isinstance(fallback_stores, FallbackStoreList)
             else FallbackStoreList(fallback_stores or [])
         )
+
+    @property
+    def fallback_stores(self) -> Sequence[MetadataStore]:
+        """Stores that features are read from when this store does not have them, in order."""
+        return self._fallback_stores
 
     @overload
     def resolve_update(
@@ -525,7 +530,7 @@ class MetadataStore:
         if self._is_system_table(feature_key):
             raise NotImplementedError("Delete operations are not yet supported for system tables.")
         graph = current_graph()
-        plan = graph.get_feature_plan(feature_key)
+        plan = graph._get_feature_plan(feature_key)
 
         # Root features without samples: error (samples required)
         if not plan.deps and samples_nw is None:
@@ -568,7 +573,7 @@ class MetadataStore:
                 filtered_samples = samples_nw.filter(current_feature_filters)
 
             # fill in METAXY_PROVENANCE column if it's missing (e.g. for root features)
-            samples_nw = self.hash_struct_version_column(
+            samples_nw = self._hash_struct_version_column(
                 plan,
                 df=filtered_samples,
                 struct_column=METAXY_PROVENANCE_BY_FIELD,
@@ -664,7 +669,7 @@ class MetadataStore:
         if samples_nw is not None:
             samples_nw = _by_field_columns_to_maps(samples_nw)
 
-        with self.create_versioning_engine(plan=plan, implementation=implementation) as engine:
+        with self._create_versioning_engine(plan=plan, implementation=implementation) as engine:
             if skip_comparison:
                 # Skip comparison: return all upstream samples as added
                 if samples_nw is not None:
@@ -779,7 +784,7 @@ class MetadataStore:
 
         feature_key = self._resolve_feature_key(feature)
         graph = current_graph()
-        plan = graph.get_feature_plan(feature_key)
+        plan = graph._get_feature_plan(feature_key)
 
         # Use native implementation if DataFrame matches, otherwise fall back to Polars
         implementation = self.native_implementation()
@@ -787,7 +792,7 @@ class MetadataStore:
             implementation = nw.Implementation.POLARS
             df = switch_implementation_to_polars(df)  # ty: ignore[no-matching-overload]
 
-        with self.create_versioning_engine(plan=plan, implementation=implementation) as engine:
+        with self._create_versioning_engine(plan=plan, implementation=implementation) as engine:
             # Validate required upstream columns exist
             expected_columns = {
                 dep.feature: engine.get_renamed_data_version_by_field_col(dep.feature)
@@ -980,7 +985,7 @@ class MetadataStore:
                 )
                 # Treat soft-deletes like hard deletes by ordering on the
                 # most recent lifecycle timestamp.
-                lazy_frame = self.versioning_engine_cls.keep_latest_by_group(
+                lazy_frame = self._versioning_engine_cls.keep_latest_by_group(
                     df=lazy_frame,
                     group_columns=group_columns,
                     timestamp_columns=[METAXY_DELETED_AT, METAXY_UPDATED_AT],
@@ -1227,7 +1232,7 @@ class MetadataStore:
             config_dict |= _build_components(config)
         store = cls(**config_dict, **kwargs)
         if fallback_store_names:
-            store.fallback_stores = FallbackStoreList(
+            store._fallback_stores = FallbackStoreList(
                 fallback_store_names,
                 config=MetaxyConfig.get(),
                 parent_hash_algorithm=store.hash_algorithm,
@@ -1291,12 +1296,12 @@ class MetadataStore:
 
     def native_implementation(self) -> nw.Implementation:
         """Get the native Narwhals implementation for this store's backend."""
-        return self.versioning_engine_cls.implementation()
+        return self._versioning_engine_cls.implementation()
 
     @contextmanager
-    def _create_versioning_engine(self, plan: FeaturePlan) -> Generator[VersioningEngine]:
+    def _create_native_versioning_engine(self, plan: FeaturePlan) -> Generator[VersioningEngine]:
         """Create a backend-specific versioning engine as a context manager."""
-        with self._engine.create_versioning_engine(plan) as ve:
+        with self._engine._create_versioning_engine(plan) as ve:
             yield ve
 
     @contextmanager
@@ -1306,7 +1311,7 @@ class MetadataStore:
         yield PolarsVersioningEngine(plan=plan)
 
     @contextmanager
-    def create_versioning_engine(
+    def _create_versioning_engine(
         self, plan: FeaturePlan, implementation: nw.Implementation
     ) -> Generator[VersioningEngine | PolarsVersioningEngine]:
         """
@@ -1325,21 +1330,21 @@ class MetadataStore:
         if implementation == nw.Implementation.POLARS:
             cm = self._create_polars_versioning_engine(plan)
         elif implementation == self.native_implementation():
-            cm = self._create_versioning_engine(plan)
+            cm = self._create_native_versioning_engine(plan)
         else:
             cm = self._create_polars_versioning_engine(plan)
 
         with cm as engine:
             yield engine
 
-    def hash_struct_version_column(
+    def _hash_struct_version_column(
         self,
         plan: FeaturePlan,
         df: Frame,
         struct_column: str,
         hash_column: str,
     ) -> Frame:
-        with self.create_versioning_engine(plan, df.implementation) as engine:
+        with self._create_versioning_engine(plan, df.implementation) as engine:
             from metaxy.ext.polars.versioning import PolarsVersioningEngine
 
             if isinstance(engine, PolarsVersioningEngine) and df.implementation != nw.Implementation.POLARS:
@@ -1419,7 +1424,7 @@ class MetadataStore:
         When fallback stores are lazy (not yet resolved), hash algorithm checks
         are deferred to FallbackStoreList._resolve() at resolution time.
         """
-        stores_resolved = self.fallback_stores.all_resolved
+        stores_resolved = self._fallback_stores.all_resolved
         self.validate_hash_algorithm(check_fallback_stores=stores_resolved)
 
         if stores_resolved:
@@ -1541,7 +1546,7 @@ class MetadataStore:
         feature_key = self._resolve_feature_key(feature)
         # Then get the plan
         graph = current_graph()
-        return graph.get_feature_plan(feature_key)
+        return graph._get_feature_plan(feature_key)
 
     # ========== Core CRUD Operations ==========
 
@@ -1674,7 +1679,7 @@ class MetadataStore:
                     message=f"It should have been created by a prior `MetadataStore.resolve_update` call. Re-crearing it from `{METAXY_PROVENANCE_BY_FIELD}` Did you drop it on the way?",
                 )
 
-            df = self.hash_struct_version_column(
+            df = self._hash_struct_version_column(
                 plan=plan,
                 df=df,
                 struct_column=METAXY_PROVENANCE_BY_FIELD,
@@ -1723,7 +1728,7 @@ class MetadataStore:
                 .alias(METAXY_DATA_VERSION_BY_FIELD)
             )
             if METAXY_DATA_VERSION not in columns:
-                df = self.hash_struct_version_column(
+                df = self._hash_struct_version_column(
                     plan=self._resolve_feature_plan(feature_key),
                     df=df,
                     struct_column=METAXY_DATA_VERSION_BY_FIELD,
@@ -1921,7 +1926,7 @@ class MetadataStore:
                 the store's system storage.
         """
         feature_key = self._resolve_feature_key(feature)
-        plan = current_graph().get_feature_plan(feature_key)
+        plan = current_graph()._get_feature_plan(feature_key)
 
         if not plan.deps:
             raise ValueError(
@@ -1997,7 +2002,7 @@ class MetadataStore:
         # Only take provenance columns from increment.new; everything else comes from working.
         # Provenance is computed per input unit (e.g. the parent for expansion, the group for
         # aggregation), so join on the input ID columns with one row per unit.
-        target_plan = target_graph.get_feature_plan(feature_key)
+        target_plan = target_graph._get_feature_plan(feature_key)
         join_columns = target_plan.input_id_columns or list(target_plan.feature.id_columns)
         provenance_columns = [METAXY_PROVENANCE, METAXY_PROVENANCE_BY_FIELD]
         rebased = working.lazy().join(
@@ -2246,7 +2251,7 @@ class MetadataStore:
 
         key = self._resolve_feature_key(feature_key)
         graph = current_graph()
-        plan = graph.get_feature_plan(key)
+        plan = graph._get_feature_plan(key)
 
         # Get the columns that define input units from the feature plan
         input_id_columns = plan.input_id_columns

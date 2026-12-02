@@ -392,7 +392,7 @@ class IbisComputeEngine(ComputeEngine[IbisConnT], ABC):
     Ibis backend, must implement ``_create_hash_functions`` and may provide custom handlers.
     """
 
-    versioning_engine_cls = IbisVersioningEngine
+    _versioning_engine_cls = IbisVersioningEngine
 
     def __init__(
         self,
@@ -470,12 +470,12 @@ class IbisComputeEngine(ComputeEngine[IbisConnT], ABC):
         ...
 
     @contextmanager
-    def create_versioning_engine(self, plan: FeaturePlan) -> Generator[IbisVersioningEngine]:
+    def _create_versioning_engine(self, plan: FeaturePlan) -> Generator[IbisVersioningEngine]:
         if self._conn is None:
             raise RuntimeError("Cannot create versioning engine: adapter is not open.")
 
         hash_functions = self._create_hash_functions()
-        engine = self.versioning_engine_cls(
+        engine = self._versioning_engine_cls(
             plan=plan,
             hash_functions=hash_functions,  # ty: ignore[unknown-argument]
         )

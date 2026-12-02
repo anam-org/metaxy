@@ -17,7 +17,7 @@ from metaxy_testing import by_field_maps_to_structs
 def test_polars_engine_initialization(graph: FeatureGraph, simple_features: dict[str, type[SampleFeature]]) -> None:
     """Test PolarsVersioningEngine can be initialized."""
     feature = simple_features["ProcessedVideo"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
     assert engine.plan is plan
 
@@ -32,7 +32,7 @@ def test_compute_provenance_single_upstream(
     from metaxy.models.types import FeatureKey
 
     feature = simple_features["ProcessedVideo"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["video"]): upstream_video_metadata}
@@ -86,7 +86,7 @@ def test_compute_provenance_multiple_upstreams(
     from metaxy.models.types import FeatureKey
 
     feature = multi_upstream_features["MultiUpstreamFeature"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {
@@ -145,7 +145,7 @@ def test_compute_provenance_selective_field_deps(
     from metaxy.models.types import FeatureKey
 
     feature = selective_field_dep_features["SelectiveFeature"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["multi_field"]): upstream_metadata_multi_field}
@@ -197,7 +197,7 @@ def test_resolve_increment_no_current(
     from metaxy.models.types import FeatureKey
 
     feature = simple_features["ProcessedVideo"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["video"]): upstream_video_metadata}
@@ -234,7 +234,7 @@ def test_resolve_increment_with_changes(
     from metaxy.models.types import FeatureKey
 
     feature = simple_features["ProcessedVideo"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["video"]): upstream_video_metadata}
@@ -305,7 +305,7 @@ def test_resolve_increment_all_unchanged(
     from metaxy.models.types import FeatureKey
 
     feature = simple_features["ProcessedVideo"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["video"]): upstream_video_metadata}
@@ -357,7 +357,7 @@ def test_compute_provenance_different_algorithms_snapshot(
     from metaxy.models.types import FeatureKey
 
     feature = simple_features["ProcessedVideo"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["video"]): upstream_video_metadata}
@@ -385,7 +385,7 @@ def test_prepare_upstream_applies_filters(
     from metaxy.models.types import FeatureKey
 
     feature = simple_features["ProcessedVideo"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["video"]): upstream_video_metadata}

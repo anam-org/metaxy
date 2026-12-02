@@ -117,7 +117,6 @@ def _register_tools(server: FastMCP) -> None:
             - features: List of feature dictionaries with key, version, is_root,
               project, import_path, field_count, fields, and optionally deps
         """
-        from metaxy.models.plan import FQFieldKey
 
         metaxy_ctx = _get_metaxy_context()
         graph = metaxy_ctx.graph
@@ -135,12 +134,12 @@ def _register_tools(server: FastMCP) -> None:
             import_path = definition.feature_class_path
 
             # Get the feature plan for resolved field dependencies
-            feature_plan = graph.get_feature_plan(feature_key) if verbose else None
+            feature_plan = graph._get_feature_plan(feature_key) if verbose else None
 
             # Build field info
             fields_info: list[dict[str, Any]] = []
             for field_key, field_spec in feature_spec.fields_by_key.items():
-                field_version = graph.get_field_version(FQFieldKey(feature=feature_key, field=field_key))
+                field_version = graph.get_field_version(feature_key, field_key)
                 field_data: dict[str, Any] = {
                     "key": field_spec.key.to_string(),
                     "code_version": field_spec.code_version,

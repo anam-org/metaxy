@@ -7,13 +7,13 @@ from typing import Any
 
 from pydantic import Field
 
-from metaxy.models.bases import FrozenBaseModel
+from metaxy.models.bases import _FrozenBaseModel
 from metaxy.models.types import FeatureKey, FieldKey
 from metaxy.utils.constants import DEFAULT_CODE_VERSION
 from metaxy.utils.exceptions import MetaxyEmptyCodeVersionError
 
 
-class FieldChange(FrozenBaseModel):
+class FieldChange(_FrozenBaseModel):
     """Represents a change in a field between two snapshots."""
 
     field_key: FieldKey
@@ -38,7 +38,7 @@ class FieldChange(FrozenBaseModel):
         return self.old_version is not None and self.new_version is not None and self.old_version != self.new_version
 
 
-class NodeChange(FrozenBaseModel):
+class NodeChange(_FrozenBaseModel):
     """Represents a change in a node/feature between two snapshots."""
 
     feature_key: FeatureKey
@@ -82,7 +82,7 @@ class NodeChange(FrozenBaseModel):
         return bool(self.added_fields or self.removed_fields or self.changed_fields)
 
 
-class AddedNode(FrozenBaseModel):
+class AddedNode(_FrozenBaseModel):
     """Represents a node that was added in the diff."""
 
     feature_key: FeatureKey
@@ -92,7 +92,7 @@ class AddedNode(FrozenBaseModel):
     dependencies: list[FeatureKey] = Field(default_factory=list)
 
 
-class RemovedNode(FrozenBaseModel):
+class RemovedNode(_FrozenBaseModel):
     """Represents a node that was removed in the diff."""
 
     feature_key: FeatureKey
@@ -102,7 +102,7 @@ class RemovedNode(FrozenBaseModel):
     dependencies: list[FeatureKey] = Field(default_factory=list)
 
 
-class GraphDiff(FrozenBaseModel):
+class GraphDiff(_FrozenBaseModel):
     """Result of comparing two graph snapshots.
 
     Stores changes between two graph states for migration generation.

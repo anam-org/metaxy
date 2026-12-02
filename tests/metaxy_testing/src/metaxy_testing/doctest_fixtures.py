@@ -1,6 +1,6 @@
 """Pre-defined features and stores for docstring examples.
 
-These features have stable import paths so they work with to_snapshot()/from_snapshot().
+These features have stable import paths so they work with _to_snapshot()/from_snapshot().
 """
 
 from __future__ import annotations
