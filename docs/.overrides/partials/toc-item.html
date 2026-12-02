@@ -1,0 +1,34 @@
+{#-
+  Copy of the theme's partials/toc-item.html. With `toc.integrate`, the left
+  navigation leaves out API reference entries (rendered by mkdocstrings with a
+  `doc-symbol` badge) nested under prose headings: `partials/toc.html` renders
+  them in the right sidebar.
+-#}
+{% set children = toc_item.children %}
+{% if "toc.integrate" in features and not (toc_api is defined and toc_api) %}
+  {% set prose = namespace(items=[]) %}
+  {% for child in children %}
+    {% if "doc-symbol" not in child.content %}
+      {% set prose.items = prose.items + [child] %}
+    {% endif %}
+  {% endfor %}
+  {% set children = prose.items %}
+{% endif %}
+<li class="md-nav__item">
+  <a href="{{ toc_item.url }}" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        {{ toc_item.content }}
+      </span>
+    </span>
+  </a>
+  {% if children %}
+    <nav class="md-nav" aria-label="{{ toc_item.title | striptags | e }}">
+      <ul class="md-nav__list">
+        {% for toc_item in children %}
+          {% include "partials/toc-item.html" %}
+        {% endfor %}
+      </ul>
+    </nav>
+  {% endif %}
+</li>
