@@ -115,7 +115,8 @@ def generate(docs_dir: Path, examples_dir: Path) -> None:
     for page, name, spec in blocks:
         target = output_dir / page.relative_to(docs_dir).with_suffix("") / f"{name}.md"
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(render_block(spec, page, examples, storage_support).strip("\n") + "\n")
+        content = render_block(spec, page, examples, storage_support).strip("\n")
+        target.write_text(f"{content}\n" if content else "")
 
 
 def main() -> None:

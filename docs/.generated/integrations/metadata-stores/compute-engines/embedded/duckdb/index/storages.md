@@ -1,3 +1,7 @@
+## Supported Storage
+
+Besides its native storage, the engine reads and writes the following external storages with its default [IO handlers](./io-handlers.md):
+
 | Storage | IO Handler |
 | --- | --- |
 | [`DuckLakeStorageConfig`](../../../storage/ducklake.md) | [`DuckDBDuckLakeHandler`][metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler] |

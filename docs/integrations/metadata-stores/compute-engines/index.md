@@ -17,7 +17,7 @@ There are two kinds of compute engines:
 
 To add support for another SQL database, extend the [Ibis](./ibis/index.md) compute engine.
 
-Each engine page lists the external storages that the engine supports, and its IO handlers subpage has the API reference of the handlers that connect the engine to these storages.
+Each engine page lists the external storages that the engine supports, if any, and its IO handlers subpage has the API reference of the handlers that connect the engine to these storages.
 
 ## Available Compute Engines
 

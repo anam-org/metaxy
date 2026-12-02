@@ -67,8 +67,4 @@ auto_cast_struct_for_jsonb = false
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
 
-## Supported Storage
-
-Besides its native storage, the engine reads and writes the following external storages with its default [IO handlers](./io-handlers.md):
-
 --8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/storages.md"

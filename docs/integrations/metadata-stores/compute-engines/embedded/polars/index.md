@@ -50,8 +50,4 @@ location = "/path/to/metaxy"
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
 
-## Supported Storage
-
-The engine reads and writes the following storages with its default [IO handlers](./io-handlers.md):
-
 --8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/polars/index/storages.md"

@@ -95,8 +95,4 @@ location = "/path/to/featuregraph"
 --8<-- ".generated/integrations/metadata-stores/storage/lancedb/lancedb-storage-config.md"
 <!-- dprint-ignore-end -->
 
-## Supported Compute Engines
-
-The following compute engines can read and write this storage:
-
 --8<-- ".generated/integrations/metadata-stores/storage/lancedb/engines.md"

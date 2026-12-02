@@ -149,8 +149,4 @@ See the [DuckLake example](/examples/ducklake.md) to learn more.
 
 --8<-- ".generated/integrations/metadata-stores/storage/ducklake/gcs-storage-config.md"
 
-## Supported Compute Engines
-
-The following compute engines can read and write this storage:
-
 --8<-- ".generated/integrations/metadata-stores/storage/ducklake/engines.md"

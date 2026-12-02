@@ -48,8 +48,4 @@ location = "s3://my-bucket/metaxy"
 --8<-- ".generated/integrations/metadata-stores/storage/lance/lance-storage-config.md"
 <!-- dprint-ignore-end -->
 
-## Supported Compute Engines
-
-The following compute engines can read and write this storage:
-
 --8<-- ".generated/integrations/metadata-stores/storage/lance/engines.md"

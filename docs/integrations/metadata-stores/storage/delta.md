@@ -71,8 +71,4 @@ AWS_REGION = "us-west-2"
 --8<-- ".generated/integrations/metadata-stores/storage/delta/delta-storage-config.md"
 <!-- dprint-ignore-end -->
 
-## Supported Compute Engines
-
-The following compute engines can read and write this storage:
-
 --8<-- ".generated/integrations/metadata-stores/storage/delta/engines.md"

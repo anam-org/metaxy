@@ -92,10 +92,12 @@ def storage_support_docs_dir(docs_dir: Path) -> Path:
     return docs_dir
 
 
-def test_generate_engine_storages_block(storage_support_docs_dir: Path) -> None:
+def test_generate_engine_storages_block_without_native_storage(storage_support_docs_dir: Path) -> None:
     generate(storage_support_docs_dir, EXAMPLES_DIR)
 
     assert (storage_support_docs_dir / ".generated" / "engines" / "polars" / "storages.md").read_text() == (
+        "## Supported Storage\n\n"
+        "The engine reads and writes the following storages with its default [IO handlers](./io-handlers.md):\n\n"
         "| Storage | IO Handler |\n"
         "| --- | --- |\n"
         "| [`DeltaStorageConfig`](../storage/delta.md) "
@@ -107,6 +109,8 @@ def test_generate_storage_engines_block(storage_support_docs_dir: Path) -> None:
     generate(storage_support_docs_dir, EXAMPLES_DIR)
 
     assert (storage_support_docs_dir / ".generated" / "storage" / "ducklake" / "engines.md").read_text() == (
+        "## Supported Compute Engines\n\n"
+        "The following compute engines can read and write this storage:\n\n"
         "| Compute Engine | IO Handler |\n"
         "| --- | --- |\n"
         "| [`DuckDBEngine`](../engines/duckdb.md) "
@@ -145,6 +149,16 @@ def test_generate_engine_storages_block_without_external_storage(storage_support
 
     generate(storage_support_docs_dir, EXAMPLES_DIR)
 
-    assert (storage_support_docs_dir / ".generated" / "engines" / "clickhouse" / "storages.md").read_text() == (
-        "The engine does not support external storage.\n"
+    assert (storage_support_docs_dir / ".generated" / "engines" / "clickhouse" / "storages.md").read_text() == ""
+
+
+def test_generate_engine_storages_block_with_native_storage(storage_support_docs_dir: Path) -> None:
+    generate(storage_support_docs_dir, EXAMPLES_DIR)
+
+    assert (
+        (storage_support_docs_dir / ".generated" / "engines" / "duckdb" / "storages.md")
+        .read_text()
+        .startswith(
+            "## Supported Storage\n\nBesides its native storage, the engine reads and writes the following external storages"
+        )
     )

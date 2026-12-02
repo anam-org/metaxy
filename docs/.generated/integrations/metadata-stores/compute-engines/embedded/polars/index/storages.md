@@ -1,3 +1,7 @@
+## Supported Storage
+
+The engine reads and writes the following storages with its default [IO handlers](./io-handlers.md):
+
 | Storage | IO Handler |
 | --- | --- |
 | [`DeltaStorageConfig`](../../../storage/delta.md) | [`DeltaHandler`][metaxy.ext.polars.handlers.delta.DeltaHandler] |

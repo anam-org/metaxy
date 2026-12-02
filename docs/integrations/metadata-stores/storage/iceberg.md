@@ -75,8 +75,4 @@ type = "sql"
 --8<-- ".generated/integrations/metadata-stores/storage/iceberg/iceberg-storage-config.md"
 <!-- dprint-ignore-end -->
 
-## Supported Compute Engines
-
-The following compute engines can read and write this storage:
-
 --8<-- ".generated/integrations/metadata-stores/storage/iceberg/engines.md"
