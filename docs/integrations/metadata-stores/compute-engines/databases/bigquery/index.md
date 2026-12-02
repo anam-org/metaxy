@@ -60,9 +60,4 @@ BigQuery partitions a table by one date or timestamp expression. A feature store
       heading_level: 2
 
 --8<-- ".generated/integrations/metadata-stores/compute-engines/databases/bigquery/index/engine-config.md"
-
-::: metaxy.ext.bigquery.handlers.native.BigQueryTableHandler
-    options:
-      members: false
-      heading_level: 3
 <!-- dprint-ignore-end -->
