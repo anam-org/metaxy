@@ -6,7 +6,7 @@ to each method call.
 
 Examples of concrete handlers:
 
-- `IbisSQLHandler` — Ibis engines reading and writing SQL tables
+- `IbisTableHandler` — Ibis engines reading and writing SQL tables
 - `DuckDBDuckLakeHandler` — the DuckDB engine reading and writing DuckLake tables
 """
 

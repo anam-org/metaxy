@@ -29,11 +29,11 @@ class PolarsEngine(ComputeEngine[None]):
         self._versioning_engine_cls = PolarsVersioningEngine
 
     def _create_default_handlers(self) -> list[IOHandler[None, Any]]:
-        from metaxy.ext.polars.handlers.delta import DeltaHandler
-        from metaxy.ext.polars.handlers.iceberg import IcebergHandler
-        from metaxy.ext.polars.handlers.lancedb import LanceDBHandler
+        from metaxy.ext.polars.handlers.delta import PolarsDeltaHandler
+        from metaxy.ext.polars.handlers.iceberg import PolarsIcebergHandler
+        from metaxy.ext.polars.handlers.lancedb import PolarsLanceDBHandler
 
-        return [DeltaHandler(), IcebergHandler(), LanceDBHandler()]
+        return [PolarsDeltaHandler(), PolarsIcebergHandler(), PolarsLanceDBHandler()]
 
     @property
     def connection(self) -> None:

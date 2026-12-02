@@ -15,7 +15,7 @@ from pydantic import (
 
 from metaxy._decorators import public
 from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
-from metaxy.ext.ibis.engine import IbisSQLHandler
+from metaxy.ext.ibis.engine import IbisTableHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.metadata_store.types import AccessMode
@@ -537,7 +537,7 @@ class DuckLakeStorageConfig(StorageConfig):
 
 
 @public
-class DuckDBDuckLakeHandler(DuckDBHandler, IbisSQLHandler):
+class DuckDBDuckLakeHandler(DuckDBHandler, IbisTableHandler):
     """Storage handler for DuckLake tables accessed through a DuckDB connection.
 
     The DuckLake catalog of each storage is attached when the engine opens it and stays attached for the lifetime of

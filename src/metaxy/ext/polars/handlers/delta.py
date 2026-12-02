@@ -65,7 +65,7 @@ class DeltaStorageConfig(StorageConfig):
 
 
 @public
-class DeltaHandler(IOHandler[None, DeltaTableIdentifier]):
+class PolarsDeltaHandler(IOHandler[None, DeltaTableIdentifier]):
     """Reads and writes Delta Lake tables with delta-rs and Polars."""
 
     def can_handle(self, storage_config: StorageConfig) -> bool:

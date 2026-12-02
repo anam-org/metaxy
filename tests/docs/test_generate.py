@@ -101,7 +101,7 @@ def test_generate_engine_storages_block_without_native_storage(storage_support_d
         "| Storage | IO Handler |\n"
         "| --- | --- |\n"
         "| [`DeltaStorageConfig`](../storage/delta.md) "
-        "| [`DeltaHandler`][metaxy.ext.polars.handlers.delta.DeltaHandler] |\n"
+        "| [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler] |\n"
     )
 
 

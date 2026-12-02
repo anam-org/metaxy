@@ -106,7 +106,7 @@ class IcebergTableIdentifier(TableRef):
 
 
 @public
-class IcebergHandler(IOHandler[None, IcebergTableIdentifier]):
+class PolarsIcebergHandler(IOHandler[None, IcebergTableIdentifier]):
     """Reads and writes Apache Iceberg tables with PyIceberg and Polars.
 
     Catalogs are loaded on first use and closed when the engine closes.

@@ -8,7 +8,7 @@ import pytest
 import sqlglot
 from metaxy import Partition
 from metaxy.ext.bigquery.engine import BigQueryEngine
-from metaxy.ext.bigquery.handlers.native import BigQuerySQLHandler
+from metaxy.ext.bigquery.handlers.native import BigQueryTableHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.models.feature import FeatureGraph
@@ -268,8 +268,8 @@ def test_bigquery_table_operations(
 
 
 @pytest.fixture
-def bigquery_handler() -> BigQuerySQLHandler:
-    return BigQuerySQLHandler()
+def bigquery_handler() -> BigQueryTableHandler:
+    return BigQueryTableHandler()
 
 
 @pytest.fixture
@@ -290,7 +290,7 @@ def time_rows() -> pa.Table:
 def test_bigquery_engine_uses_bigquery_handler() -> None:
     engine = BigQueryEngine(project_id="test-project", dataset_id="test_dataset")
 
-    assert isinstance(engine.get_handler(engine.native_storage()), BigQuerySQLHandler)
+    assert isinstance(engine.get_handler(engine.native_storage()), BigQueryTableHandler)
 
 
 @pytest.mark.parametrize(
@@ -304,7 +304,7 @@ def test_bigquery_engine_uses_bigquery_handler() -> None:
     ],
 )
 def test_bigquery_creates_partitioned_tables(
-    bigquery_handler: BigQuerySQLHandler, time_rows: pa.Table, partition: Partition, key: str
+    bigquery_handler: BigQueryTableHandler, time_rows: pa.Table, partition: Partition, key: str
 ) -> None:
     conn = MagicMock()
     table_id = SQLTableIdentifier(table_name="chunk", database="test-project.test_dataset")
@@ -328,7 +328,7 @@ def test_bigquery_creates_partitioned_tables(
     ],
 )
 def test_bigquery_rejects_unsupported_partitions(
-    bigquery_handler: BigQuerySQLHandler, time_rows: pa.Table, partitions: list[Partition], match: str
+    bigquery_handler: BigQueryTableHandler, time_rows: pa.Table, partitions: list[Partition], match: str
 ) -> None:
     conn = MagicMock()
 

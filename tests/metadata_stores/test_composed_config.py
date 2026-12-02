@@ -12,7 +12,7 @@ from metaxy.config import InvalidConfigError, MetaxyConfig, StoreConfig
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.ibis.engine import IbisStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaHandler, DeltaStorageConfig, DeltaTableIdentifier
+from metaxy.ext.polars.handlers.delta import DeltaStorageConfig, DeltaTableIdentifier, PolarsDeltaHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import TableNotFoundError
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
@@ -23,7 +23,7 @@ from narwhals.typing import Frame
 DELTA_STORAGE = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
 
 
-class RecordingDeltaHandler(DeltaHandler):
+class RecordingDeltaHandler(PolarsDeltaHandler):
     """A user-defined handler, configured by import path."""
 
     def __init__(self, label: str) -> None:

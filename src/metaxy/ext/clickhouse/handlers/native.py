@@ -1,4 +1,4 @@
-"""ClickHouse-specific SQL handler for Map/Struct and JSON type transforms."""
+"""ClickHouse-specific table handler for Map/Struct and JSON type transforms."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.engine import IbisSQLHandler
+from metaxy.ext.ibis.engine import IbisTableHandler
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.models.feature_spec import Partition
 
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 
 @public
-class ClickHouseSQLHandler(IbisSQLHandler):
+class ClickHouseTableHandler(IbisTableHandler):
     """Handles ClickHouse-specific JSON type transforms.
 
     On read, casts JSON columns to String for PyArrow compatibility. Map columns

@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from metaxy._decorators import public
 from metaxy.ext.ibis.engine import (
     IbisEngine,
-    IbisSQLHandler,
+    IbisTableHandler,
 )
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
@@ -160,7 +160,7 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
 
         return [
             DuckDBDuckLakeHandler(),
-            IbisSQLHandler(),
+            IbisTableHandler(),
             DuckDBLanceHandler(),
         ]
 

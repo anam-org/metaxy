@@ -12,7 +12,7 @@ from metaxy import FeatureKey, HashAlgorithm
 from metaxy.config import MetaxyConfig
 from metaxy.ext.lance import LanceStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.lancedb import LanceDBHandler, LanceDBStorageConfig
+from metaxy.ext.polars.handlers.lancedb import LanceDBStorageConfig, PolarsLanceDBHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.utils import normalize_location
 from metaxy.models.feature import FeatureGraph
@@ -60,7 +60,7 @@ class TestComposedLanceDB(CRUDTests, DeletionTests, FilterTests, ResolveUpdateTe
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
         return MetadataStore(
-            engine=PolarsEngine(handlers=[LanceDBHandler()]),
+            engine=PolarsEngine(handlers=[PolarsLanceDBHandler()]),
             storage=LanceStorageConfig(location=str(tmp_path / "lancedb_store")),
             hash_algorithm=HashAlgorithm.XXHASH64,
             auto_create_tables=True,
@@ -82,7 +82,7 @@ def lancedb_connection(store: MetadataStore) -> Any:
     storage = store.storage
     assert isinstance(storage, LanceDBStorageConfig)
     handler = store.engine.get_handler(storage)
-    assert isinstance(handler, LanceDBHandler)
+    assert isinstance(handler, PolarsLanceDBHandler)
     return handler.connection(storage.location, dict(storage.connect_kwargs))
 
 

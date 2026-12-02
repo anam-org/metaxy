@@ -1,6 +1,6 @@
 """Ibis-based I/O adapter for SQL databases.
 
-Provides ``IbisTableAdapter`` (the compute engine) and ``IbisSQLHandler``
+Provides ``IbisTableAdapter`` (the compute engine) and ``IbisTableHandler``
 (the native SQL storage handler).
 """
 
@@ -66,7 +66,7 @@ class IbisStorageConfig(StorageConfig):
 
 
 @public
-class IbisSQLHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
+class IbisTableHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
     """Reads and writes native SQL tables via an Ibis connection."""
 
     # --- capability ----------------------------------------------------------
@@ -415,7 +415,7 @@ class IbisEngine(ComputeEngine[IbisConnT], ABC):
     # --- lifecycle -----------------------------------------------------------
 
     def _create_default_handlers(self) -> list[IOHandler[IbisConnT, Any]]:
-        return [IbisSQLHandler()]
+        return [IbisTableHandler()]
 
     def native_storage(self) -> IbisStorageConfig:
         return IbisStorageConfig()

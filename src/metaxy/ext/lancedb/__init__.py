@@ -1,5 +1,5 @@
 """LanceDB metadata store extension."""
 
-from metaxy.ext.polars.handlers.lancedb import LanceDBHandler, LanceDBStorageConfig
+from metaxy.ext.polars.handlers.lancedb import LanceDBStorageConfig, PolarsLanceDBHandler
 
-__all__ = ["LanceDBHandler", "LanceDBStorageConfig"]
+__all__ = ["PolarsLanceDBHandler", "LanceDBStorageConfig"]

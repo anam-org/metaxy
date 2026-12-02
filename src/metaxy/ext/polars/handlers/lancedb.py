@@ -57,7 +57,7 @@ class LanceDBStorageConfig(StorageConfig):
 
 
 @public
-class LanceDBHandler(IOHandler[None, LanceTableIdentifier]):
+class PolarsLanceDBHandler(IOHandler[None, LanceTableIdentifier]):
     """Reads and writes Lance tables with [LanceDB](https://lancedb.github.io/lancedb/) and Polars.
 
     Serves both LanceDB databases and plain Lance dataset directories, which are valid LanceDB databases.

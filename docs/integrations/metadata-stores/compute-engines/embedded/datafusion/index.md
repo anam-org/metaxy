@@ -51,6 +51,11 @@ Native tables live in memory for the lifetime of the engine's DataFusion session
     options:
       members: false
       heading_level: 3
+
+::: metaxy.ext.datafusion.engine.DataFusionTableHandler
+    options:
+      members: false
+      heading_level: 3
 <!-- dprint-ignore-end -->
 
 ## Configuration

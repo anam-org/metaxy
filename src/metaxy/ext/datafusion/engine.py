@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 import narwhals as nw
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.engine import IbisEngine, IbisSQLHandler
+from metaxy.ext.ibis.engine import IbisEngine, IbisTableHandler
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.versioning.types import HashAlgorithm
 
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
 
 @public
-class DataFusionSQLHandler(IbisSQLHandler):
+class DataFusionTableHandler(IbisTableHandler):
     """SQL table handler for DataFusion's in-memory tables."""
 
     def create_table(
@@ -73,7 +73,7 @@ class DataFusionEngine(IbisEngine["DataFusionBackend"]):
         self._conn = connect(self.connection_params["config"])
 
     def _create_default_handlers(self) -> list[IOHandler[DataFusionBackend, Any]]:
-        return [DataFusionSQLHandler()]
+        return [DataFusionTableHandler()]
 
     def get_default_hash_algorithm(self) -> HashAlgorithm:
         return HashAlgorithm.XXHASH64
