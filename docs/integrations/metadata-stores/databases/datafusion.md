@@ -18,7 +18,11 @@ from metaxy.ext.datafusion import DataFusionEngine
 store = mx.MetadataStore(engine=DataFusionEngine(), auto_create_tables=True)
 ```
 
-xxHash64 is the default hash algorithm.
+xxHash64 is the default hash algorithm. It produces the same hashes as the Polars engine.
+
+!!! warning "xxHash64 runs in Python"
+
+    DataFusion has no built-in xxHash64 function that uses the same seed as Metaxy. The engine computes xxHash64 in a Python UDF that hashes each Arrow batch with Polars. This is slower than a native hash function. Pass `hash_algorithm=mx.HashAlgorithm.MD5` to `MetadataStore` to hash natively in DataFusion.
 
 Native tables live in memory for the lifetime of the engine's DataFusion session. Pass an existing `datafusion.SessionContext` to share registered tables with other DataFusion code.
 

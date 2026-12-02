@@ -23,16 +23,6 @@ class IbisHashFn(Protocol):
     def __call__(self, expr: "ir.Value") -> "ir.StringValue": ...
 
 
-def _build_ibis_map(values: dict[str, "ir.Value"], *, broadcast_keys: bool = False) -> "ir.MapValue":
-    import ibis
-
-    # DataFusion needs a key array for every row when the values are columns.
-    keys = [ibis.literal(name) for name in values]
-    if broadcast_keys:
-        keys = [value.isnull().ifelse(key, key) for key, value in zip(keys, values.values(), strict=True)]
-    return ibis.map(ibis.array(keys), ibis.array(list(values.values())))
-
-
 class IbisVersioningEngine(VersioningEngine):
     """Provenance engine using Ibis for SQL databases.
 
@@ -119,12 +109,14 @@ class IbisVersioningEngine(VersioningEngine):
         field_columns: dict[str, str],
     ) -> FrameT:
         """Build a Map(String, String) column from existing columns using ibis.map()."""
+        import ibis
         import ibis.expr.types
 
         assert df.implementation == nw.Implementation.IBIS, "Only Ibis DataFrames are accepted"
         ibis_table: ibis.expr.types.Table = cast(ibis.expr.types.Table, df.to_native())
-        values = {name: ibis_table[source].cast("string") for name, source in field_columns.items()}
-        return cast(FrameT, nw.from_native(ibis_table.mutate(**{col_name: _build_ibis_map(values)})))
+        keys = ibis.array([ibis.literal(name) for name in field_columns])
+        values = ibis.array([ibis_table[src_col].cast("string") for src_col in field_columns.values()])
+        return cast(FrameT, nw.from_native(ibis_table.mutate(**{col_name: ibis.map(keys, values)})))
 
     def concat_strings_over_groups(
         self,

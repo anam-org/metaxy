@@ -141,7 +141,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:46.985684",
+        "timestamp": "2026-12-02T13:22:17.120973",
         "scenario_name": "Initial pipeline run",
         "step_name": null
       },
@@ -151,7 +151,7 @@
         "returncode": 0,
         "stdout": "Found 3 new videos\nFound 3 new videos and 0 stale videos that need chunking\nProcessing video: {'video_id': 1, 'path': 'video1.mp4', 'metaxy_deleted_at': None, 'metaxy_provenance_by_field': {'audio': '23124187', 'frames': '24116928'}, 'metaxy_provenance': '40433844', 'metaxy_data_version': '40433844', 'metaxy_data_version_by_field': {'audio': '23124187', 'frames': '24116928'}}\nWriting 5 chunks for video 1\nProcessing video: {'video_id': 2, 'path': 'video2.mp4', 'metaxy_deleted_at': None, 'metaxy_provenance_by_field': {'audio': '18611808', 'frames': '18345318'}, 'metaxy_provenance': '12032307', 'metaxy_data_version': '12032307', 'metaxy_data_version_by_field': {'audio': '18611808', 'frames': '18345318'}}\nWriting 3 chunks for video 2\nProcessing video: {'video_id': 3, 'path': 'video3.mp4', 'metaxy_deleted_at': None, 'metaxy_provenance_by_field': {'audio': '24638180', 'frames': '16645902'}, 'metaxy_provenance': '21310928', 'metaxy_data_version': '21310928', 'metaxy_data_version_by_field': {'audio': '24638180', 'frames': '16645902'}}\nWriting 3 chunks for video 3\nFound 11 new video chunks and 0 stale video chunks that need face recognition\nWriting face recognition results for 11 chunks\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:47.653611",
+        "timestamp": "2026-12-02T13:22:17.790605",
         "scenario_name": "Initial pipeline run",
         "step_name": "initial_run"
       },
@@ -161,7 +161,7 @@
         "returncode": 0,
         "stdout": "Found 0 new videos and 0 stale videos that need chunking\nFound 0 new video chunks and 0 stale video chunks that need face recognition\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:48.322687",
+        "timestamp": "2026-12-02T13:22:18.465913",
         "scenario_name": "Idempotent rerun",
         "step_name": "idempotent_run"
       },
@@ -302,7 +302,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:49.064217",
+        "timestamp": "2026-12-02T13:22:19.206789",
         "scenario_name": "Code change - audio field only",
         "step_name": "update_audio_version"
       },
@@ -579,7 +579,7 @@
             }
           }
         },
-        "timestamp": "2026-12-01T16:17:49.072051",
+        "timestamp": "2026-12-02T13:22:19.214745",
         "scenario_name": "Code change - audio field only",
         "step_name": "update_audio_version"
       },
@@ -587,9 +587,9 @@
         "type": "command_executed",
         "command": "python pipeline.py",
         "returncode": 0,
-        "stdout": "Found 3 new videos\nFound 3 new videos and 0 stale videos that need chunking\nProcessing video: {'video_id': 1, 'path': 'video1.mp4', 'metaxy_deleted_at': None, 'metaxy_provenance_by_field': {'audio': '23124187', 'frames': '24116928'}, 'metaxy_provenance': '40433844', 'metaxy_data_version': '40433844', 'metaxy_data_version_by_field': {'audio': '23124187', 'frames': '24116928'}}\nWriting 5 chunks for video 1\nProcessing video: {'video_id': 3, 'path': 'video3.mp4', 'metaxy_deleted_at': None, 'metaxy_provenance_by_field': {'audio': '24638180', 'frames': '16645902'}, 'metaxy_provenance': '21310928', 'metaxy_data_version': '21310928', 'metaxy_data_version_by_field': {'audio': '24638180', 'frames': '16645902'}}\nWriting 3 chunks for video 3\nProcessing video: {'video_id': 2, 'path': 'video2.mp4', 'metaxy_deleted_at': None, 'metaxy_provenance_by_field': {'audio': '18611808', 'frames': '18345318'}, 'metaxy_provenance': '12032307', 'metaxy_data_version': '12032307', 'metaxy_data_version_by_field': {'audio': '18611808', 'frames': '18345318'}}\nWriting 3 chunks for video 2\nFound 0 new video chunks and 0 stale video chunks that need face recognition\n",
+        "stdout": "Found 3 new videos\nFound 3 new videos and 0 stale videos that need chunking\nProcessing video: {'video_id': 1, 'path': 'video1.mp4', 'metaxy_deleted_at': None, 'metaxy_provenance_by_field': {'audio': '23124187', 'frames': '24116928'}, 'metaxy_provenance': '40433844', 'metaxy_data_version': '40433844', 'metaxy_data_version_by_field': {'audio': '23124187', 'frames': '24116928'}}\nWriting 5 chunks for video 1\nProcessing video: {'video_id': 2, 'path': 'video2.mp4', 'metaxy_deleted_at': None, 'metaxy_provenance_by_field': {'audio': '18611808', 'frames': '18345318'}, 'metaxy_provenance': '12032307', 'metaxy_data_version': '12032307', 'metaxy_data_version_by_field': {'audio': '18611808', 'frames': '18345318'}}\nWriting 3 chunks for video 2\nProcessing video: {'video_id': 3, 'path': 'video3.mp4', 'metaxy_deleted_at': None, 'metaxy_provenance_by_field': {'audio': '24638180', 'frames': '16645902'}, 'metaxy_provenance': '21310928', 'metaxy_data_version': '21310928', 'metaxy_data_version_by_field': {'audio': '24638180', 'frames': '16645902'}}\nWriting 3 chunks for video 3\nFound 0 new video chunks and 0 stale video chunks that need face recognition\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:49.790388",
+        "timestamp": "2026-12-02T13:22:19.932240",
         "scenario_name": "Code change - audio field only",
         "step_name": "recompute_after_audio_change"
       },
@@ -599,7 +599,7 @@
         "returncode": 0,
         "stdout": "Found 0 new videos and 0 stale videos that need chunking\nFound 0 new video chunks and 0 stale video chunks that need face recognition\n",
         "stderr": "",
-        "timestamp": "2026-12-01T16:17:50.519254",
+        "timestamp": "2026-12-02T13:22:20.647529",
         "scenario_name": "Final idempotent check",
         "step_name": "final_idempotent_check"
       }

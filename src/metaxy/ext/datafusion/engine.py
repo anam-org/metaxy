@@ -3,13 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 import narwhals as nw
 
 from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisComputeEngine, IbisSQLHandler
-from metaxy.ext.ibis.versioning import IbisVersioningEngine, _build_ibis_map
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.versioning.types import HashAlgorithm
 
@@ -17,23 +16,10 @@ if TYPE_CHECKING:
     from datafusion import SessionContext
     from ibis.backends.datafusion import Backend as DataFusionBackend
     from ibis.backends.sql import SQLBackend
-    from ibis.expr.types import Table as IbisTable
-    from narwhals.typing import FrameT
 
     from metaxy.metadata_store.table_ref import SQLTableIdentifier
     from metaxy.metadata_store.types import AccessMode
     from metaxy.models.feature_spec import Partition
-
-
-class DataFusionVersioningEngine(IbisVersioningEngine):
-    """Ibis versioning operations supported by DataFusion."""
-
-    @staticmethod
-    def build_map_column(df: FrameT, col_name: str, field_columns: dict[str, str]) -> FrameT:
-        ibis_table = cast("IbisTable", df.to_native())
-        values = {name: ibis_table[source].cast("string") for name, source in field_columns.items()}
-        map_value = _build_ibis_map(values, broadcast_keys=True)
-        return cast("FrameT", nw.from_native(ibis_table.mutate(**{col_name: map_value})))
 
 
 class DataFusionSQLHandler(IbisSQLHandler):
@@ -67,8 +53,6 @@ class DataFusionEngine(IbisComputeEngine["DataFusionBackend"]):
     DataFusion tables live in its session context. Pass a ``SessionContext`` to
     share registered tables with other DataFusion code.
     """
-
-    versioning_engine_cls = DataFusionVersioningEngine
 
     def __init__(
         self,
