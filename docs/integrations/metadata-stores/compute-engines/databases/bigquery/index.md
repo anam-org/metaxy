@@ -1,6 +1,10 @@
 ---
 title: "Metaxy + BigQuery"
 description: "Learn how to use BigQuery as a Metaxy metadata store."
+generated:
+  storages:
+    kind: engine-storages
+    engine: metaxy.ext.bigquery.engine.BigQueryEngine
 ---
 
 # Metaxy + BigQuery
@@ -36,7 +40,7 @@ store = mx.MetadataStore(
 
 ## Partitioning
 
-BigQuery partitions a table by one date or timestamp expression. A feature stored in BigQuery can have at most one [partition](../../../guide/concepts/metadata-stores.md#partitioning), and its column must be a `DATE`, `DATETIME`, or `TIMESTAMP` column. `DATE` columns support the `"identity"`, `"day"`, `"month"`, and `"year"` transforms. Timestamp columns support every transform except `"identity"`.
+BigQuery partitions a table by one date or timestamp expression. A feature stored in BigQuery can have at most one [partition](../../../../../guide/concepts/metadata-stores.md#partitioning), and its column must be a `DATE`, `DATETIME`, or `TIMESTAMP` column. `DATE` columns support the `"identity"`, `"day"`, `"month"`, and `"year"` transforms. Timestamp columns support every transform except `"identity"`.
 
 ## API Reference
 
@@ -63,4 +67,10 @@ dataset_id = "my_dataset"
 credentials_path = "/path/to/service-account.json"
 ```
 
-See the [configuration reference](../../../reference/configuration.md) for the other store options.
+See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
+
+## Supported Storage
+
+Besides its native storage, the engine reads and writes the following external storages with its default [IO handlers](./io-handlers.md):
+
+--8<-- ".generated/integrations/metadata-stores/compute-engines/databases/bigquery/index/storages.md"

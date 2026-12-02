@@ -74,6 +74,46 @@ def test_generate_config_block(docs_dir: Path) -> None:
     assert (docs_dir / ".generated" / "config" / "config.md").read_text().startswith("::: metaxy.config.MetaxyConfig\n")
 
 
+@pytest.fixture
+def storage_support_docs_dir(docs_dir: Path) -> Path:
+    """Pages of the DuckDB and Polars engines and of the Delta Lake and DuckLake storages."""
+    engines = {
+        "engines/duckdb.md": "metaxy.ext.duckdb.engine.DuckDBEngine",
+        "engines/polars.md": "metaxy.ext.polars.engine.PolarsComputeEngine",
+    }
+    storages = {
+        "storage/delta.md": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig",
+        "storage/ducklake.md": "metaxy.ext.duckdb.DuckLakeStorageConfig",
+    }
+    for page, engine in engines.items():
+        write_page(docs_dir / page, f"generated:\n  storages:\n    kind: engine-storages\n    engine: {engine}\n", "")
+    for page, storage in storages.items():
+        write_page(docs_dir / page, f"generated:\n  engines:\n    kind: storage-engines\n    storage: {storage}\n", "")
+    return docs_dir
+
+
+def test_generate_engine_storages_block(storage_support_docs_dir: Path) -> None:
+    generate(storage_support_docs_dir, EXAMPLES_DIR)
+
+    assert (storage_support_docs_dir / ".generated" / "engines" / "polars" / "storages.md").read_text() == (
+        "| Storage | IO Handler |\n"
+        "| --- | --- |\n"
+        "| [`DeltaStorageConfig`](../storage/delta.md) "
+        "| [`DeltaHandler`][metaxy.ext.polars.handlers.delta.DeltaHandler] |\n"
+    )
+
+
+def test_generate_storage_engines_block(storage_support_docs_dir: Path) -> None:
+    generate(storage_support_docs_dir, EXAMPLES_DIR)
+
+    assert (storage_support_docs_dir / ".generated" / "storage" / "ducklake" / "engines.md").read_text() == (
+        "| Compute Engine | IO Handler |\n"
+        "| --- | --- |\n"
+        "| [`DuckDBEngine`](../engines/duckdb.md) "
+        "| [`DuckDBDuckLakeHandler`][metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler] |\n"
+    )
+
+
 def test_generate_example_file_block_writes_patched_file(docs_dir: Path) -> None:
     write_page(
         docs_dir / "example.md",
@@ -93,4 +133,18 @@ def test_generate_example_file_block_writes_patched_file(docs_dir: Path) -> None
     assert (
         '--8<-- ".generated/example-files/example-aggregation/pipeline_v2.py"'
         in (docs_dir / ".generated" / "example" / "features.md").read_text()
+    )
+
+
+def test_generate_engine_storages_block_without_external_storage(storage_support_docs_dir: Path) -> None:
+    write_page(
+        storage_support_docs_dir / "engines" / "clickhouse.md",
+        "generated:\n  storages:\n    kind: engine-storages\n    engine: metaxy.ext.clickhouse.engine.ClickHouseEngine\n",
+        "",
+    )
+
+    generate(storage_support_docs_dir, EXAMPLES_DIR)
+
+    assert (storage_support_docs_dir / ".generated" / "engines" / "clickhouse" / "storages.md").read_text() == (
+        "The engine does not support external storage.\n"
     )

@@ -1,7 +1,0 @@
-- [Metaxy + BigQuery](./bigquery.md)
-- [Metaxy + ClickHouse](./clickhouse.md)
-- [Metaxy + Apache DataFusion](./datafusion.md)
-- [Metaxy + DuckDB](./duckdb.md)
-- [Metaxy + Ibis](./ibis.md)
-- [Metaxy + LanceDB](./lancedb.md)
-- [Metaxy + PostgreSQL](./postgresql.md)

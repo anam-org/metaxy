@@ -55,7 +55,7 @@ The compute engine must be able to read and write every storage of the store. Ot
 
 !!! example "Built-in engines and storages"
 
-    The DuckDB engine can read and write SQL tables, [DuckLake](../../integrations/metadata-stores/storage/ducklake.md) catalogs and Lance datasets. The Polars engine can read and write [Delta Lake](../../integrations/metadata-stores/storage/delta.md), [Apache Iceberg](../../integrations/metadata-stores/storage/iceberg.md), Lance and [LanceDB](../../integrations/metadata-stores/databases/lancedb.md).
+    The DuckDB engine can read and write SQL tables, [DuckLake](../../integrations/metadata-stores/storage/ducklake.md) catalogs and [Lance](../../integrations/metadata-stores/storage/lance.md) datasets. The Polars engine can read and write [Delta Lake](../../integrations/metadata-stores/storage/delta.md), [Apache Iceberg](../../integrations/metadata-stores/storage/iceberg.md), [Lance](../../integrations/metadata-stores/storage/lance.md) and [LanceDB](../../integrations/metadata-stores/storage/lancedb.md). Each [compute engine](../../integrations/metadata-stores/compute-engines/index.md) page lists all the storages that the engine supports.
 
 ## Fallback Storages
 

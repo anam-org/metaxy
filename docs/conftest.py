@@ -246,9 +246,9 @@ _sybil_collect_file = Sybil(
     teardown=sybil_teardown,
     excludes=[
         # Integration pages that require external infrastructure
-        "integrations/metadata-stores/databases/clickhouse.md",  # Requires ClickHouse server
-        "integrations/metadata-stores/databases/bigquery.md",  # Requires BigQuery
-        "integrations/metadata-stores/databases/postgresql.md",  # Requires PostgreSQL server
+        "integrations/metadata-stores/compute-engines/databases/clickhouse/index.md",  # Requires ClickHouse server
+        "integrations/metadata-stores/compute-engines/databases/bigquery/index.md",  # Requires BigQuery
+        "integrations/metadata-stores/compute-engines/databases/postgresql/index.md",  # Requires PostgreSQL server
         "integrations/compute/ray.md",  # Requires Ray cluster
         "integrations/ai/*",  # AI integrations
         # Plugin pages with complex setup requirements

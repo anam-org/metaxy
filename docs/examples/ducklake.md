@@ -81,4 +81,4 @@ You should see:
 ## Related Materials
 
 - [DuckLake integration docs](../integrations/metadata-stores/storage/ducklake.md)
-- [DuckDB integration docs](../integrations/metadata-stores/databases/duckdb.md)
+- [DuckDB integration docs](../integrations/metadata-stores/compute-engines/embedded/duckdb/index.md)

@@ -1,3 +1,5 @@
 - [Metaxy + Delta Lake](./delta.md)
 - [Metaxy + DuckLake](./ducklake.md)
 - [Metaxy + Apache Iceberg](./iceberg.md)
+- [Metaxy + Lance](./lance.md)
+- [Metaxy + LanceDB](./lancedb.md)

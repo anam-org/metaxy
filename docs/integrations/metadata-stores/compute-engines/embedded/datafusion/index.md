@@ -1,6 +1,10 @@
 ---
 title: "Apache DataFusion Compute Engine"
 description: "How to use Apache DataFusion with a Metaxy metadata store."
+generated:
+  storages:
+    kind: engine-storages
+    engine: metaxy.ext.datafusion.engine.DataFusionEngine
 ---
 
 # Metaxy + Apache DataFusion
@@ -28,6 +32,21 @@ Native tables live in memory for the lifetime of the engine's DataFusion session
 
 `MetadataStore.delete()` supports soft deletion for native DataFusion tables. Requests for hard deletion raise `NotImplementedError`.
 
+## API Reference
+
+<!-- dprint-ignore-start -->
+::: metaxy.ext.datafusion
+    options:
+      members: false
+      show_root_heading: true
+      heading_level: 2
+
+::: metaxy.ext.datafusion.engine.DataFusionEngine
+    options:
+      members: false
+      heading_level: 3
+<!-- dprint-ignore-end -->
+
 ## Configuration
 
 The engine is configured under `engine` in the store configuration:
@@ -40,4 +59,10 @@ auto_create_tables = true
 type = "metaxy.ext.datafusion.DataFusionEngine"
 ```
 
-See the [configuration reference](../../../reference/configuration.md) for the other store options.
+See the [configuration reference](../../../../../reference/configuration.md) for the other store options.
+
+## Supported Storage
+
+Besides its native storage, the engine reads and writes the following external storages with its default [IO handlers](./io-handlers.md):
+
+--8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/datafusion/index/storages.md"

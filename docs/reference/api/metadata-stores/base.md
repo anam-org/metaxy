@@ -11,28 +11,7 @@ A `MetadataStore` is composed of a compute engine and one or more storages. The 
 
 Learn how to use metadata stores [here](/guide/concepts/metadata-stores.md).
 
-Here are some of the built-in metadata store types (1):
-{ .annotate }
-
-1. the full list can be found [here](/integrations/metadata-stores/index.md)
-
-## Databases
-
-- [BigQuery](/integrations/metadata-stores/databases/bigquery.md)
-
-- [ClickHouse](/integrations/metadata-stores/databases/clickhouse.md)
-
-- [DuckDB](/integrations/metadata-stores/databases/duckdb.md) - if used with Motherduck
-
-- [LanceDB](/integrations/metadata-stores/databases/lancedb.md) - if used with LanceDB Cloud
-
-## Storage
-
-- [Delta Lake](/integrations/metadata-stores/storage/delta.md)
-
-- [DuckDB](/integrations/metadata-stores/databases/duckdb.md) - if used with a local file
-
-- [LanceDB](/integrations/metadata-stores/databases/lancedb.md) - if used with a local file
+The built-in [compute engines](/integrations/metadata-stores/compute-engines/index.md) and [storage](/integrations/metadata-stores/storage/index.md) are documented on the integration pages.
 
 ---
 
@@ -121,50 +100,7 @@ Settings that describe the data, such as credentials or write options, belong on
 
 ::: metaxy.metadata_store.io_handler.IOHandler
 
-#### Built-in IO Handlers
-
-::: metaxy.ext.ibis.engine.IbisSQLHandler
-    options:
-      heading_level: 5
-
-::: metaxy.ext.clickhouse.handlers.native.ClickHouseSQLHandler
-    options:
-      members: false
-      heading_level: 5
-
-::: metaxy.ext.postgresql.handlers.native.PostgreSQLSQLHandler
-    options:
-      members: false
-      heading_level: 5
-
-::: metaxy.ext.duckdb.engine.DuckDBHandler
-    options:
-      heading_level: 5
-
-::: metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler
-    options:
-      members: false
-      heading_level: 5
-
-::: metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler
-    options:
-      members: false
-      heading_level: 5
-
-::: metaxy.ext.polars.handlers.delta.DeltaHandler
-    options:
-      members: false
-      heading_level: 5
-
-::: metaxy.ext.polars.handlers.iceberg.IcebergHandler
-    options:
-      members: false
-      heading_level: 5
-
-::: metaxy.ext.polars.handlers.lancedb.LanceDBHandler
-    options:
-      members: false
-      heading_level: 5
+The built-in IO handlers are documented on the IO handlers page of each [compute engine](/integrations/metadata-stores/compute-engines/index.md).
 
 ### Table References
 

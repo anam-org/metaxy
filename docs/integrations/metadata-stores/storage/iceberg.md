@@ -2,6 +2,9 @@
 title: "Metaxy + Apache Iceberg"
 description: "Learn how to use Apache Iceberg to store Metaxy metadata."
 generated:
+  engines:
+    kind: storage-engines
+    storage: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig
   iceberg-storage-config:
     kind: config
     class: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig
@@ -71,3 +74,9 @@ type = "sql"
 <!-- dprint-ignore-start -->
 --8<-- ".generated/integrations/metadata-stores/storage/iceberg/iceberg-storage-config.md"
 <!-- dprint-ignore-end -->
+
+## Supported Compute Engines
+
+The following compute engines can read and write this storage:
+
+--8<-- ".generated/integrations/metadata-stores/storage/iceberg/engines.md"

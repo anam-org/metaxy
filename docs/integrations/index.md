@@ -38,7 +38,7 @@ Learn more about metadata stores [here](../guide/concepts/metadata-stores.md).
 
 <!-- dprint-ignore-start -->
 
-  - :custom-bigquery-blue:{ .lg .middle } [**BigQuery**](metadata-stores/databases/bigquery.md)
+  - :custom-bigquery-blue:{ .lg .middle } [**BigQuery**](metadata-stores/compute-engines/databases/bigquery/index.md)
 
     ---
 
@@ -46,11 +46,11 @@ Learn more about metadata stores [here](../guide/concepts/metadata-stores.md).
 
     Use [Google BigQuery](https://cloud.google.com/bigquery) - scalable serverless analytical database on GCP.
 
-    [:octicons-arrow-right-24: Integration docs](metadata-stores/databases/bigquery.md)
+    [:octicons-arrow-right-24: Integration docs](metadata-stores/compute-engines/databases/bigquery/index.md)
 
-    [:octicons-arrow-right-24: API docs](metadata-stores/databases/bigquery.md)
+    [:octicons-arrow-right-24: API docs](metadata-stores/compute-engines/databases/bigquery/index.md)
 
-  - :custom-clickhouse:{ .lg .middle } [**ClickHouse**](metadata-stores/databases/clickhouse.md)
+  - :custom-clickhouse:{ .lg .middle } [**ClickHouse**](metadata-stores/compute-engines/databases/clickhouse/index.md)
 
     ---
 
@@ -62,9 +62,9 @@ Learn more about metadata stores [here](../guide/concepts/metadata-stores.md).
 
         Ideal for production.
 
-    [:octicons-arrow-right-24: Integration docs](metadata-stores/databases/clickhouse.md)
+    [:octicons-arrow-right-24: Integration docs](metadata-stores/compute-engines/databases/clickhouse/index.md)
 
-    [:octicons-arrow-right-24: API docs](metadata-stores/databases/clickhouse.md)
+    [:octicons-arrow-right-24: API docs](metadata-stores/compute-engines/databases/clickhouse/index.md)
 
   - :custom-deltalake:{ .lg .middle } [**Delta Lake**](metadata-stores/storage/delta.md)
 
@@ -82,7 +82,7 @@ Learn more about metadata stores [here](../guide/concepts/metadata-stores.md).
 
     [:octicons-arrow-right-24: API docs](metadata-stores/storage/delta.md)
 
-  - :custom-duckdb:{ .lg .middle } [**DuckDB**](metadata-stores/databases/duckdb.md)
+  - :custom-duckdb:{ .lg .middle } [**DuckDB**](metadata-stores/compute-engines/embedded/duckdb/index.md)
 
     ---
 
@@ -94,9 +94,9 @@ Learn more about metadata stores [here](../guide/concepts/metadata-stores.md).
 
         Local DuckDB is not recommended for production due to [parallel writes limitations](https://duckdb.org/docs/stable/connect/concurrency#writing-to-duckdb-from-multiple-processes).
 
-    [:octicons-arrow-right-24: Integration docs](metadata-stores/databases/duckdb.md)
+    [:octicons-arrow-right-24: Integration docs](metadata-stores/compute-engines/embedded/duckdb/index.md)
 
-    [:octicons-arrow-right-24: API docs](metadata-stores/databases/duckdb.md)
+    [:octicons-arrow-right-24: API docs](metadata-stores/compute-engines/embedded/duckdb/index.md)
 
   - :custom-duckdb:{ .lg .middle } [**DuckLake**](metadata-stores/storage/ducklake.md)
 
@@ -108,7 +108,7 @@ Learn more about metadata stores [here](../guide/concepts/metadata-stores.md).
 
     [:octicons-arrow-right-24: Integration docs](metadata-stores/storage/ducklake.md)
 
-  - :custom-lancedb:{ .lg .middle } [**LanceDB**](metadata-stores/databases/lancedb.md)
+  - :custom-lancedb:{ .lg .middle } [**LanceDB**](metadata-stores/storage/lancedb.md)
 
     ---
 
@@ -116,9 +116,9 @@ Learn more about metadata stores [here](../guide/concepts/metadata-stores.md).
 
     Use the multimodal [LanceDB](https://lancedb.com/) database or [Lance](https://lancedb.com/docs/overview/lance/) storage format. (2)
 
-    [:octicons-arrow-right-24: Integration docs](metadata-stores/databases/lancedb.md)
+    [:octicons-arrow-right-24: Integration docs](metadata-stores/storage/lancedb.md)
 
-    [:octicons-arrow-right-24: API docs](metadata-stores/databases/lancedb.md)
+    [:octicons-arrow-right-24: API docs](metadata-stores/storage/lancedb.md)
 <!-- dprint-ignore-end -->
 
 </div>
