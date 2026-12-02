@@ -9,6 +9,10 @@ generated:
 
 # Metaxy + Apache DataFusion
 
+!!! warning "Experimental"
+
+    This functionality is experimental.
+
 Use [Apache DataFusion](https://datafusion.apache.org/) to run metadata queries and versioning through Ibis.
 
 ```shell
