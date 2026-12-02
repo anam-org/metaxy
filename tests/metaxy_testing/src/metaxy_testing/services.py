@@ -39,6 +39,31 @@ def service_image(name: str, config_path: Path) -> str:
     return next(line.split()[1] for line in dockerfile.read_text().splitlines() if line.startswith("FROM "))
 
 
+def service_pipeline(
+    image: str,
+    ports: Sequence[int],
+    *,
+    env: Mapping[str, str] | None = None,
+    args: Sequence[str] = (),
+    bindings: Mapping[str, str] | None = None,
+) -> str:
+    """A Dagger shell pipeline that runs `image` as a service with `ports` exposed.
+
+    `args` replaces the image's command; the entrypoint still runs.
+    `bindings` maps a hostname to the pipeline of another service, which this service reaches under that hostname.
+    """
+    service_args = f" --use-entrypoint --args {shlex.quote(','.join(args))}" if args else ""
+    return " | ".join(
+        [
+            f"container | from {image}",
+            *(f"with-env-variable {name} {shlex.quote(value)}" for name, value in (env or {}).items()),
+            *(f"with-service-binding {alias} $({service})" for alias, service in (bindings or {}).items()),
+            *(f"with-exposed-port {port}" for port in ports),
+            f"as-service{service_args}",
+        ]
+    )
+
+
 @contextmanager
 def dagger_service(
     image: str,
@@ -46,40 +71,74 @@ def dagger_service(
     *,
     env: Mapping[str, str] | None = None,
     args: Sequence[str] = (),
-    host_bindings: Mapping[str, tuple[int, int]] | None = None,
     timeout: float = 300,
 ) -> Generator[dict[int, int]]:
     """Run `image` as a Dagger service and yield a map from each of its `ports` to a forwarded localhost port.
 
     `args` replaces the image's command; the entrypoint still runs.
-    `host_bindings` maps a hostname to a `(port, localhost port)` pair: inside the service, `hostname:port` reaches
-    the localhost port of the test process, for example the forwarded port of another Dagger service.
     Skips the test when the Dagger CLI is not installed.
     """
+    with _up(service_pipeline(image, ports, env=env, args=args), ports, timeout) as local_ports:
+        yield local_ports
+
+
+@contextmanager
+def dagger_services(
+    services: Mapping[str, tuple[str, Sequence[int]]],
+    *,
+    forwarder_image: str,
+    timeout: float = 300,
+) -> Generator[dict[str, dict[int, int]]]:
+    """Run several Dagger services in one session and yield, for each, a map from its ports to localhost ports.
+
+    `services` maps a hostname to the pipeline of a service (see `service_pipeline`) and the ports to forward.
+    The services run in one Dagger session, so a pipeline can bind another service by its pipeline and reach the
+    same instance. A socat container in `forwarder_image` forwards all the ports to the test process.
+    Skips the test when the Dagger CLI is not installed.
+    """
+    targets = [(name, port) for name, (_, ports) in services.items() for port in ports]
+    # The forwarder listens on one port per target, so services may expose the same port numbers.
+    listen_ports = list(range(10000, 10000 + len(targets)))
+    script = "\n".join(
+        [
+            *(
+                f"socat TCP-LISTEN:{listen},fork,reuseaddr TCP:{name}:{port} &"
+                for listen, (name, port) in zip(listen_ports, targets, strict=True)
+            ),
+            "wait",
+        ]
+    )
+    pipeline = " | ".join(
+        [
+            f"container | from {forwarder_image}",
+            *(f"with-service-binding {name} $({service})" for name, (service, _) in services.items()),
+            f"with-new-file /forward.sh {shlex.quote(script)}",
+            "with-entrypoint sh,/forward.sh",
+            *(f"with-exposed-port {port}" for port in listen_ports),
+            "as-service --use-entrypoint",
+        ]
+    )
+    with _up(pipeline, listen_ports, timeout) as local_ports:
+        forwarded: dict[str, dict[int, int]] = {name: {} for name in services}
+        for listen, (name, port) in zip(listen_ports, targets, strict=True):
+            forwarded[name][port] = local_ports[listen]
+        yield forwarded
+
+
+@contextmanager
+def _up(pipeline: str, ports: Sequence[int], timeout: float) -> Generator[dict[int, int]]:
+    """Start the service that `pipeline` builds and yield a map from each of its `ports` to a localhost port."""
     if shutil.which("dagger") is None:
         pytest.skip("Dagger CLI not found in PATH")
 
     local_ports = {port: find_free_port() for port in ports}
-    service_args = f" --use-entrypoint --args {shlex.quote(','.join(args))}" if args else ""
-    pipeline = " | ".join(
-        [
-            f"container | from {image}",
-            *(f"with-env-variable {name} {shlex.quote(value)}" for name, value in (env or {}).items()),
-            *(
-                f"with-service-binding {alias} $(host | service {port}:{local_port})"
-                for alias, (port, local_port) in (host_bindings or {}).items()
-            ),
-            *(f"with-exposed-port {port}" for port in ports),
-            f"as-service{service_args}",
-            "up --ports " + ",".join(f"{local}:{port}" for port, local in local_ports.items()),
-        ]
-    )
+    command = f"{pipeline} | up --ports " + ",".join(f"{local}:{port}" for port, local in local_ports.items())
     with tempfile.TemporaryDirectory(prefix="metaxy-dagger-") as workdir:
         log_path = Path(workdir) / "dagger.log"
         with log_path.open("wb") as log:
             # Run outside the repository so the CLI does not load the Dagger workspace.
             process = subprocess.Popen(
-                ["dagger", "--progress=plain", "-c", pipeline], cwd=workdir, stdout=log, stderr=subprocess.STDOUT
+                ["dagger", "--progress=plain", "-c", command], cwd=workdir, stdout=log, stderr=subprocess.STDOUT
             )
             try:
                 deadline = time.monotonic() + timeout

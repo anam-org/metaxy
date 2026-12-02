@@ -2,17 +2,19 @@
 
 import uuid
 from collections.abc import Generator
-from typing import Any
+from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import urlsplit
 
 import boto3
 import clickhouse_connect
 import pytest
-from metaxy import HashAlgorithm
+from metaxy import FeatureDefinition, HashAlgorithm
 from metaxy.ext.clickhouse import ClickHouseDeltaHandler
 from metaxy.ext.clickhouse.engine import ClickHouseEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig, DeltaTableIdentifier
+from metaxy.ext.delta import DeltaStorageConfig, DeltaTableIdentifier
 from metaxy.metadata_store import MetadataStore
-from metaxy_testing.services import dagger_service, service_image
+from metaxy_testing.services import dagger_services, service_image, service_pipeline
 
 from tests.metadata_stores.shared import (
     CRUDTests,
@@ -31,42 +33,55 @@ RUSTFS_SECRET_KEY = "metaxy-secret-key"
 RUSTFS_HOST = "rustfs"
 
 
-@pytest.fixture(scope="session")
-def rustfs_port(pytestconfig: pytest.Config) -> Generator[int]:
-    """The localhost port of a RustFS server for the test session, run as a Dagger service."""
-    image = service_image("rustfs", pytestconfig.rootpath / "tests.toml")
-    env = {"RUSTFS_ACCESS_KEY": RUSTFS_ACCESS_KEY, "RUSTFS_SECRET_KEY": RUSTFS_SECRET_KEY}
-    with dagger_service(image, [9000], env=env) as ports:
-        yield ports[9000]
+@dataclass(frozen=True)
+class DeltaServices:
+    """The localhost ports of a ClickHouse server and of the RustFS server that it reaches at `rustfs:9000`."""
+
+    clickhouse_port: int
+    rustfs_port: int
 
 
 @pytest.fixture(scope="session")
-def clickhouse_delta_port(pytestconfig: pytest.Config, rustfs_port: int) -> Generator[int]:
-    """The localhost HTTP port of a ClickHouse server that reaches RustFS at `rustfs:9000`.
+def delta_services(pytestconfig: pytest.Config) -> Generator[DeltaServices]:
+    """ClickHouse and RustFS for the test session, run as Dagger services in one session.
 
     Skips when the server is older than ClickHouse 26.7, which cannot write Delta Lake tables.
     """
-    image = service_image("clickhouse", pytestconfig.rootpath / "tests.toml")
-    with dagger_service(
-        image,
+    config_path = pytestconfig.rootpath / "tests.toml"
+    rustfs = service_pipeline(
+        service_image("rustfs", config_path),
+        [9000],
+        env={"RUSTFS_ACCESS_KEY": RUSTFS_ACCESS_KEY, "RUSTFS_SECRET_KEY": RUSTFS_SECRET_KEY},
+    )
+    clickhouse = service_pipeline(
+        service_image("clickhouse", config_path),
         [8123],
         env={"CLICKHOUSE_SKIP_USER_SETUP": "1"},
-        host_bindings={RUSTFS_HOST: (9000, rustfs_port)},
+        bindings={RUSTFS_HOST: rustfs},
+    )
+    with dagger_services(
+        {"clickhouse": (clickhouse, [8123]), RUSTFS_HOST: (rustfs, [9000])},
+        forwarder_image=service_image("socat", config_path),
     ) as ports:
-        version = clickhouse_connect.get_client(host="127.0.0.1", port=ports[8123]).server_version
+        services = DeltaServices(clickhouse_port=ports["clickhouse"][8123], rustfs_port=ports[RUSTFS_HOST][9000])
+        version = clickhouse_connect.get_client(host="127.0.0.1", port=services.clickhouse_port).server_version
         if tuple(int(part) for part in version.split(".")[:2]) < (26, 7):
             pytest.skip(f"Delta Lake storage requires ClickHouse 26.7, got {version}")
-        yield ports[8123]
+        yield services
 
 
 @pytest.fixture
-def delta_storage(rustfs_port: int) -> DeltaStorageConfig:
-    """A Delta Lake storage in a new RustFS bucket, as the test process reaches it."""
+def delta_storage(delta_services: DeltaServices) -> DeltaStorageConfig:
+    """A Delta Lake storage in a new RustFS bucket at `http://rustfs:9000`.
+
+    ClickHouse reaches this endpoint through its service binding. The test process reaches it through the forwarded
+    port of RustFS, which it uses as an HTTP proxy, because RustFS serves proxied requests.
+    """
     bucket = f"metaxy-{uuid.uuid4().hex[:12]}"
-    endpoint = f"http://127.0.0.1:{rustfs_port}"
+    local_endpoint = f"http://127.0.0.1:{delta_services.rustfs_port}"
     boto3.client(
         "s3",
-        endpoint_url=endpoint,
+        endpoint_url=local_endpoint,
         aws_access_key_id=RUSTFS_ACCESS_KEY,
         aws_secret_access_key=RUSTFS_SECRET_KEY,
         region_name="us-east-1",
@@ -74,7 +89,8 @@ def delta_storage(rustfs_port: int) -> DeltaStorageConfig:
     return DeltaStorageConfig(
         location=f"s3://{bucket}/metaxy",
         storage_options={
-            "AWS_ENDPOINT_URL": endpoint,
+            "AWS_ENDPOINT_URL": f"http://{RUSTFS_HOST}:9000",
+            "proxy_url": local_endpoint,
             "AWS_ACCESS_KEY_ID": RUSTFS_ACCESS_KEY,
             "AWS_SECRET_ACCESS_KEY": RUSTFS_SECRET_KEY,
             "AWS_REGION": "us-east-1",
@@ -84,12 +100,12 @@ def delta_storage(rustfs_port: int) -> DeltaStorageConfig:
 
 
 @pytest.fixture
-def clickhouse_delta_store(clickhouse_delta_port: int, delta_storage: DeltaStorageConfig) -> MetadataStore:
-    engine = ClickHouseEngine(
-        f"clickhouse://127.0.0.1:{clickhouse_delta_port}/default",
-        handlers=[ClickHouseDeltaHandler(endpoint_url=f"http://{RUSTFS_HOST}:9000")],
+def clickhouse_delta_store(delta_services: DeltaServices, delta_storage: DeltaStorageConfig) -> MetadataStore:
+    return MetadataStore(
+        engine=ClickHouseEngine(f"clickhouse://127.0.0.1:{delta_services.clickhouse_port}/default"),
+        storage=delta_storage,
+        hash_algorithm=HashAlgorithm.XXHASH64,
     )
-    return MetadataStore(engine=engine, storage=delta_storage, hash_algorithm=HashAlgorithm.XXHASH64)
 
 
 @pytest.mark.ibis
@@ -110,18 +126,35 @@ class TestClickHouseDelta(
     def store(self, clickhouse_delta_store: MetadataStore) -> MetadataStore:
         return clickhouse_delta_store
 
+    def cleanup_feature(self, store: MetadataStore, feature: FeatureDefinition) -> None:
+        """Delete the objects of the Delta table, so its schema can change between iterations.
 
-def test_table_function_uses_the_handler_endpoint() -> None:
+        A Delta table keeps its schema after its rows are deleted.
+        """
+        storage = store.storage
+        assert isinstance(storage, DeltaStorageConfig)
+        location = urlsplit(str(storage.resolve(feature.spec.key).uri))
+        bucket = boto3.resource(
+            "s3",
+            endpoint_url=storage.storage_options["proxy_url"],
+            aws_access_key_id=RUSTFS_ACCESS_KEY,
+            aws_secret_access_key=RUSTFS_SECRET_KEY,
+            region_name="us-east-1",
+        ).Bucket(location.netloc)
+        bucket.objects.filter(Prefix=location.path.lstrip("/")).delete()
+
+
+def test_table_function_uses_the_storage_endpoint() -> None:
     table_id = DeltaTableIdentifier(
         uri="s3://bucket/metaxy/feature.delta",
         storage_options={
-            "AWS_ENDPOINT_URL": "http://127.0.0.1:9000",
+            "AWS_ENDPOINT_URL": "http://minio:9000/",
             "aws_access_key_id": "key",
             "AWS_SECRET_ACCESS_KEY": "it's",
         },
     )
 
-    assert ClickHouseDeltaHandler(endpoint_url="http://minio:9000/").table_function(table_id) == (
+    assert ClickHouseDeltaHandler().table_function(table_id) == (
         "deltaLake('http://minio:9000/bucket/metaxy/feature.delta/', 'key', 'it\\'s')"
     )
 
@@ -134,8 +167,11 @@ def test_table_function_without_endpoint_or_credentials() -> None:
     )
 
 
-def test_open_rejects_local_delta_tables(clickhouse_db: str, tmp_path: Any) -> None:
-    store = MetadataStore(engine=ClickHouseEngine(clickhouse_db), storage=DeltaStorageConfig(location=str(tmp_path)))
+def test_open_rejects_local_delta_tables(delta_services: DeltaServices, tmp_path: Path) -> None:
+    store = MetadataStore(
+        engine=ClickHouseEngine(f"clickhouse://127.0.0.1:{delta_services.clickhouse_port}/default"),
+        storage=DeltaStorageConfig(location=str(tmp_path)),
+    )
 
     with pytest.raises(ValueError, match="ClickHouse can only read Delta Lake tables in S3"), store.open("w"):
         pass

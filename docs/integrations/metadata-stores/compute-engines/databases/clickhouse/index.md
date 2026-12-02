@@ -35,35 +35,6 @@ store = mx.MetadataStore(
 )
 ```
 
-## Delta Lake Tables
-
-The engine can also keep metadata in [Delta Lake](../../../storage-formats/delta.md) tables in S3 or in an S3-compatible object store. ClickHouse reads the tables with its [`deltaLake`](https://clickhouse.com/docs/sql-reference/table-functions/deltalake) table function, so versioning still runs in ClickHouse. Metaxy creates the tables and deletes their rows with [delta-rs](https://delta-io.github.io/delta-rs/), because ClickHouse cannot do this for Delta Lake tables. This requires ClickHouse 26.7 or later and the `delta` extras:
-
-```shell
-pip install 'metaxy[clickhouse,delta]'
-```
-
-<!-- skip next -->
-```py
-from metaxy.ext.clickhouse import ClickHouseEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
-
-store = mx.MetadataStore(
-    engine=ClickHouseEngine("clickhouse://localhost:8443/default"),
-    storage=DeltaStorageConfig(location="s3://my-bucket/metaxy"),
-)
-```
-
-!!! tip "S3-compatible object stores"
-
-    The ClickHouse server and the Python process can reach the object store at different addresses, for example in a Docker network. The `AWS_ENDPOINT_URL` storage option is the address for the Python process. To give the server another address, configure a [`ClickHouseDeltaHandler`][metaxy.ext.clickhouse.ClickHouseDeltaHandler] with `endpoint_url`:
-
-    ```toml title="metaxy.toml"
-    [[stores.dev.handlers]]
-    type = "metaxy.ext.clickhouse.ClickHouseDeltaHandler"
-    endpoint_url = "http://minio:9000"
-    ```
-
 ## Metaxy's Versioning Struct Columns
 
 Metaxy uses struct columns (`metaxy_provenance_by_field`, `metaxy_data_version_by_field`) to track field-level versioning. In Python world this corresponds to `dict[str, str]`. In ClickHouse, there are several options to represent these columns.
