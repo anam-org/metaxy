@@ -94,28 +94,55 @@
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/databases/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/databases/bigquery/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/databases/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/databases/clickhouse/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/databases/bigquery/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/databases/datafusion/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/databases/bigquery/io-handlers/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/databases/duckdb/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/databases/clickhouse/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/databases/ibis/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/databases/clickhouse/io-handlers/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/databases/lancedb/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/databases/postgresql/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/databases/postgresql/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/databases/postgresql/io-handlers/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/embedded/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/embedded/datafusion/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/embedded/datafusion/io-handlers/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/embedded/duckdb/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/embedded/duckdb/io-handlers/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/embedded/polars/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/embedded/polars/io-handlers/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/ibis/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/ibis/io-handlers/</loc>
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage/</loc>
@@ -128,6 +155,12 @@
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage/iceberg/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage/lance/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage/lancedb/</loc>
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/integrations/orchestration/</loc>
