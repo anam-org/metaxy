@@ -5,7 +5,7 @@ site_url = "https://docs.metaxy.io"
 repo_url = "https://github.com/anam-org/metaxy"
 repo_name = "anam-org/metaxy"
 extra_javascript = ["javascripts/telemetry.js", "javascripts/glossary-tooltips.js"]
-extra_css = ["css/code_select.css"]
+extra_css = ["css/code_select.css", "css/cards.css"]
 watch = ["src", "examples", "docs", "zensical.toml", "pyproject.toml", "uv.lock"]
 
 nav = [
