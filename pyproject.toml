@@ -282,6 +282,7 @@ markers = [
   "iceberg: Apache Iceberg store tests",
   "motherduck: MotherDuck live integration tests (requires MOTHERDUCK_TOKEN)",
   "lance: Lance storage format tests",
+  "quack: Quack storage tests (require DuckDB 2)",
   "lancedb: LanceDB store tests",
   "postgresql: PostgreSQL store tests",
   "integration: Integration tests (require external services)",

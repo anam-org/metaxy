@@ -88,6 +88,10 @@ The built-in [compute engines](/integrations/metadata-stores/compute-engines/ind
     options:
       heading_level: 4
 
+::: metaxy.ext.duckdb.handlers.quack.QuackStorageConfig
+    options:
+      heading_level: 4
+
 ::: metaxy.ext.polars.handlers.lancedb.LanceDBStorageConfig
     options:
       heading_level: 4

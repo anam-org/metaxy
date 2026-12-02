@@ -47,7 +47,7 @@ from metaxy.ext.ibis.engine import IbisStorageConfig
 store = mx.MetadataStore(engine=DuckDBEngine("metadata.db"), storage=IbisStorageConfig(database="dev"))
 ```
 
-DuckDB can also store features in a [DuckLake](../../../storage/ducklake.md) catalog or in [Lance](https://lance.org/) datasets.
+DuckDB can also store features in a [DuckLake](../../../storage/ducklake.md) catalog, in [Lance](../../../storage/lance.md) datasets, or on a remote DuckDB server with [Quack](../../../storage/quack.md).
 
 ## API Reference
 
