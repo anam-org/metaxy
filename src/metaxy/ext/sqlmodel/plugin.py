@@ -409,19 +409,14 @@ def filter_feature_sqlmodel_metadata(
 ) -> tuple[str, "MetaData"]:
     """Get SQLAlchemy URL and filtered SQLModel feature metadata for a metadata store.
 
-    This function transforms SQLModel table names to include the store's table_prefix,
-    ensuring that table names in the metadata match what's expected in the database.
-
-    You can pass `SQLModel.metadata` directly - this function will transform table names
-    by adding the store's `table_prefix`. The returned metadata will have prefixed table
-    names that match the actual database tables.
+    You can pass `SQLModel.metadata` directly. The returned metadata contains only the
+    tables of registered Metaxy features.
 
     This function must be called after init() to ensure features are loaded.
 
     Args:
-        store: MetadataStore instance (provides table_prefix and sqlalchemy_url)
+        store: MetadataStore instance (provides sqlalchemy_url)
         source_metadata: Source SQLAlchemy MetaData to filter (typically SQLModel.metadata).
-                        Tables are looked up in this metadata by their unprefixed names.
         project: Project name to filter by. If None, uses MetaxyConfig.get().project
         filter_by_project: If True, only include features for the specified project.
         inject_primary_key: If True, inject composite primary key constraints.
@@ -458,7 +453,7 @@ def filter_feature_sqlmodel_metadata(
         config = mx.MetaxyConfig.get()
         store = config.get_store("my_store")
 
-        # Filter SQLModel metadata with prefix transformation
+        # Filter SQLModel metadata
         url, metadata = filter_feature_sqlmodel_metadata(store, SQLModel.metadata)
 
         # Use with Alembic env.py
@@ -482,7 +477,6 @@ def filter_feature_sqlmodel_metadata(
 
     url = _get_store_sqlalchemy_url(store, protocol=protocol, port=port)
 
-    # Create new metadata with transformed table names
     filtered_metadata = MetaData()
 
     # Get the FeatureGraph to look up feature classes by key
@@ -509,11 +503,7 @@ def filter_feature_sqlmodel_metadata(
             if definition.project != project:
                 continue
 
-        # Compute prefixed name using store's table_prefix
-        prefixed_name = store.get_table_name(feature_key)
-
-        # Copy table to new metadata with prefixed name
-        new_table = original_table.to_metadata(filtered_metadata, name=prefixed_name)
+        new_table = original_table.to_metadata(filtered_metadata)
 
         # Inject constraints if requested
         if inject_primary_key or inject_index:

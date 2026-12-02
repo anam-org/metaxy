@@ -49,17 +49,15 @@ class IbisStorageConfig(StorageConfig):
     Attributes:
         database: Dotted `catalog.schema` path (or only a schema) that holds the tables.
             If not set, the default of the connection is used.
-        table_prefix: Prefix added to the table name of every feature.
     """
 
     database: str | None = None
-    table_prefix: str = ""
 
     def resolve(self, key: FeatureKey) -> SQLTableIdentifier:
-        return SQLTableIdentifier(table_name=f"{self.table_prefix}{key.table_name}", database=self.database)
+        return SQLTableIdentifier(table_name=key.table_name, database=self.database)
 
     def display(self) -> str:
-        return f"{self.database or 'default'}.{self.table_prefix}*"
+        return f"{self.database or 'default'}.*"
 
 
 # ---------------------------------------------------------------------------

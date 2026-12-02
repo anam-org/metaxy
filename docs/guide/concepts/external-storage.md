@@ -70,7 +70,7 @@ from metaxy.ext.lance import LanceStorageConfig
 
 dev_store = mx.MetadataStore(
     engine=DuckDBEngine(database="metadata.duckdb"),
-    storage=IbisStorageConfig(database="dev", table_prefix="my_"),
+    storage=IbisStorageConfig(database="dev"),
     fallback_storage=[LanceStorageConfig(location="s3://my-bucket/prod")],
 )
 ```
@@ -83,7 +83,6 @@ database = "metadata.duckdb"
 [stores.dev.storage]
 type = "metaxy.ext.ibis.engine.IbisStorageConfig"
 database = "dev"
-table_prefix = "my_"
 
 [[stores.dev.fallback_storage]]
 type = "metaxy.ext.lance.LanceStorageConfig"

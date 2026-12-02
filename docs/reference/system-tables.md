@@ -5,7 +5,7 @@ description: "Tables that Metaxy manages in the metadata store."
 
 # System Tables
 
-Metaxy keeps its own tables in the [metadata store][metaxy.MetadataStore], next to the feature tables. If the store has a `table_prefix`, the table names start with this prefix.
+Metaxy keeps its own tables in the [metadata store][metaxy.MetadataStore], next to the feature tables.
 
 ## `metaxy_system__feature_versions`
 

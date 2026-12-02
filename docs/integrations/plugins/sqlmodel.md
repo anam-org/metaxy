@@ -107,11 +107,7 @@ class AudioFeature(MyBase, table=True, spec=...):
 
 ## Database Migrations
 
-When using SQLModel features with Alembic or other migration tools, use [`filter_feature_sqlmodel_metadata()`][metaxy.ext.sqlmodel.filter_feature_sqlmodel_metadata] to transform table names and filter metadata.
-
-!!! info "Table Name Transformation"
-
-    Pass `SQLModel.metadata` to `filter_feature_sqlmodel_metadata()` and it will transform table names by adding the store's `table_prefix`. The returned metadata will have prefixed table names that match the actual database tables.
+When using SQLModel features with Alembic or other migration tools, use [`filter_feature_sqlmodel_metadata()`][metaxy.ext.sqlmodel.filter_feature_sqlmodel_metadata] to filter metadata.
 
 ```python
 from sqlmodel import SQLModel
@@ -122,7 +118,7 @@ from metaxy import init
 config = init()
 store = config.get_store()
 
-# Transform SQLModel metadata with table_prefix
+# Keep only the Metaxy feature tables
 url, target_metadata = filter_feature_sqlmodel_metadata(store, SQLModel.metadata)
 
 # Use with Alembic env.py
@@ -133,7 +129,6 @@ context.configure(url=url, target_metadata=target_metadata)
 
 The `filter_feature_sqlmodel_metadata()` function:
 
-- Transforms table names by adding the store's `table_prefix`
 - Filters tables by project (configurable)
 - Returns the SQLAlchemy URL for the store
 - Optionally injects primary key and index constraints

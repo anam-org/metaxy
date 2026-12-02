@@ -157,7 +157,7 @@ def get_system_slqa_metadata(
     """Get SQLAlchemy URL and Metaxy system tables metadata for a metadata store.
 
     This function retrieves both the connection URL and system table metadata
-    for a store, with the store's `table_prefix` automatically applied to table names.
+    for a store, with table names and schemas that match the store's storage.
 
     Args:
         store: MetadataStore instance
@@ -194,7 +194,7 @@ def _get_features_metadata(
 
     Args:
         source_metadata: Source SQLAlchemy MetaData to filter (e.g., SQLModel.metadata)
-        store: MetadataStore instance (used to get table_prefix)
+        store: MetadataStore instance (used to resolve table identifiers)
         project: Project name to filter by. If None, uses MetaxyConfig.get().project
         filter_by_project: If True, only include features for the specified project.
         inject_primary_key: If True, inject composite primary key constraints.
