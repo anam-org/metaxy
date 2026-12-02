@@ -1,5 +1,6 @@
 """Building and deploying the documentation."""
 
+import json
 import time
 
 import tomlkit
@@ -116,7 +117,48 @@ async def site(ws: Workspace) -> Directory:
     return (await site_container(ws)).with_exec(["zensical", "build", "--strict"]).directory("site")
 
 
-async def deploy(ws: Workspace, version: str, github_token: Secret, alias: str, default: str, prerelease: bool) -> None:
+def _with_gh_pages_access(ctr: Container, github_token: Secret) -> Container:
+    """`ctr` with git set up to fetch and push the gh-pages branch."""
+    return (
+        ctr.with_secret_variable("GITHUB_TOKEN", github_token)
+        .with_exec(["git", "config", "--global", "user.name", "github-actions[bot]"])
+        .with_exec(["git", "config", "--global", "user.email", "github-actions[bot]@users.noreply.github.com"])
+        # Reads the token from the environment at push time, so it is never written to disk.
+        .with_exec(
+            [
+                "git",
+                "config",
+                "--global",
+                "credential.helper",
+                '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f',
+            ]
+        )
+        .with_exec(
+            ["sh", "-c", 'git remote set-url origin "$1" 2>/dev/null || git remote add origin "$1"', "-", UPSTREAM]
+        )
+        # A new value on every call, so gh-pages is always fetched and pushed again.
+        .with_env_variable("DEPLOY_STARTED_AT", str(time.time_ns()))
+    )
+
+
+def _on_latest_gh_pages(mike_args: list[str]) -> list[str]:
+    """A command that runs mike on the latest remote gh-pages.
+
+    Deployments of other versions, such as previews of other pull requests, can push to
+    gh-pages at the same time. When one of them pushes first, mike runs again on top of it.
+    """
+    return [
+        "sh",
+        "-c",
+        'for i in 1 2 3 4 5; do git fetch origin +gh-pages:gh-pages && mike "$@" && exit 0; sleep $((i * 10)); done; exit 1',
+        "-",
+        *mike_args,
+    ]
+
+
+async def deploy(
+    ws: Workspace, version: str, github_token: Secret, alias: str, default: str, prerelease: bool, hidden: bool
+) -> None:
     """Build the documentation and push it to the gh-pages branch with mike."""
     tracer = get_tracer()
     with tracer.start_as_current_span("build the documentation container"):
@@ -125,39 +167,33 @@ async def deploy(ws: Workspace, version: str, github_token: Secret, alias: str, 
         config = tomlkit.parse(await ctr.file("zensical.toml").contents())
         config["project"]["extra"]["pre_release"] = True
         ctr = ctr.with_new_file("zensical.toml", tomlkit.dumps(config))
-    with tracer.start_as_current_span("fetch gh-pages"):
-        ctr = await (
-            ctr.with_secret_variable("GITHUB_TOKEN", github_token)
-            .with_exec(["git", "config", "--global", "user.name", "github-actions[bot]"])
-            .with_exec(["git", "config", "--global", "user.email", "github-actions[bot]@users.noreply.github.com"])
-            # Reads the token from the environment at push time, so it is never written to disk.
-            .with_exec(
-                [
-                    "git",
-                    "config",
-                    "--global",
-                    "credential.helper",
-                    '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f',
-                ]
-            )
-            .with_exec(
-                ["sh", "-c", 'git remote set-url origin "$1" 2>/dev/null || git remote add origin "$1"', "-", UPSTREAM]
-            )
-            # A new value on every call, so gh-pages is always fetched and pushed again.
-            .with_env_variable("DEPLOY_STARTED_AT", str(time.time_ns()))
-            .with_exec(["sh", "-c", "git fetch origin gh-pages:gh-pages || true"])
-            .sync()
-        )
+    ctr = _with_gh_pages_access(ctr, github_token)
     with tracer.start_as_current_span("deploy the documentation with mike"):
         ctr = await ctr.with_exec(
-            [
-                "mike",
-                "deploy",
-                "--push",
-                "--ignore-remote-status",
-                *(["--update-aliases", version, alias] if alias else [version]),
-            ]
+            _on_latest_gh_pages(
+                [
+                    "deploy",
+                    "--push",
+                    "--ignore-remote-status",
+                    # The version selector does not list hidden versions.
+                    *(["--prop-set", "hidden=true"] if hidden else []),
+                    *(["--update-aliases", version, alias] if alias else [version]),
+                ]
+            )
         ).sync()
     if default:
         with tracer.start_as_current_span("set the default version"):
-            await ctr.with_exec(["mike", "set-default", "--push", default]).sync()
+            await ctr.with_exec(
+                _on_latest_gh_pages(["set-default", "--push", "--ignore-remote-status", default])
+            ).sync()
+
+
+async def delete(ws: Workspace, version: str, github_token: Secret) -> None:
+    """Remove a documentation version from the gh-pages branch with mike."""
+    ctr = _with_gh_pages_access(
+        (await docs_container(ws)).with_directory(".git", ws.git().directory()), github_token
+    ).with_exec(["git", "fetch", "origin", "+gh-pages:gh-pages"])
+    deployed = json.loads(await ctr.with_exec(["mike", "list", "--json", "--ignore-remote-status"]).stdout())
+    # Pull requests whose preview was never deployed have nothing to remove.
+    if version in {info["version"] for info in deployed}:
+        await ctr.with_exec(_on_latest_gh_pages(["delete", "--push", "--ignore-remote-status", version])).sync()
