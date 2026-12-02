@@ -8,18 +8,26 @@ from typing import Annotated, Any
 from pydantic import AfterValidator, Field
 
 from metaxy._decorators import public
-from metaxy.ext.lance import LanceTableIdentifier
 from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.table_ref import TableRef
 from metaxy.metadata_store.utils import normalize_location, sanitize_uri
 from metaxy.models.types import FeatureKey
 
 
 @public
 @dataclass(frozen=True, slots=True)
-class LanceDBTableIdentifier(LanceTableIdentifier):
-    """Identifies a table in a LanceDB database, together with the arguments to connect to the database."""
+class LanceDBTableIdentifier(TableRef):
+    """Identifies the table `table_name` in the LanceDB database at `database`.
 
+    `connect_kwargs` are the arguments to connect to the database.
+    """
+
+    table_name: str
+    database: str
     connect_kwargs: dict[str, Any] = field(default_factory=dict, hash=False)
+
+    def table_parts(self) -> tuple[str, ...]:
+        return (self.database, self.table_name)
 
 
 @public
@@ -38,7 +46,6 @@ class LanceDBStorageConfig(StorageConfig):
 
     def resolve(self, key: FeatureKey) -> LanceDBTableIdentifier:
         return LanceDBTableIdentifier(
-            uri=f"{self.location}/{key.table_name}.lance",
             table_name=key.table_name,
             database=self.location,
             connect_kwargs=dict(self.connect_kwargs),

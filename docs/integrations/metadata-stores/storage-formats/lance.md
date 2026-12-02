@@ -18,6 +18,14 @@ generated:
 
 The Lance datasets can be read and written by several compute engines. To store metadata in a LanceDB database, for example LanceDB Cloud, use [LanceDB](./lancedb.md) instead.
 
+## Installation
+
+The DuckDB engine loads its `lance` extension, so it needs no extra Python packages. The Polars engine uses the `lance` package from Metaxy's `lance` extras:
+
+```shell
+pip install 'metaxy[lance]'
+```
+
 ## Usage
 
 ```py

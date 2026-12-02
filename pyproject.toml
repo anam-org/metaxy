@@ -90,6 +90,10 @@ iceberg = [
   "ibis-framework>=11.0.0",
   "polars>=2.2.0",
 ]
+lance = [
+  "pylance>=15.0.0",
+  "polars>=2.2.0",
+]
 lancedb = [
   "lancedb>=0.39.0",
   "polars>=2.2.0",
