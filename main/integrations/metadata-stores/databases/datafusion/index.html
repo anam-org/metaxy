@@ -4144,7 +4144,11 @@
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="n">DataFusionEngine</span><span class="p">(),</span> <span class="n">auto_create_tables</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </span></code></pre></div>
-<p>xxHash64 is the default hash algorithm.</p>
+<p>xxHash64 is the default hash algorithm. It produces the same hashes as the Polars engine.</p>
+<div class="admonition warning">
+<p class="admonition-title">xxHash64 runs in Python</p>
+<p>DataFusion has no built-in xxHash64 function that uses the same seed as Metaxy. The engine computes xxHash64 in a Python UDF that hashes each Arrow batch with Polars. This is slower than a native hash function. Pass <code>hash_algorithm=mx.HashAlgorithm.MD5</code> to <code>MetadataStore</code> to hash natively in DataFusion.</p>
+</div>
 <p>Native tables live in memory for the lifetime of the engine's DataFusion session. Pass an existing <code>datafusion.SessionContext</code> to share registered tables with other DataFusion code.</p>
 <p><code>MetadataStore.delete()</code> supports soft deletion for native DataFusion tables. Requests for hard deletion raise <code>NotImplementedError</code>.</p>
 
