@@ -1,6 +1,12 @@
+::: metaxy.ext.clickhouse.engine.ClickHouseEngine
+    options:
+        heading_level: 3
+        members: false
+        show_docstring_parameters: false
+
 <a id="metaxy.ext.clickhouse.engine.ClickHouseEngine.connection_string"></a>
 
-### `connection_string`
+#### `connection_string`
 
 ClickHouse connection string, for example `clickhouse://localhost:8443/default`.
 
@@ -30,7 +36,7 @@ ClickHouse connection string, for example `clickhouse://localhost:8443/default`.
 
 <a id="metaxy.ext.clickhouse.engine.ClickHouseEngine.connection_params"></a>
 
-### `connection_params`
+#### `connection_params`
 
 Ibis connection parameters, used if `connection_string` is not set.
 

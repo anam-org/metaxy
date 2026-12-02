@@ -1,6 +1,12 @@
+::: metaxy.ext.bigquery.engine.BigQueryEngine
+    options:
+        heading_level: 3
+        members: false
+        show_docstring_parameters: false
+
 <a id="metaxy.ext.bigquery.engine.BigQueryEngine.project_id"></a>
 
-### `project_id`
+#### `project_id`
 
 Google Cloud project ID that contains the dataset.
 
@@ -30,7 +36,7 @@ Google Cloud project ID that contains the dataset.
 
 <a id="metaxy.ext.bigquery.engine.BigQueryEngine.dataset_id"></a>
 
-### `dataset_id`
+#### `dataset_id`
 
 BigQuery dataset that stores the metadata tables.
 
@@ -60,7 +66,7 @@ BigQuery dataset that stores the metadata tables.
 
 <a id="metaxy.ext.bigquery.engine.BigQueryEngine.credentials_path"></a>
 
-### `credentials_path`
+#### `credentials_path`
 
 Path to a service account JSON file.
 
@@ -90,7 +96,7 @@ Path to a service account JSON file.
 
 <a id="metaxy.ext.bigquery.engine.BigQueryEngine.location"></a>
 
-### `location`
+#### `location`
 
 Default location of BigQuery resources, for example `US` or `EU`.
 
@@ -120,7 +126,7 @@ Default location of BigQuery resources, for example `US` or `EU`.
 
 <a id="metaxy.ext.bigquery.engine.BigQueryEngine.connection_params"></a>
 
-### `connection_params`
+#### `connection_params`
 
 Ibis connection parameters. If set, the other connection arguments are ignored.
 

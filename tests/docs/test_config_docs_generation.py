@@ -182,12 +182,14 @@ def test_render_config_documents_engine_constructor_arguments() -> None:
         {"class": "metaxy.ext.duckdb.engine.DuckDBEngine", "path_prefix": "stores.dev.engine", "header_level": 3}
     )
 
-    assert "### `database`" in rendered
+    assert rendered.startswith("::: metaxy.ext.duckdb.engine.DuckDBEngine\n")
+    assert "show_docstring_parameters: false" in rendered
+    assert "#### `database`" in rendered
     assert "**Type:** `str | Path` | **Required**" in rendered
     assert "Database path:" in rendered
     assert "[stores.dev.engine]\n    database = " in rendered
     assert "export METAXY_STORES__DEV__ENGINE__DATABASE=" in rendered
-    assert "### `handlers`" not in rendered
+    assert "`handlers`" not in rendered
 
 
 def test_render_config_documents_handler_constructor_arguments() -> None:
@@ -197,7 +199,7 @@ def test_render_config_documents_handler_constructor_arguments() -> None:
         {"class": "metaxy.ext.postgresql.PostgreSQLTableHandler", "path_prefix": "stores.dev.handlers"}
     )
 
-    assert "### `auto_cast_struct_for_jsonb`" in rendered
+    assert "#### `auto_cast_struct_for_jsonb`" in rendered
     assert "Whether to store all Struct columns as `JSONB`." in rendered
     assert (
         "[[stores.dev.handlers]]\n"

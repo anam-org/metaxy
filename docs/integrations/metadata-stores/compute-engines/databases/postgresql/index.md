@@ -9,12 +9,12 @@ generated:
     kind: config
     class: metaxy.ext.postgresql.engine.PostgreSQLEngine
     path_prefix: stores.dev.engine
-    header_level: 4
+    header_level: 3
   handler-config:
     kind: config
-    class: metaxy.ext.postgresql.PostgreSQLTableHandler
+    class: metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler
     path_prefix: stores.dev.handlers
-    header_level: 4
+    header_level: 3
 ---
 
 # Metaxy + PostgreSQL
@@ -59,15 +59,9 @@ This convenience for user columns can be disabled by passing a `PostgreSQLTableH
       show_root_heading: true
       heading_level: 2
 
-::: metaxy.ext.postgresql.engine.PostgreSQLEngine
-    options:
-      members: false
-      heading_level: 3
+--8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/engine-config.md"
 
-::: metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler
-    options:
-      members: false
-      heading_level: 3
+--8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/handler-config.md"
 
 ## Configuration
 
@@ -81,13 +75,5 @@ connection_string = "postgresql://user:pass@localhost:5432/metaxy"
 type = "metaxy.ext.postgresql.PostgreSQLTableHandler"
 auto_cast_struct_for_jsonb = false
 ```
-
-### `PostgreSQLEngine`
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/engine-config.md"
-
-### `PostgreSQLTableHandler`
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/handler-config.md"
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

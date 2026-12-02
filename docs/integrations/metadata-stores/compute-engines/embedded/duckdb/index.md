@@ -65,10 +65,7 @@ DuckDB can also store features in a [DuckLake](../../../storage-formats/ducklake
       show_root_heading: true
       heading_level: 2
 
-::: metaxy.ext.duckdb.engine.DuckDBEngine
-    options:
-      members: false
-      heading_level: 3
+--8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/duckdb/index/engine-config.md"
 
 ::: metaxy.ext.duckdb.ExtensionSpec
     options:
@@ -90,7 +87,5 @@ extensions = ["spatial"]
 [stores.dev.engine.config]
 threads = "4"
 ```
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/duckdb/index/engine-config.md"
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

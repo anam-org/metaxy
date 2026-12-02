@@ -1,4 +1,10 @@
-<a id="metaxy.ext.postgresql.PostgreSQLTableHandler.auto_cast_struct_for_jsonb"></a>
+::: metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler
+    options:
+        heading_level: 3
+        members: false
+        show_docstring_parameters: false
+
+<a id="metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler.auto_cast_struct_for_jsonb"></a>
 
 #### `auto_cast_struct_for_jsonb`
 
@@ -11,7 +17,7 @@ Metaxy system columns are always stored as `JSONB`.
 
     ```toml
     [[stores.dev.handlers]]
-    type = "metaxy.ext.postgresql.PostgreSQLTableHandler"
+    type = "metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler"
     auto_cast_struct_for_jsonb = true
     ```
 
@@ -19,7 +25,7 @@ Metaxy system columns are always stored as `JSONB`.
 
     ```toml
     [[tool.metaxy.stores.dev.handlers]]
-    type = "metaxy.ext.postgresql.PostgreSQLTableHandler"
+    type = "metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler"
     auto_cast_struct_for_jsonb = true
     ```
 

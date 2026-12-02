@@ -109,9 +109,11 @@ def render_constructor_config(
     header_level: int,
     exclude_fields: list[str],
 ) -> str:
-    """Render the reference of the constructor arguments of a store component.
+    """Render the reference of a store component configured with its constructor arguments.
 
-    Arguments are described by the `Args` sections of the class and `__init__` docstrings.
+    The output has a class docstring block (via mkdocstrings) without its parameters and, for
+    each argument, its description followed by TOML, pyproject.toml and environment variable
+    example tabs. Arguments are described by the `Args` sections of the class and `__init__` docstrings.
     The `handlers` argument of compute engines is left out: handlers have their own
     `stores.<name>.handlers` configuration. IO handlers are entries of that array of tables,
     so their examples select the handler by its `type`.
@@ -130,7 +132,13 @@ def render_constructor_config(
     }
     component_type = class_path if issubclass(component_class, IOReader) else None
 
-    parts: list[str] = []
+    parts = [
+        f"::: {class_path}\n"
+        f"    options:\n"
+        f"        heading_level: {header_level}\n"
+        f"        members: false\n"
+        f"        show_docstring_parameters: false\n"
+    ]
     for parameter in list(inspect.signature(init).parameters.values())[1:]:
         if parameter.name in {"handlers", *exclude_fields}:
             continue
@@ -156,7 +164,7 @@ def render_constructor_config(
             generate_field_doc(
                 field,
                 path_prefix,
-                header_level=header_level,
+                header_level=header_level + 1,
                 class_path=class_path,
                 component_type=component_type,
             )

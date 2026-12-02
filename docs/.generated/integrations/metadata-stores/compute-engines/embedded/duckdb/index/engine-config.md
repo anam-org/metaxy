@@ -1,6 +1,12 @@
+::: metaxy.ext.duckdb.engine.DuckDBEngine
+    options:
+        heading_level: 3
+        members: false
+        show_docstring_parameters: false
+
 <a id="metaxy.ext.duckdb.engine.DuckDBEngine.database"></a>
 
-### `database`
+#### `database`
 
 Database path: `:memory:`, a file path, or a remote database such as `md:my_database`.
 
@@ -30,7 +36,7 @@ Database path: `:memory:`, a file path, or a remote database such as `md:my_data
 
 <a id="metaxy.ext.duckdb.engine.DuckDBEngine.config"></a>
 
-### `config`
+#### `config`
 
 [DuckDB configuration settings](https://duckdb.org/docs/stable/configuration/overview),
 for example `{"threads": "4"}`.
@@ -61,7 +67,7 @@ for example `{"threads": "4"}`.
 
 <a id="metaxy.ext.duckdb.engine.DuckDBEngine.extensions"></a>
 
-### `extensions`
+#### `extensions`
 
 DuckDB extensions to install and load on open. A string names an extension
 from the `core` repository.

@@ -59,10 +59,7 @@ BigQuery partitions a table by one date or timestamp expression. A feature store
       show_root_heading: true
       heading_level: 2
 
-::: metaxy.ext.bigquery.engine.BigQueryEngine
-    options:
-      members: false
-      heading_level: 3
+--8<-- ".generated/integrations/metadata-stores/compute-engines/databases/bigquery/index/engine-config.md"
 
 ::: metaxy.ext.bigquery.handlers.native.BigQueryTableHandler
     options:
@@ -79,7 +76,5 @@ project_id = "my-project"
 dataset_id = "my_dataset"
 credentials_path = "/path/to/service-account.json"
 ```
-
---8<-- ".generated/integrations/metadata-stores/compute-engines/databases/bigquery/index/engine-config.md"
 
 See the [configuration reference](../../../../../reference/configuration.md) for the other store options.

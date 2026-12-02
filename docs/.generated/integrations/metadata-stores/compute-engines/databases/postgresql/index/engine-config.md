@@ -1,3 +1,9 @@
+::: metaxy.ext.postgresql.engine.PostgreSQLEngine
+    options:
+        heading_level: 3
+        members: false
+        show_docstring_parameters: false
+
 <a id="metaxy.ext.postgresql.engine.PostgreSQLEngine.connection_string"></a>
 
 #### `connection_string`
