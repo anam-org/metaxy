@@ -4,6 +4,7 @@ CRITICAL: This implementation NEVER materializes lazy expressions.
 All operations stay in the lazy Ibis world for SQL execution.
 """
 
+from collections.abc import Mapping
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol, cast
 
@@ -151,6 +152,32 @@ class IbisVersioningEngine(VersioningEngine):
         ibis_table = ibis_table.mutate(**{target_column: concat_expr})
 
         return cast(FrameT, nw.from_native(ibis_table))
+
+    def concat_strings_by_group(
+        self,
+        df: FrameT,
+        columns: Mapping[str, str],
+        group_by_columns: list[str],
+        order_by_columns: list[str],
+        separator: str = "|",
+    ) -> FrameT:
+        """Reduce to one row per group and concatenate string values with an ordered `group_concat`."""
+        import ibis.expr.types
+
+        assert df.implementation == nw.Implementation.IBIS, "Only Ibis DataFrames are accepted"
+        ibis_table: ibis.expr.types.Table = cast(ibis.expr.types.Table, df.to_native())
+        result = ibis_table.group_by(group_by_columns).aggregate(
+            **{
+                target: ibis_table[source]
+                .cast("string")
+                .group_concat(
+                    sep=separator,
+                    order_by=[ibis_table[col].asc(nulls_first=False) for col in [*order_by_columns, *columns]],
+                )
+                for source, target in columns.items()
+            }
+        )
+        return cast(FrameT, nw.from_native(result))
 
     @staticmethod
     def keep_latest_by_group(

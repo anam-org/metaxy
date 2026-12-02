@@ -3061,3 +3061,113 @@ def test_aggregation_field_level_provenance_definition_change() -> None:
         "avg_humidity provenance should NOT change when only temperature "
         "code_version changes (humidity data_version unchanged)"
     )
+
+
+# Regression: several aggregated dependencies on the same group (issue #1350)
+# ============================================================================
+
+_ROWS_PER_DEP = 50
+
+
+@pytest.fixture
+def two_aggregated_deps_features(graph: FeatureGraph) -> dict[str, type[SampleFeature]]:
+    """Summary aggregates two item-level features on `doc`."""
+
+    class Item(
+        SampleFeature,
+        spec=SampleFeatureSpec(
+            key=FeatureKey(["item"]),
+            id_columns=("doc", "item"),
+            fields=[FieldSpec(key=FieldKey(["v"]), code_version="1")],
+        ),
+    ):
+        pass
+
+    class Other(
+        SampleFeature,
+        spec=SampleFeatureSpec(
+            key=FeatureKey(["other"]),
+            id_columns=("doc", "item"),
+            fields=[FieldSpec(key=FieldKey(["w"]), code_version="1")],
+        ),
+    ):
+        pass
+
+    class Summary(
+        SampleFeature,
+        spec=SampleFeatureSpec(
+            key=FeatureKey(["summary"]),
+            id_columns=("doc",),
+            deps=[
+                FeatureDep(feature=Item, lineage=LineageRelationship.aggregation(on=["doc"])),
+                FeatureDep(
+                    feature=Other,
+                    rename={"item": "other_item"},
+                    lineage=LineageRelationship.aggregation(on=["doc"]),
+                ),
+            ],
+            fields=[FieldSpec(key=FieldKey(["s"]), code_version="1", deps=SpecialFieldDep.ALL)],
+        ),
+    ):
+        pass
+
+    return {"Item": Item, "Other": Other, "Summary": Summary}
+
+
+def _item_level_frame(field: str, prefix: str) -> pl.DataFrame:
+    hashes = [f"{prefix}_h{i}" for i in range(_ROWS_PER_DEP)]
+    return pl.DataFrame(
+        {
+            "doc": ["d1"] * _ROWS_PER_DEP,
+            "item": [f"i{i:03d}" for i in range(_ROWS_PER_DEP)],
+            "metaxy_provenance_by_field": [{field: h} for h in hashes],
+            "metaxy_data_version_by_field": [{field: h} for h in hashes],
+            "metaxy_provenance": hashes,
+            "metaxy_data_version": hashes,
+        }
+    )
+
+
+@pytest.fixture
+def item_upstream() -> pl.DataFrame:
+    return _item_level_frame("v", "item")
+
+
+@pytest.fixture
+def other_upstream() -> pl.DataFrame:
+    return _item_level_frame("w", "other")
+
+
+def test_two_aggregated_deps_return_one_row_per_group(
+    two_aggregated_deps_features: dict[str, type[SampleFeature]],
+    item_upstream: pl.DataFrame,
+    other_upstream: pl.DataFrame,
+    graph: FeatureGraph,
+) -> None:
+    """Each aggregated dependency reduces to one row per group before the join.
+
+    The join must not build the N1 × N2 cross product, and the provenance must not
+    depend on the input row order.
+    """
+    plan = graph._get_feature_plan(two_aggregated_deps_features["Summary"].spec().key)
+    engine = PolarsVersioningEngine(plan)
+    engine.reduce_aggregation_rows = True
+
+    def resolve(item: pl.DataFrame, other: pl.DataFrame) -> pl.DataFrame:
+        added, _, _, _ = engine.resolve_increment_with_provenance(
+            current=None,
+            upstream={
+                FeatureKey(["item"]): nw.from_native(item.lazy()),
+                FeatureKey(["other"]): nw.from_native(other.lazy()),
+            },
+            hash_algorithm=HashAlgorithm.XXHASH64,
+            filters={},
+            sample=None,
+        )
+        return collect_to_polars(added)
+
+    ordered = resolve(item_upstream, other_upstream)
+    shuffled = resolve(item_upstream.sample(fraction=1.0, shuffle=True, seed=1), other_upstream.reverse())
+
+    assert ordered["doc"].to_list() == ["d1"]
+    assert shuffled["metaxy_provenance"].to_list() == ordered["metaxy_provenance"].to_list()
