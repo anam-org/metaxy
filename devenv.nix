@@ -32,27 +32,13 @@
     duckdb = [duckdb];
     clickhouse = [clickhouse];
     postgres = [postgresql];
-    docs = [
-      nodejs_22
-      cairo
-      pango
-      gdk-pixbuf
-      gobject-introspection
-      freetype
-      libffi
-      libjpeg
-      libpng
-      zlib
-      harfbuzz
-      pngquant
-    ];
+    docs = [nodejs_22];
   };
 
   # LD_LIBRARY_PATH entries per integration
   integrationLibPaths = with pkgs; {
     duckdb = [stdenv.cc.cc.lib duckdb.lib];
     clickhouse = [clickhouse];
-    docs = [cairo pango gdk-pixbuf harfbuzz];
   };
 
   # Build LD_LIBRARY_PATH from a list of integration names
@@ -117,19 +103,6 @@ in {
     NO_MKDOCS_2_WARNING = "1";
 
     LD_LIBRARY_PATH = makeLinuxLibPath allIntegrations;
-
-    DYLD_FALLBACK_LIBRARY_PATH = lib.optionalString pkgs.stdenv.isDarwin (lib.makeLibraryPath [
-      pkgs.cairo
-      pkgs.pango
-      pkgs.gdk-pixbuf
-      pkgs.gobject-introspection
-      pkgs.freetype
-      pkgs.libffi
-      pkgs.libjpeg
-      pkgs.libpng
-      pkgs.zlib
-      pkgs.harfbuzz
-    ]);
   };
 
   enterShell = ''

@@ -246,8 +246,6 @@ glob = [
 # Check the rendered cards during local development at
 # http://localhost:8000/assets/images/social/index.png
 [project.plugins.social]
-cards_layout_dir = "docs/.overrides"
-cards_layout = "social_card"
 
 [project.plugins.mkdocstrings]
 enable_inventory = true
