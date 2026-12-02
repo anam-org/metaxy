@@ -15,7 +15,6 @@ from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
 from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.ext.lance import LanceStorageConfig, LanceTableIdentifier
 from metaxy.metadata_store.io_handler import IOHandler
-from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.feature_spec import Partition
@@ -42,7 +41,9 @@ def _sql_table(table_id: LanceTableIdentifier) -> SQLTableIdentifier:
 
 
 @public
-class DuckDBLanceHandler(DuckDBHandler, IOHandler["DuckDBBackend", LanceTableIdentifier]):
+class DuckDBLanceHandler(
+    DuckDBHandler[LanceStorageConfig], IOHandler["DuckDBBackend", LanceStorageConfig, LanceTableIdentifier]
+):
     """Reads and writes Lance datasets with SQL through DuckDB's `lance` extension.
 
     The directory of each storage is attached to the DuckDB connection as a Lance namespace, so every dataset in it
@@ -54,15 +55,11 @@ class DuckDBLanceHandler(DuckDBHandler, IOHandler["DuckDBBackend", LanceTableIde
     def __init__(self) -> None:
         self._sql = IbisTableHandler()
 
-    def can_handle(self, storage_config: StorageConfig) -> bool:
-        return isinstance(storage_config, LanceStorageConfig)
-
-    def required_extensions(self, storage_config: StorageConfig) -> list[ExtensionSpec]:  # noqa: ARG002
+    def required_extensions(self, storage_config: LanceStorageConfig) -> list[ExtensionSpec]:  # noqa: ARG002
         return [ExtensionSpec(name="lance", repository="core")]
 
-    def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage_config: StorageConfig) -> None:
+    def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage_config: LanceStorageConfig) -> None:
         super().on_open(conn, mode, storage_config)
-        assert isinstance(storage_config, LanceStorageConfig)
         conn.con.execute(
             f"ATTACH IF NOT EXISTS {_sql_literal(storage_config.location)} "
             f"AS {_catalog_name(storage_config.location)} (TYPE LANCE)"

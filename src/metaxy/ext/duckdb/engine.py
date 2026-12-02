@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Generic, TypeVar
 from urllib.parse import urlsplit
 
 from duckdb import DuckDBPyConnection  # noqa: TID253
@@ -70,20 +70,23 @@ def load_extensions(conn: DuckDBPyConnection, extensions: Iterable[ExtensionSpec
             conn.execute(sql)
 
 
+DuckDBStorageT = TypeVar("DuckDBStorageT", bound=StorageConfig, contravariant=True)
+
+
 @public
-class DuckDBHandler:
+class DuckDBHandler(Generic[DuckDBStorageT]):
     """Mixin for DuckDB IO handlers that declare the DuckDB extensions they need.
 
     The extensions are loaded when the engine opens a storage that the handler serves. Put the mixin before
-    [`IOHandler`][metaxy.metadata_store.io_handler.IOHandler] (or a handler class) in the bases, and call
-    `super().on_open(...)` when overriding `on_open`.
+    [`IOHandler`][metaxy.metadata_store.io_handler.IOHandler] (or a handler class) in the bases, with the same
+    storage type, and call `super().on_open(...)` when overriding `on_open`.
     """
 
-    def required_extensions(self, storage_config: StorageConfig) -> list[ExtensionSpec]:  # noqa: ARG002
+    def required_extensions(self, storage_config: DuckDBStorageT) -> list[ExtensionSpec]:  # noqa: ARG002
         """The DuckDB extensions needed to read and write `storage_config`."""
         return []
 
-    def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage_config: StorageConfig) -> None:  # noqa: ARG002
+    def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage_config: DuckDBStorageT) -> None:  # noqa: ARG002
         load_extensions(conn.con, self.required_extensions(storage_config))
 
 
@@ -112,7 +115,7 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
         *,
         config: dict[str, str] | None = None,
         extensions: Sequence[str | ExtensionSpec] | None = None,
-        handlers: Sequence[IOHandler[DuckDBBackend, Any]] | None = None,
+        handlers: Sequence[IOHandler[DuckDBBackend, Any, Any]] | None = None,
     ) -> None:
         self.database = str(database)
         self.extensions: list[ExtensionSpec] = _normalise_extensions(extensions or [])
@@ -152,7 +155,7 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
     def close(self) -> None:
         super().close()
 
-    def _create_default_handlers(self) -> list[IOHandler[DuckDBBackend, Any]]:
+    def _create_default_handlers(self) -> list[IOHandler[DuckDBBackend, Any, Any]]:
         from metaxy.ext.duckdb.handlers.ducklake import DuckDBDuckLakeHandler
         from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
 

@@ -37,7 +37,7 @@ def _strip_casts() -> Callable[[Any], Any]:
 
 
 @public
-class PolarsIcebergHandler(IOHandler[None, IcebergTableIdentifier]):
+class PolarsIcebergHandler(IOHandler[None, IcebergStorageConfig, IcebergTableIdentifier]):
     """Reads and writes Apache Iceberg tables with PyIceberg and Polars.
 
     Catalogs are loaded on first use and closed when the engine closes.
@@ -45,9 +45,6 @@ class PolarsIcebergHandler(IOHandler[None, IcebergTableIdentifier]):
 
     def __init__(self) -> None:
         self._catalogs: dict[str, Catalog] = {}
-
-    def can_handle(self, storage_config: StorageConfig) -> bool:
-        return isinstance(storage_config, IcebergStorageConfig)
 
     def catalog(self, storage: IcebergStorageConfig) -> Catalog:
         """Return the catalog of `storage`, loading it on first use."""

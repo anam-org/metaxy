@@ -22,13 +22,13 @@ class PolarsEngine(ComputeEngine[None]):
     Has no persistent connection — handlers receive ``None`` and manage their own I/O.
     """
 
-    def __init__(self, *, handlers: Sequence[IOHandler[None, Any]] | None = None) -> None:
+    def __init__(self, *, handlers: Sequence[IOHandler[None, Any, Any]] | None = None) -> None:
         super().__init__(handlers=handlers)
         from metaxy.ext.polars.versioning import PolarsVersioningEngine
 
         self._versioning_engine_cls = PolarsVersioningEngine
 
-    def _create_default_handlers(self) -> list[IOHandler[None, Any]]:
+    def _create_default_handlers(self) -> list[IOHandler[None, Any, Any]]:
         from metaxy.ext.polars.handlers.delta import PolarsDeltaHandler
         from metaxy.ext.polars.handlers.iceberg import PolarsIcebergHandler
         from metaxy.ext.polars.handlers.lancedb import PolarsLanceDBHandler

@@ -29,7 +29,7 @@ class PostgreSQLEngine(IbisEngine["PostgresBackend"]):
         connection_string: str | None = None,
         *,
         connection_params: dict[str, Any] | None = None,
-        handlers: Sequence[IOHandler[PostgresBackend, Any]] | None = None,
+        handlers: Sequence[IOHandler[PostgresBackend, Any, Any]] | None = None,
     ) -> None:
         """Initialize the engine.
 
@@ -48,7 +48,7 @@ class PostgreSQLEngine(IbisEngine["PostgresBackend"]):
             handlers=handlers,
         )
 
-    def _create_default_handlers(self) -> list[IOHandler[PostgresBackend, Any]]:
+    def _create_default_handlers(self) -> list[IOHandler[PostgresBackend, Any, Any]]:
         from metaxy.ext.postgresql.handlers.native import PostgreSQLTableHandler
 
         return [PostgreSQLTableHandler()]

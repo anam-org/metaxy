@@ -37,7 +37,7 @@ from metaxy.versioning.types import HashAlgorithm
 if TYPE_CHECKING:
     from metaxy.models.plan import FeaturePlan
 
-HandlerT = TypeVar("HandlerT", bound=IOHandler[Any, Any])
+HandlerT = TypeVar("HandlerT", bound=IOHandler[Any, Any, Any])
 ConnT = TypeVar("ConnT")
 
 
@@ -52,13 +52,13 @@ class ComputeEngine(ABC, Generic[ConnT]):
     # Subclasses must set this to the VersioningEngine class they support.
     _versioning_engine_cls: type[VersioningEngine]
 
-    _handlers: list[IOHandler[ConnT, Any]]
+    _handlers: list[IOHandler[ConnT, Any, Any]]
     _defaults_loaded: bool
 
-    def __init__(self, *, handlers: Sequence[IOHandler[ConnT, Any]] | None = None) -> None:
+    def __init__(self, *, handlers: Sequence[IOHandler[ConnT, Any, Any]] | None = None) -> None:
         self._handlers = list(handlers or [])
         self._defaults_loaded = False
-        self._storages: dict[int, tuple[StorageConfig, IOHandler[ConnT, Any]]] = {}
+        self._storages: dict[int, tuple[StorageConfig, IOHandler[ConnT, Any, Any]]] = {}
         self._mode: AccessMode = "r"
         self._exit_stack: ExitStack | None = None
 
@@ -84,7 +84,7 @@ class ComputeEngine(ABC, Generic[ConnT]):
             finally:
                 self._exit_stack = None
 
-    def _open_storage(self, storage_config: StorageConfig, handler: IOHandler[ConnT, Any]) -> None:
+    def _open_storage(self, storage_config: StorageConfig, handler: IOHandler[ConnT, Any, Any]) -> None:
         """Run the hooks of `handler` for `storage_config` while the engine is open."""
         assert self._exit_stack is not None
         handler.on_open(self.connection, self._mode, storage_config)
@@ -98,7 +98,7 @@ class ComputeEngine(ABC, Generic[ConnT]):
             self._handlers.extend(self._create_default_handlers())
             self._defaults_loaded = True
 
-    def get_handler(self, storage_config: StorageConfig) -> IOHandler[ConnT, Any]:
+    def get_handler(self, storage_config: StorageConfig) -> IOHandler[ConnT, Any, Any]:
         """Return the first handler that can handle this storage_config."""
         registered = self._storages.get(id(storage_config))
         if registered is not None:
@@ -125,7 +125,7 @@ class ComputeEngine(ABC, Generic[ConnT]):
         return next((h for h in self._handlers if isinstance(h, handler_cls)), None)
 
     @abstractmethod
-    def _create_default_handlers(self) -> list[IOHandler[ConnT, Any]]:
+    def _create_default_handlers(self) -> list[IOHandler[ConnT, Any, Any]]:
         """Return default handlers for this engine. Called once, lazily."""
         ...
 

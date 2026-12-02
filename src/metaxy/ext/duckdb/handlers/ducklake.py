@@ -19,7 +19,6 @@ from metaxy.ext.ducklake import (
     format_attach_options,
 )
 from metaxy.ext.ibis.handlers.native import IbisTableHandler
-from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.feature_spec import Partition
@@ -106,19 +105,15 @@ class DuckLakeAttachmentManager:
 
 
 @public
-class DuckDBDuckLakeHandler(DuckDBHandler, IbisTableHandler):
+class DuckDBDuckLakeHandler(DuckDBHandler[DuckLakeStorageConfig], IbisTableHandler[DuckLakeStorageConfig]):
     """Storage handler for DuckLake tables accessed through a DuckDB connection.
 
     The DuckLake catalog of each storage is attached when the engine opens it and stays attached for the lifetime of
     the connection.
     """
 
-    def can_handle(self, storage_config: StorageConfig) -> bool:
-        return isinstance(storage_config, DuckLakeStorageConfig)
-
-    def on_open(self, conn: Any, mode: AccessMode, storage_config: StorageConfig) -> None:
+    def on_open(self, conn: Any, mode: AccessMode, storage_config: DuckLakeStorageConfig) -> None:
         super().on_open(conn, mode, storage_config)
-        assert isinstance(storage_config, DuckLakeStorageConfig)
         DuckLakeAttachmentManager(storage_config.ducklake).configure(conn.con)
 
     def create_table(
@@ -144,9 +139,8 @@ class DuckDBDuckLakeHandler(DuckDBHandler, IbisTableHandler):
         conn.raw_sql(f"ALTER TABLE {table} SET PARTITIONED BY ({keys})")
         conn.insert(table_id.table_name, obj=obj, database=table_id.database)
 
-    def required_extensions(self, storage_config: StorageConfig) -> list[ExtensionSpec]:
+    def required_extensions(self, storage_config: DuckLakeStorageConfig) -> list[ExtensionSpec]:
         """The base `ducklake` extension plus the extensions of the catalog and storage backends."""
-        assert isinstance(storage_config, DuckLakeStorageConfig)
         config = storage_config.ducklake
         names = ["ducklake", *config.catalog.required_extensions()]
         if config.storage is not None:

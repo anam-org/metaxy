@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 import narwhals as nw
 from narwhals.typing import Frame
+from typing_extensions import TypeVar
 
 from metaxy._decorators import public
 from metaxy.ext.ibis import IbisStorageConfig
@@ -19,6 +20,9 @@ from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.models.feature_spec import Partition
 
+# Subclasses that read and write SQL tables of another storage, such as DuckLake, set the storage type.
+IbisStorageT = TypeVar("IbisStorageT", bound=StorageConfig, default=IbisStorageConfig, contravariant=True)
+
 if TYPE_CHECKING:
     import ibis
     import ibis.expr.types
@@ -26,13 +30,10 @@ if TYPE_CHECKING:
 
 
 @public
-class IbisTableHandler(IOHandler["SQLBackend", SQLTableIdentifier]):
+class IbisTableHandler(IOHandler["SQLBackend", IbisStorageT, SQLTableIdentifier]):
     """Reads and writes native SQL tables via an Ibis connection."""
 
     # --- capability ----------------------------------------------------------
-
-    def can_handle(self, storage_config: StorageConfig) -> bool:
-        return isinstance(storage_config, IbisStorageConfig)
 
     @staticmethod
     def is_table_not_found_error(e: Exception) -> bool:

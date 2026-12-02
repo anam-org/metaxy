@@ -30,7 +30,7 @@ class DataFusionEngine(IbisEngine["DataFusionBackend"]):
         self,
         context: SessionContext | None = None,
         *,
-        handlers: Sequence[IOHandler[DataFusionBackend, Any]] | None = None,
+        handlers: Sequence[IOHandler[DataFusionBackend, Any, Any]] | None = None,
     ) -> None:
         if context is None:
             from datafusion import SessionContext
@@ -43,7 +43,7 @@ class DataFusionEngine(IbisEngine["DataFusionBackend"]):
 
         self._conn = connect(self.connection_params["config"])
 
-    def _create_default_handlers(self) -> list[IOHandler[DataFusionBackend, Any]]:
+    def _create_default_handlers(self) -> list[IOHandler[DataFusionBackend, Any, Any]]:
         return [DataFusionTableHandler()]
 
     def get_default_hash_algorithm(self) -> HashAlgorithm:

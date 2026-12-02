@@ -15,10 +15,11 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Generator, Sequence
 from contextlib import contextmanager
-from typing import Any, Generic, Self, TypeVar
+from typing import Any, ClassVar, Generic, Self, TypeVar, get_args, get_origin
 
 import narwhals as nw
 from narwhals.typing import Frame
+from typing_extensions import NoDefault
 
 from metaxy._decorators import public
 from metaxy.metadata_store.storage_config import StorageConfig
@@ -27,11 +28,12 @@ from metaxy.metadata_store.types import AccessMode
 from metaxy.models.feature_spec import Partition
 
 ConnectionT = TypeVar("ConnectionT", contravariant=True)
+StorageT = TypeVar("StorageT", bound=StorageConfig, contravariant=True)
 TableRefT = TypeVar("TableRefT", bound=TableRef)
 
 
 @public
-class IOHandler(ABC, Generic[ConnectionT, TableRefT]):
+class IOHandler(ABC, Generic[ConnectionT, StorageT, TableRefT]):
     """Handles I/O for a specific storage format via a specific compute engine.
 
     Type parameters:
@@ -41,14 +43,40 @@ class IOHandler(ABC, Generic[ConnectionT, TableRefT]):
       contravariant: a handler that accepts any `SQLBackend` can serve a DuckDB engine,
       but a handler that requires a DuckDB connection cannot serve a ClickHouse engine.
 
+    - `StorageT`: the [`StorageConfig`][metaxy.metadata_store.storage_config.StorageConfig] type that the handler
+      serves, for example [`DeltaStorageConfig`][metaxy.ext.delta.DeltaStorageConfig], or a union of storage types.
+
     - `TableRefT`: the [`TableRef`][metaxy.metadata_store.table_ref.TableRef] type, for example
       [`SQLTableIdentifier`][metaxy.metadata_store.table_ref.SQLTableIdentifier].
     """
 
-    @abstractmethod
+    # The `StorageT` argument of the class, or a type variable of a generic handler class.
+    _storage_type: ClassVar[Any]
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        for base in getattr(cls, "__orig_bases__", ()):
+            origin = get_origin(base)
+            if not (isinstance(origin, type) and issubclass(origin, IOHandler)):
+                continue
+            # A type variable of `origin` takes the argument at its position in `origin`'s parameters.
+            storage_type = get_args(base)[1] if origin is IOHandler else origin._storage_type
+            if isinstance(storage_type, TypeVar) and storage_type in origin.__parameters__:
+                storage_type = get_args(base)[origin.__parameters__.index(storage_type)]
+            cls._storage_type = storage_type
+            return
+
     def can_handle(self, storage_config: StorageConfig) -> bool:
-        """Whether this handler can handle I/O for `storage_config`."""
-        ...
+        """Whether this handler can handle I/O for `storage_config`.
+
+        By default, whether `storage_config` is an instance of the handler's `StorageT`.
+        """
+        storage_type = type(self)._storage_type
+        if isinstance(storage_type, TypeVar):
+            storage_type = getattr(storage_type, "__default__", NoDefault)
+            if storage_type is NoDefault:
+                raise TypeError(f"{type(self).__name__} does not set the storage type of IOHandler")
+        return isinstance(storage_config, storage_type)
 
     @abstractmethod
     def read(
@@ -123,13 +151,13 @@ class IOHandler(ABC, Generic[ConnectionT, TableRefT]):
         """
         return {}
 
-    def on_open(self, conn: ConnectionT, mode: AccessMode, storage_config: StorageConfig) -> None:
+    def on_open(self, conn: ConnectionT, mode: AccessMode, storage_config: StorageT) -> None:
         """Called after the compute engine connects, once for each storage this handler serves.
 
         Override to prepare the connection for `storage_config` (e.g. load extensions, attach catalogs).
         """
 
-    def on_close(self, conn: ConnectionT, storage_config: StorageConfig) -> None:
+    def on_close(self, conn: ConnectionT, storage_config: StorageT) -> None:
         """Called before the compute engine disconnects, once for each storage this handler serves."""
 
     @contextmanager

@@ -87,7 +87,7 @@ class BigQueryEngine(IbisEngine["BigQueryBackend"]):
             HashAlgorithm.SHA256: sha256_hash,
         }
 
-    def _create_default_handlers(self) -> list[IOHandler[BigQueryBackend, Any]]:
+    def _create_default_handlers(self) -> list[IOHandler[BigQueryBackend, Any, Any]]:
         from metaxy.ext.bigquery.handlers.native import BigQueryTableHandler
 
         return [BigQueryTableHandler()]
