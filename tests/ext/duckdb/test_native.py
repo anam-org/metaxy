@@ -8,7 +8,8 @@ import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
 from metaxy.config import MetaxyConfig, StoreConfig
-from metaxy.ext.duckdb import DuckDBEngine, DuckLakeStorageConfig
+from metaxy.ext.duckdb import DuckDBEngine
+from metaxy.ext.ducklake import DuckLakeStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
 from metaxy.models.feature import FeatureGraph
@@ -479,7 +480,7 @@ def test_duckdb_read_does_not_require_list_tables(
 
 def test_duckdb_ducklake_integration(tmp_path: Path, test_graph: FeatureGraph, test_features: dict[str, Any]) -> None:
     """Attach DuckLake using local DuckDB storage and DuckDB metadata."""
-    from metaxy.ext.duckdb import DuckLakeConfig
+    from metaxy.ext.ducklake import DuckLakeConfig
 
     db_path = tmp_path / "ducklake.duckdb"
     metadata_path = tmp_path / "ducklake_catalog.duckdb"

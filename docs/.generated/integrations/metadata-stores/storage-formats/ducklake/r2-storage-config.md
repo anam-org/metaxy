@@ -1,4 +1,4 @@
-::: metaxy.ext.duckdb.R2StorageConfig
+::: metaxy.ext.ducklake.R2StorageConfig
     options:
         heading_level: 4
         show_root_heading: false
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.duckdb.R2StorageConfig.key_id
+::: metaxy.ext.ducklake.R2StorageConfig.key_id
     options:
         heading_level: 5
         show_root_heading: true
@@ -37,7 +37,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.R2StorageConfig.secret
+::: metaxy.ext.ducklake.R2StorageConfig.secret
     options:
         heading_level: 5
         show_root_heading: true
@@ -66,7 +66,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.R2StorageConfig.account_id
+::: metaxy.ext.ducklake.R2StorageConfig.account_id
     options:
         heading_level: 5
         show_root_heading: true
@@ -95,7 +95,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.R2StorageConfig.data_path
+::: metaxy.ext.ducklake.R2StorageConfig.data_path
     options:
         heading_level: 5
         show_root_heading: true
@@ -124,7 +124,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.R2StorageConfig.secret_name
+::: metaxy.ext.ducklake.R2StorageConfig.secret_name
     options:
         heading_level: 5
         show_root_heading: true
@@ -153,7 +153,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.R2StorageConfig.secret_parameters
+::: metaxy.ext.ducklake.R2StorageConfig.secret_parameters
     options:
         heading_level: 5
         show_root_heading: true

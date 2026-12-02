@@ -7,7 +7,7 @@ type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "${DUCKLAKE_DEMO_DB:-:memory:}"
 
 [stores.dev.storage]
-type = "metaxy.ext.duckdb.DuckLakeStorageConfig"
+type = "metaxy.ext.ducklake.DuckLakeStorageConfig"
 
 [stores.dev.storage.ducklake]
 alias = "ducklake"

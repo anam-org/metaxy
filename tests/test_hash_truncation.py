@@ -14,8 +14,8 @@ from metaxy._hashing import (
     truncate_struct_column,
 )
 from metaxy.config import MetaxyConfig
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy.models.feature_spec import FieldSpec
@@ -367,7 +367,7 @@ hash_truncation_length = 16
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorageConfig"
 location = "{delta_path}"
 """)
 

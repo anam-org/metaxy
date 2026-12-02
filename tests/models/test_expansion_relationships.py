@@ -5,8 +5,8 @@ from pathlib import Path
 import narwhals as nw
 import polars as pl
 from metaxy import BaseFeature
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_spec import FeatureDep
 from metaxy.models.field import FieldSpec

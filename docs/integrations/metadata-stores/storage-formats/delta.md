@@ -4,17 +4,17 @@ description: "Learn how to use Delta Lake to store Metaxy metadata."
 generated:
   engines:
     kind: storage-engines
-    storage: metaxy.ext.polars.handlers.delta.DeltaStorageConfig
+    storage: metaxy.ext.delta.DeltaStorageConfig
   delta-storage-config:
     kind: config
-    class: metaxy.ext.polars.handlers.delta.DeltaStorageConfig
+    class: metaxy.ext.delta.DeltaStorageConfig
     path_prefix: stores.dev.storage
     header_level: 3
 ---
 
 # Metaxy + Delta Lake
 
-[Delta Lake](https://delta.io/) is an open-source lakehouse storage format with ACID transactions and schema enforcement. To use Metaxy with Delta Lake, create a [`MetadataStore`][metaxy.MetadataStore] with a [`DeltaStorageConfig`][metaxy.ext.polars.handlers.delta.DeltaStorageConfig]. The store persists metadata as Delta tables. With the [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine], versioning computations run in memory with Polars.
+[Delta Lake](https://delta.io/) is an open-source lakehouse storage format with ACID transactions and schema enforcement. To use Metaxy with Delta Lake, create a [`MetadataStore`][metaxy.MetadataStore] with a [`DeltaStorageConfig`][metaxy.ext.delta.DeltaStorageConfig]. The store persists metadata as Delta tables. With the [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine], versioning computations run in memory with Polars.
 
 It supports the local filesystem and remote object stores.
 
@@ -28,7 +28,7 @@ pip install 'metaxy[delta]'
 
 ```py
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorageConfig
 
 store = mx.MetadataStore(
     engine=PolarsEngine(),
@@ -41,13 +41,13 @@ store = mx.MetadataStore(
 ## API Reference
 
 <!-- dprint-ignore-start -->
-::: metaxy.ext.polars.handlers.delta
+::: metaxy.ext.delta
     options:
       members: false
       show_root_heading: true
       heading_level: 2
 
-::: metaxy.ext.polars.handlers.delta.DeltaStorageConfig
+::: metaxy.ext.delta.DeltaStorageConfig
     options:
       members: false
       heading_level: 3
@@ -62,7 +62,7 @@ The storage is configured under `storage` in the store configuration:
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorageConfig"
 location = "s3://my-bucket/metaxy"
 
 [stores.dev.storage.storage_options]

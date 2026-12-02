@@ -12,7 +12,7 @@ from narwhals.typing import Frame
 
 from metaxy._decorators import public
 from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
-from metaxy.ext.ibis.engine import IbisTableHandler
+from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.ext.lance import LanceStorageConfig, LanceTableIdentifier
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig

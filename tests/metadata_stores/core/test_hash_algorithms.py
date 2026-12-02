@@ -19,8 +19,8 @@ import polars.testing as pl_testing
 import pytest
 from metaxy import BaseFeature, FeatureDep, FeatureGraph
 from metaxy.config import MetaxyConfig
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 from metaxy.utils import collect_to_polars
 from metaxy.versioning.types import HashAlgorithm

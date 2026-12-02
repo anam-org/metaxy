@@ -6,7 +6,7 @@ import narwhals as nw
 import polars as pl
 import polars.testing
 import pytest
-from metaxy.ext.ibis.engine import IbisStorageConfig
+from metaxy.ext.ibis import IbisStorageConfig
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
 from metaxy.ext.postgresql import PostgreSQLTableHandler
 from metaxy.ext.postgresql.engine import PostgreSQLEngine

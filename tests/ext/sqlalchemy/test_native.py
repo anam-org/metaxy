@@ -12,7 +12,7 @@ import pytest
 from metaxy import BaseFeature, FeatureKey, FeatureSpec, FieldKey, FieldSpec, MetadataStore
 from metaxy.config import MetaxyConfig
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.ibis.engine import IbisStorageConfig
+from metaxy.ext.ibis import IbisStorageConfig
 from metaxy.ext.sqlalchemy import (
     filter_feature_sqla_metadata,
     get_system_slqa_metadata,

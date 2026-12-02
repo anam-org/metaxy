@@ -138,7 +138,7 @@ directory = "/data/metaxy"
 
 !!! tip
 
-    The built-in handlers, such as [`IbisTableHandler`][metaxy.ext.ibis.engine.IbisTableHandler] and [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler], are public. Subclass one of them to change how a built-in storage is read or written, and pass it to the engine like any other handler.
+    The built-in handlers, such as [`IbisTableHandler`][metaxy.ext.ibis.handlers.native.IbisTableHandler] and [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler], are public. Subclass one of them to change how a built-in storage is read or written, and pass it to the engine like any other handler.
 
 ## Adding a Compute Engine
 

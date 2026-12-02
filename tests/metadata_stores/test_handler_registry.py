@@ -11,12 +11,14 @@ import duckdb
 import narwhals as nw
 import polars as pl
 import pytest
+from metaxy.ext.delta import DeltaStorageConfig, DeltaTableIdentifier
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
-from metaxy.ext.ibis.engine import IbisStorageConfig, IbisTableHandler
+from metaxy.ext.ibis import IbisStorageConfig
+from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.ext.lance import LanceStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig, DeltaTableIdentifier, PolarsDeltaHandler
+from metaxy.ext.polars.handlers.delta import PolarsDeltaHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import NoHandlerError
 from metaxy.metadata_store.storage_config import StorageConfig

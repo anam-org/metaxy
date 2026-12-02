@@ -1,4 +1,4 @@
-::: metaxy.ext.duckdb.MotherDuckCatalogConfig
+::: metaxy.ext.ducklake.MotherDuckCatalogConfig
     options:
         heading_level: 4
         show_root_heading: false
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.duckdb.MotherDuckCatalogConfig.database
+::: metaxy.ext.ducklake.MotherDuckCatalogConfig.database
     options:
         heading_level: 5
         show_root_heading: true
@@ -37,7 +37,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.MotherDuckCatalogConfig.region
+::: metaxy.ext.ducklake.MotherDuckCatalogConfig.region
     options:
         heading_level: 5
         show_root_heading: true

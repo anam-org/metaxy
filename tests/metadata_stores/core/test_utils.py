@@ -5,7 +5,7 @@ import polars as pl
 import pytest
 from ibis.common.collections import FrozenOrderedDict
 from ibis.common.temporal import IntervalUnit
-from metaxy.ext.ibis.engine import IbisTableHandler
+from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.metadata_store.utils import is_local_path
 
 

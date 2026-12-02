@@ -9,8 +9,8 @@ import pyarrow as pa
 import pytest
 import ray  # noqa: F401
 from metaxy.config import StoreConfig
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 
 from metaxy_testing import RAY_FEATURES_MODULE
 

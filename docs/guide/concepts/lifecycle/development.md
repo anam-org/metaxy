@@ -19,7 +19,7 @@ It all starts from the [metadata store](../metadata-stores.md). The default meta
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorageConfig"
 location = "${HOME}/.metaxy/dev"
 ```
 
@@ -53,13 +53,13 @@ fallback_stores = ["prod"]
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorageConfig"
 location = "${HOME}/.metaxy/dev"
 
 [stores.prod.engine]
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
-type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorageConfig"
 location = "s3://my-prod-bucket/metaxy"
 ```

@@ -12,10 +12,8 @@ from packaging.version import Version
 from pydantic import BaseModel
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.engine import (
-    IbisEngine,
-    IbisTableHandler,
-)
+from metaxy.ext.ibis.engine import IbisEngine
+from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.types import AccessMode

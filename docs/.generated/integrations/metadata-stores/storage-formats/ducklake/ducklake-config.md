@@ -1,4 +1,4 @@
-::: metaxy.ext.duckdb.DuckLakeConfig
+::: metaxy.ext.ducklake.DuckLakeConfig
     options:
         heading_level: 3
         show_root_heading: false
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.duckdb.DuckLakeConfig.catalog
+::: metaxy.ext.ducklake.DuckLakeConfig.catalog
     options:
         heading_level: 4
         show_root_heading: true
@@ -16,7 +16,7 @@
         show_source: false
 
 
-::: metaxy.ext.duckdb.DuckLakeConfig.storage
+::: metaxy.ext.ducklake.DuckLakeConfig.storage
     options:
         heading_level: 4
         show_root_heading: true
@@ -24,7 +24,7 @@
         show_source: false
 
 
-::: metaxy.ext.duckdb.DuckLakeConfig.alias
+::: metaxy.ext.ducklake.DuckLakeConfig.alias
     options:
         heading_level: 4
         show_root_heading: true
@@ -53,7 +53,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.DuckLakeConfig.attach_options
+::: metaxy.ext.ducklake.DuckLakeConfig.attach_options
     options:
         heading_level: 4
         show_root_heading: true
@@ -82,7 +82,7 @@
     ```
 
 
-::: metaxy.ext.duckdb.DuckLakeConfig.data_inlining_row_limit
+::: metaxy.ext.ducklake.DuckLakeConfig.data_inlining_row_limit
     options:
         heading_level: 4
         show_root_heading: true

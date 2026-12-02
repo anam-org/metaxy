@@ -6,8 +6,8 @@ from typing import Any
 import narwhals as nw
 import polars as pl
 import pytest
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.constants import (

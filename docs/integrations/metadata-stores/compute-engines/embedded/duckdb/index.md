@@ -39,10 +39,10 @@ The engine also accepts DuckDB configuration settings and extensions to load whe
 store = mx.MetadataStore(engine=DuckDBEngine("md:my_database", config={"threads": "4"}, extensions=["spatial"]))
 ```
 
-To keep the feature tables in a specific schema, pass an [`IbisStorageConfig`][metaxy.ext.ibis.engine.IbisStorageConfig] as the storage:
+To keep the feature tables in a specific schema, pass an [`IbisStorageConfig`][metaxy.ext.ibis.IbisStorageConfig] as the storage:
 
 ```py
-from metaxy.ext.ibis.engine import IbisStorageConfig
+from metaxy.ext.ibis import IbisStorageConfig
 
 store = mx.MetadataStore(engine=DuckDBEngine("metadata.db"), storage=IbisStorageConfig(database="dev"))
 ```

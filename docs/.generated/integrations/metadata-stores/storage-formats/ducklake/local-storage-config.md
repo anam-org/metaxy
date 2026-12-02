@@ -1,4 +1,4 @@
-::: metaxy.ext.duckdb.LocalStorageConfig
+::: metaxy.ext.ducklake.LocalStorageConfig
     options:
         heading_level: 4
         show_root_heading: false
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.duckdb.LocalStorageConfig.path
+::: metaxy.ext.ducklake.LocalStorageConfig.path
     options:
         heading_level: 5
         show_root_heading: true

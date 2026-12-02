@@ -11,8 +11,9 @@ import pytest
 from metaxy import FeatureKey, HashAlgorithm
 from metaxy.config import MetaxyConfig
 from metaxy.ext.lance import LanceStorageConfig
+from metaxy.ext.lancedb import LanceDBStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.lancedb import LanceDBStorageConfig, PolarsLanceDBHandler
+from metaxy.ext.polars.handlers.lancedb import PolarsLanceDBHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.utils import normalize_location
 from metaxy.models.feature import FeatureGraph

@@ -1,4 +1,4 @@
-::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig
+::: metaxy.ext.iceberg.IcebergStorageConfig
     options:
         heading_level: 3
         show_root_heading: false
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.location
+::: metaxy.ext.iceberg.IcebergStorageConfig.location
     options:
         heading_level: 4
         show_root_heading: true
@@ -37,7 +37,7 @@
     ```
 
 
-::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.namespace
+::: metaxy.ext.iceberg.IcebergStorageConfig.namespace
     options:
         heading_level: 4
         show_root_heading: true
@@ -66,7 +66,7 @@
     ```
 
 
-::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_name
+::: metaxy.ext.iceberg.IcebergStorageConfig.catalog_name
     options:
         heading_level: 4
         show_root_heading: true
@@ -95,7 +95,7 @@
     ```
 
 
-::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.catalog_properties
+::: metaxy.ext.iceberg.IcebergStorageConfig.catalog_properties
     options:
         heading_level: 4
         show_root_heading: true
@@ -124,7 +124,7 @@
     ```
 
 
-::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig.auto_create_namespace
+::: metaxy.ext.iceberg.IcebergStorageConfig.auto_create_namespace
     options:
         heading_level: 4
         show_root_heading: true

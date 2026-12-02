@@ -9,10 +9,11 @@ from typing import Any
 import polars as pl
 import pytest
 from metaxy.config import InvalidConfigError, MetaxyConfig, StoreConfig
+from metaxy.ext.delta import DeltaStorageConfig, DeltaTableIdentifier
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.ibis.engine import IbisStorageConfig
+from metaxy.ext.ibis import IbisStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig, DeltaTableIdentifier, PolarsDeltaHandler
+from metaxy.ext.polars.handlers.delta import PolarsDeltaHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import TableNotFoundError
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
@@ -20,7 +21,7 @@ from metaxy.models.feature_spec import Partition
 from metaxy.utils import collect_to_polars
 from narwhals.typing import Frame
 
-DELTA_STORAGE = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+DELTA_STORAGE = "metaxy.ext.delta.DeltaStorageConfig"
 
 
 class RecordingDeltaHandler(PolarsDeltaHandler):
@@ -164,7 +165,7 @@ def test_ducklake_storage(
         dev={
             "engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": str(tmp_path / "m.duckdb")},
             "storage": {
-                "type": "metaxy.ext.duckdb.DuckLakeStorageConfig",
+                "type": "metaxy.ext.ducklake.DuckLakeStorageConfig",
                 "ducklake": {
                     "catalog": {"type": "duckdb", "uri": str(tmp_path / "catalog.duckdb")},
                     "storage": {"type": "local", "path": str(tmp_path / "data")},
@@ -263,7 +264,7 @@ def test_ducklake_fallback_next_to_native_tables(
     make_config: Callable[..., MetaxyConfig], tmp_path: Path, upstream: Any, upstream_df: pl.DataFrame
 ) -> None:
     ducklake = {
-        "type": "metaxy.ext.duckdb.DuckLakeStorageConfig",
+        "type": "metaxy.ext.ducklake.DuckLakeStorageConfig",
         "ducklake": {
             "catalog": {"type": "duckdb", "uri": str(tmp_path / "catalog.duckdb")},
             "storage": {"type": "local", "path": str(tmp_path / "data")},

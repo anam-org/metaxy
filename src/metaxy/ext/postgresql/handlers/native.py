@@ -12,7 +12,7 @@ import polars as pl
 from narwhals.typing import Frame
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.engine import IbisTableHandler
+from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.metadata_store.exceptions import TableNotFoundError
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
 from metaxy.metadata_store.table_ref import SQLTableIdentifier

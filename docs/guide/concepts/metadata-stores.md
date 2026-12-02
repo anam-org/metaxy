@@ -25,7 +25,7 @@ There are generally two ways to create a `MetadataStore`. We are going to demons
 
     ```py
     from metaxy.ext.polars.engine import PolarsEngine
-    from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
+    from metaxy.ext.delta import DeltaStorageConfig
 
     store = mx.MetadataStore(
         engine=PolarsEngine(),
@@ -42,7 +42,7 @@ There are generally two ways to create a `MetadataStore`. We are going to demons
     type = "metaxy.ext.polars.engine.PolarsEngine"
 
     [stores.dev.storage]
-    type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+    type = "metaxy.ext.delta.DeltaStorageConfig"
     location = "/path/to/directory"
     ```
 
@@ -323,14 +323,14 @@ fallback_stores = ["prod"]
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorageConfig"
 location = "${HOME}/.metaxy/dev"
 
 [stores.prod.engine]
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
-type = "metaxy.ext.polars.handlers.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorageConfig"
 location = "s3://my-prod-bucket/metaxy"
 ```
 

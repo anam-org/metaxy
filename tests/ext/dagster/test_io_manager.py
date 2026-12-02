@@ -7,8 +7,8 @@ import metaxy as mx
 import narwhals as nw
 import polars as pl
 import pytest
+from metaxy.ext.delta import DeltaStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import DeltaStorageConfig
 from metaxy.metadata_store import MetadataStore
 
 
@@ -300,13 +300,13 @@ class TestMetaxyIOManagerLoadInput:
         fallback_store_config = mx.StoreConfig(
             engine={"type": "metaxy.ext.polars.engine.PolarsEngine"},
             storage={
-                "type": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig",
+                "type": "metaxy.ext.delta.DeltaStorageConfig",
                 "location": str(fallback_path),
             },
         )
         primary_store_config = mx.StoreConfig(
             engine={"type": "metaxy.ext.polars.engine.PolarsEngine"},
-            storage={"type": "metaxy.ext.polars.handlers.delta.DeltaStorageConfig", "location": str(primary_path)},
+            storage={"type": "metaxy.ext.delta.DeltaStorageConfig", "location": str(primary_path)},
             fallback_stores=["fallback"],
         )
 

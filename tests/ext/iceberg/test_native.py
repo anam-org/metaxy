@@ -8,8 +8,9 @@ from typing import TYPE_CHECKING
 import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
+from metaxy.ext.iceberg import IcebergStorageConfig
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.iceberg import IcebergStorageConfig, PolarsIcebergHandler
+from metaxy.ext.polars.handlers.iceberg import PolarsIcebergHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.models.types import FeatureKey

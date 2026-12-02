@@ -68,19 +68,19 @@ The built-in [compute engines](/integrations/metadata-stores/compute-engines/ind
 
 #### Built-in Storages
 
-::: metaxy.ext.ibis.engine.IbisStorageConfig
+::: metaxy.ext.ibis.IbisStorageConfig
     options:
       heading_level: 4
 
-::: metaxy.ext.duckdb.handlers.ducklake.DuckLakeStorageConfig
+::: metaxy.ext.ducklake.DuckLakeStorageConfig
     options:
       heading_level: 4
 
-::: metaxy.ext.polars.handlers.delta.DeltaStorageConfig
+::: metaxy.ext.delta.DeltaStorageConfig
     options:
       heading_level: 4
 
-::: metaxy.ext.polars.handlers.iceberg.IcebergStorageConfig
+::: metaxy.ext.iceberg.IcebergStorageConfig
     options:
       heading_level: 4
 
@@ -88,7 +88,7 @@ The built-in [compute engines](/integrations/metadata-stores/compute-engines/ind
     options:
       heading_level: 4
 
-::: metaxy.ext.polars.handlers.lancedb.LanceDBStorageConfig
+::: metaxy.ext.lancedb.LanceDBStorageConfig
     options:
       heading_level: 4
 
@@ -108,11 +108,11 @@ The built-in IO handlers are documented on the IO handlers page of each [compute
 
 ::: metaxy.metadata_store.table_ref.SQLTableIdentifier
 
-::: metaxy.ext.polars.handlers.delta.DeltaTableIdentifier
+::: metaxy.ext.delta.DeltaTableIdentifier
     options:
       heading_level: 4
 
-::: metaxy.ext.polars.handlers.iceberg.IcebergTableIdentifier
+::: metaxy.ext.iceberg.IcebergTableIdentifier
     options:
       heading_level: 4
 
@@ -120,7 +120,7 @@ The built-in IO handlers are documented on the IO handlers page of each [compute
     options:
       heading_level: 4
 
-::: metaxy.ext.polars.handlers.lancedb.LanceDBTableIdentifier
+::: metaxy.ext.lancedb.LanceDBTableIdentifier
     options:
       heading_level: 4
 

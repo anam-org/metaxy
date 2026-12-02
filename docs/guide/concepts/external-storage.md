@@ -18,7 +18,7 @@ This is useful in several ways:
 A metadata store in Metaxy is built from three parts:
 
 - A **compute engine** ([`ComputeEngine`][metaxy.metadata_store.compute_engine.ComputeEngine]) owns the connection, runs versioning and performs I/O. For example, [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] runs everything in DuckDB, and [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine] runs everything in memory with Polars.
-- A **storage** ([`StorageConfig`][metaxy.metadata_store.storage_config.StorageConfig]) describes where the metadata lives and in which format, for example [Lance datasets in an object store][metaxy.ext.lance.LanceStorageConfig] or [SQL tables in a database schema][metaxy.ext.ibis.engine.IbisStorageConfig].
+- A **storage** ([`StorageConfig`][metaxy.metadata_store.storage_config.StorageConfig]) describes where the metadata lives and in which format, for example [Lance datasets in an object store][metaxy.ext.lance.LanceStorageConfig] or [SQL tables in a database schema][metaxy.ext.ibis.IbisStorageConfig].
 - An **IO handler** ([`IOHandler`][metaxy.metadata_store.io_handler.IOHandler]) knows how one compute engine reads and writes one kind of storage. The compute engines include handlers for the built-in storages, so you only deal with handlers when you [add a storage format](../../examples/custom-metadata-store.md).
 
 Every [`MetadataStore`][metaxy.MetadataStore] is a compute engine with one or more storages. The engine selects the handler for each storage, so you only select the engine and the storages.
@@ -65,7 +65,7 @@ For example, a development store can write to a local DuckDB database and read t
 
 ```py
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.ibis.engine import IbisStorageConfig
+from metaxy.ext.ibis import IbisStorageConfig
 from metaxy.ext.lance import LanceStorageConfig
 
 dev_store = mx.MetadataStore(
@@ -81,7 +81,7 @@ type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "metadata.duckdb"
 
 [stores.dev.storage]
-type = "metaxy.ext.ibis.engine.IbisStorageConfig"
+type = "metaxy.ext.ibis.IbisStorageConfig"
 database = "dev"
 
 [[stores.dev.fallback_storage]]

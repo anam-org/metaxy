@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.engine import IbisTableHandler
+from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.models.feature_spec import Partition
 
