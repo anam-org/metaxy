@@ -112,6 +112,9 @@
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/databases/postgresql/</loc>
       </url>
       <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/databases/postgresql/io-handlers/</loc>
+      </url>
+      <url>
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/embedded/</loc>
       </url>
       <url>
@@ -131,6 +134,9 @@
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/ibis/</loc>
+      </url>
+      <url>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/compute-engines/ibis/io-handlers/</loc>
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage-formats/</loc>
