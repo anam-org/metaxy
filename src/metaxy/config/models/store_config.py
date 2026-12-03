@@ -1,8 +1,9 @@
 import importlib
+import warnings
 from typing import Any, Literal
 
 import tomli_w
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 from pydantic import Field as PydanticField
 
 from metaxy._decorators import public
@@ -69,7 +70,21 @@ class StoreConfig(BaseModel):
         ```
     """
 
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="ignore", frozen=True)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _warn_about_unknown_settings(cls, data: Any) -> Any:
+        """Warn about settings that are not store fields. They are ignored, so stale environment variables do not
+        stop the configuration from loading."""
+        if isinstance(data, dict) and (unknown := sorted(data.keys() - cls.model_fields.keys())):
+            warnings.warn(
+                f"Ignoring unknown store settings: {', '.join(unknown)}. "
+                f"This is typically caused by environment variables.",
+                UserWarning,
+                stacklevel=2,
+            )
+        return data
 
     engine: ComponentConfig = PydanticField(description="Compute engine that runs versioning and performs I/O.")
     handlers: list[ComponentConfig] = PydanticField(

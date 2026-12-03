@@ -86,22 +86,19 @@ def test_store_config_with_options(tmp_path: Path) -> None:
     assert config.fallback_stores == ["prod"]
 
 
-@pytest.mark.parametrize(
-    "store_config",
-    [
-        pytest.param(
-            {"type": "metaxy.MetadataStore", "config": {"root_path": "/tmp"}},
-            id="type-and-config",
-        ),
-        pytest.param(
-            {"engine": {"type": "metaxy.ext.polars.engine.PolarsEngine"}, "config": {"root_path": "/tmp"}},
-            id="nested-config",
-        ),
-    ],
-)
-def test_store_config_rejects_unknown_keys(store_config: dict[str, object]) -> None:
-    with pytest.raises(ValueError, match="Extra inputs are not permitted"):
-        StoreConfig.model_validate(store_config)
+def test_store_config_without_engine_is_rejected() -> None:
+    with pytest.warns(UserWarning, match="Ignoring unknown store settings: config, type"):
+        with pytest.raises(ValueError, match="engine\n  Field required"):
+            StoreConfig.model_validate({"type": "metaxy.MetadataStore", "config": {"root_path": "/tmp"}})
+
+
+def test_store_config_ignores_unknown_keys_with_warning() -> None:
+    with pytest.warns(UserWarning, match=r"Ignoring unknown store settings: config\."):
+        config = StoreConfig.model_validate(
+            {"engine": {"type": "metaxy.ext.polars.engine.PolarsEngine"}, "config": {"root_path": "/tmp"}}
+        )
+
+    assert config.engine.type == "metaxy.ext.polars.engine.PolarsEngine"
 
 
 def test_component_config_requires_type() -> None:
@@ -608,6 +605,23 @@ location = "{dev_path}"
     assert "engine.connection_string" in warning_msg
     assert "storage.database" in warning_msg
     assert "environment variables" in warning_msg
+
+
+def test_unknown_store_settings_from_environment_are_ignored(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config_file = tmp_path / "metaxy.toml"
+    config_file.write_text("""
+store = "prod"
+
+[stores.prod.engine]
+type = "metaxy.ext.clickhouse.engine.ClickHouseEngine"
+""")
+    monkeypatch.setenv("METAXY_STORES__PROD__ENGINE__CONNECTION_STRING", "clickhouse://localhost")
+    monkeypatch.setenv("METAXY_STORES__PROD__CONFIG__CONNECTION_STRING", "clickhouse://localhost")
+
+    with pytest.warns(UserWarning, match=r"Ignoring unknown store settings: config\..*environment variables"):
+        config = MetaxyConfig.load(config_file)
+
+    assert config.stores["prod"].engine.model_extra == {"connection_string": "clickhouse://localhost"}
 
 
 def test_hash_algorithm_must_match_in_fallback_chain(tmp_path: Path) -> None:
