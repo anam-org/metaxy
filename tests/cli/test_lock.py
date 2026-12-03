@@ -167,23 +167,41 @@ database = "{store_path}"
         assert result.returncode != 0
         assert "not found in metadata store" in result.stderr
 
+    @pytest.mark.parametrize(
+        "store_config",
+        [
+            pytest.param(
+                """[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
+database = "{path}/store.duckdb"
+""",
+                id="duckdb",
+            ),
+            # The store is displayed as `storage=[/...]`, which Rich markup would read as a closing tag.
+            pytest.param(
+                """[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorageConfig"
+location = "{path}/delta"
+""",
+                id="delta",
+            ),
+        ],
+    )
     def test_lock_creates_empty_lock_file_when_no_external_deps(
-        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str], store_config: str
     ):
         """Test that lock command creates empty lock file when no external dependencies."""
         from metaxy_testing import TempMetaxyProject
 
-        store_path = (tmp_path / "store.duckdb").as_posix()
-
         # Config without external dependencies
-        config = f'''project = "test"
+        config = f"""project = "test"
 store = "dev"
 auto_create_tables = true
 
-[stores.dev.engine]
-type = "metaxy.ext.duckdb.engine.DuckDBEngine"
-database = "{store_path}"
-'''
+{store_config.format(path=tmp_path.as_posix())}"""
         project = TempMetaxyProject(tmp_path / "project", config_content=config)
 
         def local_features():
