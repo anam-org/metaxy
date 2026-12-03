@@ -45,6 +45,10 @@ from metaxy.models.fields_mapping import (
     FieldsMappingType,
 )
 from metaxy.models.lineage import LineageRelationship
+from metaxy.models.metadata_query import (
+    MetadataQuery,
+    MetadataQueryParseError,
+)
 from metaxy.models.types import (
     CoercibleToFeatureKey,
     CoercibleToFieldKey,
@@ -195,6 +199,8 @@ __all__ = [
     "IDColumns",
     "HashAlgorithm",
     "LineageRelationship",
+    "MetadataQuery",
+    "MetadataQueryParseError",
     "AccessMode",
     "current_graph",
     "MetaxyMissingFeatureDependency",
