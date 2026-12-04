@@ -1,12 +1,10 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.14"
 
 [manifest]
 members = [
-    "dagger-clients-core",
     "dagger-clients-uv",
-    "dagger-io",
     "metaxy-ci",
 ]
 
@@ -150,14 +148,15 @@ wheels = [
 
 [[package]]
 name = "dagger-clients-core"
-version = "0.0.0"
-source = { editable = "clients/core" }
+version = "1.0.0b31"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dagger-io" },
 ]
-
-[package.metadata]
-requires-dist = [{ name = "dagger-io", editable = "sdk" }]
+sdist = { url = "https://files.pythonhosted.org/packages/cd/5a/aee31290188c83187d1bd63143e468c00147be41f553c8ad2041af3fb434/dagger_clients_core-1.0.0b31.tar.gz", hash = "sha256:ef81ee6103ec98c55c0219bc4dd5630540fa960ed4cd738fd347eaea17ee29f2", size = 117011, upload-time = "2026-12-01T15:44:49.035Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b3/62/a9d2b089339bc3137af9e2b8267468d292ecfccbad17208f42fa72579bc8/dagger_clients_core-1.0.0b31-py3-none-any.whl", hash = "sha256:df6a75c6ac875d6268d0b20e32cf183b9112ff09b1d633eaae67a6ffbe12ae51", size = 118071, upload-time = "2026-12-01T15:44:47.926Z" },
+]
 
 [[package]]
 name = "dagger-clients-uv"
@@ -170,14 +169,14 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dagger-clients-core", editable = "clients/core" },
-    { name = "dagger-io", editable = "sdk" },
+    { name = "dagger-clients-core", specifier = "==1.0.0b31" },
+    { name = "dagger-io", specifier = "==1.0.0b31" },
 ]
 
 [[package]]
 name = "dagger-io"
-version = "0.0.0"
-source = { editable = "sdk" }
+version = "1.0.0b31"
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
     { name = "cattrs" },
@@ -190,19 +189,9 @@ dependencies = [
     { name = "rich" },
     { name = "typing-extensions" },
 ]
-
-[package.metadata]
-requires-dist = [
-    { name = "anyio", specifier = ">=3.6.2" },
-    { name = "cattrs", specifier = ">=25.1.0" },
-    { name = "httpcore", specifier = ">=1.0.8" },
-    { name = "httpx", specifier = ">=0.27.0" },
-    { name = "opentelemetry-exporter-otlp-proto-http", specifier = ">=1.23.0" },
-    { name = "opentelemetry-instrumentation-logging", specifier = ">=0.54b1" },
-    { name = "opentelemetry-sdk", specifier = ">=1.23.0" },
-    { name = "platformdirs", specifier = ">=2.6.2" },
-    { name = "rich", specifier = ">=10.11.0" },
-    { name = "typing-extensions", specifier = ">=4.13.0" },
+sdist = { url = "https://files.pythonhosted.org/packages/f4/96/b50967ac74264a7863e1cde507d0a88de0d425b03f18e85144108da5eb65/dagger_io-1.0.0b31.tar.gz", hash = "sha256:e11786dddc6f52318b0e878467786519a9fc3d81d36c8a86931604cfa17f6fad", size = 75393, upload-time = "2026-12-01T15:44:47.069Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/5b/62/6f6465c36c9fb9ad33ed5cde52b604e00160a5f98e51c4e55493d4a7d47f/dagger_io-1.0.0b31-py3-none-any.whl", hash = "sha256:29cad00b3be0b6caf614c774c8769d7c9cafe560c99604ee676953628ab2209e", size = 85323, upload-time = "2026-12-01T15:44:46.111Z" },
 ]
 
 [[package]]
@@ -297,9 +286,9 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dagger-clients-core", editable = "clients/core" },
+    { name = "dagger-clients-core", specifier = "==1.0.0b31" },
     { name = "dagger-clients-uv", editable = "clients/uv" },
-    { name = "dagger-io", editable = "sdk" },
+    { name = "dagger-io", specifier = "==1.0.0b31" },
     { name = "tomlkit", specifier = ">=0.13.2" },
 ]
 

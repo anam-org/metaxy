@@ -484,6 +484,7 @@ type PythonModuleBuild {
       useUv: setting(workspace, "useUv") == "true",
       uvVersion: setting(workspace, "uvVersion"),
       vendorPath: setting(workspace, "vendorPath"),
+      dependsOnCore: setting(workspace, "dependsOnCore") == "true",
       members: readLines(workspace, "member"),
       locals: readLines(workspace, "local"),
       inputs: readLines(workspace, "input"),
@@ -515,6 +516,11 @@ type PyConfig {
   pub vendorPath: String!
 
   """
+  Whether the project depends on core by name, as every generated scope does.
+  """
+  pub dependsOnCore: Boolean!
+
+  """
   The `[tool.uv.workspace] members` of a scope; empty in the layout before.
   """
   pub members: [String!]!
@@ -539,6 +545,7 @@ type PyConfig {
     useUv: Boolean! = true,
     uvVersion: String! = "",
     vendorPath: String! = "",
+    dependsOnCore: Boolean! = false,
     members: [String!]! = [],
     locals: [String!]! = [],
     inputs: [String!]! = [],
@@ -551,6 +558,7 @@ type PyConfig {
     self.useUv = useUv
     self.uvVersion = uvVersion
     self.vendorPath = vendorPath
+    self.dependsOnCore = dependsOnCore
     self.members = members
     self.locals = locals
     self.inputs = inputs
@@ -561,9 +569,10 @@ type PyConfig {
 
   """
   Whether the module is a scope of the unified layout, whose SDK files are
-  the workspace member sdk/ rather than a library vendored by path.
+  the workspace member sdk/ or a published library, rather than a library
+  vendored by path.
   """
   pub isScope: Boolean! {
-    members.filter { member => member == "sdk" }.length > 0
+    dependsOnCore or members.filter { member => member == "sdk" }.length > 0
   }
 }
