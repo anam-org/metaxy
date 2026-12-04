@@ -1,4 +1,4 @@
-::: metaxy.ext.lance.LanceStorageConfig
+::: metaxy.ext.lance.LanceStorage
     options:
         heading_level: 3
         show_root_heading: true
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.lance.LanceStorageConfig.location
+::: metaxy.ext.lance.LanceStorage.location
     options:
         heading_level: 4
         show_root_heading: true

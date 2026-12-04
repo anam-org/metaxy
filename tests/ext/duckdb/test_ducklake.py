@@ -6,7 +6,7 @@ import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.ducklake import DuckLakeStorageConfig
+from metaxy.ext.ducklake import DuckLakeStorage
 from metaxy.metadata_store import MetadataStore
 
 from tests.metadata_stores.shared import (
@@ -43,7 +43,7 @@ class TestDuckDBDuckLake(
 
         return MetadataStore(
             engine=DuckDBEngine(tmp_path / "test_ducklake.duckdb"),
-            storage=DuckLakeStorageConfig(
+            storage=DuckLakeStorage(
                 ducklake=DuckLakeConfig.model_validate(
                     {
                         "alias": "integration_lake",
@@ -61,7 +61,7 @@ class TestDuckDBDuckLake(
 
         return MetadataStore(
             engine=DuckDBEngine(tmp_path / "test_ducklake.duckdb"),
-            storage=DuckLakeStorageConfig(
+            storage=DuckLakeStorage(
                 ducklake=DuckLakeConfig.model_validate(
                     {
                         "alias": "integration_lake",
@@ -81,7 +81,7 @@ def ducklake_store(tmp_path: Path) -> MetadataStore:
 
     return MetadataStore(
         engine=DuckDBEngine(tmp_path / "test_ducklake.duckdb"),
-        storage=DuckLakeStorageConfig(
+        storage=DuckLakeStorage(
             ducklake=DuckLakeConfig.model_validate(
                 {
                     "alias": "partitioned_lake",

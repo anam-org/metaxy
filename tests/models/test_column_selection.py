@@ -6,7 +6,7 @@ import narwhals as nw
 import polars as pl
 import pytest
 from metaxy import BaseFeature, FeatureDep, FeatureGraph, FeatureKey
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
 from metaxy.metadata_store import MetadataStore
@@ -1061,9 +1061,9 @@ class TestColumnSelection:
             pass
 
         # Create store and push snapshot
-        with MetadataStore(
-            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
-        ).open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             _ = SystemTableStorage(store).push_graph_snapshot()
 
             # Read the snapshot from feature_versions table

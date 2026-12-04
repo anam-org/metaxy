@@ -158,7 +158,7 @@ project = "my_metaxy_project"
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorage"
 location = "{delta_path}"
 """
         )
@@ -183,7 +183,7 @@ project = "pyproject_metaxy"
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [tool.metaxy.stores.dev.storage]
-type = "metaxy.ext.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorage"
 location = "{delta_path}"
 """
         )
@@ -204,7 +204,7 @@ project = "file_project"
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorage"
 location = "{delta_path}"
 """
         )

@@ -5,7 +5,7 @@ import polars as pl
 import metaxy as mx
 from example_ducklake.definitions import DuckLakeDemoFeature
 from metaxy.ext.duckdb import DuckDBEngine
-from metaxy.ext.ducklake import DuckLakeStorageConfig
+from metaxy.ext.ducklake import DuckLakeStorage
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
 
 
@@ -52,8 +52,8 @@ if __name__ == "__main__":
     assert isinstance(store.engine, DuckDBEngine), (
         "DuckLake example misconfigured: expected DuckDBEngine."
     )
-    assert isinstance(store.storage, DuckLakeStorageConfig), (
-        "DuckLake example misconfigured: expected DuckLakeStorageConfig."
+    assert isinstance(store.storage, DuckLakeStorage), (
+        "DuckLake example misconfigured: expected DuckLakeStorage."
     )
     demo_rows = build_demo_rows()
     feature_table_name = store.get_table_name(DuckLakeDemoFeature.spec().key)

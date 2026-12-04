@@ -14,7 +14,7 @@ from metaxy.metadata_store.exceptions import (
 )
 from metaxy.metadata_store.io_handler import IOHandler, IOReader
 from metaxy.metadata_store.query_engine import QueryEngine
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.system import (
     FEATURE_VERSIONS_KEY,
 )
@@ -26,7 +26,7 @@ __all__ = [
     "QueryEngine",
     "IOHandler",
     "IOReader",
-    "StorageConfig",
+    "Storage",
     "TableRef",
     "SQLTableIdentifier",
     "MetadataStoreError",

@@ -18,7 +18,7 @@ This is useful in several ways:
 A metadata store in Metaxy is built from three parts:
 
 - A **query engine** ([`QueryEngine`][metaxy.metadata_store.query_engine.QueryEngine]) owns the connection, runs versioning and performs I/O. For example, [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] runs everything in DuckDB, and [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine] runs everything in memory with Polars.
-- A **storage** ([`StorageConfig`][metaxy.metadata_store.storage_config.StorageConfig]) describes where the metadata lives and in which format, for example [Lance datasets in an object store][metaxy.ext.lance.LanceStorageConfig] or [SQL tables in a database schema][metaxy.ext.ibis.IbisStorageConfig].
+- A **storage** ([`Storage`][metaxy.metadata_store.storage.Storage]) describes where the metadata lives and in which format, for example [Lance datasets in an object store][metaxy.ext.lance.LanceStorage] or [SQL tables in a database schema][metaxy.ext.ibis.IbisStorage].
 - An **IO handler** ([`IOHandler`][metaxy.metadata_store.io_handler.IOHandler]) knows how one query engine reads and writes one kind of storage. An **IO reader** ([`IOReader`][metaxy.metadata_store.io_handler.IOReader]) only reads it, so it serves only fallback storages. The query engines include handlers for the built-in storages, so you only deal with handlers when you [add a storage format](../../examples/custom-metadata-store.md).
 
 Every [`MetadataStore`][metaxy.MetadataStore] is a query engine with one or more storages. The engine selects the handler for each storage, so you only select the engine and the storages.
@@ -29,11 +29,11 @@ Give the store a query engine and a storage. In the example below, DuckDB runs i
 
 ```py
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.lance import LanceStorageConfig
+from metaxy.ext.lance import LanceStorage
 
 lance_store = mx.MetadataStore(
     engine=DuckDBEngine(database=":memory:"),
-    storage=LanceStorageConfig(location="s3://my-bucket/metaxy"),
+    storage=LanceStorage(location="s3://my-bucket/metaxy"),
 )
 ```
 
@@ -45,7 +45,7 @@ type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = ":memory:"
 
 [stores.prod.storage]
-type = "metaxy.ext.lance.LanceStorageConfig"
+type = "metaxy.ext.lance.LanceStorage"
 location = "s3://my-bucket/metaxy"
 ```
 
@@ -65,13 +65,13 @@ For example, a development store can write to a local DuckDB database and read t
 
 ```py
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.ibis import IbisStorageConfig
-from metaxy.ext.lance import LanceStorageConfig
+from metaxy.ext.ibis import IbisStorage
+from metaxy.ext.lance import LanceStorage
 
 dev_store = mx.MetadataStore(
     engine=DuckDBEngine(database="metadata.duckdb"),
-    storage=IbisStorageConfig(database="dev"),
-    fallback_storage=[LanceStorageConfig(location="s3://my-bucket/prod")],
+    storage=IbisStorage(database="dev"),
+    fallback_storage=[LanceStorage(location="s3://my-bucket/prod")],
 )
 ```
 
@@ -81,11 +81,11 @@ type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "metadata.duckdb"
 
 [stores.dev.storage]
-type = "metaxy.ext.ibis.IbisStorageConfig"
+type = "metaxy.ext.ibis.IbisStorage"
 database = "dev"
 
 [[stores.dev.fallback_storage]]
-type = "metaxy.ext.lance.LanceStorageConfig"
+type = "metaxy.ext.lance.LanceStorage"
 location = "s3://my-bucket/prod"
 ```
 

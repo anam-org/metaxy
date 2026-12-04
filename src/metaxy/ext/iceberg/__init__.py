@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Annotated, NewType
 from pydantic import AfterValidator, Field
 
 from metaxy._decorators import public
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.table_ref import TableRef
 from metaxy.metadata_store.utils import is_local_path, normalize_location, sanitize_uri
 from metaxy.models.types import FeatureKey
@@ -23,8 +23,8 @@ TableIdentifier = NewType("TableIdentifier", tuple[str, str])
 
 
 @public
-class IcebergStorageConfig(StorageConfig):
-    """Storage configuration for Apache Iceberg tables in the warehouse at `location`.
+class IcebergStorage(Storage):
+    """Storage for Apache Iceberg tables in the warehouse at `location`.
 
     Local paths are resolved to absolute paths.
 
@@ -34,7 +34,7 @@ class IcebergStorageConfig(StorageConfig):
         type = "metaxy.ext.polars.engine.PolarsEngine"
 
         [stores.dev.storage]
-        type = "metaxy.ext.iceberg.IcebergStorageConfig"
+        type = "metaxy.ext.iceberg.IcebergStorage"
         location = "/path/to/warehouse"
         namespace = "metaxy"
 
@@ -87,7 +87,7 @@ class IcebergStorageConfig(StorageConfig):
 class IcebergTableIdentifier(TableRef):
     """Identifies an Iceberg table by its storage and name."""
 
-    storage: IcebergStorageConfig
+    storage: IcebergStorage
     table_name: str
 
     @property
@@ -98,4 +98,4 @@ class IcebergTableIdentifier(TableRef):
         return self.identifier
 
 
-__all__ = ["IcebergStorageConfig", "IcebergTableIdentifier", "TableIdentifier"]
+__all__ = ["IcebergStorage", "IcebergTableIdentifier", "TableIdentifier"]

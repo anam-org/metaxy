@@ -7,7 +7,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 from metaxy import HashAlgorithm
-from metaxy.ext.lance import LanceStorageConfig
+from metaxy.ext.lance import LanceStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.lance import PolarsLanceHandler
 from metaxy.metadata_store import MetadataStore
@@ -41,19 +41,19 @@ class TestPolarsLance(
     def store(self, tmp_path: Path) -> MetadataStore:
         return MetadataStore(
             engine=PolarsEngine(),
-            storage=LanceStorageConfig(location=str(tmp_path / "lance_store")),
+            storage=LanceStorage(location=str(tmp_path / "lance_store")),
             hash_algorithm=HashAlgorithm.XXHASH64,
         )
 
 
 @pytest.fixture
 def lance_store(tmp_path: Path) -> MetadataStore:
-    return MetadataStore(engine=PolarsEngine(), storage=LanceStorageConfig(location=str(tmp_path / "lance")))
+    return MetadataStore(engine=PolarsEngine(), storage=LanceStorage(location=str(tmp_path / "lance")))
 
 
 def test_polars_engine_serves_lance_with_the_lance_handler(lance_store: MetadataStore) -> None:
     storage = lance_store.storage
-    assert isinstance(storage, LanceStorageConfig)
+    assert isinstance(storage, LanceStorage)
 
     assert isinstance(lance_store.engine.get_handler(storage), PolarsLanceHandler)
 
@@ -70,5 +70,5 @@ def test_lance_dataset_is_written_at_the_resolved_uri(
         )
 
     storage = lance_store.storage
-    assert isinstance(storage, LanceStorageConfig)
+    assert isinstance(storage, LanceStorage)
     assert lance.dataset(storage.resolve(feature.spec.key).uri).count_rows() == 1

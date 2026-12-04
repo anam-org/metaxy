@@ -14,9 +14,9 @@ import polars as pl
 from narwhals.typing import Frame
 
 from metaxy._decorators import public
-from metaxy.ext.iceberg import IcebergStorageConfig, IcebergTableIdentifier, TableIdentifier
+from metaxy.ext.iceberg import IcebergStorage, IcebergTableIdentifier, TableIdentifier
 from metaxy.metadata_store.io_handler import IOHandler
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.models.feature_spec import Partition
 from metaxy.utils import collect_to_polars
 
@@ -37,7 +37,7 @@ def _strip_casts() -> Callable[[Any], Any]:
 
 
 @public
-class PolarsIcebergHandler(IOHandler[None, IcebergStorageConfig, IcebergTableIdentifier]):
+class PolarsIcebergHandler(IOHandler[None, IcebergStorage, IcebergTableIdentifier]):
     """Reads and writes Apache Iceberg tables with PyIceberg and Polars.
 
     Catalogs are loaded on first use and closed when the engine closes.
@@ -46,14 +46,14 @@ class PolarsIcebergHandler(IOHandler[None, IcebergStorageConfig, IcebergTableIde
     def __init__(self) -> None:
         self._catalogs: dict[str, Catalog] = {}
 
-    def catalog(self, storage: IcebergStorageConfig) -> Catalog:
+    def catalog(self, storage: IcebergStorage) -> Catalog:
         """Return the catalog of `storage`, loading it on first use."""
         key = storage.model_dump_json()
         if key not in self._catalogs:
             self._catalogs[key] = storage.load_catalog()
         return self._catalogs[key]
 
-    def on_close(self, conn: None, storage_config: StorageConfig) -> None:  # noqa: ARG002
+    def on_close(self, conn: None, storage: Storage) -> None:  # noqa: ARG002
         for catalog in self._catalogs.values():
             catalog.close()
         self._catalogs.clear()

@@ -7,7 +7,7 @@ import polars as pl
 import pytest
 from metaxy.ext.duckdb import DuckLakeAttachmentManager
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.ducklake import DuckLakeConfig, DuckLakeStorageConfig
+from metaxy.ext.ducklake import DuckLakeConfig, DuckLakeStorage
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.utils import collect_to_polars
@@ -59,7 +59,7 @@ def test_motherduck_ducklake_write_read_roundtrip(
     """Write metadata to MotherDuck-backed DuckLake and read it back."""
     store = MetadataStore(
         engine=DuckDBEngine(f"md:?motherduck_token={motherduck_token}"),
-        storage=DuckLakeStorageConfig(
+        storage=DuckLakeStorage(
             ducklake=DuckLakeConfig.model_validate(
                 {
                     "catalog": {

@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 from metaxy import BaseFeature, FeatureDep, FeatureKey, FieldKey, FieldSpec
 from metaxy.config import MetaxyConfig
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
@@ -21,7 +21,7 @@ from metaxy_testing.models import SampleFeatureSpec
 
 @pytest.fixture
 def delta_store(tmp_path: Path) -> MetadataStore:
-    return MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store")))
+    return MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store")))
 
 
 def test_project_can_push_with_unresolved_external_dependency(delta_store: MetadataStore) -> None:

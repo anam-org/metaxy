@@ -21,13 +21,13 @@ from narwhals.typing import Frame
 from typing_extensions import NoDefault
 
 from metaxy._decorators import public
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.table_ref import TableRef
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.feature_spec import Partition
 
 ConnectionT = TypeVar("ConnectionT", contravariant=True)
-StorageT = TypeVar("StorageT", bound=StorageConfig, contravariant=True)
+StorageT = TypeVar("StorageT", bound=Storage, contravariant=True)
 TableRefT = TypeVar("TableRefT", bound=TableRef)
 
 
@@ -46,8 +46,8 @@ class IOReader(ABC, Generic[ConnectionT, StorageT, TableRefT]):
       contravariant: a reader that accepts any `SQLBackend` can serve a DuckDB engine,
       but a reader that requires a DuckDB connection cannot serve a ClickHouse engine.
 
-    - `StorageT`: the [`StorageConfig`][metaxy.metadata_store.storage_config.StorageConfig] type that the reader
-      serves, for example [`DeltaStorageConfig`][metaxy.ext.delta.DeltaStorageConfig], or a union of storage types.
+    - `StorageT`: the [`Storage`][metaxy.metadata_store.storage.Storage] type that the reader
+      serves, for example [`DeltaStorage`][metaxy.ext.delta.DeltaStorage], or a union of storage types.
 
     - `TableRefT`: the [`TableRef`][metaxy.metadata_store.table_ref.TableRef] type, for example
       [`SQLTableIdentifier`][metaxy.metadata_store.table_ref.SQLTableIdentifier].
@@ -69,17 +69,17 @@ class IOReader(ABC, Generic[ConnectionT, StorageT, TableRefT]):
             cls._storage_type = storage_type
             return
 
-    def can_handle(self, storage_config: StorageConfig) -> bool:
-        """Whether this reader can handle I/O for `storage_config`.
+    def can_handle(self, storage: Storage) -> bool:
+        """Whether this reader can handle I/O for `storage`.
 
-        By default, whether `storage_config` is an instance of the reader's `StorageT`.
+        By default, whether `storage` is an instance of the reader's `StorageT`.
         """
         storage_type = type(self)._storage_type
         if isinstance(storage_type, TypeVar):
             storage_type = getattr(storage_type, "__default__", NoDefault)
             if storage_type is NoDefault:
                 raise TypeError(f"{type(self).__name__} does not set the storage type of IOReader")
-        return isinstance(storage_config, storage_type)
+        return isinstance(storage, storage_type)
 
     @abstractmethod
     def read(
@@ -115,13 +115,13 @@ class IOReader(ABC, Generic[ConnectionT, StorageT, TableRefT]):
         """
         return {}
 
-    def on_open(self, conn: ConnectionT, mode: AccessMode, storage_config: StorageT) -> None:
+    def on_open(self, conn: ConnectionT, mode: AccessMode, storage: StorageT) -> None:
         """Called after the query engine connects, once for each storage this reader serves.
 
-        Override to prepare the connection for `storage_config` (e.g. load extensions, attach catalogs).
+        Override to prepare the connection for `storage` (e.g. load extensions, attach catalogs).
         """
 
-    def on_close(self, conn: ConnectionT, storage_config: StorageT) -> None:
+    def on_close(self, conn: ConnectionT, storage: StorageT) -> None:
         """Called before the query engine disconnects, once for each storage this reader serves."""
 
 

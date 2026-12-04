@@ -183,7 +183,7 @@ database = "{path}/store.duckdb"
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorage"
 location = "{path}/delta"
 """,
                 id="delta",

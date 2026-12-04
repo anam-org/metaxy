@@ -1,6 +1,6 @@
 """Passive descriptor for where and in which format metadata is stored.
 
-`StorageConfig` is a frozen Pydantic model that answers "where is the data?"
+`Storage` is a frozen Pydantic model that answers "where is the data?"
 without any behaviour. Each subclass implements ``resolve()`` to translate a
 ``FeatureKey`` into a backend-specific ``TableRef``.
 """
@@ -20,11 +20,11 @@ if TYPE_CHECKING:
 
 
 @public
-class StorageConfig(BaseModel):
-    """Base storage configuration.
+class Storage(BaseModel):
+    """Base storage.
 
     Subclasses add typed fields that describe the location and format of the data, and implement
-    [`resolve`][metaxy.metadata_store.storage_config.StorageConfig.resolve].
+    [`resolve`][metaxy.metadata_store.storage.Storage.resolve].
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")

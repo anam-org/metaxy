@@ -41,14 +41,14 @@ fallback_stores = ["prod"]
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.branch.storage]
-type = "metaxy.ext.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorage"
 location = "s3://branch-bucket/${PULL_REQUEST_ID}"
 
 [stores.prod.engine]
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.prod.storage]
-type = "metaxy.ext.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorage"
 location = "s3://my-prod-bucket/metaxy"
 ```
 

@@ -6,7 +6,7 @@ from typing import Any
 import narwhals as nw
 import polars as pl
 import pytest
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
 from metaxy.metadata_store import MetadataStore
@@ -425,7 +425,7 @@ def test_metadata_store_integration_with_custom_id_columns(graph: FeatureGraph, 
     ):
         pass
 
-    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))).open(
+    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
         "w"
     ) as store:
         # Write user feature metadata with user_id
@@ -607,7 +607,7 @@ def test_backwards_compatibility_default_id_columns(graph: FeatureGraph, tmp_pat
     assert LegacyFeature.spec().id_columns == ["sample_uid"]
 
     # Test with metadata store
-    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))).open(
+    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
         "w"
     ) as store:
         df = nw.from_native(

@@ -55,11 +55,11 @@ class StoreConfig(BaseModel):
         type = "metaxy.ext.polars.engine.PolarsEngine"
 
         [stores.dev.storage]
-        type = "metaxy.ext.delta.DeltaStorageConfig"
+        type = "metaxy.ext.delta.DeltaStorage"
         location = "s3://my-bucket/dev"
 
         [[stores.dev.fallback_storage]]
-        type = "metaxy.ext.delta.DeltaStorageConfig"
+        type = "metaxy.ext.delta.DeltaStorage"
         location = "s3://my-bucket/prod"
         ```
 

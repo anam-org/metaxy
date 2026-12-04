@@ -4,4 +4,4 @@ Besides its native storage, the engine supports the following external storages 
 
 | Storage | IO Handler | Access |
 | --- | --- | --- |
-| [`DeltaStorageConfig`](../../../storage-formats/delta.md) | [`ClickHouseDeltaHandler`][metaxy.ext.clickhouse.handlers.delta.ClickHouseDeltaHandler] | read and write |
+| [`DeltaStorage`](../../../storage-formats/delta.md) | [`ClickHouseDeltaHandler`][metaxy.ext.clickhouse.handlers.delta.ClickHouseDeltaHandler] | read and write |

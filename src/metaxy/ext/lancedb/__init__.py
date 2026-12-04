@@ -8,7 +8,7 @@ from typing import Annotated, Any
 from pydantic import AfterValidator, Field
 
 from metaxy._decorators import public
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.table_ref import TableRef
 from metaxy.metadata_store.utils import normalize_location, sanitize_uri
 from metaxy.models.types import FeatureKey
@@ -31,10 +31,10 @@ class LanceDBTableIdentifier(TableRef):
 
 
 @public
-class LanceDBStorageConfig(StorageConfig):
-    """Storage configuration for a [LanceDB](https://lancedb.github.io/lancedb/) database at `location`.
+class LanceDBStorage(Storage):
+    """Storage for a [LanceDB](https://lancedb.github.io/lancedb/) database at `location`.
 
-    Unlike [`LanceStorageConfig`][metaxy.ext.lance.LanceStorageConfig], the database can be
+    Unlike [`LanceStorage`][metaxy.ext.lance.LanceStorage], the database can be
     a LanceDB Cloud or Enterprise database (`db://...`), so it is only accessible through the LanceDB client.
 
     Example:
@@ -43,7 +43,7 @@ class LanceDBStorageConfig(StorageConfig):
         type = "metaxy.ext.polars.engine.PolarsEngine"
 
         [stores.dev.storage]
-        type = "metaxy.ext.lancedb.LanceDBStorageConfig"
+        type = "metaxy.ext.lancedb.LanceDBStorage"
         location = "/path/to/featuregraph"
         ```
     """
@@ -66,4 +66,4 @@ class LanceDBStorageConfig(StorageConfig):
         return sanitize_uri(self.location)
 
 
-__all__ = ["LanceDBStorageConfig", "LanceDBTableIdentifier"]
+__all__ = ["LanceDBStorage", "LanceDBTableIdentifier"]

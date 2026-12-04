@@ -82,8 +82,8 @@ def storage_support_docs_dir(docs_dir: Path) -> Path:
         "engines/polars.md": "metaxy.ext.polars.engine.PolarsEngine",
     }
     storages = {
-        "storage/delta.md": "metaxy.ext.delta.DeltaStorageConfig",
-        "storage/ducklake.md": "metaxy.ext.ducklake.DuckLakeStorageConfig",
+        "storage/delta.md": "metaxy.ext.delta.DeltaStorage",
+        "storage/ducklake.md": "metaxy.ext.ducklake.DuckLakeStorage",
     }
     for page, engine in engines.items():
         write_page(docs_dir / page, f"generated:\n  storages:\n    kind: engine-storages\n    engine: {engine}\n", "")
@@ -100,7 +100,7 @@ def test_generate_engine_storages_block_without_native_storage(storage_support_d
         "The engine supports the following storages with its default [IO handlers](./io-handlers.md):\n\n"
         "| Storage | IO Handler | Access |\n"
         "| --- | --- | --- |\n"
-        "| [`DeltaStorageConfig`](../storage/delta.md) "
+        "| [`DeltaStorage`](../storage/delta.md) "
         "| [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler] | read and write |\n"
     )
 
@@ -158,7 +158,7 @@ def test_generate_engine_storages_block_without_external_storage(docs_dir: Path)
     )
     write_page(
         docs_dir / "storage" / "ducklake.md",
-        "generated:\n  engines:\n    kind: storage-engines\n    storage: metaxy.ext.ducklake.DuckLakeStorageConfig\n",
+        "generated:\n  engines:\n    kind: storage-engines\n    storage: metaxy.ext.ducklake.DuckLakeStorage\n",
         "",
     )
 

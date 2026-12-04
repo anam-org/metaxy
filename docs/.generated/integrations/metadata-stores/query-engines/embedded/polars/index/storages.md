@@ -4,7 +4,7 @@ The engine supports the following storages with its default [IO handlers](./io-h
 
 | Storage | IO Handler | Access |
 | --- | --- | --- |
-| [`DeltaStorageConfig`](../../../storage-formats/delta.md) | [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler] | read and write |
-| [`IcebergStorageConfig`](../../../storage-formats/iceberg.md) | [`PolarsIcebergHandler`][metaxy.ext.polars.handlers.iceberg.PolarsIcebergHandler] | read and write |
-| [`LanceStorageConfig`](../../../storage-formats/lance.md) | [`PolarsLanceHandler`][metaxy.ext.polars.handlers.lance.PolarsLanceHandler] | read and write |
-| [`LanceDBStorageConfig`](../../../storage-formats/lancedb.md) | [`PolarsLanceDBHandler`][metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler] | read and write |
+| [`DeltaStorage`](../../../storage-formats/delta.md) | [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler] | read and write |
+| [`IcebergStorage`](../../../storage-formats/iceberg.md) | [`PolarsIcebergHandler`][metaxy.ext.polars.handlers.iceberg.PolarsIcebergHandler] | read and write |
+| [`LanceStorage`](../../../storage-formats/lance.md) | [`PolarsLanceHandler`][metaxy.ext.polars.handlers.lance.PolarsLanceHandler] | read and write |
+| [`LanceDBStorage`](../../../storage-formats/lancedb.md) | [`PolarsLanceDBHandler`][metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler] | read and write |

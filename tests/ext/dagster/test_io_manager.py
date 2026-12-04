@@ -7,7 +7,7 @@ import metaxy as mx
 import narwhals as nw
 import polars as pl
 import pytest
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.metadata_store import MetadataStore
 
@@ -279,7 +279,7 @@ class TestMetaxyIOManagerLoadInput:
         fallback_path = tmp_path / "fallback"
         primary_path = tmp_path / "primary"
 
-        fallback_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(fallback_path)))
+        fallback_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(fallback_path)))
 
         # Write upstream data to fallback store only
         with fallback_store.open("w"):
@@ -300,13 +300,13 @@ class TestMetaxyIOManagerLoadInput:
         fallback_store_config = mx.StoreConfig(
             engine={"type": "metaxy.ext.polars.engine.PolarsEngine"},
             storage={
-                "type": "metaxy.ext.delta.DeltaStorageConfig",
+                "type": "metaxy.ext.delta.DeltaStorage",
                 "location": str(fallback_path),
             },
         )
         primary_store_config = mx.StoreConfig(
             engine={"type": "metaxy.ext.polars.engine.PolarsEngine"},
-            storage={"type": "metaxy.ext.delta.DeltaStorageConfig", "location": str(primary_path)},
+            storage={"type": "metaxy.ext.delta.DeltaStorage", "location": str(primary_path)},
             fallback_stores=["fallback"],
         )
 

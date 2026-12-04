@@ -12,7 +12,7 @@ A metadata store pairs a query engine with [external storage](../guide/concepts/
 
 ## Adding a Storage Format
 
-Implement three classes: a `TableRef` that identifies one table, a `StorageConfig` that resolves feature keys into table references, and an `IOHandler` that reads and writes those tables. The example below stores each feature in a Parquet file and uses the Polars query engine. The type arguments of `IOHandler` are the connection type of the engine, the storage type and the table reference type. The Polars engine has no connection, so the handler receives `None` as `conn`. The handler serves every storage of its storage type.
+Implement three classes: a `TableRef` that identifies one table, a `Storage` that resolves feature keys into table references, and an `IOHandler` that reads and writes those tables. The example below stores each feature in a Parquet file and uses the Polars query engine. The type arguments of `IOHandler` are the connection type of the engine, the storage type and the table reference type. The Polars engine has no connection, so the handler receives `None` as `conn`. The handler serves every storage of its storage type.
 
 ```py
 from collections.abc import Sequence
@@ -25,7 +25,7 @@ import polars as pl
 from narwhals.typing import Frame
 
 from metaxy import Partition
-from metaxy.metadata_store import IOHandler, StorageConfig, TableRef
+from metaxy.metadata_store import IOHandler, Storage, TableRef
 from metaxy.utils import collect_to_polars
 
 
@@ -37,14 +37,14 @@ class ParquetFile(TableRef):
         return (str(self.path),)
 
 
-class ParquetStorageConfig(StorageConfig):
+class ParquetStorage(Storage):
     directory: str
 
     def resolve(self, key: mx.FeatureKey) -> ParquetFile:
         return ParquetFile(Path(self.directory) / f"{key.table_name}.parquet")
 
 
-class ParquetHandler(IOHandler[None, ParquetStorageConfig, ParquetFile]):
+class ParquetHandler(IOHandler[None, ParquetStorage, ParquetFile]):
     def read(
         self,
         conn: None,
@@ -103,7 +103,7 @@ from metaxy.ext.polars.engine import PolarsEngine
 
 parquet_store = mx.MetadataStore(
     engine=PolarsEngine(handlers=[ParquetHandler()]),
-    storage=ParquetStorageConfig(directory=tempfile.mkdtemp()),
+    storage=ParquetStorage(directory=tempfile.mkdtemp()),
 )
 
 with parquet_store.open("w"):
@@ -123,7 +123,7 @@ type = "metaxy.ext.polars.engine.PolarsEngine"
 type = "my_project.storage.ParquetHandler"
 
 [stores.dev.storage]
-type = "my_project.storage.ParquetStorageConfig"
+type = "my_project.storage.ParquetStorage"
 directory = "/data/metaxy"
 ```
 

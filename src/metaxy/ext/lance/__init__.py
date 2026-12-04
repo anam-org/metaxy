@@ -8,7 +8,7 @@ from typing import Annotated
 from pydantic import AfterValidator, Field
 
 from metaxy._decorators import public
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.table_ref import TableRef
 from metaxy.metadata_store.utils import normalize_location, sanitize_uri
 from metaxy.models.types import FeatureKey
@@ -28,8 +28,8 @@ class LanceTableIdentifier(TableRef):
 
 
 @public
-class LanceStorageConfig(StorageConfig):
-    """Storage configuration for [Lance](https://lance.org/) datasets in the directory or object store at `location`.
+class LanceStorage(Storage):
+    """Storage for [Lance](https://lance.org/) datasets in the directory or object store at `location`.
 
     Each feature is stored in the dataset `{location}/{table_name}.lance`. Local paths are resolved to absolute paths.
 
@@ -40,7 +40,7 @@ class LanceStorageConfig(StorageConfig):
         database = ":memory:"
 
         [stores.dev.storage]
-        type = "metaxy.ext.lance.LanceStorageConfig"
+        type = "metaxy.ext.lance.LanceStorage"
         location = "s3://my-bucket/metaxy"
         ```
     """
@@ -58,4 +58,4 @@ class LanceStorageConfig(StorageConfig):
         return sanitize_uri(self.location)
 
 
-__all__ = ["LanceStorageConfig", "LanceTableIdentifier"]
+__all__ = ["LanceStorage", "LanceTableIdentifier"]

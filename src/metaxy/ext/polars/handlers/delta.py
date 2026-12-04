@@ -10,14 +10,14 @@ import polars as pl
 from narwhals.typing import Frame
 
 from metaxy._decorators import public
-from metaxy.ext.delta import DeltaStorageConfig, DeltaTableIdentifier
+from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.models.feature_spec import Partition
 from metaxy.utils import collect_to_polars
 
 
 @public
-class PolarsDeltaHandler(IOHandler[None, DeltaStorageConfig, DeltaTableIdentifier]):
+class PolarsDeltaHandler(IOHandler[None, DeltaStorage, DeltaTableIdentifier]):
     """Reads and writes Delta Lake tables with delta-rs and Polars."""
 
     def read(

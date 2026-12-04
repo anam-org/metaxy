@@ -9,7 +9,7 @@ from pathlib import Path
 import polars as pl
 from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
 from metaxy._version import __version__
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY, SystemTableStorage
@@ -32,9 +32,9 @@ def test_push_graph_snapshot_with_default_tags(tmp_path: Path):
         ):
             pass
 
-        with MetadataStore(
-            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
-        ).open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # Push without explicit tags
             SystemTableStorage(store).push_graph_snapshot()
 
@@ -68,9 +68,9 @@ def test_push_graph_snapshot_with_custom_tags(tmp_path: Path):
         ):
             pass
 
-        with MetadataStore(
-            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
-        ).open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # Push with custom tags
             custom_tags = {
                 "environment": "production",
@@ -112,9 +112,9 @@ def test_push_graph_snapshot_tags_persist_across_pushes(tmp_path: Path):
         ):
             pass
 
-        with MetadataStore(
-            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
-        ).open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # First push
             SystemTableStorage(store).push_graph_snapshot(tags={"environment": "staging"})
 
@@ -154,9 +154,9 @@ def test_push_graph_snapshot_tags_updated_with_feature_changes(tmp_path: Path):
         ):
             pass
 
-        with MetadataStore(
-            engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))
-        ).open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # First push
             SystemTableStorage(store).push_graph_snapshot(tags={"environment": "staging", "build": "123"})
 

@@ -1,4 +1,4 @@
-::: metaxy.ext.ducklake.DuckLakeStorageConfig
+::: metaxy.ext.ducklake.DuckLakeStorage
     options:
         heading_level: 3
         show_root_heading: true
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.ducklake.DuckLakeStorageConfig.ducklake
+::: metaxy.ext.ducklake.DuckLakeStorage.ducklake
     options:
         heading_level: 4
         show_root_heading: true

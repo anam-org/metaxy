@@ -64,31 +64,31 @@ The built-in [query engines](/integrations/metadata-stores/query-engines/index.m
 
 ### Storages
 
-::: metaxy.metadata_store.storage_config.StorageConfig
+::: metaxy.metadata_store.storage.Storage
 
 #### Built-in Storages
 
-::: metaxy.ext.ibis.IbisStorageConfig
+::: metaxy.ext.ibis.IbisStorage
     options:
       heading_level: 4
 
-::: metaxy.ext.ducklake.DuckLakeStorageConfig
+::: metaxy.ext.ducklake.DuckLakeStorage
     options:
       heading_level: 4
 
-::: metaxy.ext.delta.DeltaStorageConfig
+::: metaxy.ext.delta.DeltaStorage
     options:
       heading_level: 4
 
-::: metaxy.ext.iceberg.IcebergStorageConfig
+::: metaxy.ext.iceberg.IcebergStorage
     options:
       heading_level: 4
 
-::: metaxy.ext.lance.LanceStorageConfig
+::: metaxy.ext.lance.LanceStorage
     options:
       heading_level: 4
 
-::: metaxy.ext.lancedb.LanceDBStorageConfig
+::: metaxy.ext.lancedb.LanceDBStorage
     options:
       heading_level: 4
 

@@ -9,11 +9,11 @@ via `_create_default_handlers`.
 ```python
 import metaxy as mx
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.lance import LanceStorageConfig
+from metaxy.ext.lance import LanceStorage
 
 mx.MetadataStore(
     engine=DuckDBEngine(database=":memory:"),
-    fallback_storage=[LanceStorageConfig(location="s3://bucket/prod")],
+    fallback_storage=[LanceStorage(location="s3://bucket/prod")],
 )
 ```
 
@@ -32,7 +32,7 @@ from narwhals.typing import Frame
 
 from metaxy._decorators import public
 from metaxy.metadata_store.io_handler import IOHandler, IOReader
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.feature_spec import Partition
 from metaxy.models.types import FeatureKey
@@ -63,7 +63,7 @@ class QueryEngine(ABC, Generic[ConnT]):
     def __init__(self, *, handlers: Sequence[IOReader[ConnT, Any, Any]] | None = None) -> None:
         self._handlers = list(handlers or [])
         self._defaults_loaded = False
-        self._storages: dict[int, tuple[StorageConfig, IOReader[ConnT, Any, Any]]] = {}
+        self._storages: dict[int, tuple[Storage, IOReader[ConnT, Any, Any]]] = {}
         self._mode: AccessMode = "r"
         self._exit_stack: ExitStack | None = None
 
@@ -83,17 +83,17 @@ class QueryEngine(ABC, Generic[ConnT]):
             stack.callback(self.close)
             self._exit_stack = stack
             try:
-                for storage_config, handler in list(self._storages.values()):
-                    self._open_storage(storage_config, handler)
+                for storage, handler in list(self._storages.values()):
+                    self._open_storage(storage, handler)
                 yield self
             finally:
                 self._exit_stack = None
 
-    def _open_storage(self, storage_config: StorageConfig, handler: IOReader[ConnT, Any, Any]) -> None:
-        """Run the hooks of `handler` for `storage_config` while the engine is open."""
+    def _open_storage(self, storage: Storage, handler: IOReader[ConnT, Any, Any]) -> None:
+        """Run the hooks of `handler` for `storage` while the engine is open."""
         assert self._exit_stack is not None
-        handler.on_open(self.connection, self._mode, storage_config)
-        self._exit_stack.callback(handler.on_close, self.connection, storage_config)
+        handler.on_open(self.connection, self._mode, storage)
+        self._exit_stack.callback(handler.on_close, self.connection, storage)
 
     # --- handler registry ----------------------------------------------------
 
@@ -103,42 +103,42 @@ class QueryEngine(ABC, Generic[ConnT]):
             self._handlers.extend(self._create_default_handlers())
             self._defaults_loaded = True
 
-    def get_handler(self, storage_config: StorageConfig) -> IOReader[ConnT, Any, Any]:
-        """Return the first reader or handler that can handle `storage_config`."""
-        registered = self._storages.get(id(storage_config))
+    def get_handler(self, storage: Storage) -> IOReader[ConnT, Any, Any]:
+        """Return the first reader or handler that can handle `storage`."""
+        registered = self._storages.get(id(storage))
         if registered is not None:
             return registered[1]
         self._ensure_defaults()
         for h in self._handlers:
-            if h.can_handle(storage_config):
-                self._storages[id(storage_config)] = (storage_config, h)
+            if h.can_handle(storage):
+                self._storages[id(storage)] = (storage, h)
                 if self._exit_stack is not None:
-                    self._open_storage(storage_config, h)
+                    self._open_storage(storage, h)
                 return h
         from metaxy.metadata_store.exceptions import NoHandlerError
 
-        raise NoHandlerError(f"No handler registered for {type(storage_config).__name__}")
+        raise NoHandlerError(f"No handler registered for {type(storage).__name__}")
 
-    def get_writer(self, storage_config: StorageConfig) -> IOHandler[ConnT, Any, Any]:
-        """Return the handler of `storage_config`, which must also write it.
+    def get_writer(self, storage: Storage) -> IOHandler[ConnT, Any, Any]:
+        """Return the handler of `storage`, which must also write it.
 
         Raises:
-            ReadOnlyStorageError: If the engine only has a reader for `storage_config`.
+            ReadOnlyStorageError: If the engine only has a reader for `storage`.
         """
-        handler = self.get_handler(storage_config)
+        handler = self.get_handler(storage)
         if not isinstance(handler, IOHandler):
             from metaxy.metadata_store.exceptions import ReadOnlyStorageError
 
             raise ReadOnlyStorageError(
-                f"{type(handler).__name__} only reads {type(storage_config).__name__}, "
+                f"{type(handler).__name__} only reads {type(storage).__name__}, "
                 "so it can serve this storage only as a fallback storage."
             )
         return handler
 
-    def can_handle(self, storage_config: StorageConfig) -> bool:
-        """Whether any registered handler can handle this storage_config."""
+    def can_handle(self, storage: Storage) -> bool:
+        """Whether any registered handler can handle this storage."""
         self._ensure_defaults()
-        return any(h.can_handle(storage_config) for h in self._handlers)
+        return any(h.can_handle(storage) for h in self._handlers)
 
     def find_handler(self, handler_cls: type[HandlerT]) -> HandlerT | None:
         """Return the first registered handler that is an instance of ``handler_cls``."""
@@ -150,7 +150,7 @@ class QueryEngine(ABC, Generic[ConnT]):
         """Return default handlers for this engine. Called once, lazily."""
         ...
 
-    def native_storage(self) -> StorageConfig | None:
+    def native_storage(self) -> Storage | None:
         """Return the storage the engine owns natively, or `None` if it has none.
 
         A store without an explicit primary storage reads and writes here.
@@ -180,28 +180,26 @@ class QueryEngine(ABC, Generic[ConnT]):
     def read(
         self,
         key: FeatureKey,
-        storage_config: StorageConfig,
+        storage: Storage,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        return self.get_handler(storage_config).read(
-            self.connection, storage_config.resolve(key), filters=filters, columns=columns
-        )
+        return self.get_handler(storage).read(self.connection, storage.resolve(key), filters=filters, columns=columns)
 
     def write(
         self,
         key: FeatureKey,
         df: Frame,
-        storage_config: StorageConfig,
+        storage: Storage,
         *,
         auto_create_tables: bool,
         partitions: Sequence[Partition] | None = None,
     ) -> None:
-        with self.get_writer(storage_config).write_scope(self.connection) as handler:
+        with self.get_writer(storage).write_scope(self.connection) as handler:
             handler.write(
                 self.connection,
-                storage_config.resolve(key),
+                storage.resolve(key),
                 df,
                 auto_create_tables=auto_create_tables,
                 partitions=partitions,
@@ -210,31 +208,31 @@ class QueryEngine(ABC, Generic[ConnT]):
     def has_feature(
         self,
         key: FeatureKey,
-        storage_config: StorageConfig,
+        storage: Storage,
     ) -> bool:
-        return self.get_handler(storage_config).has_table(self.connection, storage_config.resolve(key))
+        return self.get_handler(storage).has_table(self.connection, storage.resolve(key))
 
     def drop(
         self,
         key: FeatureKey,
-        storage_config: StorageConfig,
+        storage: Storage,
     ) -> None:
-        self.get_writer(storage_config).drop(self.connection, storage_config.resolve(key))
+        self.get_writer(storage).drop(self.connection, storage.resolve(key))
 
     def delete(
         self,
         key: FeatureKey,
-        storage_config: StorageConfig,
+        storage: Storage,
         filters: Sequence[nw.Expr] | None,
     ) -> None:
-        self.get_writer(storage_config).delete(self.connection, storage_config.resolve(key), filters)
+        self.get_writer(storage).delete(self.connection, storage.resolve(key), filters)
 
     def get_store_metadata(
         self,
         key: FeatureKey,
-        storage_config: StorageConfig,
+        storage: Storage,
     ) -> dict[str, Any]:
-        return self.get_handler(storage_config).get_store_metadata(storage_config.resolve(key))
+        return self.get_handler(storage).get_store_metadata(storage.resolve(key))
 
     # --- hashing / versioning ------------------------------------------------
 

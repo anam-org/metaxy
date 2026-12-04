@@ -13,7 +13,7 @@ from pydantic import (
 )
 
 from metaxy._decorators import public
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.models.types import FeatureKey
 
@@ -438,8 +438,8 @@ class DuckLakeConfig(BaseModel):
 
 
 @public
-class DuckLakeStorageConfig(StorageConfig):
-    """Storage configuration for tables in a [DuckLake](https://ducklake.select/) catalog.
+class DuckLakeStorage(Storage):
+    """Storage for tables in a [DuckLake](https://ducklake.select/) catalog.
 
     The catalog is attached to the DuckDB connection of the query engine, so tables are read and written with SQL.
     Table names are qualified with the catalog, so several DuckLake catalogs and native DuckDB tables can share
@@ -448,7 +448,7 @@ class DuckLakeStorageConfig(StorageConfig):
     Example:
         ```toml title="metaxy.toml"
         [stores.dev.storage]
-        type = "metaxy.ext.duckdb.DuckLakeStorageConfig"
+        type = "metaxy.ext.duckdb.DuckLakeStorage"
 
         [stores.dev.storage.ducklake]
         catalog = { type = "duckdb", uri = "catalog.duckdb" }
@@ -468,7 +468,7 @@ class DuckLakeStorageConfig(StorageConfig):
 __all__ = [
     "DuckDBCatalogConfig",
     "DuckLakeConfig",
-    "DuckLakeStorageConfig",
+    "DuckLakeStorage",
     "GCSStorageConfig",
     "LocalStorageConfig",
     "MotherDuckCatalogConfig",

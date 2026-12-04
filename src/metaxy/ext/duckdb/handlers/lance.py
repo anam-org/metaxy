@@ -13,7 +13,7 @@ from narwhals.typing import Frame
 from metaxy._decorators import public
 from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
 from metaxy.ext.ibis.handlers.native import IbisTableHandler
-from metaxy.ext.lance import LanceStorageConfig, LanceTableIdentifier
+from metaxy.ext.lance import LanceStorage, LanceTableIdentifier
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.metadata_store.types import AccessMode
@@ -41,9 +41,7 @@ def _sql_table(table_id: LanceTableIdentifier) -> SQLTableIdentifier:
 
 
 @public
-class DuckDBLanceHandler(
-    DuckDBHandler[LanceStorageConfig], IOHandler["DuckDBBackend", LanceStorageConfig, LanceTableIdentifier]
-):
+class DuckDBLanceHandler(DuckDBHandler[LanceStorage], IOHandler["DuckDBBackend", LanceStorage, LanceTableIdentifier]):
     """Reads and writes Lance datasets with SQL through DuckDB's `lance` extension.
 
     The directory of each storage is attached to the DuckDB connection as a Lance namespace, so every dataset in it
@@ -55,14 +53,13 @@ class DuckDBLanceHandler(
     def __init__(self) -> None:
         self._sql = IbisTableHandler()
 
-    def required_extensions(self, storage_config: LanceStorageConfig) -> list[ExtensionSpec]:  # noqa: ARG002
+    def required_extensions(self, storage: LanceStorage) -> list[ExtensionSpec]:  # noqa: ARG002
         return [ExtensionSpec(name="lance", repository="core")]
 
-    def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage_config: LanceStorageConfig) -> None:
-        super().on_open(conn, mode, storage_config)
+    def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage: LanceStorage) -> None:
+        super().on_open(conn, mode, storage)
         conn.con.execute(
-            f"ATTACH IF NOT EXISTS {_sql_literal(storage_config.location)} "
-            f"AS {_catalog_name(storage_config.location)} (TYPE LANCE)"
+            f"ATTACH IF NOT EXISTS {_sql_literal(storage.location)} AS {_catalog_name(storage.location)} (TYPE LANCE)"
         )
 
     def read(

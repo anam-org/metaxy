@@ -4,10 +4,10 @@ description: "Learn how to store Metaxy metadata in Lance datasets."
 generated:
   engines:
     kind: storage-engines
-    storage: metaxy.ext.lance.LanceStorageConfig
+    storage: metaxy.ext.lance.LanceStorage
   lance-storage-config:
     kind: config
-    class: metaxy.ext.lance.LanceStorageConfig
+    class: metaxy.ext.lance.LanceStorage
     path_prefix: stores.dev.storage
     header_level: 3
     show_root_heading: true
@@ -15,7 +15,7 @@ generated:
 
 # Metaxy + Lance
 
-[Lance](https://lance.org/) is a columnar data format for multimodal AI data. A [`LanceStorageConfig`][metaxy.ext.lance.LanceStorageConfig] stores each feature as a Lance dataset in a directory on the local filesystem or in an object store.
+[Lance](https://lance.org/) is a columnar data format for multimodal AI data. A [`LanceStorage`][metaxy.ext.lance.LanceStorage] stores each feature as a Lance dataset in a directory on the local filesystem or in an object store.
 
 The Lance datasets can be read and written by several query engines. To store metadata in a LanceDB database, for example LanceDB Cloud, use [LanceDB](./lancedb.md) instead.
 
@@ -31,11 +31,11 @@ pip install 'metaxy[lance]'
 
 ```py
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.lance import LanceStorageConfig
+from metaxy.ext.lance import LanceStorage
 
 store = mx.MetadataStore(
     engine=DuckDBEngine(database=":memory:"),
-    storage=LanceStorageConfig(location="/path/to/metaxy"),
+    storage=LanceStorage(location="/path/to/metaxy"),
 )
 ```
 

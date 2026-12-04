@@ -12,7 +12,7 @@ import pytest
 from metaxy import FeatureDefinition, HashAlgorithm
 from metaxy.ext.clickhouse import ClickHouseDeltaHandler
 from metaxy.ext.clickhouse.engine import ClickHouseEngine
-from metaxy.ext.delta import DeltaStorageConfig, DeltaTableIdentifier
+from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
 from metaxy.metadata_store import MetadataStore
 from metaxy_testing.services import dagger_services, service_image, service_pipeline
 
@@ -71,7 +71,7 @@ def delta_services(pytestconfig: pytest.Config) -> Generator[DeltaServices]:
 
 
 @pytest.fixture
-def delta_storage(delta_services: DeltaServices) -> DeltaStorageConfig:
+def delta_storage(delta_services: DeltaServices) -> DeltaStorage:
     """A Delta Lake storage in a new RustFS bucket at `http://rustfs:9000`.
 
     ClickHouse reaches this endpoint through its service binding. The test process reaches it through the forwarded
@@ -86,7 +86,7 @@ def delta_storage(delta_services: DeltaServices) -> DeltaStorageConfig:
         aws_secret_access_key=RUSTFS_SECRET_KEY,
         region_name="us-east-1",
     ).create_bucket(Bucket=bucket)
-    return DeltaStorageConfig(
+    return DeltaStorage(
         location=f"s3://{bucket}/metaxy",
         storage_options={
             "AWS_ENDPOINT_URL": f"http://{RUSTFS_HOST}:9000",
@@ -100,7 +100,7 @@ def delta_storage(delta_services: DeltaServices) -> DeltaStorageConfig:
 
 
 @pytest.fixture
-def clickhouse_delta_store(delta_services: DeltaServices, delta_storage: DeltaStorageConfig) -> MetadataStore:
+def clickhouse_delta_store(delta_services: DeltaServices, delta_storage: DeltaStorage) -> MetadataStore:
     return MetadataStore(
         engine=ClickHouseEngine(f"clickhouse://127.0.0.1:{delta_services.clickhouse_port}/default"),
         storage=delta_storage,
@@ -132,7 +132,7 @@ class TestClickHouseDelta(
         A Delta table keeps its schema after its rows are deleted.
         """
         storage = store.storage
-        assert isinstance(storage, DeltaStorageConfig)
+        assert isinstance(storage, DeltaStorage)
         location = urlsplit(str(storage.resolve(feature.spec.key).uri))
         bucket = boto3.resource(
             "s3",
@@ -170,7 +170,7 @@ def test_table_function_without_endpoint_or_credentials() -> None:
 def test_open_rejects_local_delta_tables(delta_services: DeltaServices, tmp_path: Path) -> None:
     store = MetadataStore(
         engine=ClickHouseEngine(f"clickhouse://127.0.0.1:{delta_services.clickhouse_port}/default"),
-        storage=DeltaStorageConfig(location=str(tmp_path)),
+        storage=DeltaStorage(location=str(tmp_path)),
     )
 
     with pytest.raises(ValueError, match="ClickHouse can only read Delta Lake tables in S3"), store.open("w"):

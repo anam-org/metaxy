@@ -13,7 +13,7 @@ from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.duckdb.handlers.ducklake import DuckDBDuckLakeHandler
 from metaxy.ext.ducklake import (
     DuckLakeConfig,
-    DuckLakeStorageConfig,
+    DuckLakeStorage,
     GCSStorageConfig,
     MotherDuckCatalogConfig,
     PostgresCatalogConfig,
@@ -200,14 +200,14 @@ def test_duckdb_store_accepts_motherduck_ducklake_config() -> None:
     """MetadataStore should accept MotherDuck DuckLake config and include ducklake extension."""
     store = MetadataStore(
         engine=DuckDBEngine(":memory:"),
-        storage=DuckLakeStorageConfig(
+        storage=DuckLakeStorage(
             ducklake=DuckLakeConfig.model_validate(
                 {"catalog": {"type": "motherduck", "database": "my_lake"}, "alias": "lake"}
             )
         ),
     )
 
-    assert isinstance(store.storage, DuckLakeStorageConfig)
+    assert isinstance(store.storage, DuckLakeStorage)
     handler = store.engine.get_handler(store.storage)
     assert isinstance(handler, DuckDBDuckLakeHandler)
     extension_names = [ext.name for ext in handler.required_extensions(store.storage)]
@@ -243,10 +243,10 @@ def test_duckdb_store_accepts_ducklake_config() -> None:
     """MetadataStore should accept ducklake configuration inline."""
     store = MetadataStore(
         engine=DuckDBEngine(":memory:", extensions=["json"]),
-        storage=DuckLakeStorageConfig(ducklake=DuckLakeConfig.model_validate(_ducklake_config_payload())),
+        storage=DuckLakeStorage(ducklake=DuckLakeConfig.model_validate(_ducklake_config_payload())),
     )
 
-    assert isinstance(store.storage, DuckLakeStorageConfig)
+    assert isinstance(store.storage, DuckLakeStorage)
     handler = store.engine.get_handler(store.storage)
     assert isinstance(handler, DuckDBDuckLakeHandler)
     assert "ducklake" in [ext.name for ext in handler.required_extensions(store.storage)]
@@ -317,7 +317,7 @@ def test_ducklake_store_read_write_roundtrip(
         )
 
         store = MetadataStore(
-            engine=DuckDBEngine(db_path, extensions=["json"]), storage=DuckLakeStorageConfig(ducklake=ducklake_config)
+            engine=DuckDBEngine(db_path, extensions=["json"]), storage=DuckLakeStorage(ducklake=ducklake_config)
         )
 
         # Explicit write mode for clarity (bare `with store:` defaults to auto_create_tables env var)
@@ -381,7 +381,7 @@ def test_ducklake_e2e_with_dependencies(
             # Create store - this will actually attach DuckLake (no mocking)
             store = MetadataStore(
                 engine=DuckDBEngine(db_path, extensions=["json"]),
-                storage=DuckLakeStorageConfig(ducklake=ducklake_config),
+                storage=DuckLakeStorage(ducklake=ducklake_config),
             )
 
             # Test 1: Write upstream feature metadata
@@ -484,7 +484,7 @@ def test_ducklake_e2e_with_dependencies(
             # Reopen store and verify data persisted through DuckLake
             store2 = MetadataStore(
                 engine=DuckDBEngine(db_path, extensions=["json"]),
-                storage=DuckLakeStorageConfig(ducklake=ducklake_config),
+                storage=DuckLakeStorage(ducklake=ducklake_config),
             )
 
             with store2.open("w"):
@@ -595,7 +595,7 @@ def test_ducklake_s3_storage_roundtrip(
         )
 
         store = MetadataStore(
-            engine=DuckDBEngine(db_path, extensions=["json"]), storage=DuckLakeStorageConfig(ducklake=ducklake_config)
+            engine=DuckDBEngine(db_path, extensions=["json"]), storage=DuckLakeStorage(ducklake=ducklake_config)
         )
 
         with store.open("w"):
@@ -690,7 +690,7 @@ def test_gcs_storage_credential_chain() -> None:
 
 def test_non_motherduck_accepts_r2_and_gcs_storage() -> None:
     """R2 and GCS storage backends should produce valid DUCKLAKE secret SQL."""
-    for storage_config in [
+    for storage in [
         {
             "type": "r2",
             "secret_name": "r2_store",
@@ -710,7 +710,7 @@ def test_non_motherduck_accepts_r2_and_gcs_storage() -> None:
         config = DuckLakeConfig.model_validate(
             {
                 "catalog": {"type": "duckdb", "uri": "/tmp/meta.duckdb"},
-                "storage": storage_config,
+                "storage": storage,
                 "alias": "lake",
             }
         )

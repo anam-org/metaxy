@@ -11,7 +11,7 @@ import narwhals as nw
 from narwhals.typing import Frame
 
 from metaxy._decorators import experimental, public
-from metaxy.ext.delta import DeltaStorageConfig, DeltaTableIdentifier
+from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
 from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.types import AccessMode
@@ -40,7 +40,7 @@ def _storage_option(options: dict[str, Any], *names: str) -> str | None:
 
 @public
 @experimental
-class ClickHouseDeltaHandler(IOHandler["ClickHouseBackend", DeltaStorageConfig, DeltaTableIdentifier]):
+class ClickHouseDeltaHandler(IOHandler["ClickHouseBackend", DeltaStorage, DeltaTableIdentifier]):
     """Reads and writes Delta Lake tables in S3 through a ClickHouse connection.
 
     ClickHouse reads the tables with its [`deltaLake`](https://clickhouse.com/docs/sql-reference/table-functions/deltalake)
@@ -52,11 +52,11 @@ class ClickHouseDeltaHandler(IOHandler["ClickHouseBackend", DeltaStorageConfig, 
         ```py
         import metaxy as mx
         from metaxy.ext.clickhouse import ClickHouseEngine
-        from metaxy.ext.delta import DeltaStorageConfig
+        from metaxy.ext.delta import DeltaStorage
 
         store = mx.MetadataStore(
             engine=ClickHouseEngine("clickhouse://localhost:8443/default"),
-            storage=DeltaStorageConfig(
+            storage=DeltaStorage(
                 location="s3://my-bucket/metaxy",
                 storage_options={"AWS_ENDPOINT_URL": "http://minio:9000"},
             ),
@@ -73,11 +73,9 @@ class ClickHouseDeltaHandler(IOHandler["ClickHouseBackend", DeltaStorageConfig, 
         the ClickHouse server and the Python process need network access and credentials for the object store.
     """
 
-    def on_open(self, conn: ClickHouseBackend, mode: AccessMode, storage_config: DeltaStorageConfig) -> None:  # noqa: ARG002
-        if urlsplit(storage_config.location).scheme not in {"s3", "s3a"}:
-            raise ValueError(
-                f"ClickHouse can only read Delta Lake tables in S3, got location {storage_config.display()!r}."
-            )
+    def on_open(self, conn: ClickHouseBackend, mode: AccessMode, storage: DeltaStorage) -> None:  # noqa: ARG002
+        if urlsplit(storage.location).scheme not in {"s3", "s3a"}:
+            raise ValueError(f"ClickHouse can only read Delta Lake tables in S3, got location {storage.display()!r}.")
         version = tuple(int(part) for part in str(conn.version).split(".")[:2])
         if version < _MIN_CLICKHOUSE_VERSION:
             raise RuntimeError(f"Delta Lake storage requires ClickHouse 26.7 or later, got ClickHouse {conn.version}.")

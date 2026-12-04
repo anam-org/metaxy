@@ -8,7 +8,7 @@ from typing import Any
 
 import polars as pl
 import pytest
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.duckdb import DuckDBEngine
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.metadata_store import MetadataStore
@@ -244,10 +244,8 @@ def test_mode_parameter_passed_to_open(tmp_path: Path) -> None:
 
 def test_store_modes(test_graph: FeatureGraph, test_features: dict[str, Any], tmp_path: Path) -> None:
     """Test that a Delta Lake store works with explicit modes."""
-    store_read = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_read")))
-    store_write = MetadataStore(
-        engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_write"))
-    )
+    store_read = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_read")))
+    store_write = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_write")))
 
     # Read mode
     with store_read:
@@ -396,7 +394,7 @@ def test_nested_write_mode_escalates(tmp_path: Path, test_graph: FeatureGraph, t
     """
     store = MetadataStore(
         engine=PolarsEngine(),
-        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        storage=DeltaStorage(location=str(tmp_path / "store")),
         auto_create_tables=True,
     )
     with store:
@@ -421,7 +419,7 @@ def test_nested_write_mode_restores(tmp_path: Path, test_graph: FeatureGraph, te
     """
     store = MetadataStore(
         engine=PolarsEngine(),
-        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        storage=DeltaStorage(location=str(tmp_path / "store")),
         auto_create_tables=True,
     )
     with store:
@@ -449,7 +447,7 @@ def test_nested_with_store_read_read(tmp_path: Path) -> None:
     """Nested `with store:` inside `with store:` keeps store open after inner exit."""
     store = MetadataStore(
         engine=PolarsEngine(),
-        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        storage=DeltaStorage(location=str(tmp_path / "store")),
         auto_create_tables=True,
     )
     with store:
@@ -474,7 +472,7 @@ def test_nested_with_store_write_read(tmp_path: Path, test_graph: FeatureGraph, 
     """Nested `with store:` (read) inside `with store.open("w"):` preserves write mode after inner exit."""
     store = MetadataStore(
         engine=PolarsEngine(),
-        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        storage=DeltaStorage(location=str(tmp_path / "store")),
         auto_create_tables=True,
     )
     with store.open("w"):
@@ -507,7 +505,7 @@ def test_nested_three_levels_deep(tmp_path: Path) -> None:
     """Three levels of nesting unwind correctly."""
     store = MetadataStore(
         engine=PolarsEngine(),
-        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        storage=DeltaStorage(location=str(tmp_path / "store")),
         auto_create_tables=True,
     )
     with store:
@@ -534,7 +532,7 @@ def test_nested_with_store_exit_stack_cleanup(tmp_path: Path) -> None:
     """Exit stack is empty after all contexts exit."""
     store = MetadataStore(
         engine=PolarsEngine(),
-        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        storage=DeltaStorage(location=str(tmp_path / "store")),
         auto_create_tables=True,
     )
     assert len(store._exit_stack) == 0
@@ -554,7 +552,7 @@ def test_nested_with_store_exception_in_inner(tmp_path: Path) -> None:
     """Inner exception properly unwinds both nesting levels."""
     store = MetadataStore(
         engine=PolarsEngine(),
-        storage=DeltaStorageConfig(location=str(tmp_path / "store")),
+        storage=DeltaStorage(location=str(tmp_path / "store")),
         auto_create_tables=True,
     )
 
