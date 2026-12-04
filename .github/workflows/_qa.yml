@@ -40,6 +40,7 @@ on:
         required: false
 
 jobs:
+  # The test jobs run only when the change touches one of these paths, or when run-all-checks is set.
   filter:
     runs-on: depot-ubuntu-latest
     outputs:
