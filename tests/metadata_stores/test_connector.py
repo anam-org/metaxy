@@ -10,7 +10,7 @@ import narwhals as nw
 import polars as pl
 import pytest
 from metaxy import FeatureDefinition, MetadataStore
-from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
+from metaxy.ext.delta import DeltaStorage, DeltaTableRef
 from metaxy.ext.iceberg import IcebergStorage
 from metaxy.ext.lance import LanceStorage
 from metaxy.ext.polars.connectors.delta import PolarsDeltaConnector
@@ -31,7 +31,7 @@ class GenericConnector(Connector[None, StorageT, TableRef]):
     def read(
         self,
         conn: None,
-        table_id: TableRef,
+        table_ref: TableRef,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
@@ -39,17 +39,17 @@ class GenericConnector(Connector[None, StorageT, TableRef]):
         raise NotImplementedError
 
     def write(
-        self, conn: None, table_id: TableRef, df: Frame, *, auto_create_tables: bool, partitions: Any = None
+        self, conn: None, table_ref: TableRef, df: Frame, *, auto_create_tables: bool, partitions: Any = None
     ) -> None:
         raise NotImplementedError
 
-    def has_table(self, conn: None, table_id: TableRef) -> bool:
+    def has_table(self, conn: None, table_ref: TableRef) -> bool:
         raise NotImplementedError
 
-    def drop(self, conn: None, table_id: TableRef) -> None:
+    def drop(self, conn: None, table_ref: TableRef) -> None:
         raise NotImplementedError
 
-    def delete(self, conn: None, table_id: TableRef, filters: Sequence[nw.Expr] | None) -> None:
+    def delete(self, conn: None, table_ref: TableRef, filters: Sequence[nw.Expr] | None) -> None:
         raise NotImplementedError
 
 
@@ -113,7 +113,7 @@ class ReadOnlyDeltaStorage(DeltaStorage):
     """Delta tables that the test store only reads."""
 
 
-class DeltaReadOnlyConnector(ReadOnlyConnector[None, ReadOnlyDeltaStorage, DeltaTableIdentifier]):
+class DeltaReadOnlyConnector(ReadOnlyConnector[None, ReadOnlyDeltaStorage, DeltaTableRef]):
     """Reads Delta tables, but does not write them."""
 
     def __init__(self) -> None:
@@ -122,15 +122,15 @@ class DeltaReadOnlyConnector(ReadOnlyConnector[None, ReadOnlyDeltaStorage, Delta
     def read(
         self,
         conn: None,
-        table_id: DeltaTableIdentifier,
+        table_ref: DeltaTableRef,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        return self._delta.read(conn, table_id, filters=filters, columns=columns)
+        return self._delta.read(conn, table_ref, filters=filters, columns=columns)
 
-    def has_table(self, conn: None, table_id: DeltaTableIdentifier) -> bool:
-        return self._delta.has_table(conn, table_id)
+    def has_table(self, conn: None, table_ref: DeltaTableRef) -> bool:
+        return self._delta.has_table(conn, table_ref)
 
 
 @pytest.fixture

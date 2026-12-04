@@ -17,7 +17,7 @@ from metaxy.models.types import FeatureKey
 
 @public
 @dataclass(frozen=True, slots=True)
-class DeltaTableIdentifier(TableRef):
+class DeltaTableRef(TableRef):
     """Identifies a Delta Lake table by its URI."""
 
     uri: str | Path
@@ -63,9 +63,9 @@ class DeltaStorage(Storage):
         description="Options passed to [`deltalake.write_deltalake`][deltalake.write_deltalake].",
     )
 
-    def resolve(self, key: FeatureKey) -> DeltaTableIdentifier:
+    def resolve(self, key: FeatureKey) -> DeltaTableRef:
         table_path = "/".join(part for part in key.parts if part) if self.layout == "nested" else key.table_name
-        return DeltaTableIdentifier(
+        return DeltaTableRef(
             uri=f"{self.location}/{table_path}.delta",
             storage_options=self.storage_options,
             write_options=self.write_options,
@@ -75,4 +75,4 @@ class DeltaStorage(Storage):
         return sanitize_uri(self.location)
 
 
-__all__ = ["DeltaStorage", "DeltaTableIdentifier"]
+__all__ = ["DeltaStorage", "DeltaTableRef"]

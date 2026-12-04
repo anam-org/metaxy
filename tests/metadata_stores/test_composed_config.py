@@ -9,7 +9,7 @@ from typing import Any
 import polars as pl
 import pytest
 from metaxy.config import InvalidConfigError, MetaxyConfig, StoreConfig
-from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
+from metaxy.ext.delta import DeltaStorage, DeltaTableRef
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.ibis import IbisStorage
 from metaxy.ext.polars.connectors.delta import PolarsDeltaConnector
@@ -34,14 +34,14 @@ class RecordingDeltaConnector(PolarsDeltaConnector):
     def write(
         self,
         conn: None,
-        table_id: DeltaTableIdentifier,
+        table_ref: DeltaTableRef,
         df: Frame,
         *,
         auto_create_tables: bool,
         partitions: Sequence[Partition] | None = None,
     ) -> None:
-        self.written.append(str(table_id.uri))
-        super().write(conn, table_id, df, auto_create_tables=auto_create_tables, partitions=partitions)
+        self.written.append(str(table_ref.uri))
+        super().write(conn, table_ref, df, auto_create_tables=auto_create_tables, partitions=partitions)
 
 
 POLARS_ENGINE = "metaxy.ext.polars.engine.PolarsEngine"
@@ -217,7 +217,7 @@ def test_delta_write_options(
     import deltalake
 
     table_ref = store._write_storage().resolve(upstream.spec.key)
-    assert isinstance(table_ref, DeltaTableIdentifier)
+    assert isinstance(table_ref, DeltaTableRef)
     assert deltalake.DeltaTable(str(table_ref.uri)).metadata().configuration == {"delta.appendOnly": "true"}
 
 

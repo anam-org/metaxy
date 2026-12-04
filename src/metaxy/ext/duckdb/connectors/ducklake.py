@@ -19,7 +19,7 @@ from metaxy.ext.ducklake import (
     format_attach_options,
 )
 from metaxy.ext.ibis.connectors.native import IbisTableConnector
-from metaxy.metadata_store.table_ref import SQLTableIdentifier
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.feature_spec import Partition
 
@@ -119,25 +119,25 @@ class DuckDBDuckLakeConnector(DuckDBConnector[DuckLakeStorage], IbisTableConnect
     def create_table(
         self,
         conn: Any,
-        table_id: SQLTableIdentifier,
+        table_ref: SQLTableRef,
         obj: Any,
         *,
         partitions: Sequence[Partition] | None = None,
     ) -> None:
         """Create the table, partitioned by `partitions` before any rows are written."""
         if not partitions:
-            super().create_table(conn, table_id, obj, partitions=partitions)
+            super().create_table(conn, table_ref, obj, partitions=partitions)
             return
 
         import ibis
         import sqlglot as sg
 
         schema = obj.schema() if isinstance(obj, ibis.Table) else ibis.Schema.from_pyarrow(obj.schema)
-        conn.create_table(table_id.table_name, schema=schema, database=table_id.database)
-        table = ".".join(sg.to_identifier(part, quoted=True).sql("duckdb") for part in table_id.table_parts())
+        conn.create_table(table_ref.table_name, schema=schema, database=table_ref.database)
+        table = ".".join(sg.to_identifier(part, quoted=True).sql("duckdb") for part in table_ref.table_parts())
         keys = ", ".join(_ducklake_partition_key(partition) for partition in partitions)
         conn.raw_sql(f"ALTER TABLE {table} SET PARTITIONED BY ({keys})")
-        conn.insert(table_id.table_name, obj=obj, database=table_id.database)
+        conn.insert(table_ref.table_name, obj=obj, database=table_ref.database)
 
     def required_extensions(self, storage: DuckLakeStorage) -> list[ExtensionSpec]:
         """The base `ducklake` extension plus the extensions of the catalog and storage backends."""

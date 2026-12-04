@@ -10,14 +10,14 @@ import polars as pl
 from narwhals.typing import Frame
 
 from metaxy._decorators import public
-from metaxy.ext.lance import LanceStorage, LanceTableIdentifier
+from metaxy.ext.lance import LanceStorage, LanceTableRef
 from metaxy.metadata_store.connector import Connector
 from metaxy.models.feature_spec import Partition
 from metaxy.utils import collect_to_polars
 
 
 @public
-class PolarsLanceConnector(Connector[None, LanceStorage, LanceTableIdentifier]):
+class PolarsLanceConnector(Connector[None, LanceStorage, LanceTableRef]):
     """Reads and writes [Lance](https://lance.org/) datasets with the `lance` package and Polars.
 
     Requires the `lance` extras.
@@ -26,17 +26,17 @@ class PolarsLanceConnector(Connector[None, LanceStorage, LanceTableIdentifier]):
     def read(
         self,
         conn: None,
-        table_id: LanceTableIdentifier,
+        table_ref: LanceTableRef,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        if not self.has_table(conn, table_id):
+        if not self.has_table(conn, table_ref):
             return None
         import lance
 
         # Lance cannot convert every PyArrow filter expression to Substrait, so Polars applies the filters.
-        lazy = nw.from_native(pl.scan_pyarrow_dataset(lance.dataset(table_id.uri), allow_pyarrow_filter=False))
+        lazy = nw.from_native(pl.scan_pyarrow_dataset(lance.dataset(table_ref.uri), allow_pyarrow_filter=False))
         if filters:
             lazy = lazy.filter(*filters)
         if columns is not None:
@@ -46,7 +46,7 @@ class PolarsLanceConnector(Connector[None, LanceStorage, LanceTableIdentifier]):
     def write(
         self,
         conn: None,
-        table_id: LanceTableIdentifier,
+        table_ref: LanceTableRef,
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
@@ -54,18 +54,18 @@ class PolarsLanceConnector(Connector[None, LanceStorage, LanceTableIdentifier]):
     ) -> None:
         import lance
 
-        mode = "append" if self.has_table(conn, table_id) else "create"
-        lance.write_dataset(collect_to_polars(df).to_arrow(), table_id.uri, mode=mode)
+        mode = "append" if self.has_table(conn, table_ref) else "create"
+        lance.write_dataset(collect_to_polars(df).to_arrow(), table_ref.uri, mode=mode)
 
     def has_table(
         self,
         conn: None,  # noqa: ARG002
-        table_id: LanceTableIdentifier,
+        table_ref: LanceTableRef,
     ) -> bool:
         import lance
 
         try:
-            lance.dataset(table_id.uri)
+            lance.dataset(table_ref.uri)
         except ValueError:
             return False
         return True
@@ -73,24 +73,24 @@ class PolarsLanceConnector(Connector[None, LanceStorage, LanceTableIdentifier]):
     def drop(
         self,
         conn: None,  # noqa: ARG002
-        table_id: LanceTableIdentifier,
+        table_ref: LanceTableRef,
     ) -> None:
         import lance
 
-        lance.LanceDataset.drop(table_id.uri, ignore_not_found=True)
+        lance.LanceDataset.drop(table_ref.uri, ignore_not_found=True)
 
     def delete(
         self,
         conn: None,
-        table_id: LanceTableIdentifier,
+        table_ref: LanceTableRef,
         filters: Sequence[nw.Expr] | None,
     ) -> None:
-        lazy = self.read(conn, table_id)
+        lazy = self.read(conn, table_ref)
         if lazy is None:
             return
         import lance
 
-        dataset = lance.dataset(table_id.uri)
+        dataset = lance.dataset(table_ref.uri)
         if not filters:
             dataset.delete("true")
             return

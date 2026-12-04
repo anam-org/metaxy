@@ -57,8 +57,8 @@ class IcebergStorage(Storage):
         default=True, description="Whether to create the namespace on the first write if it does not exist."
     )
 
-    def resolve(self, key: FeatureKey) -> IcebergTableIdentifier:
-        return IcebergTableIdentifier(storage=self, table_name=key.table_name)
+    def resolve(self, key: FeatureKey) -> IcebergTableRef:
+        return IcebergTableRef(storage=self, table_name=key.table_name)
 
     def display(self) -> str:
         return sanitize_uri(self.location)
@@ -84,7 +84,7 @@ class IcebergStorage(Storage):
 
 @public
 @dataclass(frozen=True, slots=True)
-class IcebergTableIdentifier(TableRef):
+class IcebergTableRef(TableRef):
     """Identifies an Iceberg table by its storage and name."""
 
     storage: IcebergStorage
@@ -98,4 +98,4 @@ class IcebergTableIdentifier(TableRef):
         return self.identifier
 
 
-__all__ = ["IcebergStorage", "IcebergTableIdentifier", "TableIdentifier"]
+__all__ = ["IcebergStorage", "IcebergTableRef", "TableIdentifier"]

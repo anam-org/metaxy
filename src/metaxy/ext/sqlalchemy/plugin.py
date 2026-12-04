@@ -14,7 +14,7 @@ from sqlalchemy import Column, DateTime, Index, MetaData, String, Table
 from metaxy._decorators import experimental, public
 from metaxy.config import MetaxyConfig
 from metaxy.metadata_store.system import EVENTS_KEY, FEATURE_VERSIONS_KEY
-from metaxy.metadata_store.table_ref import SQLTableIdentifier
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.models.constants import (
     METAXY_DEFINITION_VERSION,
     METAXY_FEATURE_VERSION,
@@ -32,7 +32,7 @@ if TYPE_CHECKING:
 
 def create_system_tables(
     metadata: MetaData,
-    table_identifier: Callable[[FeatureKey], SQLTableIdentifier] = lambda key: SQLTableIdentifier(key.table_name),
+    table_ref: Callable[[FeatureKey], SQLTableRef] = lambda key: SQLTableRef(key.table_name),
 ) -> tuple[Table, Table]:
     """Create system table definitions in the given metadata.
 
@@ -40,13 +40,13 @@ def create_system_tables(
 
     Args:
         metadata: SQLAlchemy MetaData object to add tables to
-        table_identifier: Returns the identifier of the SQL table of a system table key
+        table_ref: Returns the reference to the SQL table of a system table key
 
     Returns:
         Tuple of (feature_versions_table, events_table)
     """
-    feature_versions_id = table_identifier(FEATURE_VERSIONS_KEY)
-    events_id = table_identifier(EVENTS_KEY)
+    feature_versions_id = table_ref(FEATURE_VERSIONS_KEY)
+    events_id = table_ref(EVENTS_KEY)
     feature_versions_name = feature_versions_id.table_name
     events_name = events_id.table_name
 
@@ -143,7 +143,7 @@ def _get_system_metadata(store: MetadataStore) -> MetaData:
     System tables always include primary key constraints.
     """
     metadata = MetaData()
-    create_system_tables(metadata, table_identifier=store.get_table_identifier)
+    create_system_tables(metadata, table_ref=store.get_table_ref)
     return metadata
 
 
@@ -194,7 +194,7 @@ def _get_features_metadata(
 
     Args:
         source_metadata: Source SQLAlchemy MetaData to filter (e.g., SQLModel.metadata)
-        store: MetadataStore instance (used to resolve table identifiers)
+        store: MetadataStore instance (used to resolve table references)
         project: Project name to filter by. If None, uses MetaxyConfig.get().project
         filter_by_project: If True, only include features for the specified project.
         inject_primary_key: If True, inject composite primary key constraints.
@@ -230,7 +230,7 @@ def _get_features_metadata(
             if definition.project != project:
                 continue
 
-        table_name = store.get_table_identifier(feature_key).qualified_name
+        table_name = store.get_table_ref(feature_key).qualified_name
 
         expected_table_names.add(table_name)
         feature_specs_by_table_name[table_name] = definition.spec

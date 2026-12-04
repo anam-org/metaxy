@@ -11,7 +11,7 @@ import duckdb
 import narwhals as nw
 import polars as pl
 import pytest
-from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
+from metaxy.ext.delta import DeltaStorage, DeltaTableRef
 from metaxy.ext.duckdb.connectors.lance import DuckDBLanceConnector
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.ibis import IbisStorage
@@ -22,7 +22,7 @@ from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import NoConnectorError
 from metaxy.metadata_store.storage import Storage
-from metaxy.metadata_store.table_ref import SQLTableIdentifier, TableRef
+from metaxy.metadata_store.table_ref import SQLTableRef, TableRef
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
 from metaxy.models.feature_spec import Partition
@@ -228,10 +228,8 @@ class TestFallbackStorage:
             store.write(upstream, _metadata([1]))
             assert collect_to_polars(store.read(upstream))["sample_uid"].to_list() == [1]
 
-    def test_table_identifier_comes_from_primary_storage(self, dev_store: MetadataStore, upstream: Any) -> None:
-        assert dev_store.get_table_identifier(upstream.spec.key) == SQLTableIdentifier(
-            upstream.spec.key.table_name, database="dev"
-        )
+    def test_table_ref_comes_from_primary_storage(self, dev_store: MetadataStore, upstream: Any) -> None:
+        assert dev_store.get_table_ref(upstream.spec.key) == SQLTableRef(upstream.spec.key.table_name, database="dev")
 
     def test_table_name_requires_sql_storage(self, tmp_path: Path, upstream: Any) -> None:
         store = MetadataStore(engine=DuckDBEngine(database=":memory:"), storage=LanceStorage(location=str(tmp_path)))
@@ -376,14 +374,14 @@ class CapturingDeltaConnector(PolarsDeltaConnector):
     def write(
         self,
         conn: None,
-        table_id: DeltaTableIdentifier,
+        table_ref: DeltaTableRef,
         df: Frame,
         *,
         auto_create_tables: bool,
         partitions: Sequence[Partition] | None = None,
     ) -> None:
         self.schemas.append(nw.from_native(df).collect_schema())
-        super().write(conn, table_id, df, auto_create_tables=auto_create_tables, partitions=partitions)
+        super().write(conn, table_ref, df, auto_create_tables=auto_create_tables, partitions=partitions)
 
 
 @pytest.mark.delta
@@ -452,13 +450,13 @@ class TestQualifiedSQLStorage:
         return test_features["UpstreamFeatureA"]
 
     def test_crud_stays_in_schema(self, store: MetadataStore, upstream: Any) -> None:
-        table_id = store.get_table_identifier(upstream.spec.key)
-        assert table_id == SQLTableIdentifier(upstream.spec.key.table_name, database="analytics")
+        table_ref = store.get_table_ref(upstream.spec.key)
+        assert table_ref == SQLTableRef(upstream.spec.key.table_name, database="analytics")
 
         with store.open("w"):
             store.write(upstream, _metadata([1, 2]))
-            assert table_id.table_name in store.engine.connection.list_tables(database="analytics")
-            assert table_id.table_name not in store.engine.connection.list_tables()
+            assert table_ref.table_name in store.engine.connection.list_tables(database="analytics")
+            assert table_ref.table_name not in store.engine.connection.list_tables()
             assert store.has_feature(upstream)
 
             store.delete(upstream, filters=nw.col("sample_uid") == 1, soft=False)

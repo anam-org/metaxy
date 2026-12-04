@@ -12,7 +12,7 @@ import pytest
 from metaxy import FeatureDefinition, HashAlgorithm
 from metaxy.ext.clickhouse import ClickHouseDeltaConnector
 from metaxy.ext.clickhouse.engine import ClickHouseEngine
-from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
+from metaxy.ext.delta import DeltaStorage, DeltaTableRef
 from metaxy.metadata_store import MetadataStore
 from metaxy_testing.services import dagger_services, service_image, service_pipeline
 
@@ -145,7 +145,7 @@ class TestClickHouseDelta(
 
 
 def test_table_function_uses_the_storage_endpoint() -> None:
-    table_id = DeltaTableIdentifier(
+    table_ref = DeltaTableRef(
         uri="s3://bucket/metaxy/feature.delta",
         storage_options={
             "AWS_ENDPOINT_URL": "http://minio:9000/",
@@ -154,15 +154,15 @@ def test_table_function_uses_the_storage_endpoint() -> None:
         },
     )
 
-    assert ClickHouseDeltaConnector().table_function(table_id) == (
+    assert ClickHouseDeltaConnector().table_function(table_ref) == (
         "deltaLake('http://minio:9000/bucket/metaxy/feature.delta/', 'key', 'it\\'s')"
     )
 
 
 def test_table_function_without_endpoint_or_credentials() -> None:
-    table_id = DeltaTableIdentifier(uri="s3://bucket/metaxy/feature.delta")
+    table_ref = DeltaTableRef(uri="s3://bucket/metaxy/feature.delta")
 
-    assert ClickHouseDeltaConnector().table_function(table_id) == (
+    assert ClickHouseDeltaConnector().table_function(table_ref) == (
         "deltaLake('https://bucket.s3.amazonaws.com/metaxy/feature.delta/')"
     )
 

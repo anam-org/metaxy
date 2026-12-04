@@ -14,7 +14,7 @@ import polars as pl
 from narwhals.typing import Frame
 
 from metaxy._decorators import public
-from metaxy.ext.iceberg import IcebergStorage, IcebergTableIdentifier, TableIdentifier
+from metaxy.ext.iceberg import IcebergStorage, IcebergTableRef, TableIdentifier
 from metaxy.metadata_store.connector import Connector
 from metaxy.metadata_store.storage import Storage
 from metaxy.models.feature_spec import Partition
@@ -37,7 +37,7 @@ def _strip_casts() -> Callable[[Any], Any]:
 
 
 @public
-class PolarsIcebergConnector(Connector[None, IcebergStorage, IcebergTableIdentifier]):
+class PolarsIcebergConnector(Connector[None, IcebergStorage, IcebergTableRef]):
     """Reads and writes Apache Iceberg tables with PyIceberg and Polars.
 
     Catalogs are loaded on first use and closed when the engine closes.
@@ -61,14 +61,14 @@ class PolarsIcebergConnector(Connector[None, IcebergStorage, IcebergTableIdentif
     def read(
         self,
         conn: None,
-        table_id: IcebergTableIdentifier,
+        table_ref: IcebergTableRef,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        if not self.has_table(conn, table_id):
+        if not self.has_table(conn, table_ref):
             return None
-        lazy = nw.from_native(pl.scan_iceberg(self.catalog(table_id.storage).load_table(table_id.identifier)))
+        lazy = nw.from_native(pl.scan_iceberg(self.catalog(table_ref.storage).load_table(table_ref.identifier)))
         if filters:
             lazy = lazy.filter(*filters)
         if columns is not None:
@@ -78,47 +78,47 @@ class PolarsIcebergConnector(Connector[None, IcebergStorage, IcebergTableIdentif
     def write(
         self,
         conn: None,  # noqa: ARG002
-        table_id: IcebergTableIdentifier,
+        table_ref: IcebergTableRef,
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
         partitions: Sequence[Partition] | None = None,
     ) -> None:
-        catalog = self.catalog(table_id.storage)
-        if table_id.storage.auto_create_namespace:
-            catalog.create_namespace_if_not_exists(table_id.storage.namespace)
+        catalog = self.catalog(table_ref.storage)
+        if table_ref.storage.auto_create_namespace:
+            catalog.create_namespace_if_not_exists(table_ref.storage.namespace)
 
         # Arrow `Utf8View` columns from Polars Enums are not supported
         frame = collect_to_polars(df).with_columns(pl.selectors.by_dtype(pl.Enum).cast(pl.Utf8))
         arrow_table = frame.to_arrow()
-        _ensure_table(catalog, table_id.identifier, arrow_table.schema, partitions).append(arrow_table)
+        _ensure_table(catalog, table_ref.identifier, arrow_table.schema, partitions).append(arrow_table)
 
     def has_table(
         self,
         conn: None,  # noqa: ARG002
-        table_id: IcebergTableIdentifier,
+        table_ref: IcebergTableRef,
     ) -> bool:
-        return self.catalog(table_id.storage).table_exists(table_id.identifier)
+        return self.catalog(table_ref.storage).table_exists(table_ref.identifier)
 
     def drop(
         self,
         conn: None,
-        table_id: IcebergTableIdentifier,
+        table_ref: IcebergTableRef,
     ) -> None:
-        if self.has_table(conn, table_id):
-            self.catalog(table_id.storage).drop_table(table_id.identifier)
+        if self.has_table(conn, table_ref):
+            self.catalog(table_ref.storage).drop_table(table_ref.identifier)
 
     def delete(
         self,
         conn: None,
-        table_id: IcebergTableIdentifier,
+        table_ref: IcebergTableRef,
         filters: Sequence[nw.Expr] | None,
     ) -> None:
         """Delete rows with PyIceberg's `row filter syntax <https://py.iceberg.apache.org/row-filter-syntax/>`_."""
-        lazy = self.read(conn, table_id)
+        lazy = self.read(conn, table_ref)
         if lazy is None:
             return
-        iceberg_table = self.catalog(table_id.storage).load_table(table_id.identifier)
+        iceberg_table = self.catalog(table_ref.storage).load_table(table_ref.identifier)
         if not filters:
             iceberg_table.delete()
             return
@@ -130,8 +130,8 @@ class PolarsIcebergConnector(Connector[None, IcebergStorage, IcebergTableIdentif
         )
         iceberg_table.delete(delete_filter=predicate)
 
-    def get_store_metadata(self, table_id: IcebergTableIdentifier) -> dict[str, Any]:
-        return {"identifier": ".".join(table_id.identifier)}
+    def get_store_metadata(self, table_ref: IcebergTableRef) -> dict[str, Any]:
+        return {"identifier": ".".join(table_ref.identifier)}
 
 
 def _ensure_table(

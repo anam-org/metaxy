@@ -6,7 +6,7 @@ from pydantic import Field
 
 from metaxy._decorators import public
 from metaxy.metadata_store.storage import Storage
-from metaxy.metadata_store.table_ref import SQLTableIdentifier
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.models.types import FeatureKey
 
 
@@ -20,8 +20,8 @@ class IbisStorage(Storage):
         "If not set, the default of the connection is used.",
     )
 
-    def resolve(self, key: FeatureKey) -> SQLTableIdentifier:
-        return SQLTableIdentifier(table_name=key.table_name, database=self.database)
+    def resolve(self, key: FeatureKey) -> SQLTableRef:
+        return SQLTableRef(table_name=key.table_name, database=self.database)
 
     def display(self) -> str:
         return f"{self.database or 'default'}.*"

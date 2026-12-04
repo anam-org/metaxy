@@ -22,7 +22,7 @@ from metaxy.ext.ducklake import (
     format_attach_options,
 )
 from metaxy.metadata_store import MetadataStore
-from metaxy.metadata_store.table_ref import SQLTableIdentifier
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.models.feature import FeatureGraph
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.models.types import FeatureKey
@@ -214,7 +214,7 @@ def test_duckdb_store_accepts_motherduck_ducklake_config() -> None:
     assert "ducklake" in extension_names
     assert "motherduck" in extension_names
     assert DuckLakeAttachmentManager(store.storage.ducklake).preview_sql() == []
-    assert store.storage.resolve(FeatureKey(["a", "b"])) == SQLTableIdentifier("a__b", database="my_lake.main")
+    assert store.storage.resolve(FeatureKey(["a", "b"])) == SQLTableRef("a__b", database="my_lake.main")
 
 
 def _ducklake_config_payload() -> dict[str, object]:
@@ -251,7 +251,7 @@ def test_duckdb_store_accepts_ducklake_config() -> None:
     assert isinstance(connector, DuckDBDuckLakeConnector)
     assert "ducklake" in [ext.name for ext in connector.required_extensions(store.storage)]
     assert DuckLakeAttachmentManager(store.storage.ducklake).preview_sql()[-1].startswith("ATTACH IF NOT EXISTS")
-    assert store.storage.resolve(FeatureKey(["a", "b"])) == SQLTableIdentifier("a__b", database="ducklake.main")
+    assert store.storage.resolve(FeatureKey(["a", "b"])) == SQLTableRef("a__b", database="ducklake.main")
 
 
 # Module-level state for tracking recorded commands in tests

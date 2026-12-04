@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from metaxy._decorators import public
 from metaxy.ext.ibis.connectors.native import IbisTableConnector
-from metaxy.metadata_store.table_ref import SQLTableIdentifier
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.models.feature_spec import Partition
 
 if TYPE_CHECKING:
@@ -39,14 +39,14 @@ class ClickHouseTableConnector(IbisTableConnector):
     def create_table(
         self,
         conn: SQLBackend,
-        table_id: SQLTableIdentifier,
+        table_ref: SQLTableRef,
         obj: Any,
         *,
         partitions: Sequence[Partition] | None = None,
     ) -> None:
         """Create a MergeTree table with `PARTITION BY` on `partitions`, before any rows are written."""
         if not partitions:
-            super().create_table(conn, table_id, obj, partitions=partitions)
+            super().create_table(conn, table_ref, obj, partitions=partitions)
             return
 
         import ibis
@@ -55,7 +55,7 @@ class ClickHouseTableConnector(IbisTableConnector):
         # Ibis quotes `PARTITION BY` items as identifiers, so transforms such as `toDate(ts)` need custom DDL.
         schema = obj.schema() if isinstance(obj, ibis.Table) else ibis.Schema.from_pyarrow(obj.schema)
         columns = ", ".join(column.sql("clickhouse") for column in schema.to_sqlglot_column_defs("clickhouse"))
-        table = ".".join(sg.to_identifier(part, quoted=True).sql("clickhouse") for part in table_id.table_parts())
+        table = ".".join(sg.to_identifier(part, quoted=True).sql("clickhouse") for part in table_ref.table_parts())
         keys = [_clickhouse_partition_key(partition) for partition in partitions]
         # A single key without a tuple, so that every ClickHouse version reports the same `partition_key`.
         partition_by = keys[0] if len(keys) == 1 else f"({', '.join(keys)})"
@@ -64,7 +64,7 @@ class ClickHouseTableConnector(IbisTableConnector):
             # Columns inferred from the written frame are nullable.
             "SETTINGS allow_nullable_key = 1"
         )
-        conn.insert(table_id.table_name, obj=obj, database=table_id.database)
+        conn.insert(table_ref.table_name, obj=obj, database=table_ref.database)
 
     # --- transform hooks -----------------------------------------------------
 
@@ -72,7 +72,7 @@ class ClickHouseTableConnector(IbisTableConnector):
         self,
         conn: SQLBackend,
         table: ibis.Table,
-        table_id: SQLTableIdentifier,
+        table_ref: SQLTableRef,
     ) -> ibis.Table:
         """Cast JSON columns to String for PyArrow compatibility."""
         import ibis.expr.datatypes as dt
