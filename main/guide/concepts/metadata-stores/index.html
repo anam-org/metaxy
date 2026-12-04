@@ -2212,14 +2212,14 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../integrations/metadata-stores/compute-engines/" class="md-nav__link ">
+            <a href="../../../integrations/metadata-stores/query-engines/" class="md-nav__link ">
               
   
   
   <span class="md-ellipsis">
     
   
-  Compute Engines
+  Query Engines
 
     
   </span>
@@ -2241,7 +2241,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Compute Engines
+  Query Engines
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -2285,7 +2285,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../integrations/metadata-stores/compute-engines/embedded/" class="md-nav__link ">
+            <a href="../../../integrations/metadata-stores/query-engines/embedded/" class="md-nav__link ">
               
   
   
@@ -2329,7 +2329,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integrations/metadata-stores/compute-engines/embedded/datafusion/" class="md-nav__link">
+      <a href="../../../integrations/metadata-stores/query-engines/embedded/datafusion/" class="md-nav__link">
         
   
   
@@ -2381,7 +2381,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../integrations/metadata-stores/compute-engines/embedded/duckdb/" class="md-nav__link ">
+            <a href="../../../integrations/metadata-stores/query-engines/embedded/duckdb/" class="md-nav__link ">
               
   
   
@@ -2425,7 +2425,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integrations/metadata-stores/compute-engines/embedded/duckdb/io-handlers/" class="md-nav__link">
+      <a href="../../../integrations/metadata-stores/query-engines/embedded/duckdb/io-handlers/" class="md-nav__link">
         
   
   
@@ -2486,7 +2486,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../integrations/metadata-stores/compute-engines/embedded/polars/" class="md-nav__link ">
+            <a href="../../../integrations/metadata-stores/query-engines/embedded/polars/" class="md-nav__link ">
               
   
   
@@ -2530,7 +2530,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integrations/metadata-stores/compute-engines/embedded/polars/io-handlers/" class="md-nav__link">
+      <a href="../../../integrations/metadata-stores/query-engines/embedded/polars/io-handlers/" class="md-nav__link">
         
   
   
@@ -2604,7 +2604,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../integrations/metadata-stores/compute-engines/databases/" class="md-nav__link ">
+            <a href="../../../integrations/metadata-stores/query-engines/databases/" class="md-nav__link ">
               
   
   
@@ -2648,7 +2648,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integrations/metadata-stores/compute-engines/databases/bigquery/" class="md-nav__link">
+      <a href="../../../integrations/metadata-stores/query-engines/databases/bigquery/" class="md-nav__link">
         
   
   
@@ -2700,7 +2700,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../integrations/metadata-stores/compute-engines/databases/clickhouse/" class="md-nav__link ">
+            <a href="../../../integrations/metadata-stores/query-engines/databases/clickhouse/" class="md-nav__link ">
               
   
   
@@ -2744,7 +2744,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integrations/metadata-stores/compute-engines/databases/clickhouse/io-handlers/" class="md-nav__link">
+      <a href="../../../integrations/metadata-stores/query-engines/databases/clickhouse/io-handlers/" class="md-nav__link">
         
   
   
@@ -2805,7 +2805,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../integrations/metadata-stores/compute-engines/databases/postgresql/" class="md-nav__link ">
+            <a href="../../../integrations/metadata-stores/query-engines/databases/postgresql/" class="md-nav__link ">
               
   
   
@@ -2849,7 +2849,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integrations/metadata-stores/compute-engines/databases/postgresql/io-handlers/" class="md-nav__link">
+      <a href="../../../integrations/metadata-stores/query-engines/databases/postgresql/io-handlers/" class="md-nav__link">
         
   
   
@@ -2919,7 +2919,7 @@
         
           
           <div class="md-nav__link md-nav__container">
-            <a href="../../../integrations/metadata-stores/compute-engines/ibis/" class="md-nav__link ">
+            <a href="../../../integrations/metadata-stores/query-engines/ibis/" class="md-nav__link ">
               
   
   
@@ -2963,7 +2963,7 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integrations/metadata-stores/compute-engines/ibis/io-handlers/" class="md-nav__link">
+      <a href="../../../integrations/metadata-stores/query-engines/ibis/io-handlers/" class="md-nav__link">
         
   
   
@@ -5108,7 +5108,7 @@
 
 <h1 id="metadata-stores">Metadata Stores<a class="headerlink" href="#metadata-stores" title="Permanent link">&para;</a></h1>
 <p>Metaxy abstracts interactions with metadata stored in external systems such as databases, files, or object stores, through a unified interface: <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.MetadataStore&lt;/span&gt;" href="../../../reference/api/metadata-stores/base/#metaxy.MetadataStore"><code>MetadataStore</code></a>. <code>MetadataStore</code> is implemented to satisfy <a href="../../../metaxy/design/#storage">storage design choices</a>.</p>
-<p>Every metadata store is a <code>MetadataStore</code> built from a <strong>compute engine</strong>, which runs versioning and performs I/O, and a <strong>storage</strong>, which describes where the metadata lives. For example, the DuckDB engine stores metadata in its database, and the Polars engine can store it in Delta tables. Learn more in <a href=".././external-storage/">External Storage</a>.</p>
+<p>Every metadata store is a <code>MetadataStore</code> built from a <strong>query engine</strong>, which runs versioning and performs I/O, and a <strong>storage</strong>, which describes where the metadata lives. For example, the DuckDB engine stores metadata in its database, and the Polars engine can store it in Delta tables. Learn more in <a href=".././external-storage/">External Storage</a>.</p>
 <p>All operations with metadata stores may reference features as one of the supported <a href=".././syntactic-sugar/#features"><abbr title="Simplified syntax for common Metaxy constructs. | /guide/concepts/syntactic-sugar">syntactic sugar</abbr></a> alternatives. In practice, it is typically convenient to either use feature classes or stringified feature keys.</p>
 <p>Metadata accept <a href="https://narwhals-dev.github.io/narwhals/">Narwhals-compatible</a> dataframes and return Narwhals dataframes. In practice, we have tested Metaxy with Pandas, Polars and Ibis dataframes.</p>
 <h2 id="instantiation">Instantiation<a class="headerlink" href="#instantiation" title="Permanent link">&para;</a></h2>
@@ -5403,17 +5403,17 @@ Instead, Metaxy stores can automatically pull missing metadata from production.<
 <p>Fallback stores can be chained at arbitrary depth.</p>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
-<p>A store can also read from <a href=".././external-storage/#fallback-storages">fallback storages</a> through its own compute engine, which keeps reads lazy.</p>
+<p>A store can also read from <a href=".././external-storage/#fallback-storages">fallback storages</a> through its own query engine, which keeps reads lazy.</p>
 </div>
 <h2 id="map-datatype"><code>Map</code> Datatype<a class="headerlink" href="#map-datatype" title="Permanent link">&para;</a></h2>
 <p>Metaxy uses dictionary-like columns internally for its <abbr title="columns used to track field-level versioning information: `metaxy_provenance_by_field` and `metaxy_data_version_by_field`. | /reference/system-columns/">field-level versioning columns</abbr>. Most storage systems and Apache Arrow have native support for the <a href="https://arrow.apache.org/docs/python/generated/pyarrow.map_.html"><code>Map</code></a> datatype that expresses exactly that.</p>
 <div class="admonition note">
 <p class="admonition-title">Stores with no <code>Map</code> support</p>
 <p>Stores whose storage engine has no native <code>Map</code> type still present <code>Map</code> columns to Metaxy: they convert the versioning columns to a storable representation on write and reconstruct <code>Map</code> on read.</p>
-<p>For example, the <a href="../../../integrations/metadata-stores/compute-engines/databases/postgresql/">PostgreSQL metadata store</a> stores them as JSON.</p>
+<p>For example, the <a href="../../../integrations/metadata-stores/query-engines/databases/postgresql/">PostgreSQL metadata store</a> stores them as JSON.</p>
 </div>
 <h2 id="external-storage">External Storage<a class="headerlink" href="#external-storage" title="Permanent link">&para;</a></h2>
-<p>A metadata store can keep its metadata in external storage, such as an object store, and process it with a compute engine of your choice, such as DuckDB. See <a href=".././external-storage/">External Storage</a> to learn how to set this up.</p>
+<p>A metadata store can keep its metadata in external storage, such as an object store, and process it with a query engine of your choice, such as DuckDB. See <a href=".././external-storage/">External Storage</a> to learn how to set this up.</p>
 <h2 id="metadata-store-implementations">Metadata Store Implementations<a class="headerlink" href="#metadata-store-implementations" title="Permanent link">&para;</a></h2>
 <p>Metaxy provides ready <code>MetadataStore</code> <a href="../../../integrations/metadata-stores/">implementations</a> for popular databases and storage systems.</p>
 
