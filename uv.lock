@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -1290,6 +1290,9 @@ dependencies = [
     { name = "metaxy", extra = ["delta"] },
 ]
 
+[package.metadata]
+requires-dist = [{ name = "metaxy", extras = ["delta"], editable = "." }]
+
 [[package]]
 name = "example-basic"
 version = "0.1.0"
@@ -1297,6 +1300,9 @@ source = { editable = "examples/example-basic" }
 dependencies = [
     { name = "metaxy", extra = ["delta"] },
 ]
+
+[package.metadata]
+requires-dist = [{ name = "metaxy", extras = ["delta"], editable = "." }]
 
 [[package]]
 name = "example-dagster"
@@ -1309,6 +1315,14 @@ dependencies = [
     { name = "metaxy", extra = ["delta"] },
 ]
 
+[package.metadata]
+requires-dist = [
+    { name = "dagster", specifier = ">=1.12.9" },
+    { name = "dagster-dg-cli", specifier = ">=1.12.9" },
+    { name = "dagster-webserver", specifier = ">=1.12.9" },
+    { name = "metaxy", extras = ["delta"], editable = "." },
+]
+
 [[package]]
 name = "example-ducklake"
 version = "0.1.0"
@@ -1316,6 +1330,9 @@ source = { editable = "examples/example-ducklake" }
 dependencies = [
     { name = "metaxy", extra = ["duckdb"] },
 ]
+
+[package.metadata]
+requires-dist = [{ name = "metaxy", extras = ["duckdb"], editable = "." }]
 
 [[package]]
 name = "example-expansion"
@@ -1325,6 +1342,9 @@ dependencies = [
     { name = "metaxy", extra = ["delta"] },
 ]
 
+[package.metadata]
+requires-dist = [{ name = "metaxy", extras = ["delta"], editable = "." }]
+
 [[package]]
 name = "example-overview"
 version = "0.1.0"
@@ -1333,6 +1353,9 @@ dependencies = [
     { name = "metaxy", extra = ["delta"] },
 ]
 
+[package.metadata]
+requires-dist = [{ name = "metaxy", extras = ["delta"], editable = "." }]
+
 [[package]]
 name = "example-quickstart"
 version = "0.1.0"
@@ -1340,6 +1363,9 @@ source = { editable = "examples/example-quickstart" }
 dependencies = [
     { name = "metaxy", extra = ["delta"] },
 ]
+
+[package.metadata]
+requires-dist = [{ name = "metaxy", extras = ["delta"], editable = "." }]
 
 [[package]]
 name = "examples"
@@ -1352,6 +1378,16 @@ dependencies = [
     { name = "example-ducklake" },
     { name = "example-expansion" },
     { name = "example-overview" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "example-aggregation", editable = "examples/example-aggregation" },
+    { name = "example-basic", editable = "examples/example-basic" },
+    { name = "example-dagster", editable = "examples/example-dagster" },
+    { name = "example-ducklake", editable = "examples/example-ducklake" },
+    { name = "example-expansion", editable = "examples/example-expansion" },
+    { name = "example-overview", editable = "examples/example-overview" },
 ]
 
 [[package]]
@@ -1866,43 +1902,6 @@ version = "1.3.1.dev61+g9158543"
 source = { git = "https://github.com/danielgafni/griffe-pydantic.git?branch=feat%2Fconfigurable-bases#91585438222235cc8f872b38c90b8aed83a0a8b4" }
 dependencies = [
     { name = "griffe" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "griffe", specifier = ">=1.14" }]
-
-[package.metadata.requires-dev]
-ci = [
-    { name = "duty", specifier = ">=1.6" },
-    { name = "griffe", specifier = ">=1.10" },
-    { name = "pydantic", specifier = ">=2.10" },
-    { name = "pytest", specifier = ">=8.2" },
-    { name = "pytest-cov", specifier = ">=5" },
-    { name = "pytest-randomly", specifier = ">=3.15" },
-    { name = "pytest-xdist", specifier = ">=3.6" },
-    { name = "ruff", specifier = ">=0.4" },
-    { name = "ty", specifier = ">=0.0.14" },
-    { name = "types-markdown", specifier = ">=3.6" },
-    { name = "types-pyyaml", specifier = ">=6" },
-]
-docs = [
-    { name = "markdown-callouts", specifier = ">=0.4" },
-    { name = "markdown-exec", specifier = ">=1.8" },
-    { name = "mkdocs", specifier = ">=1.6" },
-    { name = "mkdocs-coverage", specifier = ">=1" },
-    { name = "mkdocs-git-revision-date-localized-plugin", specifier = ">=1.2" },
-    { name = "mkdocs-llmstxt", specifier = ">=0.2" },
-    { name = "mkdocs-material", specifier = ">=9.5" },
-    { name = "mkdocs-minify-plugin", specifier = ">=0.8" },
-    { name = "mkdocs-section-index", specifier = ">=0.3" },
-    { name = "mkdocstrings", extras = ["python"], specifier = ">=0.29" },
-    { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2" },
-]
-maintain = [
-    { name = "build", specifier = ">=1.2" },
-    { name = "git-changelog", specifier = ">=2.5" },
-    { name = "twine", specifier = ">=5.1" },
-    { name = "yore", specifier = ">=0.3.3" },
 ]
 
 [[package]]
@@ -2920,7 +2919,7 @@ wheels = [
 
 [[package]]
 name = "metaxy"
-version = "0.1.12"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "cyclopts" },
@@ -2995,7 +2994,7 @@ postgres = [
     { name = "psycopg" },
 ]
 ray = [
-    { name = "ray", marker = "python_full_version < '3.13' or (python_full_version == '3.13.*' and sys_platform != 'win32')" },
+    { name = "ray", marker = "(python_full_version < '3.14' and sys_platform != 'win32') or (python_full_version < '3.13' and sys_platform == 'win32')" },
 ]
 sqlalchemy = [
     { name = "sqlalchemy" },
@@ -3057,6 +3056,106 @@ examples = [
     { name = "examples" },
 ]
 
+[package.metadata]
+requires-dist = [
+    { name = "clickhouse-connect", marker = "extra == 'clickhouse'" },
+    { name = "cyclopts", specifier = ">=4.4.0" },
+    { name = "dagster", marker = "extra == 'dagster'", specifier = ">=1.12.9" },
+    { name = "dagster-shared", marker = "extra == 'dagster'", specifier = ">=1.12.9" },
+    { name = "datafusion", marker = "extra == 'datafusion'", specifier = ">=55.0.0" },
+    { name = "deltalake", marker = "extra == 'delta'", specifier = ">=1.2.1" },
+    { name = "duckdb", marker = "extra == 'duckdb'", specifier = ">=1.5.6,<2" },
+    { name = "fastmcp", marker = "extra == 'mcp'", specifier = ">=4.2.6" },
+    { name = "google-auth", marker = "extra == 'bigquery'", specifier = ">=2.0.0" },
+    { name = "ibis-framework", marker = "extra == 'delta'", specifier = ">=11.0.0" },
+    { name = "ibis-framework", marker = "extra == 'ibis'", specifier = ">=11.0.0" },
+    { name = "ibis-framework", marker = "extra == 'iceberg'", specifier = ">=11.0.0" },
+    { name = "ibis-framework", extras = ["bigquery"], marker = "extra == 'bigquery'", specifier = ">=11.0.0" },
+    { name = "ibis-framework", extras = ["clickhouse"], marker = "extra == 'clickhouse'", specifier = ">=11.0.0" },
+    { name = "ibis-framework", extras = ["datafusion"], marker = "extra == 'datafusion'", specifier = ">=11.0.0" },
+    { name = "ibis-framework", extras = ["duckdb"], marker = "extra == 'duckdb'", specifier = ">=11.0.0" },
+    { name = "ibis-framework", extras = ["postgres"], marker = "extra == 'postgres'", specifier = ">=11.0.0" },
+    { name = "lancedb", marker = "extra == 'lancedb'", specifier = ">=0.39.0" },
+    { name = "mermaid-py", marker = "extra == 'mermaid'", specifier = ">=0.8.0" },
+    { name = "narwhals", specifier = ">=2.29.0" },
+    { name = "packaging", specifier = ">=25.0" },
+    { name = "polars", specifier = ">=2.2.0" },
+    { name = "polars", marker = "extra == 'iceberg'", specifier = ">=2.2.0" },
+    { name = "polars", marker = "extra == 'lance'", specifier = ">=2.2.0" },
+    { name = "polars", marker = "extra == 'lancedb'", specifier = ">=2.2.0" },
+    { name = "polars-hash", specifier = ">=0.5.1" },
+    { name = "psycopg", marker = "extra == 'postgres'", specifier = ">=3.2.0" },
+    { name = "pyarrow", marker = "extra == 'ibis'", specifier = ">=18.0.0" },
+    { name = "pydantic", specifier = ">=2.11.9" },
+    { name = "pydantic-core", specifier = ">=2.0.0" },
+    { name = "pydantic-settings", specifier = ">=2.16.2" },
+    { name = "pyiceberg", extras = ["sql-sqlite", "pyiceberg-core"], marker = "extra == 'iceberg'", specifier = ">=0.9.0" },
+    { name = "pylance", marker = "extra == 'lance'", specifier = ">=15.0.0" },
+    { name = "python-dotenv", specifier = ">=1.0.0" },
+    { name = "pyyaml", specifier = ">=6.0.0" },
+    { name = "ray", marker = "(python_full_version < '3.14' and sys_platform != 'win32' and extra == 'ray') or (python_full_version < '3.13' and sys_platform == 'win32' and extra == 'ray')", specifier = ">=2.38.0" },
+    { name = "rich", specifier = ">=13.0.0" },
+    { name = "sqlalchemy", marker = "extra == 'clickhouse'", specifier = ">=2.0" },
+    { name = "sqlalchemy", marker = "extra == 'sqlalchemy'", specifier = ">=2.0" },
+    { name = "sqlalchemy", marker = "extra == 'sqlmodel'", specifier = ">=2.0" },
+    { name = "sqlglot", specifier = ">=28.1.0" },
+    { name = "sqlmodel", marker = "extra == 'sqlmodel'", specifier = ">=0.0.27" },
+    { name = "tomli", specifier = ">=2.3.0" },
+    { name = "tomli-w", specifier = ">=1.2.0" },
+    { name = "tomlkit", specifier = ">=0.13.2" },
+    { name = "typing-extensions", specifier = ">=4.15.0" },
+]
+provides-extras = ["ibis", "mermaid", "sqlalchemy", "sqlmodel", "bigquery", "clickhouse", "datafusion", "duckdb", "delta", "dagster", "iceberg", "lance", "lancedb", "postgres", "mcp", "ray"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "boto3", specifier = ">=1.35.0" },
+    { name = "dagger-pytest-otel", specifier = ">=0.3.1" },
+    { name = "datafusion", specifier = ">=55.0.0" },
+    { name = "deadcode", specifier = ">=2.4.1" },
+    { name = "deltalake", specifier = ">=1.4.2" },
+    { name = "deptry", specifier = ">=0.24.0" },
+    { name = "dprint-py", specifier = ">=0.50.2.0" },
+    { name = "duckdb", specifier = ">=1.5.6,<2" },
+    { name = "examples", editable = "examples" },
+    { name = "hypothesis", specifier = ">=6.142.4" },
+    { name = "ibis-framework", extras = ["duckdb"], specifier = ">=11.0.0" },
+    { name = "ipython", specifier = ">=8.37.0" },
+    { name = "matplotlib", specifier = ">=3.8.0" },
+    { name = "mermaid-py", specifier = ">=0.8.0" },
+    { name = "metaxy-docs", editable = "docs/.metaxy-docs" },
+    { name = "metaxy-testing", editable = "tests/metaxy_testing" },
+    { name = "mistune", specifier = ">=3.1.4" },
+    { name = "moto", extras = ["s3", "server"], specifier = ">=5.1.16" },
+    { name = "numpy", specifier = ">=2.2.6" },
+    { name = "pandas", specifier = ">=2.3.3" },
+    { name = "prek", specifier = ">=0.2.11" },
+    { name = "pytest", specifier = ">=8.4.2" },
+    { name = "pytest-asyncio", specifier = ">=0.26.0" },
+    { name = "pytest-benchmark", specifier = ">=5.0.0" },
+    { name = "pytest-cases", specifier = ">=3.9.1" },
+    { name = "pytest-cov", specifier = ">=7.0.0" },
+    { name = "pytest-env", specifier = ">=1.2.0" },
+    { name = "pytest-rerunfailures", specifier = ">=15.0" },
+    { name = "ruff", specifier = ">=0.14.4" },
+    { name = "sybil", specifier = ">=9.3.0" },
+    { name = "syrupy", specifier = ">=5.0.0" },
+    { name = "tach", specifier = ">=0.34.0" },
+    { name = "ty", specifier = "==1.0.0" },
+]
+docs = [
+    { name = "examples", editable = "examples" },
+    { name = "griffe", specifier = ">=1.14.0" },
+    { name = "griffe-inherited-docstrings", specifier = ">=1.1.2" },
+    { name = "griffe-pydantic", git = "https://github.com/danielgafni/griffe-pydantic.git?branch=feat%2Fconfigurable-bases" },
+    { name = "metaxy-docs", editable = "docs/.metaxy-docs" },
+    { name = "mike", git = "https://github.com/squidfunk/mike.git?tag=2.2.0%2Bzensical-0.1.0" },
+    { name = "mkdocstrings-python", specifier = ">=2.0.11" },
+    { name = "pymdown-extensions", specifier = ">=10.16.1" },
+    { name = "zensical", specifier = ">=0.1.4" },
+]
+examples = [{ name = "examples", editable = "examples" }]
+
 [[package]]
 name = "metaxy-docs"
 version = "0.1.0"
@@ -3069,12 +3168,28 @@ dependencies = [
     { name = "pyyaml" },
 ]
 
+[package.metadata]
+requires-dist = [
+    { name = "cyclopts" },
+    { name = "griffe", specifier = ">=1.14.0" },
+    { name = "metaxy", editable = "." },
+    { name = "pygments", specifier = ">=2.15.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
+]
+
 [[package]]
 name = "metaxy-testing"
 version = "0.0.1"
 source = { editable = "tests/metaxy_testing" }
 dependencies = [
     { name = "metaxy" },
+    { name = "pydantic" },
+    { name = "tabulate" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "metaxy", editable = "." },
     { name = "pydantic" },
     { name = "tabulate" },
 ]
@@ -3089,17 +3204,6 @@ dependencies = [
     { name = "verspec" },
     { name = "zensical" },
 ]
-
-[package.metadata]
-requires-dist = [
-    { name = "jinja2", specifier = ">=2.7" },
-    { name = "pyparsing", specifier = ">=3" },
-    { name = "ruff", marker = "extra == 'dev'" },
-    { name = "shtab", marker = "extra == 'dev'" },
-    { name = "verspec" },
-    { name = "zensical", specifier = ">=0.0.30" },
-]
-provides-extras = ["dev"]
 
 [[package]]
 name = "mistune"
