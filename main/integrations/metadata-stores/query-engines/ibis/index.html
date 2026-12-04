@@ -17,10 +17,10 @@
       
       
       
-        <link rel="prev" href="../databases/postgresql/io-handlers/">
+        <link rel="prev" href="../databases/postgresql/connectors/">
       
       
-        <link rel="next" href="./io-handlers/">
+        <link rel="next" href="./connectors/">
       
       
         
@@ -2040,14 +2040,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../embedded/duckdb/io-handlers/" class="md-nav__link">
+      <a href="../embedded/duckdb/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2145,14 +2145,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../embedded/polars/io-handlers/" class="md-nav__link">
+      <a href="../embedded/polars/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2359,14 +2359,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../databases/clickhouse/io-handlers/" class="md-nav__link">
+      <a href="../databases/clickhouse/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2464,14 +2464,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../databases/postgresql/io-handlers/" class="md-nav__link">
+      <a href="../databases/postgresql/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2633,14 +2633,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./io-handlers/" class="md-nav__link">
+      <a href="./connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -4716,21 +4716,21 @@
           
 
 <li class="md-nav__item">
-  <a href="#metaxy.ext.ibis.IbisStorageConfig" class="md-nav__link">
+  <a href="#metaxy.ext.ibis.IbisStorage" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;IbisStorageConfig
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;IbisStorage
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="IbisStorageConfig">
+    <nav class="md-nav" aria-label="IbisStorage">
       <ul class="md-nav__list">
         
           
 
 <li class="md-nav__item">
-  <a href="#metaxy.ext.ibis.IbisStorageConfig.database" class="md-nav__link">
+  <a href="#metaxy.ext.ibis.IbisStorage.database" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;database
@@ -4919,7 +4919,7 @@
 
 
 <h1 id="metaxy-ibis">Metaxy + Ibis<a class="headerlink" href="#metaxy-ibis" title="Permanent link">&para;</a></h1>
-<p>Metaxy uses <a href="https://ibis-project.org/">Ibis</a> as a portable dataframe abstraction for SQL-based metadata stores. The <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisEngine&lt;/span&gt;" href="./#metaxy.ext.ibis.engine.IbisEngine"><code>IbisEngine</code></a> is the base class for the query engines of all SQL-backed stores. Its <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.handlers.native.IbisTableHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.ibis.handlers.native.IbisTableHandler"><code>IbisTableHandler</code></a> reads and writes the tables of the engine's database.</p>
+<p>Metaxy uses <a href="https://ibis-project.org/">Ibis</a> as a portable dataframe abstraction for SQL-based metadata stores. The <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.engine.IbisEngine&lt;/span&gt;" href="./#metaxy.ext.ibis.engine.IbisEngine"><code>IbisEngine</code></a> is the base class for the query engines of all SQL-backed stores. Its <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.connectors.native.IbisTableConnector&lt;/span&gt;" href="connectors/#metaxy.ext.ibis.connectors.native.IbisTableConnector"><code>IbisTableConnector</code></a> reads and writes the tables of the engine's database.</p>
 <h2 id="api-reference">API Reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h2>
 
 
@@ -4979,9 +4979,11 @@
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">connection_string</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">backend</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">connection_params</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOReader&lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOReader">IOReader</a></span><span class="p">[</span><span class="n"><span title="metaxy.ext.ibis.engine.IbisConnT">IbisConnT</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]]</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">connectors</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a></span><span class="p">[</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.connector.ReadOnlyConnector&lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.connector.ReadOnlyConnector">ReadOnlyConnector</a></span><span class="p">[</span><span class="n"><span title="metaxy.ext.ibis.engine.IbisConnT">IbisConnT</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="p">]</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents first">
@@ -4992,7 +4994,7 @@
 
         <p>Abstract query engine for SQL backends using Ibis.</p>
 <p>Concrete subclasses (DuckDB, ClickHouse, PostgreSQL, BigQuery) bind <code>IbisConnT</code> to their
-Ibis backend, must implement <code>_create_hash_functions</code> and may provide custom handlers.</p>
+Ibis backend, must implement <code>_create_hash_functions</code> and may provide custom connectors.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -5029,13 +5031,13 @@ if <code>connection_string</code> is not set.</p>
           </div>
         </li>
         <li class="doc-section-item field-body">
-            <b><code>handlers</code></b>
-              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a>[<a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOReader&lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOReader">IOReader</a>[<span title="metaxy.ext.ibis.engine.IbisConnT">IbisConnT</span>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>]] | None</code>, default:
+            <b><code>connectors</code></b>
+              (<code><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a>[<a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.connector.ReadOnlyConnector&lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.connector.ReadOnlyConnector">ReadOnlyConnector</a>[<span title="metaxy.ext.ibis.engine.IbisConnT">IbisConnT</span>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>, <a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a>]] | None</code>, default:
                   <code>None</code>
 )
           –
           <div class="doc-md-description">
-            <p>Extra IO handlers, tried before the default ones.</p>
+            <p>Extra connectors, tried before the default ones.</p>
           </div>
         </li>
     </ul>
@@ -5055,9 +5057,9 @@ if <code>connection_string</code> is not set.</p>
 </span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-57"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-57" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-57"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-57"><span class="linenos" data-linenos="57 "></span></a>    <span class="n">connection_string</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-58"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-58" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-58"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-58"><span class="linenos" data-linenos="58 "></span></a>    <span class="n">backend</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-59"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-59" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-59"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-59"><span class="linenos" data-linenos="59 "></span></a>    <span class="n">connection_params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-60"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-60" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-60"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-60"><span class="linenos" data-linenos="60 "></span></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">IOReader</span><span class="p">[</span><span class="n">IbisConnT</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-60"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-60" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-60"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-60"><span class="linenos" data-linenos="60 "></span></a>    <span class="n">connectors</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">ReadOnlyConnector</span><span class="p">[</span><span class="n">IbisConnT</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-61"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-61" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-61"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-61"><span class="linenos" data-linenos="61 "></span></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-62"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-62" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-62"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-62"><span class="linenos" data-linenos="62 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">handlers</span><span class="o">=</span><span class="n">handlers</span><span class="p">)</span>
+</span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-62"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-62" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-62"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-62"><span class="linenos" data-linenos="62 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">connectors</span><span class="o">=</span><span class="n">connectors</span><span class="p">)</span>
 </span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-63"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-63" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-63"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-63"><span class="linenos" data-linenos="63 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">connection_string</span> <span class="o">=</span> <span class="n">connection_string</span>
 </span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-64"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-64" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-64"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-64"><span class="linenos" data-linenos="64 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span>
 </span><span id="metaxy.ext.ibis.engine.IbisEngine--source--__span-0-65"><a id="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-65" name="metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-65"></a><a href="#metaxy.ext.ibis.engine.IbisEngine--source--__codelineno-0-65"><span class="linenos" data-linenos="65 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">connection_params</span> <span class="o">=</span> <span class="n">connection_params</span> <span class="ow">or</span> <span class="p">{}</span>
@@ -5090,25 +5092,25 @@ if <code>connection_string</code> is not set.</p>
 
 
 
-<h3 id="metaxy.ext.ibis.IbisStorageConfig" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.ibis.IbisStorageConfig</span>
+<h3 id="metaxy.ext.ibis.IbisStorage" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.ibis.IbisStorage</span>
 
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-pydantic-model"><code>pydantic-model</code></small>
   </span>
 
-<a href="#metaxy.ext.ibis.IbisStorageConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+<a href="#metaxy.ext.ibis.IbisStorage" class="headerlink" title="Permanent link">&para;</a></h3>
 
 
     <div class="doc doc-contents first">
 
-        <p>Storage configuration for SQL tables in the database of an Ibis query engine.</p>
+        <p>Storage for SQL tables in the database of an Ibis query engine.</p>
 
       <details><summary>Show JSON schema:</summary>
         <div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Storage configuration for SQL tables in the database of an Ibis query engine.&quot;</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Storage for SQL tables in the database of an Ibis query engine.&quot;</span><span class="p">,</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">&quot;database&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">&quot;anyOf&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
@@ -5124,7 +5126,7 @@ if <code>connection_string</code> is not set.</p>
 </span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Database&quot;</span>
 </span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">    </span><span class="p">}</span>
 </span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;IbisStorageConfig&quot;</span><span class="p">,</span>
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;IbisStorage&quot;</span><span class="p">,</span>
 </span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span>
 </span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="p">}</span>
 </span></code></pre></div>
@@ -5158,7 +5160,7 @@ if <code>connection_string</code> is not set.</p>
 
 
 
-<h4 id="metaxy.ext.ibis.IbisStorageConfig.database" class="doc doc-heading">
+<h4 id="metaxy.ext.ibis.IbisStorage.database" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">database</span>
 
 
@@ -5166,7 +5168,7 @@ if <code>connection_string</code> is not set.</p>
       <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
   </span>
 
-<a href="#metaxy.ext.ibis.IbisStorageConfig.database" class="headerlink" title="Permanent link">&para;</a></h4>
+<a href="#metaxy.ext.ibis.IbisStorage.database" class="headerlink" title="Permanent link">&para;</a></h4>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">database</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 </span></code></pre></div>
 

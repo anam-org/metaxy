@@ -17,10 +17,10 @@
       
       
       
-        <link rel="prev" href="../duckdb/io-handlers/">
+        <link rel="prev" href="../duckdb/connectors/">
       
       
-        <link rel="next" href="./io-handlers/">
+        <link rel="next" href="./connectors/">
       
       
         
@@ -2042,14 +2042,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../duckdb/io-handlers/" class="md-nav__link">
+      <a href="../duckdb/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2244,14 +2244,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./io-handlers/" class="md-nav__link">
+      <a href="./connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2458,14 +2458,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../databases/clickhouse/io-handlers/" class="md-nav__link">
+      <a href="../../databases/clickhouse/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2563,14 +2563,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../databases/postgresql/io-handlers/" class="md-nav__link">
+      <a href="../../databases/postgresql/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2677,14 +2677,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../ibis/io-handlers/" class="md-nav__link">
+      <a href="../../ibis/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -4973,39 +4973,39 @@
 <p>The engine has no storage of its own. A store with the Polars engine must be given a <a href="../../../../../guide/concepts/external-storage/">storage</a>.</p>
 <h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h2>
 <div class="language-py highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolarsEngine</span>
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.delta</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaStorageConfig</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.delta</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaStorage</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="n">PolarsEngine</span><span class="p">(),</span> <span class="n">storage</span><span class="o">=</span><span class="n">DeltaStorageConfig</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="s2">&quot;/path/to/metaxy&quot;</span><span class="p">))</span>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="n">PolarsEngine</span><span class="p">(),</span> <span class="n">storage</span><span class="o">=</span><span class="n">DeltaStorage</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="s2">&quot;/path/to/metaxy&quot;</span><span class="p">))</span>
 </span></code></pre></div>
 <h2 id="supported-storage-formats">Supported Storage Formats<a class="headerlink" href="#supported-storage-formats" title="Permanent link">&para;</a></h2>
-<p>The engine supports the following storages with its default <a href="./io-handlers/">IO handlers</a>:</p>
+<p>The engine supports the following storages with its default <a href="./connectors/">connectors</a>:</p>
 <table>
 <thead>
 <tr>
 <th>Storage</th>
-<th>IO Handler</th>
+<th>Connector</th>
 <th>Access</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="../../../storage-formats/delta/"><code>DeltaStorageConfig</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.delta.PolarsDeltaHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.delta.PolarsDeltaHandler"><code>PolarsDeltaHandler</code></a></td>
+<td><a href="../../../storage-formats/delta/"><code>DeltaStorage</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.connectors.delta.PolarsDeltaConnector&lt;/span&gt;" href="connectors/#metaxy.ext.polars.connectors.delta.PolarsDeltaConnector"><code>PolarsDeltaConnector</code></a></td>
 <td>read and write</td>
 </tr>
 <tr>
-<td><a href="../../../storage-formats/iceberg/"><code>IcebergStorageConfig</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.iceberg.PolarsIcebergHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.iceberg.PolarsIcebergHandler"><code>PolarsIcebergHandler</code></a></td>
+<td><a href="../../../storage-formats/iceberg/"><code>IcebergStorage</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.connectors.iceberg.PolarsIcebergConnector&lt;/span&gt;" href="connectors/#metaxy.ext.polars.connectors.iceberg.PolarsIcebergConnector"><code>PolarsIcebergConnector</code></a></td>
 <td>read and write</td>
 </tr>
 <tr>
-<td><a href="../../../storage-formats/lance/"><code>LanceStorageConfig</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.lance.PolarsLanceHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.lance.PolarsLanceHandler"><code>PolarsLanceHandler</code></a></td>
+<td><a href="../../../storage-formats/lance/"><code>LanceStorage</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.connectors.lance.PolarsLanceConnector&lt;/span&gt;" href="connectors/#metaxy.ext.polars.connectors.lance.PolarsLanceConnector"><code>PolarsLanceConnector</code></a></td>
 <td>read and write</td>
 </tr>
 <tr>
-<td><a href="../../../storage-formats/lancedb/"><code>LanceDBStorageConfig</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.polars.handlers.lancedb.PolarsLanceDBHandler"><code>PolarsLanceDBHandler</code></a></td>
+<td><a href="../../../storage-formats/lancedb/"><code>LanceDBStorage</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.connectors.lancedb.PolarsLanceDBConnector&lt;/span&gt;" href="connectors/#metaxy.ext.polars.connectors.lancedb.PolarsLanceDBConnector"><code>PolarsLanceDBConnector</code></a></td>
 <td>read and write</td>
 </tr>
 </tbody>
@@ -5065,7 +5065,7 @@
 <a href="#metaxy.ext.polars.engine.PolarsEngine" class="headerlink" title="Permanent link">&para;</a></h3>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">PolarsEngine</span><span class="p">(</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="o">*</span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOReader&lt;/span&gt;" href="../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOReader">IOReader</a></span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]]</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="n">connectors</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.connector.ReadOnlyConnector&lt;/span&gt;" href="../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.connector.ReadOnlyConnector">ReadOnlyConnector</a></span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]]</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="p">)</span>
 </span></code></pre></div>
@@ -5077,7 +5077,7 @@
 
 
         <p>Query engine for backends that use Polars for versioning (e.g. Delta, Lance).</p>
-<p>Has no persistent connection — handlers receive <code>None</code> and manage their own I/O.</p>
+<p>Has no persistent connection — connectors receive <code>None</code> and manage their own I/O.</p>
 
 
 <details class="example" open>
@@ -5086,7 +5086,7 @@
 </span><span id="metaxy.ext.polars.engine.PolarsEngine--__span-0-2"><a id="metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-2" name="metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-2" href="#metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-2"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.polars.engine.PolarsEngine&quot;</span>
 </span><span id="metaxy.ext.polars.engine.PolarsEngine--__span-0-3"><a id="metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-3" name="metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-3" href="#metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-3"></a>
 </span><span id="metaxy.ext.polars.engine.PolarsEngine--__span-0-4"><a id="metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-4" name="metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-4" href="#metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-4"></a><span class="k">[stores.dev.storage]</span>
-</span><span id="metaxy.ext.polars.engine.PolarsEngine--__span-0-5"><a id="metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-5" name="metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-5" href="#metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-5"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorageConfig&quot;</span>
+</span><span id="metaxy.ext.polars.engine.PolarsEngine--__span-0-5"><a id="metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-5" name="metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-5" href="#metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-5"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorage&quot;</span>
 </span><span id="metaxy.ext.polars.engine.PolarsEngine--__span-0-6"><a id="metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-6" name="metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-6" href="#metaxy.ext.polars.engine.PolarsEngine--__codelineno-0-6"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;/path/to/metaxy&quot;</span>
 </span></code></pre></div>
 </details>
@@ -5099,8 +5099,8 @@
 
                   <details class="mkdocstrings-source">
                     <summary>Source code in <code>src/metaxy/ext/polars/engine.py</code></summary>
-                    <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-35"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-35" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-35"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-35"><span class="linenos" data-linenos="35 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">handlers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">IOReader</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-36"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-36" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-36"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-36"><span class="linenos" data-linenos="36 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">handlers</span><span class="o">=</span><span class="n">handlers</span><span class="p">)</span>
+                    <div class="language-python highlight"><pre><span></span><code><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-35"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-35" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-35"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-35"><span class="linenos" data-linenos="35 "></span></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">connectors</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">ReadOnlyConnector</span><span class="p">[</span><span class="kc">None</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-36"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-36" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-36"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-36"><span class="linenos" data-linenos="36 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">connectors</span><span class="o">=</span><span class="n">connectors</span><span class="p">)</span>
 </span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-37"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-37" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-37"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-37"><span class="linenos" data-linenos="37 "></span></a>    <span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.versioning</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolarsVersioningEngine</span>
 </span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-38"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-38" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-38"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-38"><span class="linenos" data-linenos="38 "></span></a>
 </span><span id="metaxy.ext.polars.engine.PolarsEngine--source--__span-0-39"><a id="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-39" name="metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-39"></a><a href="#metaxy.ext.polars.engine.PolarsEngine--source--__codelineno-0-39"><span class="linenos" data-linenos="39 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">_versioning_engine_cls</span> <span class="o">=</span> <span class="n">PolarsVersioningEngine</span>

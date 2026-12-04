@@ -2268,14 +2268,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integrations/metadata-stores/query-engines/embedded/duckdb/io-handlers/" class="md-nav__link">
+      <a href="../../../integrations/metadata-stores/query-engines/embedded/duckdb/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2373,14 +2373,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integrations/metadata-stores/query-engines/embedded/polars/io-handlers/" class="md-nav__link">
+      <a href="../../../integrations/metadata-stores/query-engines/embedded/polars/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2587,14 +2587,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integrations/metadata-stores/query-engines/databases/clickhouse/io-handlers/" class="md-nav__link">
+      <a href="../../../integrations/metadata-stores/query-engines/databases/clickhouse/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2692,14 +2692,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integrations/metadata-stores/query-engines/databases/postgresql/io-handlers/" class="md-nav__link">
+      <a href="../../../integrations/metadata-stores/query-engines/databases/postgresql/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2806,14 +2806,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../integrations/metadata-stores/query-engines/ibis/io-handlers/" class="md-nav__link">
+      <a href="../../../integrations/metadata-stores/query-engines/ibis/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -4847,9 +4847,9 @@ Let's install it:</p>
 </span></code></pre></div>
 <p>Now the metadata store can be created as:</p>
 <div class="language-py highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolarsEngine</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.delta</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaStorageConfig</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.delta</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeltaStorage</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
-</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="n">PolarsEngine</span><span class="p">(),</span> <span class="n">storage</span><span class="o">=</span><span class="n">DeltaStorageConfig</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="s2">&quot;/tmp/quickstart.delta&quot;</span><span class="p">))</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="n">PolarsEngine</span><span class="p">(),</span> <span class="n">storage</span><span class="o">=</span><span class="n">DeltaStorage</span><span class="p">(</span><span class="n">location</span><span class="o">=</span><span class="s2">&quot;/tmp/quickstart.delta&quot;</span><span class="p">))</span>
 </span></code></pre></div>
 <h3 id="2-define-your-first-feature">2. Define your first Feature<a class="headerlink" href="#2-define-your-first-feature" title="Permanent link">&para;</a></h3>
 <p>Any Metaxy project must have at least one <abbr title="A feature without any upstream (parent) features.">root feature</abbr>.</p>

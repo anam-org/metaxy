@@ -20,7 +20,7 @@
         <link rel="prev" href="../bigquery/">
       
       
-        <link rel="next" href="./io-handlers/">
+        <link rel="next" href="./connectors/">
       
       
         
@@ -2040,14 +2040,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../embedded/duckdb/io-handlers/" class="md-nav__link">
+      <a href="../../embedded/duckdb/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2145,14 +2145,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../embedded/polars/io-handlers/" class="md-nav__link">
+      <a href="../../embedded/polars/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2569,14 +2569,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./io-handlers/" class="md-nav__link">
+      <a href="./connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2674,14 +2674,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../postgresql/io-handlers/" class="md-nav__link">
+      <a href="../postgresql/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2788,14 +2788,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../ibis/io-handlers/" class="md-nav__link">
+      <a href="../../ibis/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -5216,19 +5216,19 @@
 </ul>
 </div>
 <h2 id="supported-storage-formats">Supported Storage Formats<a class="headerlink" href="#supported-storage-formats" title="Permanent link">&para;</a></h2>
-<p>Besides its native storage, the engine supports the following external storages with its default <a href="./io-handlers/">IO handlers</a>:</p>
+<p>Besides its native storage, the engine supports the following external storages with its default <a href="./connectors/">connectors</a>:</p>
 <table>
 <thead>
 <tr>
 <th>Storage</th>
-<th>IO Handler</th>
+<th>Connector</th>
 <th>Access</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="../../../storage-formats/delta/"><code>DeltaStorageConfig</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.clickhouse.handlers.delta.ClickHouseDeltaHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.clickhouse.handlers.delta.ClickHouseDeltaHandler"><code>ClickHouseDeltaHandler</code></a></td>
+<td><a href="../../../storage-formats/delta/"><code>DeltaStorage</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.clickhouse.connectors.delta.ClickHouseDeltaConnector&lt;/span&gt;" href="connectors/#metaxy.ext.clickhouse.connectors.delta.ClickHouseDeltaConnector"><code>ClickHouseDeltaConnector</code></a></td>
 <td>read and write</td>
 </tr>
 </tbody>
@@ -5292,9 +5292,11 @@
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">connection_string</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">connection_params</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOReader&lt;/span&gt;" href="../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOReader">IOReader</a></span><span class="p">[</span><span class="n"><span title="ibis.backends.clickhouse.Backend">Backend</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]]</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">connectors</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a></span><span class="p">[</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.connector.ReadOnlyConnector&lt;/span&gt;" href="../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.connector.ReadOnlyConnector">ReadOnlyConnector</a></span><span class="p">[</span><span class="n"><span title="ibis.backends.clickhouse.Backend">Backend</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="p">]</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents first">
@@ -5327,7 +5329,7 @@
 </span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-91"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-91" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-91"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-91"><span class="linenos" data-linenos=" 91 "></span></a>    <span class="n">connection_string</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-92"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-92" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-92"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-92"><span class="linenos" data-linenos=" 92 "></span></a>    <span class="o">*</span><span class="p">,</span>
 </span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-93"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-93" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-93"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-93"><span class="linenos" data-linenos=" 93 "></span></a>    <span class="n">connection_params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-94"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-94" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-94"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-94"><span class="linenos" data-linenos=" 94 "></span></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">IOReader</span><span class="p">[</span><span class="n">ClickHouseBackend</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-94"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-94" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-94"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-94"><span class="linenos" data-linenos=" 94 "></span></a>    <span class="n">connectors</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">ReadOnlyConnector</span><span class="p">[</span><span class="n">ClickHouseBackend</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-95"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-95" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-95"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-95"><span class="linenos" data-linenos=" 95 "></span></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-96"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-96" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-96"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-96"><span class="linenos" data-linenos=" 96 "></span></a>    <span class="k">if</span> <span class="n">connection_string</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">connection_params</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
 </span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-97"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-97" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-97"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-97"><span class="linenos" data-linenos=" 97 "></span></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -5339,7 +5341,7 @@
 </span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-103"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-103" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-103"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-103"><span class="linenos" data-linenos="103 "></span></a>        <span class="n">connection_string</span><span class="o">=</span><span class="n">connection_string</span><span class="p">,</span>
 </span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-104"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-104" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-104"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-104"><span class="linenos" data-linenos="104 "></span></a>        <span class="n">backend</span><span class="o">=</span><span class="s2">&quot;clickhouse&quot;</span> <span class="k">if</span> <span class="n">connection_string</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-105"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-105" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-105"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-105"><span class="linenos" data-linenos="105 "></span></a>        <span class="n">connection_params</span><span class="o">=</span><span class="n">connection_params</span><span class="p">,</span>
-</span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-106"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-106" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-106"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-106"><span class="linenos" data-linenos="106 "></span></a>        <span class="n">handlers</span><span class="o">=</span><span class="n">handlers</span><span class="p">,</span>
+</span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-106"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-106" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-106"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-106"><span class="linenos" data-linenos="106 "></span></a>        <span class="n">connectors</span><span class="o">=</span><span class="n">connectors</span><span class="p">,</span>
 </span><span id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__span-0-107"><a id="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-107" name="metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-107"></a><a href="#metaxy.ext.clickhouse.engine.ClickHouseEngine--source--__codelineno-0-107"><span class="linenos" data-linenos="107 "></span></a>    <span class="p">)</span>
 </span></code></pre></div>
                   </details>

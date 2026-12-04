@@ -2025,14 +2025,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/query-engines/embedded/duckdb/io-handlers/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/query-engines/embedded/duckdb/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2130,14 +2130,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/query-engines/embedded/polars/io-handlers/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/query-engines/embedded/polars/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2344,14 +2344,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/query-engines/databases/clickhouse/io-handlers/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/query-engines/databases/clickhouse/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2449,14 +2449,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/query-engines/databases/postgresql/io-handlers/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/query-engines/databases/postgresql/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2563,14 +2563,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/query-engines/ibis/io-handlers/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/query-engines/ibis/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -4833,7 +4833,7 @@ This lets you choose independent backends for each layer, for example PostgreSQL
 </span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">database</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;${DUCKLAKE_DEMO_DB:-:memory:}&quot;</span>
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="k">[stores.dev.storage]</span>
-</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.ducklake.DuckLakeStorageConfig&quot;</span>
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.ducklake.DuckLakeStorage&quot;</span>
 </span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>
 </span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="k">[stores.dev.storage.ducklake]</span>
 </span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a><span class="n">alias</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;ducklake&quot;</span>
@@ -4877,7 +4877,7 @@ This lets you choose independent backends for each layer, for example PostgreSQL
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="kn">import</span><span class="w"> </span><span class="nn">metaxy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mx</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">example_ducklake.definitions</span><span class="w"> </span><span class="kn">import</span> <span class="n">DuckLakeDemoFeature</span>
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.duckdb</span><span class="w"> </span><span class="kn">import</span> <span class="n">DuckDBEngine</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.ducklake</span><span class="w"> </span><span class="kn">import</span> <span class="n">DuckLakeStorageConfig</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.ducklake</span><span class="w"> </span><span class="kn">import</span> <span class="n">DuckLakeStorage</span>
 </span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.models.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">METAXY_PROVENANCE_BY_FIELD</span>
 </span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
 </span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
@@ -4924,8 +4924,8 @@ This lets you choose independent backends for each layer, for example PostgreSQL
 </span><span id="__span-2-52"><a id="__codelineno-2-52" name="__codelineno-2-52" href="#__codelineno-2-52"></a>    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">store</span><span class="o">.</span><span class="n">engine</span><span class="p">,</span> <span class="n">DuckDBEngine</span><span class="p">),</span> <span class="p">(</span>
 </span><span id="__span-2-53"><a id="__codelineno-2-53" name="__codelineno-2-53" href="#__codelineno-2-53"></a>        <span class="s2">&quot;DuckLake example misconfigured: expected DuckDBEngine.&quot;</span>
 </span><span id="__span-2-54"><a id="__codelineno-2-54" name="__codelineno-2-54" href="#__codelineno-2-54"></a>    <span class="p">)</span>
-</span><span id="__span-2-55"><a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">store</span><span class="o">.</span><span class="n">storage</span><span class="p">,</span> <span class="n">DuckLakeStorageConfig</span><span class="p">),</span> <span class="p">(</span>
-</span><span id="__span-2-56"><a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>        <span class="s2">&quot;DuckLake example misconfigured: expected DuckLakeStorageConfig.&quot;</span>
+</span><span id="__span-2-55"><a id="__codelineno-2-55" name="__codelineno-2-55" href="#__codelineno-2-55"></a>    <span class="k">assert</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">store</span><span class="o">.</span><span class="n">storage</span><span class="p">,</span> <span class="n">DuckLakeStorage</span><span class="p">),</span> <span class="p">(</span>
+</span><span id="__span-2-56"><a id="__codelineno-2-56" name="__codelineno-2-56" href="#__codelineno-2-56"></a>        <span class="s2">&quot;DuckLake example misconfigured: expected DuckLakeStorage.&quot;</span>
 </span><span id="__span-2-57"><a id="__codelineno-2-57" name="__codelineno-2-57" href="#__codelineno-2-57"></a>    <span class="p">)</span>
 </span><span id="__span-2-58"><a id="__codelineno-2-58" name="__codelineno-2-58" href="#__codelineno-2-58"></a>    <span class="n">demo_rows</span> <span class="o">=</span> <span class="n">build_demo_rows</span><span class="p">()</span>
 </span><span id="__span-2-59"><a id="__codelineno-2-59" name="__codelineno-2-59" href="#__codelineno-2-59"></a>    <span class="n">feature_table_name</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">get_table_name</span><span class="p">(</span><span class="n">DuckLakeDemoFeature</span><span class="o">.</span><span class="n">spec</span><span class="p">()</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>

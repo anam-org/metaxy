@@ -17,10 +17,10 @@
       
       
       
-        <link rel="prev" href="../clickhouse/io-handlers/">
+        <link rel="prev" href="../clickhouse/connectors/">
       
       
-        <link rel="next" href="./io-handlers/">
+        <link rel="next" href="./connectors/">
       
       
         
@@ -2040,14 +2040,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../embedded/duckdb/io-handlers/" class="md-nav__link">
+      <a href="../../embedded/duckdb/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2145,14 +2145,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../embedded/polars/io-handlers/" class="md-nav__link">
+      <a href="../../embedded/polars/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2361,14 +2361,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../clickhouse/io-handlers/" class="md-nav__link">
+      <a href="../clickhouse/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2563,14 +2563,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./io-handlers/" class="md-nav__link">
+      <a href="./connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2677,14 +2677,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../ibis/io-handlers/" class="md-nav__link">
+      <a href="../../ibis/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -5025,8 +5025,8 @@ This results in the following limitations for <a class="autorefs autorefs-intern
 <h2 id="metaxys-versioning-columns">Metaxy's Versioning Columns<a class="headerlink" href="#metaxys-versioning-columns" title="Permanent link">&para;</a></h2>
 <p>PostgreSQL doesn't have native map-like or struct types, so Metaxy's versioning columns are stored as <code>JSONB</code>.
 Metaxy's <a href="../../../../../guide/concepts/metadata-stores/#map-datatype"><code>Map</code></a> versioning columns are decomposed into named <code>Struct</code> columns, JSON-encoded for storage, and reconstructed as <code>Map</code> on read, so callers always see <code>Map</code> columns.
-As a convenience feature, the default <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler"><code>PostgreSQLTableHandler</code></a> also automatically json-encodes user-defined <code>pl.Struct</code> columns when writing metadata and parses them back to <code>pl.Struct</code> when reading.
-This convenience for user columns can be disabled by passing a <code>PostgreSQLTableHandler</code> with <code>auto_cast_struct_for_jsonb=False</code> to the engine. Metaxy's versioning columns are always converted.</p>
+As a convenience feature, the default <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector&lt;/span&gt;" href="connectors/#metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector"><code>PostgreSQLTableConnector</code></a> also automatically json-encodes user-defined <code>pl.Struct</code> columns when writing metadata and parses them back to <code>pl.Struct</code> when reading.
+This convenience for user columns can be disabled by passing a <code>PostgreSQLTableConnector</code> with <code>auto_cast_struct_for_jsonb=False</code> to the engine. Metaxy's versioning columns are always converted.</p>
 <h2 id="api-reference">API Reference<a class="headerlink" href="#api-reference" title="Permanent link">&para;</a></h2>
 
 
@@ -5085,9 +5085,11 @@ This convenience for user columns can be disabled by passing a <code>PostgreSQLT
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="n">connection_string</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="o">*</span><span class="p">,</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>    <span class="n">connection_params</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOReader&lt;/span&gt;" href="../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOReader">IOReader</a></span><span class="p">[</span><span class="n"><span title="ibis.backends.postgres.Backend">Backend</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]]</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="p">)</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">connectors</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a></span><span class="p">[</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.connector.ReadOnlyConnector&lt;/span&gt;" href="../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.connector.ReadOnlyConnector">ReadOnlyConnector</a></span><span class="p">[</span><span class="n"><span title="ibis.backends.postgres.Backend">Backend</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="p">]</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="p">)</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents first">
@@ -5121,14 +5123,14 @@ This convenience for user columns can be disabled by passing a <code>PostgreSQLT
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-37"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-37" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-37"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-37"><span class="linenos" data-linenos="37 "></span></a>    <span class="n">connection_string</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-38"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-38" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-38"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-38"><span class="linenos" data-linenos="38 "></span></a>    <span class="o">*</span><span class="p">,</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-39"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-39" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-39"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-39"><span class="linenos" data-linenos="39 "></span></a>    <span class="n">connection_params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-40"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-40" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-40"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-40"><span class="linenos" data-linenos="40 "></span></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">IOReader</span><span class="p">[</span><span class="n">PostgresBackend</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-40"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-40" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-40"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-40"><span class="linenos" data-linenos="40 "></span></a>    <span class="n">connectors</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">ReadOnlyConnector</span><span class="p">[</span><span class="n">PostgresBackend</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-41"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-41" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-41"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-41"><span class="linenos" data-linenos="41 "></span></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-42"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-42" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-42"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-42"><span class="linenos" data-linenos="42 "></span></a><span class="w">    </span><span class="sd">&quot;&quot;&quot;Initialize the engine.</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-43"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-43" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-43"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-43"><span class="linenos" data-linenos="43 "></span></a>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-44"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-44" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-44"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-44"><span class="linenos" data-linenos="44 "></span></a><span class="sd">    Args:</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-45"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-45" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-45"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-45"><span class="linenos" data-linenos="45 "></span></a><span class="sd">        connection_string: PostgreSQL connection string.</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-46"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-46" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-46"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-46"><span class="linenos" data-linenos="46 "></span></a><span class="sd">        connection_params: Ibis connection parameters, used if `connection_string` is not set.</span>
-</span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-47"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-47" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-47"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-47"><span class="linenos" data-linenos="47 "></span></a><span class="sd">        handlers: Extra IO handlers, tried before the default ones.</span>
+</span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-47"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-47" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-47"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-47"><span class="linenos" data-linenos="47 "></span></a><span class="sd">        connectors: Extra connectors, tried before the default ones.</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-48"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-48" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-48"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-48"><span class="linenos" data-linenos="48 "></span></a><span class="sd">    &quot;&quot;&quot;</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-49"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-49" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-49"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-49"><span class="linenos" data-linenos="49 "></span></a>    <span class="k">if</span> <span class="n">connection_string</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">connection_params</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-50"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-50" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-50"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-50"><span class="linenos" data-linenos="50 "></span></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;Must provide either connection_string or connection_params for PostgreSQL&quot;</span><span class="p">)</span>
@@ -5137,7 +5139,7 @@ This convenience for user columns can be disabled by passing a <code>PostgreSQLT
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-53"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-53" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-53"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-53"><span class="linenos" data-linenos="53 "></span></a>        <span class="n">connection_string</span><span class="o">=</span><span class="n">connection_string</span><span class="p">,</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-54"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-54" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-54"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-54"><span class="linenos" data-linenos="54 "></span></a>        <span class="n">backend</span><span class="o">=</span><span class="s2">&quot;postgres&quot;</span> <span class="k">if</span> <span class="n">connection_string</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-55"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-55" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-55"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-55"><span class="linenos" data-linenos="55 "></span></a>        <span class="n">connection_params</span><span class="o">=</span><span class="n">connection_params</span><span class="p">,</span>
-</span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-56"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-56" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-56"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-56"><span class="linenos" data-linenos="56 "></span></a>        <span class="n">handlers</span><span class="o">=</span><span class="n">handlers</span><span class="p">,</span>
+</span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-56"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-56" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-56"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-56"><span class="linenos" data-linenos="56 "></span></a>        <span class="n">connectors</span><span class="o">=</span><span class="n">connectors</span><span class="p">,</span>
 </span><span id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__span-0-57"><a id="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-57" name="metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-57"></a><a href="#metaxy.ext.postgresql.engine.PostgreSQLEngine--source--__codelineno-0-57"><span class="linenos" data-linenos="57 "></span></a>    <span class="p">)</span>
 </span></code></pre></div>
                   </details>

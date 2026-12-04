@@ -106,13 +106,13 @@
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/databases/clickhouse/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/databases/clickhouse/io-handlers/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/databases/clickhouse/connectors/</loc>
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/databases/postgresql/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/databases/postgresql/io-handlers/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/databases/postgresql/connectors/</loc>
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/embedded/</loc>
@@ -124,19 +124,19 @@
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/embedded/duckdb/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/embedded/duckdb/io-handlers/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/embedded/duckdb/connectors/</loc>
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/embedded/polars/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/embedded/polars/io-handlers/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/embedded/polars/connectors/</loc>
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/ibis/</loc>
       </url>
       <url>
-        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/ibis/io-handlers/</loc>
+        <loc>https://docs.metaxy.io/main/integrations/metadata-stores/query-engines/ibis/connectors/</loc>
       </url>
       <url>
         <loc>https://docs.metaxy.io/main/integrations/metadata-stores/storage-formats/</loc>

@@ -2025,14 +2025,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/query-engines/embedded/duckdb/io-handlers/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/query-engines/embedded/duckdb/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2130,14 +2130,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/query-engines/embedded/polars/io-handlers/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/query-engines/embedded/polars/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2344,14 +2344,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/query-engines/databases/clickhouse/io-handlers/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/query-engines/databases/clickhouse/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2449,14 +2449,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/query-engines/databases/postgresql/io-handlers/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/query-engines/databases/postgresql/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2563,14 +2563,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../integrations/metadata-stores/query-engines/ibis/io-handlers/" class="md-nav__link">
+      <a href="../../integrations/metadata-stores/query-engines/ibis/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -5018,10 +5018,10 @@
           
 
 <li class="md-nav__item">
-  <a href="#metaxy.StoreConfig.handlers" class="md-nav__link">
+  <a href="#metaxy.StoreConfig.connectors" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;handlers
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;connectors
       </span>
     </span>
   </a>
@@ -5150,7 +5150,7 @@
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.polars.engine.PolarsEngine&quot;</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="k">[stores.dev.storage]</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorageConfig&quot;</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorage&quot;</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;${HOME}/.metaxy/metadata&quot;</span>
 </span></code></pre></div>
 </div>
@@ -5168,7 +5168,7 @@
 <div class="admonition example">
 <p class="admonition-title">Example</p>
 <div class="language-toml highlight"><span class="filename">metaxy.toml</span><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">[stores.branch.storage]</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorageConfig&quot;</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorage&quot;</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;s3://my-bucket/${BRANCH_NAME}&quot;</span>
 </span></code></pre></div>
 </div>
@@ -5222,7 +5222,7 @@
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;$defs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">&quot;ComponentConfig&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">      </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;A store component (a query engine, a storage or an IO handler) given by its import path and constructor arguments.\n\nThe component class is imported when the component is built.\n\nExample:\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [stores.dev.engine]\n    type = \&quot;metaxy.ext.duckdb.engine.DuckDBEngine\&quot;\n    database = \&quot;metadata.db\&quot;\n    ```&quot;</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;A store component (a query engine, a storage or a connector) given by its import path and constructor arguments.\n\nThe component class is imported when the component is built.\n\nExample:\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [stores.dev.engine]\n    type = \&quot;metaxy.ext.duckdb.engine.DuckDBEngine\&quot;\n    database = \&quot;metadata.db\&quot;\n    ```&quot;</span><span class="p">,</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">          </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Full import path to the component class.&quot;</span><span class="p">,</span>
@@ -5323,18 +5323,18 @@
 </span><span id="__span-0-103"><a id="__codelineno-0-103" name="__codelineno-0-103" href="#__codelineno-0-103"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span>
 </span><span id="__span-0-104"><a id="__codelineno-0-104" name="__codelineno-0-104" href="#__codelineno-0-104"></a><span class="w">    </span><span class="p">},</span>
 </span><span id="__span-0-105"><a id="__codelineno-0-105" name="__codelineno-0-105" href="#__codelineno-0-105"></a><span class="w">    </span><span class="nt">&quot;StoreConfig&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-106"><a id="__codelineno-0-106" name="__codelineno-0-106" href="#__codelineno-0-106"></a><span class="w">      </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Configuration of a [`MetadataStore`][metaxy.MetadataStore]: a query engine, its storages and fallback stores.\n\nExample:\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [stores.dev]\n    fallback_stores = [\&quot;prod\&quot;]\n\n    [stores.dev.engine]\n    type = \&quot;metaxy.ext.polars.engine.PolarsEngine\&quot;\n\n    [stores.dev.storage]\n    type = \&quot;metaxy.ext.delta.DeltaStorageConfig\&quot;\n    location = \&quot;s3://my-bucket/dev\&quot;\n\n    [[stores.dev.fallback_storage]]\n    type = \&quot;metaxy.ext.delta.DeltaStorageConfig\&quot;\n    location = \&quot;s3://my-bucket/prod\&quot;\n    ```\n\nExample: Custom IO handler\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [[stores.dev.handlers]]\n    type = \&quot;my_project.storage.MyFormatHandler\&quot;\n    ```&quot;</span><span class="p">,</span>
+</span><span id="__span-0-106"><a id="__codelineno-0-106" name="__codelineno-0-106" href="#__codelineno-0-106"></a><span class="w">      </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Configuration of a [`MetadataStore`][metaxy.MetadataStore]: a query engine, its storages and fallback stores.\n\nExample:\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [stores.dev]\n    fallback_stores = [\&quot;prod\&quot;]\n\n    [stores.dev.engine]\n    type = \&quot;metaxy.ext.polars.engine.PolarsEngine\&quot;\n\n    [stores.dev.storage]\n    type = \&quot;metaxy.ext.delta.DeltaStorage\&quot;\n    location = \&quot;s3://my-bucket/dev\&quot;\n\n    [[stores.dev.fallback_storage]]\n    type = \&quot;metaxy.ext.delta.DeltaStorage\&quot;\n    location = \&quot;s3://my-bucket/prod\&quot;\n    ```\n\nExample: Custom connector\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [[stores.dev.connectors]]\n    type = \&quot;my_project.storage.MyFormatConnector\&quot;\n    ```&quot;</span><span class="p">,</span>
 </span><span id="__span-0-107"><a id="__codelineno-0-107" name="__codelineno-0-107" href="#__codelineno-0-107"></a><span class="w">      </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-108"><a id="__codelineno-0-108" name="__codelineno-0-108" href="#__codelineno-0-108"></a><span class="w">        </span><span class="nt">&quot;engine&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-109"><a id="__codelineno-0-109" name="__codelineno-0-109" href="#__codelineno-0-109"></a><span class="w">          </span><span class="nt">&quot;$ref&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;#/$defs/ComponentConfig&quot;</span><span class="p">,</span>
 </span><span id="__span-0-110"><a id="__codelineno-0-110" name="__codelineno-0-110" href="#__codelineno-0-110"></a><span class="w">          </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Query engine that runs versioning and performs I/O.&quot;</span>
 </span><span id="__span-0-111"><a id="__codelineno-0-111" name="__codelineno-0-111" href="#__codelineno-0-111"></a><span class="w">        </span><span class="p">},</span>
-</span><span id="__span-0-112"><a id="__codelineno-0-112" name="__codelineno-0-112" href="#__codelineno-0-112"></a><span class="w">        </span><span class="nt">&quot;handlers&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-113"><a id="__codelineno-0-113" name="__codelineno-0-113" href="#__codelineno-0-113"></a><span class="w">          </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Extra IO handlers for the engine. They are tried before the engine&#39;s default handlers.&quot;</span><span class="p">,</span>
+</span><span id="__span-0-112"><a id="__codelineno-0-112" name="__codelineno-0-112" href="#__codelineno-0-112"></a><span class="w">        </span><span class="nt">&quot;connectors&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-113"><a id="__codelineno-0-113" name="__codelineno-0-113" href="#__codelineno-0-113"></a><span class="w">          </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Extra connectors for the engine. They are tried before the engine&#39;s default connectors.&quot;</span><span class="p">,</span>
 </span><span id="__span-0-114"><a id="__codelineno-0-114" name="__codelineno-0-114" href="#__codelineno-0-114"></a><span class="w">          </span><span class="nt">&quot;items&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-115"><a id="__codelineno-0-115" name="__codelineno-0-115" href="#__codelineno-0-115"></a><span class="w">            </span><span class="nt">&quot;$ref&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;#/$defs/ComponentConfig&quot;</span>
 </span><span id="__span-0-116"><a id="__codelineno-0-116" name="__codelineno-0-116" href="#__codelineno-0-116"></a><span class="w">          </span><span class="p">},</span>
-</span><span id="__span-0-117"><a id="__codelineno-0-117" name="__codelineno-0-117" href="#__codelineno-0-117"></a><span class="w">          </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Handlers&quot;</span><span class="p">,</span>
+</span><span id="__span-0-117"><a id="__codelineno-0-117" name="__codelineno-0-117" href="#__codelineno-0-117"></a><span class="w">          </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Connectors&quot;</span><span class="p">,</span>
 </span><span id="__span-0-118"><a id="__codelineno-0-118" name="__codelineno-0-118" href="#__codelineno-0-118"></a><span class="w">          </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;array&quot;</span>
 </span><span id="__span-0-119"><a id="__codelineno-0-119" name="__codelineno-0-119" href="#__codelineno-0-119"></a><span class="w">        </span><span class="p">},</span>
 </span><span id="__span-0-120"><a id="__codelineno-0-120" name="__codelineno-0-120" href="#__codelineno-0-120"></a><span class="w">        </span><span class="nt">&quot;storage&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -5991,7 +5991,7 @@
 </div>
 <hr />
 <p>The <a href="#metaxy.config.MetaxyConfig.stores"><code>stores</code></a> field configures metadata store backends. This is a mapping of store names to their configurations. The <a href="#metaxy.config.MetaxyConfig.store">default store</a> is named <code>"dev"</code>.</p>
-<p>Each store has a query engine and, optionally, IO handlers and storages. Each of them is a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ComponentConfig&lt;/span&gt;
+<p>Each store has a query engine and, optionally, connectors and storages. Each of them is a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ComponentConfig&lt;/span&gt;
 
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
@@ -6018,19 +6018,19 @@
 </span><span id="metaxy.StoreConfig--__span-0-5"><a id="metaxy.StoreConfig--__codelineno-0-5" name="metaxy.StoreConfig--__codelineno-0-5" href="#metaxy.StoreConfig--__codelineno-0-5"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.polars.engine.PolarsEngine&quot;</span>
 </span><span id="metaxy.StoreConfig--__span-0-6"><a id="metaxy.StoreConfig--__codelineno-0-6" name="metaxy.StoreConfig--__codelineno-0-6" href="#metaxy.StoreConfig--__codelineno-0-6"></a>
 </span><span id="metaxy.StoreConfig--__span-0-7"><a id="metaxy.StoreConfig--__codelineno-0-7" name="metaxy.StoreConfig--__codelineno-0-7" href="#metaxy.StoreConfig--__codelineno-0-7"></a><span class="k">[stores.dev.storage]</span>
-</span><span id="metaxy.StoreConfig--__span-0-8"><a id="metaxy.StoreConfig--__codelineno-0-8" name="metaxy.StoreConfig--__codelineno-0-8" href="#metaxy.StoreConfig--__codelineno-0-8"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorageConfig&quot;</span>
+</span><span id="metaxy.StoreConfig--__span-0-8"><a id="metaxy.StoreConfig--__codelineno-0-8" name="metaxy.StoreConfig--__codelineno-0-8" href="#metaxy.StoreConfig--__codelineno-0-8"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorage&quot;</span>
 </span><span id="metaxy.StoreConfig--__span-0-9"><a id="metaxy.StoreConfig--__codelineno-0-9" name="metaxy.StoreConfig--__codelineno-0-9" href="#metaxy.StoreConfig--__codelineno-0-9"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;s3://my-bucket/dev&quot;</span>
 </span><span id="metaxy.StoreConfig--__span-0-10"><a id="metaxy.StoreConfig--__codelineno-0-10" name="metaxy.StoreConfig--__codelineno-0-10" href="#metaxy.StoreConfig--__codelineno-0-10"></a>
 </span><span id="metaxy.StoreConfig--__span-0-11"><a id="metaxy.StoreConfig--__codelineno-0-11" name="metaxy.StoreConfig--__codelineno-0-11" href="#metaxy.StoreConfig--__codelineno-0-11"></a><span class="k">[[stores.dev.fallback_storage]]</span>
-</span><span id="metaxy.StoreConfig--__span-0-12"><a id="metaxy.StoreConfig--__codelineno-0-12" name="metaxy.StoreConfig--__codelineno-0-12" href="#metaxy.StoreConfig--__codelineno-0-12"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorageConfig&quot;</span>
+</span><span id="metaxy.StoreConfig--__span-0-12"><a id="metaxy.StoreConfig--__codelineno-0-12" name="metaxy.StoreConfig--__codelineno-0-12" href="#metaxy.StoreConfig--__codelineno-0-12"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorage&quot;</span>
 </span><span id="metaxy.StoreConfig--__span-0-13"><a id="metaxy.StoreConfig--__codelineno-0-13" name="metaxy.StoreConfig--__codelineno-0-13" href="#metaxy.StoreConfig--__codelineno-0-13"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;s3://my-bucket/prod&quot;</span>
 </span></code></pre></div>
 </details>
 
 <details class="example" open>
-  <summary>Custom IO handler</summary>
-  <div class="language-toml highlight"><span class="filename">metaxy.toml</span><pre><span></span><code><span id="metaxy.StoreConfig--__span-0-1"><a id="metaxy.StoreConfig--__codelineno-0-1" name="metaxy.StoreConfig--__codelineno-0-1" href="#metaxy.StoreConfig--__codelineno-0-1"></a><span class="k">[[stores.dev.handlers]]</span>
-</span><span id="metaxy.StoreConfig--__span-0-2"><a id="metaxy.StoreConfig--__codelineno-0-2" name="metaxy.StoreConfig--__codelineno-0-2" href="#metaxy.StoreConfig--__codelineno-0-2"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;my_project.storage.MyFormatHandler&quot;</span>
+  <summary>Custom connector</summary>
+  <div class="language-toml highlight"><span class="filename">metaxy.toml</span><pre><span></span><code><span id="metaxy.StoreConfig--__span-0-1"><a id="metaxy.StoreConfig--__codelineno-0-1" name="metaxy.StoreConfig--__codelineno-0-1" href="#metaxy.StoreConfig--__codelineno-0-1"></a><span class="k">[[stores.dev.connectors]]</span>
+</span><span id="metaxy.StoreConfig--__span-0-2"><a id="metaxy.StoreConfig--__codelineno-0-2" name="metaxy.StoreConfig--__codelineno-0-2" href="#metaxy.StoreConfig--__codelineno-0-2"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;my_project.storage.MyFormatConnector&quot;</span>
 </span></code></pre></div>
 </details>
       <details><summary>Show JSON schema:</summary>
@@ -6038,7 +6038,7 @@
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;$defs&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">&quot;ComponentConfig&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">      </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;A store component (a query engine, a storage or an IO handler) given by its import path and constructor arguments.\n\nThe component class is imported when the component is built.\n\nExample:\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [stores.dev.engine]\n    type = \&quot;metaxy.ext.duckdb.engine.DuckDBEngine\&quot;\n    database = \&quot;metadata.db\&quot;\n    ```&quot;</span><span class="p">,</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;A store component (a query engine, a storage or a connector) given by its import path and constructor arguments.\n\nThe component class is imported when the component is built.\n\nExample:\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [stores.dev.engine]\n    type = \&quot;metaxy.ext.duckdb.engine.DuckDBEngine\&quot;\n    database = \&quot;metadata.db\&quot;\n    ```&quot;</span><span class="p">,</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">        </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">          </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Full import path to the component class.&quot;</span><span class="p">,</span>
@@ -6067,18 +6067,18 @@
 </span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;string&quot;</span>
 </span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">    </span><span class="p">}</span>
 </span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Configuration of a [`MetadataStore`][metaxy.MetadataStore]: a query engine, its storages and fallback stores.\n\nExample:\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [stores.dev]\n    fallback_stores = [\&quot;prod\&quot;]\n\n    [stores.dev.engine]\n    type = \&quot;metaxy.ext.polars.engine.PolarsEngine\&quot;\n\n    [stores.dev.storage]\n    type = \&quot;metaxy.ext.delta.DeltaStorageConfig\&quot;\n    location = \&quot;s3://my-bucket/dev\&quot;\n\n    [[stores.dev.fallback_storage]]\n    type = \&quot;metaxy.ext.delta.DeltaStorageConfig\&quot;\n    location = \&quot;s3://my-bucket/prod\&quot;\n    ```\n\nExample: Custom IO handler\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [[stores.dev.handlers]]\n    type = \&quot;my_project.storage.MyFormatHandler\&quot;\n    ```&quot;</span><span class="p">,</span>
+</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Configuration of a [`MetadataStore`][metaxy.MetadataStore]: a query engine, its storages and fallback stores.\n\nExample:\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [stores.dev]\n    fallback_stores = [\&quot;prod\&quot;]\n\n    [stores.dev.engine]\n    type = \&quot;metaxy.ext.polars.engine.PolarsEngine\&quot;\n\n    [stores.dev.storage]\n    type = \&quot;metaxy.ext.delta.DeltaStorage\&quot;\n    location = \&quot;s3://my-bucket/dev\&quot;\n\n    [[stores.dev.fallback_storage]]\n    type = \&quot;metaxy.ext.delta.DeltaStorage\&quot;\n    location = \&quot;s3://my-bucket/prod\&quot;\n    ```\n\nExample: Custom connector\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [[stores.dev.connectors]]\n    type = \&quot;my_project.storage.MyFormatConnector\&quot;\n    ```&quot;</span><span class="p">,</span>
 </span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">  </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="w">    </span><span class="nt">&quot;engine&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="w">      </span><span class="nt">&quot;$ref&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;#/$defs/ComponentConfig&quot;</span><span class="p">,</span>
 </span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="w">      </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Query engine that runs versioning and performs I/O.&quot;</span>
 </span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="w">    </span><span class="p">},</span>
-</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="w">    </span><span class="nt">&quot;handlers&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="w">      </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Extra IO handlers for the engine. They are tried before the engine&#39;s default handlers.&quot;</span><span class="p">,</span>
+</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="w">    </span><span class="nt">&quot;connectors&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="w">      </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Extra connectors for the engine. They are tried before the engine&#39;s default connectors.&quot;</span><span class="p">,</span>
 </span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="w">      </span><span class="nt">&quot;items&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="w">        </span><span class="nt">&quot;$ref&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;#/$defs/ComponentConfig&quot;</span>
 </span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="w">      </span><span class="p">},</span>
-</span><span id="__span-0-45"><a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Handlers&quot;</span><span class="p">,</span>
+</span><span id="__span-0-45"><a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="w">      </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Connectors&quot;</span><span class="p">,</span>
 </span><span id="__span-0-46"><a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="w">      </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;array&quot;</span>
 </span><span id="__span-0-47"><a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a><span class="w">    </span><span class="p">},</span>
 </span><span id="__span-0-48"><a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="w">    </span><span class="nt">&quot;storage&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
@@ -6217,16 +6217,16 @@
 
 
 
-<h4 id="metaxy.StoreConfig.handlers" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">handlers</span>
+<h4 id="metaxy.StoreConfig.connectors" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">connectors</span>
 
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
   </span>
 
-<a href="#metaxy.StoreConfig.handlers" class="headerlink" title="Permanent link">&para;</a></h4>
-<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">handlers</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ComponentConfig&lt;/span&gt;
+<a href="#metaxy.StoreConfig.connectors" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">connectors</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#list">list</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ComponentConfig&lt;/span&gt;
 
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
@@ -6236,7 +6236,7 @@
 
     <div class="doc doc-contents first">
 
-        <p>Extra IO handlers for the engine. They are tried before the engine's default handlers.</p>
+        <p>Extra connectors for the engine. They are tried before the engine's default connectors.</p>
 
     </div>
 

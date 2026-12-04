@@ -20,7 +20,7 @@
         <link rel="prev" href="../datafusion/">
       
       
-        <link rel="next" href="./io-handlers/">
+        <link rel="next" href="./connectors/">
       
       
         
@@ -2160,14 +2160,14 @@
   
   
     <li class="md-nav__item">
-      <a href="./io-handlers/" class="md-nav__link">
+      <a href="./connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2265,14 +2265,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../polars/io-handlers/" class="md-nav__link">
+      <a href="../polars/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2479,14 +2479,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../databases/clickhouse/io-handlers/" class="md-nav__link">
+      <a href="../../databases/clickhouse/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2584,14 +2584,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../databases/postgresql/io-handlers/" class="md-nav__link">
+      <a href="../../databases/postgresql/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2698,14 +2698,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../ibis/io-handlers/" class="md-nav__link">
+      <a href="../../ibis/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -5070,41 +5070,41 @@
 <p>The engine also accepts DuckDB configuration settings and extensions to load when the store is opened:</p>
 <div class="language-py highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="n">DuckDBEngine</span><span class="p">(</span><span class="s2">&quot;md:my_database&quot;</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;threads&quot;</span><span class="p">:</span> <span class="s2">&quot;4&quot;</span><span class="p">},</span> <span class="n">extensions</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;spatial&quot;</span><span class="p">]))</span>
 </span></code></pre></div>
-<p>To keep the feature tables in a specific schema, pass an <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.IbisStorageConfig&lt;/span&gt;
+<p>To keep the feature tables in a specific schema, pass an <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.ibis.IbisStorage&lt;/span&gt;
 
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-model&quot;&gt;&lt;code&gt;pydantic-model&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt;" href="../../ibis/#metaxy.ext.ibis.IbisStorageConfig"><code>IbisStorageConfig</code></a> as the storage:</p>
-<div class="language-py highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.ibis</span><span class="w"> </span><span class="kn">import</span> <span class="n">IbisStorageConfig</span>
+  &lt;/span&gt;" href="../../ibis/#metaxy.ext.ibis.IbisStorage"><code>IbisStorage</code></a> as the storage:</p>
+<div class="language-py highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.ibis</span><span class="w"> </span><span class="kn">import</span> <span class="n">IbisStorage</span>
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="n">DuckDBEngine</span><span class="p">(</span><span class="s2">&quot;metadata.db&quot;</span><span class="p">),</span> <span class="n">storage</span><span class="o">=</span><span class="n">IbisStorageConfig</span><span class="p">(</span><span class="n">database</span><span class="o">=</span><span class="s2">&quot;dev&quot;</span><span class="p">))</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span><span class="n">engine</span><span class="o">=</span><span class="n">DuckDBEngine</span><span class="p">(</span><span class="s2">&quot;metadata.db&quot;</span><span class="p">),</span> <span class="n">storage</span><span class="o">=</span><span class="n">IbisStorage</span><span class="p">(</span><span class="n">database</span><span class="o">=</span><span class="s2">&quot;dev&quot;</span><span class="p">))</span>
 </span></code></pre></div>
 <p>DuckDB can also store features in a <a href="../../../storage-formats/ducklake/">DuckLake</a> catalog or in <a href="https://lance.org/">Lance</a> datasets.</p>
 <h2 id="supported-storage-formats">Supported Storage Formats<a class="headerlink" href="#supported-storage-formats" title="Permanent link">&para;</a></h2>
-<p>Besides its native storage, the engine supports the following external storages with its default <a href="./io-handlers/">IO handlers</a>:</p>
+<p>Besides its native storage, the engine supports the following external storages with its default <a href="./connectors/">connectors</a>:</p>
 <table>
 <thead>
 <tr>
 <th>Storage</th>
-<th>IO Handler</th>
+<th>Connector</th>
 <th>Access</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="../../../storage-formats/delta/"><code>DeltaStorageConfig</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader&lt;/span&gt;" href="io-handlers/#metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader"><code>DuckDBDeltaReader</code></a></td>
+<td><a href="../../../storage-formats/delta/"><code>DeltaStorage</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.connectors.delta.DuckDBDeltaReadOnlyConnector&lt;/span&gt;" href="connectors/#metaxy.ext.duckdb.connectors.delta.DuckDBDeltaReadOnlyConnector"><code>DuckDBDeltaReadOnlyConnector</code></a></td>
 <td>read only</td>
 </tr>
 <tr>
-<td><a href="../../../storage-formats/ducklake/"><code>DuckLakeStorageConfig</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler"><code>DuckDBDuckLakeHandler</code></a></td>
+<td><a href="../../../storage-formats/ducklake/"><code>DuckLakeStorage</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.connectors.ducklake.DuckDBDuckLakeConnector&lt;/span&gt;" href="connectors/#metaxy.ext.duckdb.connectors.ducklake.DuckDBDuckLakeConnector"><code>DuckDBDuckLakeConnector</code></a></td>
 <td>read and write</td>
 </tr>
 <tr>
-<td><a href="../../../storage-formats/lance/"><code>LanceStorageConfig</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler&lt;/span&gt;" href="io-handlers/#metaxy.ext.duckdb.handlers.lance.DuckDBLanceHandler"><code>DuckDBLanceHandler</code></a></td>
+<td><a href="../../../storage-formats/lance/"><code>LanceStorage</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.duckdb.connectors.lance.DuckDBLanceConnector&lt;/span&gt;" href="connectors/#metaxy.ext.duckdb.connectors.lance.DuckDBLanceConnector"><code>DuckDBLanceConnector</code></a></td>
 <td>read and write</td>
 </tr>
 </tbody>
@@ -5174,9 +5174,11 @@
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-model&quot;&gt;&lt;code&gt;pydantic-model&lt;/code&gt;&lt;/small&gt;
   &lt;/span&gt; (&lt;code&gt;metaxy.ext.duckdb.engine.ExtensionSpec&lt;/code&gt;)" href="./#metaxy.ext.duckdb.ExtensionSpec">ExtensionSpec</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.io_handler.IOReader&lt;/span&gt;" href="../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.io_handler.IOReader">IOReader</a></span><span class="p">[</span><span class="n"><span title="ibis.backends.duckdb.Backend">Backend</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]]</span>
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="p">)</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="n">connectors</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;collections.abc.Sequence&lt;/code&gt;" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence">Sequence</a></span><span class="p">[</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>        <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.metadata_store.connector.ReadOnlyConnector&lt;/span&gt;" href="../../../../../reference/api/metadata-stores/base/#metaxy.metadata_store.connector.ReadOnlyConnector">ReadOnlyConnector</a></span><span class="p">[</span><span class="n"><span title="ibis.backends.duckdb.Backend">Backend</span></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" title="&lt;code&gt;typing.Any&lt;/code&gt;" href="https://docs.python.org/3/library/typing.html#typing.Any">Any</a></span><span class="p">]</span>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>    <span class="p">]</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>    <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="p">)</span>
 </span></code></pre></div>
 
     <div class="doc doc-contents first">
@@ -5214,7 +5216,7 @@
 </span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-135"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-135" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-135"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-135"><span class="linenos" data-linenos="135 "></span></a>    <span class="o">*</span><span class="p">,</span>
 </span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-136"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-136" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-136"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-136"><span class="linenos" data-linenos="136 "></span></a>    <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-137"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-137" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-137"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-137"><span class="linenos" data-linenos="137 "></span></a>    <span class="n">extensions</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="n">ExtensionSpec</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-138"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-138" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-138"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-138"><span class="linenos" data-linenos="138 "></span></a>    <span class="n">handlers</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">IOReader</span><span class="p">[</span><span class="n">DuckDBBackend</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-138"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-138" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-138"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-138"><span class="linenos" data-linenos="138 "></span></a>    <span class="n">connectors</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">ReadOnlyConnector</span><span class="p">[</span><span class="n">DuckDBBackend</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 </span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-139"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-139" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-139"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-139"><span class="linenos" data-linenos="139 "></span></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 </span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-140"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-140" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-140"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-140"><span class="linenos" data-linenos="140 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">database</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">database</span><span class="p">)</span>
 </span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-141"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-141" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-141"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-141"><span class="linenos" data-linenos="141 "></span></a>    <span class="bp">self</span><span class="o">.</span><span class="n">extensions</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ExtensionSpec</span><span class="p">]</span> <span class="o">=</span> <span class="n">_normalise_extensions</span><span class="p">(</span><span class="n">extensions</span> <span class="ow">or</span> <span class="p">[])</span>
@@ -5229,7 +5231,7 @@
 </span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-150"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-150" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-150"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-150"><span class="linenos" data-linenos="150 "></span></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
 </span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-151"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-151" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-151"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-151"><span class="linenos" data-linenos="151 "></span></a>        <span class="n">backend</span><span class="o">=</span><span class="s2">&quot;duckdb&quot;</span><span class="p">,</span>
 </span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-152"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-152" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-152"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-152"><span class="linenos" data-linenos="152 "></span></a>        <span class="n">connection_params</span><span class="o">=</span><span class="n">connection_params</span><span class="p">,</span>
-</span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-153"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-153" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-153"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-153"><span class="linenos" data-linenos="153 "></span></a>        <span class="n">handlers</span><span class="o">=</span><span class="n">handlers</span><span class="p">,</span>
+</span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-153"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-153" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-153"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-153"><span class="linenos" data-linenos="153 "></span></a>        <span class="n">connectors</span><span class="o">=</span><span class="n">connectors</span><span class="p">,</span>
 </span><span id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__span-0-154"><a id="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-154" name="metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-154"></a><a href="#metaxy.ext.duckdb.engine.DuckDBEngine--source--__codelineno-0-154"><span class="linenos" data-linenos="154 "></span></a>    <span class="p">)</span>
 </span></code></pre></div>
                   </details>

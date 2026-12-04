@@ -2038,14 +2038,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../query-engines/embedded/duckdb/io-handlers/" class="md-nav__link">
+      <a href="../../query-engines/embedded/duckdb/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2143,14 +2143,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../query-engines/embedded/polars/io-handlers/" class="md-nav__link">
+      <a href="../../query-engines/embedded/polars/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2357,14 +2357,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../query-engines/databases/clickhouse/io-handlers/" class="md-nav__link">
+      <a href="../../query-engines/databases/clickhouse/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2462,14 +2462,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../query-engines/databases/postgresql/io-handlers/" class="md-nav__link">
+      <a href="../../query-engines/databases/postgresql/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2576,14 +2576,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../query-engines/ibis/io-handlers/" class="md-nav__link">
+      <a href="../../query-engines/ibis/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -4795,21 +4795,21 @@
           
 
 <li class="md-nav__item">
-  <a href="#metaxy.ext.iceberg.IcebergStorageConfig" class="md-nav__link">
+  <a href="#metaxy.ext.iceberg.IcebergStorage" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;IcebergStorageConfig
+        <code class="doc-symbol doc-symbol-toc doc-symbol-class"></code>&nbsp;IcebergStorage
       </span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="IcebergStorageConfig">
+    <nav class="md-nav" aria-label="IcebergStorage">
       <ul class="md-nav__list">
         
           
 
 <li class="md-nav__item">
-  <a href="#metaxy.ext.iceberg.IcebergStorageConfig.location" class="md-nav__link">
+  <a href="#metaxy.ext.iceberg.IcebergStorage.location" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;location
@@ -4822,7 +4822,7 @@
           
 
 <li class="md-nav__item">
-  <a href="#metaxy.ext.iceberg.IcebergStorageConfig.namespace" class="md-nav__link">
+  <a href="#metaxy.ext.iceberg.IcebergStorage.namespace" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;namespace
@@ -4835,7 +4835,7 @@
           
 
 <li class="md-nav__item">
-  <a href="#metaxy.ext.iceberg.IcebergStorageConfig.catalog_name" class="md-nav__link">
+  <a href="#metaxy.ext.iceberg.IcebergStorage.catalog_name" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;catalog_name
@@ -4848,7 +4848,7 @@
           
 
 <li class="md-nav__item">
-  <a href="#metaxy.ext.iceberg.IcebergStorageConfig.catalog_properties" class="md-nav__link">
+  <a href="#metaxy.ext.iceberg.IcebergStorage.catalog_properties" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;catalog_properties
@@ -4861,7 +4861,7 @@
           
 
 <li class="md-nav__item">
-  <a href="#metaxy.ext.iceberg.IcebergStorageConfig.auto_create_namespace" class="md-nav__link">
+  <a href="#metaxy.ext.iceberg.IcebergStorage.auto_create_namespace" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
         <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;auto_create_namespace
@@ -5024,26 +5024,26 @@
 
 
 <h1 id="metaxy-apache-iceberg">Metaxy + Apache Iceberg<a class="headerlink" href="#metaxy-apache-iceberg" title="Permanent link">&para;</a></h1>
-<p><a href="https://iceberg.apache.org/">Apache Iceberg</a> is an open table format for large analytic datasets supporting ACID transactions and schema evolution. To read and write Metaxy metadata from and to Iceberg tables, create a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.MetadataStore&lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.MetadataStore"><code>MetadataStore</code></a> with an <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.iceberg.IcebergStorageConfig&lt;/span&gt;
+<p><a href="https://iceberg.apache.org/">Apache Iceberg</a> is an open table format for large analytic datasets supporting ACID transactions and schema evolution. To read and write Metaxy metadata from and to Iceberg tables, create a <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.MetadataStore&lt;/span&gt;" href="../../../../reference/api/metadata-stores/base/#metaxy.MetadataStore"><code>MetadataStore</code></a> with an <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.iceberg.IcebergStorage&lt;/span&gt;
 
 
   &lt;span class=&quot;doc doc-labels&quot;&gt;
       &lt;small class=&quot;doc doc-label doc-label-pydantic-model&quot;&gt;&lt;code&gt;pydantic-model&lt;/code&gt;&lt;/small&gt;
-  &lt;/span&gt;" href="./#metaxy.ext.iceberg.IcebergStorageConfig"><code>IcebergStorageConfig</code></a>. The storage is built on top of <a href="https://py.iceberg.apache.org/">PyIceberg</a>. With the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.engine.PolarsEngine&lt;/span&gt;" href="../../query-engines/embedded/polars/#metaxy.ext.polars.engine.PolarsEngine"><code>PolarsEngine</code></a>, versioning computations run in memory with Polars.</p>
+  &lt;/span&gt;" href="./#metaxy.ext.iceberg.IcebergStorage"><code>IcebergStorage</code></a>. The storage is built on top of <a href="https://py.iceberg.apache.org/">PyIceberg</a>. With the <a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.engine.PolarsEngine&lt;/span&gt;" href="../../query-engines/embedded/polars/#metaxy.ext.polars.engine.PolarsEngine"><code>PolarsEngine</code></a>, versioning computations run in memory with Polars.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>By default, the storage uses a SQLite-backed SQL catalog for local development. You can configure any PyIceberg-supported catalog (REST, Glue, Hive) with <a href="#metaxy.ext.iceberg.IcebergStorageConfig.catalog_properties"><code>catalog_properties</code></a>.</p>
+<p>By default, the storage uses a SQLite-backed SQL catalog for local development. You can configure any PyIceberg-supported catalog (REST, Glue, Hive) with <a href="#metaxy.ext.iceberg.IcebergStorage.catalog_properties"><code>catalog_properties</code></a>.</p>
 </div>
 <h2 id="installation">Installation<a class="headerlink" href="#installation" title="Permanent link">&para;</a></h2>
 <div class="language-shell highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s1">&#39;metaxy[iceberg]&#39;</span>
 </span></code></pre></div>
 <h2 id="usage">Usage<a class="headerlink" href="#usage" title="Permanent link">&para;</a></h2>
 <div class="language-py highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.polars.engine</span><span class="w"> </span><span class="kn">import</span> <span class="n">PolarsEngine</span>
-</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.iceberg</span><span class="w"> </span><span class="kn">import</span> <span class="n">IcebergStorageConfig</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">metaxy.ext.iceberg</span><span class="w"> </span><span class="kn">import</span> <span class="n">IcebergStorage</span>
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
 </span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">store</span> <span class="o">=</span> <span class="n">mx</span><span class="o">.</span><span class="n">MetadataStore</span><span class="p">(</span>
 </span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>    <span class="n">engine</span><span class="o">=</span><span class="n">PolarsEngine</span><span class="p">(),</span>
-</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">storage</span><span class="o">=</span><span class="n">IcebergStorageConfig</span><span class="p">(</span>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>    <span class="n">storage</span><span class="o">=</span><span class="n">IcebergStorage</span><span class="p">(</span>
 </span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>        <span class="n">location</span><span class="o">=</span><span class="s2">&quot;s3://my-bucket/warehouse&quot;</span><span class="p">,</span> <span class="n">namespace</span><span class="o">=</span><span class="s2">&quot;ml_features&quot;</span><span class="p">,</span> <span class="n">catalog_properties</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;type&quot;</span><span class="p">:</span> <span class="s2">&quot;glue&quot;</span><span class="p">}</span>
 </span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    <span class="p">),</span>
 </span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">)</span>
@@ -5054,14 +5054,14 @@
 <thead>
 <tr>
 <th>Query Engine</th>
-<th>IO Handler</th>
+<th>Connector</th>
 <th>Access</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><a href="../../query-engines/embedded/polars/"><code>PolarsEngine</code></a></td>
-<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.handlers.iceberg.PolarsIcebergHandler&lt;/span&gt;" href="../../query-engines/embedded/polars/io-handlers/#metaxy.ext.polars.handlers.iceberg.PolarsIcebergHandler"><code>PolarsIcebergHandler</code></a></td>
+<td><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.ext.polars.connectors.iceberg.PolarsIcebergConnector&lt;/span&gt;" href="../../query-engines/embedded/polars/connectors/#metaxy.ext.polars.connectors.iceberg.PolarsIcebergConnector"><code>PolarsIcebergConnector</code></a></td>
 <td>read and write</td>
 </tr>
 </tbody>
@@ -5116,41 +5116,41 @@
 
 
 
-<h3 id="metaxy.ext.iceberg.IcebergStorageConfig" class="doc doc-heading">
-<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.iceberg.IcebergStorageConfig</span>
+<h3 id="metaxy.ext.iceberg.IcebergStorage" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-class"></code>            <span class="doc doc-object-name doc-class-name">metaxy.ext.iceberg.IcebergStorage</span>
 
 
   <span class="doc doc-labels">
       <small class="doc doc-label doc-label-pydantic-model"><code>pydantic-model</code></small>
   </span>
 
-<a href="#metaxy.ext.iceberg.IcebergStorageConfig" class="headerlink" title="Permanent link">&para;</a></h3>
+<a href="#metaxy.ext.iceberg.IcebergStorage" class="headerlink" title="Permanent link">&para;</a></h3>
 
 
     <div class="doc doc-contents first">
 
-        <p>Storage configuration for Apache Iceberg tables in the warehouse at <code>location</code>.</p>
+        <p>Storage for Apache Iceberg tables in the warehouse at <code>location</code>.</p>
 <p>Local paths are resolved to absolute paths.</p>
 
 
 <details class="example" open>
   <summary>Example</summary>
-  <div class="language-toml highlight"><span class="filename">metaxy.toml</span><pre><span></span><code><span id="metaxy.ext.iceberg.IcebergStorageConfig--__span-0-1"><a id="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-1" name="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-1" href="#metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-1"></a><span class="k">[stores.dev.engine]</span>
-</span><span id="metaxy.ext.iceberg.IcebergStorageConfig--__span-0-2"><a id="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-2" name="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-2" href="#metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-2"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.polars.engine.PolarsEngine&quot;</span>
-</span><span id="metaxy.ext.iceberg.IcebergStorageConfig--__span-0-3"><a id="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-3" name="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-3" href="#metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-3"></a>
-</span><span id="metaxy.ext.iceberg.IcebergStorageConfig--__span-0-4"><a id="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-4" name="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-4" href="#metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-4"></a><span class="k">[stores.dev.storage]</span>
-</span><span id="metaxy.ext.iceberg.IcebergStorageConfig--__span-0-5"><a id="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-5" name="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-5" href="#metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-5"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.iceberg.IcebergStorageConfig&quot;</span>
-</span><span id="metaxy.ext.iceberg.IcebergStorageConfig--__span-0-6"><a id="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-6" name="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-6" href="#metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-6"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;/path/to/warehouse&quot;</span>
-</span><span id="metaxy.ext.iceberg.IcebergStorageConfig--__span-0-7"><a id="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-7" name="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-7" href="#metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-7"></a><span class="n">namespace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy&quot;</span>
-</span><span id="metaxy.ext.iceberg.IcebergStorageConfig--__span-0-8"><a id="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-8" name="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-8" href="#metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-8"></a>
-</span><span id="metaxy.ext.iceberg.IcebergStorageConfig--__span-0-9"><a id="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-9" name="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-9" href="#metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-9"></a><span class="k">[stores.dev.storage.catalog_properties]</span>
-</span><span id="metaxy.ext.iceberg.IcebergStorageConfig--__span-0-10"><a id="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-10" name="metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-10" href="#metaxy.ext.iceberg.IcebergStorageConfig--__codelineno-0-10"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;sql&quot;</span>
+  <div class="language-toml highlight"><span class="filename">metaxy.toml</span><pre><span></span><code><span id="metaxy.ext.iceberg.IcebergStorage--__span-0-1"><a id="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-1" name="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-1" href="#metaxy.ext.iceberg.IcebergStorage--__codelineno-0-1"></a><span class="k">[stores.dev.engine]</span>
+</span><span id="metaxy.ext.iceberg.IcebergStorage--__span-0-2"><a id="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-2" name="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-2" href="#metaxy.ext.iceberg.IcebergStorage--__codelineno-0-2"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.polars.engine.PolarsEngine&quot;</span>
+</span><span id="metaxy.ext.iceberg.IcebergStorage--__span-0-3"><a id="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-3" name="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-3" href="#metaxy.ext.iceberg.IcebergStorage--__codelineno-0-3"></a>
+</span><span id="metaxy.ext.iceberg.IcebergStorage--__span-0-4"><a id="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-4" name="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-4" href="#metaxy.ext.iceberg.IcebergStorage--__codelineno-0-4"></a><span class="k">[stores.dev.storage]</span>
+</span><span id="metaxy.ext.iceberg.IcebergStorage--__span-0-5"><a id="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-5" name="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-5" href="#metaxy.ext.iceberg.IcebergStorage--__codelineno-0-5"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.iceberg.IcebergStorage&quot;</span>
+</span><span id="metaxy.ext.iceberg.IcebergStorage--__span-0-6"><a id="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-6" name="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-6" href="#metaxy.ext.iceberg.IcebergStorage--__codelineno-0-6"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;/path/to/warehouse&quot;</span>
+</span><span id="metaxy.ext.iceberg.IcebergStorage--__span-0-7"><a id="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-7" name="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-7" href="#metaxy.ext.iceberg.IcebergStorage--__codelineno-0-7"></a><span class="n">namespace</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy&quot;</span>
+</span><span id="metaxy.ext.iceberg.IcebergStorage--__span-0-8"><a id="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-8" name="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-8" href="#metaxy.ext.iceberg.IcebergStorage--__codelineno-0-8"></a>
+</span><span id="metaxy.ext.iceberg.IcebergStorage--__span-0-9"><a id="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-9" name="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-9" href="#metaxy.ext.iceberg.IcebergStorage--__codelineno-0-9"></a><span class="k">[stores.dev.storage.catalog_properties]</span>
+</span><span id="metaxy.ext.iceberg.IcebergStorage--__span-0-10"><a id="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-10" name="metaxy.ext.iceberg.IcebergStorage--__codelineno-0-10" href="#metaxy.ext.iceberg.IcebergStorage--__codelineno-0-10"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;sql&quot;</span>
 </span></code></pre></div>
 </details>
       <details><summary>Show JSON schema:</summary>
         <div class="language-json highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">&quot;additionalProperties&quot;</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Storage configuration for Apache Iceberg tables in the warehouse at `location`.\n\nLocal paths are resolved to absolute paths.\n\nExample:\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [stores.dev.engine]\n    type = \&quot;metaxy.ext.polars.engine.PolarsEngine\&quot;\n\n    [stores.dev.storage]\n    type = \&quot;metaxy.ext.iceberg.IcebergStorageConfig\&quot;\n    location = \&quot;/path/to/warehouse\&quot;\n    namespace = \&quot;metaxy\&quot;\n\n    [stores.dev.storage.catalog_properties]\n    type = \&quot;sql\&quot;\n    ```&quot;</span><span class="p">,</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Storage for Apache Iceberg tables in the warehouse at `location`.\n\nLocal paths are resolved to absolute paths.\n\nExample:\n    ```toml title=\&quot;metaxy.toml\&quot;\n    [stores.dev.engine]\n    type = \&quot;metaxy.ext.polars.engine.PolarsEngine\&quot;\n\n    [stores.dev.storage]\n    type = \&quot;metaxy.ext.iceberg.IcebergStorage\&quot;\n    location = \&quot;/path/to/warehouse\&quot;\n    namespace = \&quot;metaxy\&quot;\n\n    [stores.dev.storage.catalog_properties]\n    type = \&quot;sql\&quot;\n    ```&quot;</span><span class="p">,</span>
 </span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">&quot;properties&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">    </span><span class="nt">&quot;location&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">      </span><span class="nt">&quot;description&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;Warehouse directory or object store URI.&quot;</span><span class="p">,</span>
@@ -5195,7 +5195,7 @@
 </span><span id="__span-0-45"><a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="w">  </span><span class="nt">&quot;required&quot;</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
 </span><span id="__span-0-46"><a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="w">    </span><span class="s2">&quot;location&quot;</span>
 </span><span id="__span-0-47"><a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a><span class="w">  </span><span class="p">],</span>
-</span><span id="__span-0-48"><a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="w">  </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;IcebergStorageConfig&quot;</span><span class="p">,</span>
+</span><span id="__span-0-48"><a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="w">  </span><span class="nt">&quot;title&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;IcebergStorage&quot;</span><span class="p">,</span>
 </span><span id="__span-0-49"><a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a><span class="w">  </span><span class="nt">&quot;type&quot;</span><span class="p">:</span><span class="w"> </span><span class="s2">&quot;object&quot;</span>
 </span><span id="__span-0-50"><a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a><span class="p">}</span>
 </span></code></pre></div>
@@ -5229,7 +5229,7 @@
 
 
 
-<h4 id="metaxy.ext.iceberg.IcebergStorageConfig.location" class="doc doc-heading">
+<h4 id="metaxy.ext.iceberg.IcebergStorage.location" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">location</span>
 
 
@@ -5237,7 +5237,7 @@
       <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
   </span>
 
-<a href="#metaxy.ext.iceberg.IcebergStorageConfig.location" class="headerlink" title="Permanent link">&para;</a></h4>
+<a href="#metaxy.ext.iceberg.IcebergStorage.location" class="headerlink" title="Permanent link">&para;</a></h4>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">location</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span>
 </span></code></pre></div>
 
@@ -5271,7 +5271,7 @@
 
 
 
-<h4 id="metaxy.ext.iceberg.IcebergStorageConfig.namespace" class="doc doc-heading">
+<h4 id="metaxy.ext.iceberg.IcebergStorage.namespace" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">namespace</span>
 
 
@@ -5279,7 +5279,7 @@
       <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
   </span>
 
-<a href="#metaxy.ext.iceberg.IcebergStorageConfig.namespace" class="headerlink" title="Permanent link">&para;</a></h4>
+<a href="#metaxy.ext.iceberg.IcebergStorage.namespace" class="headerlink" title="Permanent link">&para;</a></h4>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">namespace</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">=</span> <span class="s1">&#39;metaxy&#39;</span>
 </span></code></pre></div>
 
@@ -5313,7 +5313,7 @@
 
 
 
-<h4 id="metaxy.ext.iceberg.IcebergStorageConfig.catalog_name" class="doc doc-heading">
+<h4 id="metaxy.ext.iceberg.IcebergStorage.catalog_name" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">catalog_name</span>
 
 
@@ -5321,7 +5321,7 @@
       <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
   </span>
 
-<a href="#metaxy.ext.iceberg.IcebergStorageConfig.catalog_name" class="headerlink" title="Permanent link">&para;</a></h4>
+<a href="#metaxy.ext.iceberg.IcebergStorage.catalog_name" class="headerlink" title="Permanent link">&para;</a></h4>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">catalog_name</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span> <span class="o">=</span> <span class="s1">&#39;metaxy&#39;</span>
 </span></code></pre></div>
 
@@ -5355,7 +5355,7 @@
 
 
 
-<h4 id="metaxy.ext.iceberg.IcebergStorageConfig.catalog_properties" class="doc doc-heading">
+<h4 id="metaxy.ext.iceberg.IcebergStorage.catalog_properties" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">catalog_properties</span>
 
 
@@ -5363,7 +5363,7 @@
       <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
   </span>
 
-<a href="#metaxy.ext.iceberg.IcebergStorageConfig.catalog_properties" class="headerlink" title="Permanent link">&para;</a></h4>
+<a href="#metaxy.ext.iceberg.IcebergStorage.catalog_properties" class="headerlink" title="Permanent link">&para;</a></h4>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">catalog_properties</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#dict">dict</a></span><span class="p">[</span><span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">,</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/stdtypes.html#str">str</a></span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
 </span></code></pre></div>
 
@@ -5397,7 +5397,7 @@
 
 
 
-<h4 id="metaxy.ext.iceberg.IcebergStorageConfig.auto_create_namespace" class="doc doc-heading">
+<h4 id="metaxy.ext.iceberg.IcebergStorage.auto_create_namespace" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">auto_create_namespace</span>
 
 
@@ -5405,7 +5405,7 @@
       <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
   </span>
 
-<a href="#metaxy.ext.iceberg.IcebergStorageConfig.auto_create_namespace" class="headerlink" title="Permanent link">&para;</a></h4>
+<a href="#metaxy.ext.iceberg.IcebergStorage.auto_create_namespace" class="headerlink" title="Permanent link">&para;</a></h4>
 <div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">auto_create_namespace</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-external" href="https://docs.python.org/3/builtins/functions.html#bool">bool</a></span> <span class="o">=</span> <span class="kc">True</span>
 </span></code></pre></div>
 

@@ -2134,14 +2134,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/query-engines/embedded/duckdb/io-handlers/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/query-engines/embedded/duckdb/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2239,14 +2239,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/query-engines/embedded/polars/io-handlers/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/query-engines/embedded/polars/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2453,14 +2453,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/query-engines/databases/clickhouse/io-handlers/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/query-engines/databases/clickhouse/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2558,14 +2558,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/query-engines/databases/postgresql/io-handlers/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/query-engines/databases/postgresql/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -2672,14 +2672,14 @@
   
   
     <li class="md-nav__item">
-      <a href="../../../../integrations/metadata-stores/query-engines/ibis/io-handlers/" class="md-nav__link">
+      <a href="../../../../integrations/metadata-stores/query-engines/ibis/connectors/" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     
   
-  IO Handlers
+  Connectors
 
     
   </span>
@@ -4824,14 +4824,14 @@ For example:</p>
 </span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.polars.engine.PolarsEngine&quot;</span>
 </span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
 </span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="k">[stores.branch.storage]</span>
-</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorageConfig&quot;</span>
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorage&quot;</span>
 </span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;s3://branch-bucket/${PULL_REQUEST_ID}&quot;</span>
 </span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>
 </span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="k">[stores.prod.engine]</span>
 </span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.polars.engine.PolarsEngine&quot;</span>
 </span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>
 </span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="k">[stores.prod.storage]</span>
-</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorageConfig&quot;</span>
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="n">type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;metaxy.ext.delta.DeltaStorage&quot;</span>
 </span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="n">location</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;s3://my-prod-bucket/metaxy&quot;</span>
 </span></code></pre></div>
 <p>It is beneficial to have it fallback to <code>prod</code> store to avoid having to materialize all upstream features to a given one of interest (that's being tested).</p>
