@@ -42,6 +42,7 @@ def name(requirement):
 doc = load('.')
 members = strings(table(doc, 'tool', 'uv', 'workspace').get('members'), 'members', 'pyproject.toml')
 wanted = {name(r) for r in strings(table(doc, 'project').get('dependencies'), 'dependencies', 'pyproject.toml')}
+on_core = 'dagger-clients-core' in wanted
 dirs = []
 for member in members:
     print('member\t' + member)
@@ -126,6 +127,7 @@ settings = {
     'baseImage': text(dagger.get('base-image')),
     'useUv': 'true' if flag(dagger.get('use-uv'), True) else 'false',
     'uvVersion': text(dagger.get('uv-version')),
+    'dependsOnCore': 'true' if on_core else 'false',
     'vendorPath': text(table(doc, 'tool', 'uv', 'sources', 'dagger-io').get('path')),
     'indexURL': next((text(index.get('url')) for index in indexes if flag(index.get('default'), False)), ''),
     'extraIndexURL': next((text(index.get('url')) for index in indexes if not flag(index.get('default'), False)), ''),
