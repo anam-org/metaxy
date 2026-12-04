@@ -224,7 +224,7 @@ def test_delta_write_options(
 def test_delta_storage_resolves_local_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
 
-    assert DeltaStorage(location="file://relative").location == str(tmp_path / "relative")
+    assert DeltaStorage(location="file://relative").location == (tmp_path / "relative").as_posix()
     assert DeltaStorage(location="s3://bucket/prefix/").location == "s3://bucket/prefix"
 
 
