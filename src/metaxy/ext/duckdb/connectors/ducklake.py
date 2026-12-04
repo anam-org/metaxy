@@ -1,4 +1,4 @@
-"""DuckLake handler for the DuckDB query engine."""
+"""DuckLake connector for the DuckDB query engine."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 from duckdb import DuckDBPyConnection  # noqa: TID253
 
 from metaxy._decorators import public
-from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
+from metaxy.ext.duckdb.engine import DuckDBConnector, ExtensionSpec
 from metaxy.ext.ducklake import (
     DuckDBCatalogConfig,
     DuckLakeConfig,
@@ -18,7 +18,7 @@ from metaxy.ext.ducklake import (
     SQLiteCatalogConfig,
     format_attach_options,
 )
-from metaxy.ext.ibis.handlers.native import IbisTableHandler
+from metaxy.ext.ibis.connectors.native import IbisTableConnector
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.feature_spec import Partition
@@ -105,8 +105,8 @@ class DuckLakeAttachmentManager:
 
 
 @public
-class DuckDBDuckLakeHandler(DuckDBHandler[DuckLakeStorage], IbisTableHandler[DuckLakeStorage]):
-    """Storage handler for DuckLake tables accessed through a DuckDB connection.
+class DuckDBDuckLakeConnector(DuckDBConnector[DuckLakeStorage], IbisTableConnector[DuckLakeStorage]):
+    """Storage connector for DuckLake tables accessed through a DuckDB connection.
 
     The DuckLake catalog of each storage is attached when the engine opens it and stays attached for the lifetime of
     the connection.

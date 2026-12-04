@@ -2,8 +2,8 @@
 
 The following query engines support this storage:
 
-| Query Engine | IO Handler | Access |
+| Query Engine | Connector | Access |
 | --- | --- | --- |
-| [`ClickHouseEngine`](../query-engines/databases/clickhouse/index.md) | [`ClickHouseDeltaHandler`][metaxy.ext.clickhouse.handlers.delta.ClickHouseDeltaHandler] | read and write |
-| [`DuckDBEngine`](../query-engines/embedded/duckdb/index.md) | [`DuckDBDeltaReader`][metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader] | read only |
-| [`PolarsEngine`](../query-engines/embedded/polars/index.md) | [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler] | read and write |
+| [`ClickHouseEngine`](../query-engines/databases/clickhouse/index.md) | [`ClickHouseDeltaConnector`][metaxy.ext.clickhouse.connectors.delta.ClickHouseDeltaConnector] | read and write |
+| [`DuckDBEngine`](../query-engines/embedded/duckdb/index.md) | [`DuckDBDeltaReadOnlyConnector`][metaxy.ext.duckdb.connectors.delta.DuckDBDeltaReadOnlyConnector] | read only |
+| [`PolarsEngine`](../query-engines/embedded/polars/index.md) | [`PolarsDeltaConnector`][metaxy.ext.polars.connectors.delta.PolarsDeltaConnector] | read and write |

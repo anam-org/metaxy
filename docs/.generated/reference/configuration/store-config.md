@@ -16,7 +16,7 @@
         show_source: false
 
 
-::: metaxy.StoreConfig.handlers
+::: metaxy.StoreConfig.connectors
     options:
         heading_level: 4
         show_root_heading: true

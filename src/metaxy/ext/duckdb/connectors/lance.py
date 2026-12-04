@@ -1,4 +1,4 @@
-"""DuckDB Lance storage handler — reads and writes Lance datasets through DuckDB's `lance` extension."""
+"""DuckDB Lance storage connector — reads and writes Lance datasets through DuckDB's `lance` extension."""
 
 from __future__ import annotations
 
@@ -11,10 +11,10 @@ import narwhals as nw
 from narwhals.typing import Frame
 
 from metaxy._decorators import public
-from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
-from metaxy.ext.ibis.handlers.native import IbisTableHandler
+from metaxy.ext.duckdb.engine import DuckDBConnector, ExtensionSpec
+from metaxy.ext.ibis.connectors.native import IbisTableConnector
 from metaxy.ext.lance import LanceStorage, LanceTableIdentifier
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.connector import Connector
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.feature_spec import Partition
@@ -41,7 +41,9 @@ def _sql_table(table_id: LanceTableIdentifier) -> SQLTableIdentifier:
 
 
 @public
-class DuckDBLanceHandler(DuckDBHandler[LanceStorage], IOHandler["DuckDBBackend", LanceStorage, LanceTableIdentifier]):
+class DuckDBLanceConnector(
+    DuckDBConnector[LanceStorage], Connector["DuckDBBackend", LanceStorage, LanceTableIdentifier]
+):
     """Reads and writes Lance datasets with SQL through DuckDB's `lance` extension.
 
     The directory of each storage is attached to the DuckDB connection as a Lance namespace, so every dataset in it
@@ -51,7 +53,7 @@ class DuckDBLanceHandler(DuckDBHandler[LanceStorage], IOHandler["DuckDBBackend",
     """
 
     def __init__(self) -> None:
-        self._sql = IbisTableHandler()
+        self._sql = IbisTableConnector()
 
     def required_extensions(self, storage: LanceStorage) -> list[ExtensionSpec]:  # noqa: ARG002
         return [ExtensionSpec(name="lance", repository="core")]

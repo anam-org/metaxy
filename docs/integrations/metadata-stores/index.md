@@ -17,7 +17,7 @@ A [`MetadataStore`][metaxy.MetadataStore] is composed of two parts:
 
 - A [**storage format**](./storage-formats/index.md) describes in which format and where the metadata lives. A store without an explicit storage uses the native storage of its engine, for example the tables of the database that the engine connects to.
 
-An engine supports a storage if one of its IO handlers can read and write it. Each engine page lists the external storages it supports, if any, and each storage format page lists the engines that can read and write it. Learn more in [External Storage](../../guide/concepts/external-storage.md).
+An engine supports a storage if one of its connectors can read and write it. Each engine page lists the external storages it supports, if any, and each storage format page lists the engines that can read and write it. Learn more in [External Storage](../../guide/concepts/external-storage.md).
 
 !!! warning
 

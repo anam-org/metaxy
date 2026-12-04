@@ -31,7 +31,7 @@ class Storage(BaseModel):
 
     @abstractmethod
     def resolve(self, key: FeatureKey) -> TableRef:
-        """Translate a feature key into the table reference that IO handlers operate on."""
+        """Translate a feature key into the table reference that connectors operate on."""
 
     def display(self) -> str:
         """Human-readable description of the storage location. It must not contain credentials."""

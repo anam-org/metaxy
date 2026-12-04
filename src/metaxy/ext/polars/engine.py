@@ -5,7 +5,7 @@ from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
 from metaxy._decorators import public
-from metaxy.metadata_store.io_handler import IOReader
+from metaxy.metadata_store.connector import ReadOnlyConnector
 from metaxy.metadata_store.query_engine import QueryEngine
 from metaxy.metadata_store.types import AccessMode
 from metaxy.versioning import VersioningEngine
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 class PolarsEngine(QueryEngine[None]):
     """Query engine for backends that use Polars for versioning (e.g. Delta, Lance).
 
-    Has no persistent connection — handlers receive ``None`` and manage their own I/O.
+    Has no persistent connection — connectors receive ``None`` and manage their own I/O.
 
     Example:
         ```toml title="metaxy.toml"
@@ -32,19 +32,19 @@ class PolarsEngine(QueryEngine[None]):
         ```
     """
 
-    def __init__(self, *, handlers: Sequence[IOReader[None, Any, Any]] | None = None) -> None:
-        super().__init__(handlers=handlers)
+    def __init__(self, *, connectors: Sequence[ReadOnlyConnector[None, Any, Any]] | None = None) -> None:
+        super().__init__(connectors=connectors)
         from metaxy.ext.polars.versioning import PolarsVersioningEngine
 
         self._versioning_engine_cls = PolarsVersioningEngine
 
-    def _create_default_handlers(self) -> list[IOReader[None, Any, Any]]:
-        from metaxy.ext.polars.handlers.delta import PolarsDeltaHandler
-        from metaxy.ext.polars.handlers.iceberg import PolarsIcebergHandler
-        from metaxy.ext.polars.handlers.lance import PolarsLanceHandler
-        from metaxy.ext.polars.handlers.lancedb import PolarsLanceDBHandler
+    def _create_default_connectors(self) -> list[ReadOnlyConnector[None, Any, Any]]:
+        from metaxy.ext.polars.connectors.delta import PolarsDeltaConnector
+        from metaxy.ext.polars.connectors.iceberg import PolarsIcebergConnector
+        from metaxy.ext.polars.connectors.lance import PolarsLanceConnector
+        from metaxy.ext.polars.connectors.lancedb import PolarsLanceDBConnector
 
-        return [PolarsDeltaHandler(), PolarsIcebergHandler(), PolarsLanceHandler(), PolarsLanceDBHandler()]
+        return [PolarsDeltaConnector(), PolarsIcebergConnector(), PolarsLanceConnector(), PolarsLanceDBConnector()]
 
     @property
     def connection(self) -> None:

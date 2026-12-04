@@ -17,7 +17,7 @@ There are two kinds of query engines:
 
 To add support for another SQL database, extend the [Ibis](./ibis/index.md) query engine.
 
-Each engine page lists the external storages that the engine supports, if any. An engine with external storages has an IO handlers subpage with the API reference of the handlers that connect the engine to these storages.
+Each engine page lists the external storages that the engine supports, if any. An engine with external storages has a connectors subpage with the API reference of the connectors that connect the engine to these storages.
 
 ## Available Query Engines
 

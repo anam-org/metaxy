@@ -1,12 +1,12 @@
 """ClickHouse metadata store extension."""
 
+from metaxy.ext.clickhouse.connectors.delta import ClickHouseDeltaConnector
+from metaxy.ext.clickhouse.connectors.native import ClickHouseTableConnector
 from metaxy.ext.clickhouse.engine import ClickHouseEngine, ClickHouseVersioningEngine
-from metaxy.ext.clickhouse.handlers.delta import ClickHouseDeltaHandler
-from metaxy.ext.clickhouse.handlers.native import ClickHouseTableHandler
 
 __all__ = [
-    "ClickHouseDeltaHandler",
+    "ClickHouseDeltaConnector",
     "ClickHouseEngine",
-    "ClickHouseTableHandler",
+    "ClickHouseTableConnector",
     "ClickHouseVersioningEngine",
 ]

@@ -77,11 +77,11 @@ nav = [
           { "Apache DataFusion" = "integrations/metadata-stores/query-engines/embedded/datafusion/index.md" },
           { "DuckDB" = [
             "integrations/metadata-stores/query-engines/embedded/duckdb/index.md",
-            { "IO Handlers" = "integrations/metadata-stores/query-engines/embedded/duckdb/io-handlers.md" },
+            { "Connectors" = "integrations/metadata-stores/query-engines/embedded/duckdb/connectors.md" },
           ] },
           { "Polars" = [
             "integrations/metadata-stores/query-engines/embedded/polars/index.md",
-            { "IO Handlers" = "integrations/metadata-stores/query-engines/embedded/polars/io-handlers.md" },
+            { "Connectors" = "integrations/metadata-stores/query-engines/embedded/polars/connectors.md" },
           ] },
         ] },
         { "Databases" = [
@@ -89,16 +89,16 @@ nav = [
           { "BigQuery" = "integrations/metadata-stores/query-engines/databases/bigquery/index.md" },
           { "ClickHouse" = [
             "integrations/metadata-stores/query-engines/databases/clickhouse/index.md",
-            { "IO Handlers" = "integrations/metadata-stores/query-engines/databases/clickhouse/io-handlers.md" },
+            { "Connectors" = "integrations/metadata-stores/query-engines/databases/clickhouse/connectors.md" },
           ] },
           { "PostgreSQL" = [
             "integrations/metadata-stores/query-engines/databases/postgresql/index.md",
-            { "IO Handlers" = "integrations/metadata-stores/query-engines/databases/postgresql/io-handlers.md" },
+            { "Connectors" = "integrations/metadata-stores/query-engines/databases/postgresql/connectors.md" },
           ] },
         ] },
         { "Ibis" = [
           "integrations/metadata-stores/query-engines/ibis/index.md",
-          { "IO Handlers" = "integrations/metadata-stores/query-engines/ibis/io-handlers.md" },
+          { "Connectors" = "integrations/metadata-stores/query-engines/ibis/connectors.md" },
         ] },
       ] },
       { "Storage Formats" = [

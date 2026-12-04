@@ -1,4 +1,4 @@
-"""Table handler for the native SQL tables of Ibis query engines."""
+"""Table connector for the native SQL tables of Ibis query engines."""
 
 from __future__ import annotations
 
@@ -11,11 +11,11 @@ from typing_extensions import TypeVar
 
 from metaxy._decorators import public
 from metaxy.ext.ibis import IbisStorage
+from metaxy.metadata_store.connector import Connector
 from metaxy.metadata_store.exceptions import (
     FeatureNotFoundError,
     TableNotFoundError,
 )
-from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.models.feature_spec import Partition
@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
 
 @public
-class IbisTableHandler(IOHandler["SQLBackend", IbisStorageT, SQLTableIdentifier]):
+class IbisTableConnector(Connector["SQLBackend", IbisStorageT, SQLTableIdentifier]):
     """Reads and writes native SQL tables via an Ibis connection."""
 
     # --- capability ----------------------------------------------------------

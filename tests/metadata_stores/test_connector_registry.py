@@ -1,4 +1,4 @@
-"""Tests for the multi-handler registry on QueryEngine."""
+"""Tests for the multi-connector registry on QueryEngine."""
 
 from __future__ import annotations
 
@@ -12,15 +12,15 @@ import narwhals as nw
 import polars as pl
 import pytest
 from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
+from metaxy.ext.duckdb.connectors.lance import DuckDBLanceConnector
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
 from metaxy.ext.ibis import IbisStorage
-from metaxy.ext.ibis.handlers.native import IbisTableHandler
+from metaxy.ext.ibis.connectors.native import IbisTableConnector
 from metaxy.ext.lance import LanceStorage
+from metaxy.ext.polars.connectors.delta import PolarsDeltaConnector
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import PolarsDeltaHandler
 from metaxy.metadata_store import MetadataStore
-from metaxy.metadata_store.exceptions import NoHandlerError
+from metaxy.metadata_store.exceptions import NoConnectorError
 from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.table_ref import SQLTableIdentifier, TableRef
 from metaxy.metadata_store.types import AccessMode
@@ -33,7 +33,7 @@ from pydantic import ValidationError
 
 
 class UnhandledStorage(Storage):
-    """Storage that no built-in handler serves."""
+    """Storage that no built-in connector serves."""
 
     def resolve(self, key: FeatureKey) -> TableRef:
         raise NotImplementedError
@@ -41,70 +41,70 @@ class UnhandledStorage(Storage):
 
 @pytest.mark.ibis
 @pytest.mark.duckdb
-class TestHandlerRegistry:
-    """Test the flat handler registry on QueryEngine."""
+class TestConnectorRegistry:
+    """Test the flat connector registry on QueryEngine."""
 
-    def test_default_handlers_loaded_lazily(self) -> None:
+    def test_default_connectors_loaded_lazily(self) -> None:
         engine = DuckDBEngine(database=":memory:")
         assert not engine._defaults_loaded
         sc = IbisStorage()
-        handler = engine.get_handler(sc)
+        connector = engine.get_connector(sc)
         assert engine._defaults_loaded
-        assert isinstance(handler, IbisTableHandler)
+        assert isinstance(connector, IbisTableConnector)
 
-    def test_get_handler_returns_capable_handler(self) -> None:
+    def test_get_connector_returns_capable_connector(self) -> None:
         engine = DuckDBEngine(database=":memory:")
         sc = IbisStorage()
-        handler = engine.get_handler(sc)
-        assert isinstance(handler, IbisTableHandler)
+        connector = engine.get_connector(sc)
+        assert isinstance(connector, IbisTableConnector)
 
-    def test_get_handler_raises_no_handler_error(self) -> None:
+    def test_get_connector_raises_no_connector_error(self) -> None:
         engine = DuckDBEngine(database=":memory:")
         sc = UnhandledStorage()
-        with pytest.raises(NoHandlerError, match="No handler registered for UnhandledStorage"):
-            engine.get_handler(sc)
+        with pytest.raises(NoConnectorError, match="No connector registered for UnhandledStorage"):
+            engine.get_connector(sc)
 
     def test_user_override_takes_priority(self) -> None:
-        custom_handler = IbisTableHandler()
+        custom_connector = IbisTableConnector()
         engine = DuckDBEngine(
             database=":memory:",
-            handlers=[custom_handler],
+            connectors=[custom_connector],
         )
         sc = IbisStorage()
-        # User-provided handler comes first
-        assert engine.get_handler(sc) is custom_handler
+        # User-provided connector comes first
+        assert engine.get_connector(sc) is custom_connector
 
-    def test_lance_default_handler(self) -> None:
+    def test_lance_default_connector(self) -> None:
         engine = DuckDBEngine(database=":memory:")
         sc = LanceStorage(location="/tmp/lance")
-        handler = engine.get_handler(sc)
-        assert isinstance(handler, DuckDBLanceHandler)
+        connector = engine.get_connector(sc)
+        assert isinstance(connector, DuckDBLanceConnector)
 
     def test_lance_user_override(self) -> None:
-        custom_lance = DuckDBLanceHandler()
+        custom_lance = DuckDBLanceConnector()
         engine = DuckDBEngine(
             database=":memory:",
-            handlers=[custom_lance],
+            connectors=[custom_lance],
         )
         sc = LanceStorage(location="/tmp/lance")
-        assert engine.get_handler(sc) is custom_lance
+        assert engine.get_connector(sc) is custom_lance
 
     def test_defaults_loaded_only_once(self) -> None:
         engine = DuckDBEngine(database=":memory:")
         engine._ensure_defaults()
-        count_after_first = len(engine._handlers)
+        count_after_first = len(engine._connectors)
         engine._ensure_defaults()
-        assert len(engine._handlers) == count_after_first
+        assert len(engine._connectors) == count_after_first
 
-    def test_can_handle(self) -> None:
+    def test_supports(self) -> None:
         engine = DuckDBEngine(database=":memory:")
-        assert engine.can_handle(IbisStorage())
-        assert engine.can_handle(LanceStorage(location="/tmp/lance"))
+        assert engine.supports(IbisStorage())
+        assert engine.supports(LanceStorage(location="/tmp/lance"))
 
 
 @pytest.mark.ibis
 @pytest.mark.duckdb
-class TestMultiStorageHandlerResolution:
+class TestMultiStorageConnectorResolution:
     """Test that a DuckDB engine can work with both SQL and Lance storages."""
 
     @pytest.fixture
@@ -116,14 +116,14 @@ class TestMultiStorageHandlerResolution:
             fallback_storage=[LanceStorage(location=str(tmp_path / "lance_data"))],
         )
 
-    def test_handler_resolution_for_sql_storage(self, multi_store: MetadataStore) -> None:
+    def test_connector_resolution_for_sql_storage(self, multi_store: MetadataStore) -> None:
         assert multi_store.storage is not None
-        handler = multi_store.engine.get_handler(multi_store.storage)
-        assert isinstance(handler, IbisTableHandler)
+        connector = multi_store.engine.get_connector(multi_store.storage)
+        assert isinstance(connector, IbisTableConnector)
 
-    def test_handler_resolution_for_lance_storage(self, multi_store: MetadataStore) -> None:
-        handler = multi_store.engine.get_handler(multi_store.fallback_storage[0])
-        assert isinstance(handler, DuckDBLanceHandler)
+    def test_connector_resolution_for_lance_storage(self, multi_store: MetadataStore) -> None:
+        connector = multi_store.engine.get_connector(multi_store.fallback_storage[0])
+        assert isinstance(connector, DuckDBLanceConnector)
 
 
 def _metadata(sample_uids: list[int]) -> pl.DataFrame:
@@ -241,7 +241,7 @@ class TestFallbackStorage:
     def test_unhandled_fallback_storage_fails_at_construction(
         self, make_store: Callable[..., MetadataStore], dev_storage: IbisStorage
     ) -> None:
-        with pytest.raises(NoHandlerError, match="UnhandledStorage"):
+        with pytest.raises(NoConnectorError, match="UnhandledStorage"):
             make_store(dev_storage, [UnhandledStorage()])
 
 
@@ -249,15 +249,15 @@ class UnusedStorage(IbisStorage):
     """Storage that no store in these tests uses."""
 
 
-class RecordingSQLHandler(IbisTableHandler):
-    """Table handler that records its lifecycle events."""
+class RecordingSQLConnector(IbisTableConnector):
+    """Table connector that records its lifecycle events."""
 
     def __init__(self, events: list[str], *, storage_type: type[Storage] = IbisStorage) -> None:
         super().__init__()
         self.events = events
         self.storage_type = storage_type
 
-    def can_handle(self, storage: Storage) -> bool:
+    def supports(self, storage: Storage) -> bool:
         return type(storage) is self.storage_type
 
     def on_open(self, conn: Any, mode: AccessMode, storage: Storage) -> None:  # noqa: ARG002
@@ -278,8 +278,8 @@ class RecordingSQLHandler(IbisTableHandler):
 @pytest.mark.ibis
 @pytest.mark.duckdb
 @pytest.mark.usefixtures("test_graph")
-class TestHandlerLifecycle:
-    """The engine opens each storage of the store once per connection with its handler and scopes each write."""
+class TestConnectorLifecycle:
+    """The engine opens each storage of the store once per connection with its connector and scopes each write."""
 
     @pytest.fixture
     def events(self) -> list[str]:
@@ -300,9 +300,9 @@ class TestHandlerLifecycle:
     def engine(self, database: Path, events: list[str], unused_events: list[str]) -> DuckDBEngine:
         return DuckDBEngine(
             database=database,
-            handlers=[
-                RecordingSQLHandler(unused_events, storage_type=UnusedStorage),
-                RecordingSQLHandler(events),
+            connectors=[
+                RecordingSQLConnector(unused_events, storage_type=UnusedStorage),
+                RecordingSQLConnector(events),
             ],
         )
 
@@ -334,7 +334,7 @@ class TestHandlerLifecycle:
             "on_close:primary_schema",
         ]
 
-    def test_hooks_run_once_per_storage_served_by_the_handler(
+    def test_hooks_run_once_per_storage_served_by_the_connector(
         self,
         engine: DuckDBEngine,
         primary_storage: IbisStorage,
@@ -352,22 +352,22 @@ class TestHandlerLifecycle:
             "on_close:primary_schema",
         ]
 
-    def test_handlers_without_a_storage_are_not_opened(self, store: MetadataStore, unused_events: list[str]) -> None:
+    def test_connectors_without_a_storage_are_not_opened(self, store: MetadataStore, unused_events: list[str]) -> None:
         with store:
             pass
 
         assert unused_events == []
 
-    def test_handler_resolved_while_open_is_opened(self, engine: DuckDBEngine, unused_events: list[str]) -> None:
+    def test_connector_resolved_while_open_is_opened(self, engine: DuckDBEngine, unused_events: list[str]) -> None:
         with engine.session("r"):
-            engine.get_handler(UnusedStorage(database="unused"))
+            engine.get_connector(UnusedStorage(database="unused"))
             assert unused_events == ["on_open:r:unused"]
 
         assert unused_events == ["on_open:r:unused", "on_close:unused"]
 
 
-class CapturingDeltaHandler(PolarsDeltaHandler):
-    """Delta handler that records the schema of every frame it writes."""
+class CapturingDeltaConnector(PolarsDeltaConnector):
+    """Delta connector that records the schema of every frame it writes."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -390,15 +390,15 @@ class CapturingDeltaHandler(PolarsDeltaHandler):
 @pytest.mark.polars
 @pytest.mark.usefixtures("test_graph")
 class TestWriteFrameContract:
-    """Handlers receive `*_by_field` columns as `Map`, whatever form the caller passes."""
+    """Connectors receive `*_by_field` columns as `Map`, whatever form the caller passes."""
 
     @pytest.fixture
-    def handler(self) -> CapturingDeltaHandler:
-        return CapturingDeltaHandler()
+    def connector(self) -> CapturingDeltaConnector:
+        return CapturingDeltaConnector()
 
     @pytest.fixture
-    def store(self, tmp_path: Path, handler: CapturingDeltaHandler) -> MetadataStore:
-        return MetadataStore(engine=PolarsEngine(handlers=[handler]), storage=DeltaStorage(location=str(tmp_path)))
+    def store(self, tmp_path: Path, connector: CapturingDeltaConnector) -> MetadataStore:
+        return MetadataStore(engine=PolarsEngine(connectors=[connector]), storage=DeltaStorage(location=str(tmp_path)))
 
     @pytest.mark.parametrize(
         "to_native",
@@ -411,7 +411,7 @@ class TestWriteFrameContract:
     def test_struct_columns_arrive_as_maps(
         self,
         store: MetadataStore,
-        handler: CapturingDeltaHandler,
+        connector: CapturingDeltaConnector,
         test_features: dict[str, Any],
         to_native: Callable[[pl.DataFrame], Any],
     ) -> None:
@@ -420,7 +420,7 @@ class TestWriteFrameContract:
             store.write(upstream, to_native(_metadata([1])))
             read_schema = store.read(upstream).collect_schema()
 
-        (written_schema,) = handler.schemas
+        (written_schema,) = connector.schemas
         for schema in (written_schema, read_schema):
             assert isinstance(schema[METAXY_PROVENANCE_BY_FIELD], nw.Map)
             assert isinstance(schema[METAXY_DATA_VERSION_BY_FIELD], nw.Map)

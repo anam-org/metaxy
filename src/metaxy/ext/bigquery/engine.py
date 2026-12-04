@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any
 
 from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisEngine
-from metaxy.metadata_store.io_handler import IOReader
+from metaxy.metadata_store.connector import ReadOnlyConnector
 from metaxy.versioning.types import HashAlgorithm
 
 if TYPE_CHECKING:
@@ -105,10 +105,10 @@ class BigQueryEngine(IbisEngine["BigQueryBackend"]):
             HashAlgorithm.SHA256: sha256_hash,
         }
 
-    def _create_default_handlers(self) -> list[IOReader[BigQueryBackend, Any, Any]]:
-        from metaxy.ext.bigquery.handlers.native import BigQueryTableHandler
+    def _create_default_connectors(self) -> list[ReadOnlyConnector[BigQueryBackend, Any, Any]]:
+        from metaxy.ext.bigquery.connectors.native import BigQueryTableConnector
 
-        return [BigQueryTableHandler()]
+        return [BigQueryTableConnector()]
 
     def get_default_hash_algorithm(self) -> HashAlgorithm:
         return HashAlgorithm.MD5

@@ -347,7 +347,7 @@ def generate_field_tabs(
     """Generate three-tab markdown block for a single field.
 
     With `component_type`, the field belongs to an entry of an array of tables (such as
-    `stores.dev.handlers`) that selects the component by its `type`. Environment variables
+    `stores.dev.connectors`) that selects the component by its `type`. Environment variables
     cannot address such entries, so the environment variable tab is left out.
     """
     full_path = path_prefix + field["path"]

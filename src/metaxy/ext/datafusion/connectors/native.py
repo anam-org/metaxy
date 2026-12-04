@@ -1,4 +1,4 @@
-"""Table handler for the in-memory tables of Apache DataFusion."""
+"""Table connector for the in-memory tables of Apache DataFusion."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 import narwhals as nw
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.handlers.native import IbisTableHandler
+from metaxy.ext.ibis.connectors.native import IbisTableConnector
 
 if TYPE_CHECKING:
     from ibis.backends.sql import SQLBackend
@@ -18,8 +18,8 @@ if TYPE_CHECKING:
 
 
 @public
-class DataFusionTableHandler(IbisTableHandler):
-    """SQL table handler for DataFusion's in-memory tables."""
+class DataFusionTableConnector(IbisTableConnector):
+    """SQL table connector for DataFusion's in-memory tables."""
 
     def create_table(
         self,

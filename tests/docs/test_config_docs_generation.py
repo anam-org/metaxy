@@ -187,23 +187,23 @@ def test_render_config_documents_engine_constructor_arguments() -> None:
     assert "::: metaxy.ext.duckdb.engine.DuckDBEngine.database\n    options:\n        heading_level: 4" in rendered
     assert "[stores.dev.engine]\n    database = " in rendered
     assert "export METAXY_STORES__DEV__ENGINE__DATABASE=" in rendered
-    assert "DuckDBEngine.handlers" not in rendered
+    assert "DuckDBEngine.connectors" not in rendered
 
 
-def test_render_config_documents_handler_constructor_arguments() -> None:
+def test_render_config_documents_connector_constructor_arguments() -> None:
     from metaxy_docs.config import render_config
 
     rendered = render_config(
         {
-            "class": "metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler",
-            "path_prefix": "stores.dev.handlers",
+            "class": "metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector",
+            "path_prefix": "stores.dev.connectors",
         }
     )
 
-    assert "::: metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler.auto_cast_struct_for_jsonb" in rendered
+    assert "::: metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector.auto_cast_struct_for_jsonb" in rendered
     assert (
-        "[[stores.dev.handlers]]\n"
-        '    type = "metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler"\n'
+        "[[stores.dev.connectors]]\n"
+        '    type = "metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector"\n'
         "    auto_cast_struct_for_jsonb = true"
     ) in rendered
     assert "Environment Variable" not in rendered

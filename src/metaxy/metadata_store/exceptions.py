@@ -78,8 +78,8 @@ class TableNotFoundError(MetadataStoreError):
 
 
 @public
-class NoHandlerError(MetadataStoreError):
-    """No IOHandler registered for the requested storage format."""
+class NoConnectorError(MetadataStoreError):
+    """No Connector registered for the requested storage format."""
 
     pass
 

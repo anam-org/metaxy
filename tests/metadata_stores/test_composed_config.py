@@ -12,8 +12,8 @@ from metaxy.config import InvalidConfigError, MetaxyConfig, StoreConfig
 from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.ibis import IbisStorage
+from metaxy.ext.polars.connectors.delta import PolarsDeltaConnector
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.delta import PolarsDeltaHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import TableNotFoundError
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
@@ -24,8 +24,8 @@ from narwhals.typing import Frame
 DELTA_STORAGE = "metaxy.ext.delta.DeltaStorage"
 
 
-class RecordingDeltaHandler(PolarsDeltaHandler):
-    """A user-defined handler, configured by import path."""
+class RecordingDeltaConnector(PolarsDeltaConnector):
+    """A user-defined connector, configured by import path."""
 
     def __init__(self, label: str) -> None:
         self.label = label
@@ -231,29 +231,29 @@ def test_delta_storage_resolves_local_paths(tmp_path: Path, monkeypatch: pytest.
 @pytest.mark.delta
 @pytest.mark.polars
 @pytest.mark.usefixtures("test_graph")
-def test_custom_handlers_take_priority_over_defaults(
+def test_custom_connectors_take_priority_over_defaults(
     make_config: Callable[..., MetaxyConfig], tmp_path: Path, upstream: Any, upstream_df: pl.DataFrame
 ) -> None:
     config = make_config(
         dev={
             "engine": {"type": POLARS_ENGINE},
-            "handlers": [{"type": f"{__name__}.RecordingDeltaHandler", "label": "custom"}],
+            "connectors": [{"type": f"{__name__}.RecordingDeltaConnector", "label": "custom"}],
             "storage": {"type": DELTA_STORAGE, "location": str(tmp_path)},
         }
     )
     store = config.get_store("dev")
 
     assert _roundtrip(store, upstream, upstream_df) == [1]
-    handler = store.engine.get_handler(store._write_storage())
-    assert isinstance(handler, RecordingDeltaHandler)
-    assert handler.label == "custom"
-    assert handler.written == [str(store._write_storage().resolve(upstream.spec.key).table_parts()[0])]
+    connector = store.engine.get_connector(store._write_storage())
+    assert isinstance(connector, RecordingDeltaConnector)
+    assert connector.label == "custom"
+    assert connector.written == [str(store._write_storage().resolve(upstream.spec.key).table_parts()[0])]
 
 
-def test_handlers_of_the_wrong_kind_are_rejected(make_config: Callable[..., MetaxyConfig]) -> None:
-    config = make_config(dev={"engine": {"type": POLARS_ENGINE}, "handlers": [{"type": POLARS_ENGINE}]})
+def test_connectors_of_the_wrong_kind_are_rejected(make_config: Callable[..., MetaxyConfig]) -> None:
+    config = make_config(dev={"engine": {"type": POLARS_ENGINE}, "connectors": [{"type": POLARS_ENGINE}]})
 
-    with pytest.raises(InvalidConfigError, match="must build IOHandlers"):
+    with pytest.raises(InvalidConfigError, match="must build Connectors"):
         config.get_store("dev")
 
 
@@ -296,5 +296,5 @@ def test_lancedb_storage_needs_the_lancedb_client(make_config: Callable[..., Met
         }
     )
 
-    with pytest.raises(InvalidConfigError, match="No handler registered for LanceDBStorage"):
+    with pytest.raises(InvalidConfigError, match="No connector registered for LanceDBStorage"):
         config.get_store("dev")

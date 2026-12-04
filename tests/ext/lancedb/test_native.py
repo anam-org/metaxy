@@ -11,8 +11,8 @@ import pytest
 from metaxy import FeatureKey, HashAlgorithm
 from metaxy.config import MetaxyConfig
 from metaxy.ext.lancedb import LanceDBStorage
+from metaxy.ext.polars.connectors.lancedb import PolarsLanceDBConnector
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.lancedb import PolarsLanceDBHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.utils import normalize_location
 from metaxy.models.feature import FeatureGraph
@@ -66,9 +66,9 @@ def lancedb_connection(store: MetadataStore) -> Any:
     """The LanceDB connection of the open `store`."""
     storage = store.storage
     assert isinstance(storage, LanceDBStorage)
-    handler = store.engine.get_handler(storage)
-    assert isinstance(handler, PolarsLanceDBHandler)
-    return handler.connection(storage.location, dict(storage.connect_kwargs))
+    connector = store.engine.get_connector(storage)
+    assert isinstance(connector, PolarsLanceDBConnector)
+    return connector.connection(storage.location, dict(storage.connect_kwargs))
 
 
 @pytest.fixture

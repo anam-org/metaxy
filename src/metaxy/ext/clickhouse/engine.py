@@ -11,7 +11,7 @@ from narwhals.typing import FrameT
 from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisEngine
 from metaxy.ext.ibis.versioning import IbisVersioningEngine
-from metaxy.metadata_store.io_handler import IOReader
+from metaxy.metadata_store.connector import ReadOnlyConnector
 from metaxy.metadata_store.types import AccessMode
 from metaxy.versioning.types import HashAlgorithm
 
@@ -81,7 +81,7 @@ class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
     Args:
         connection_string: ClickHouse connection string, for example `clickhouse://localhost:8443/default`.
         connection_params: Ibis connection parameters, used if `connection_string` is not set.
-        handlers: Extra IO handlers, tried before the default ones.
+        connectors: Extra connectors, tried before the default ones.
     """
 
     _versioning_engine_cls = ClickHouseVersioningEngine
@@ -91,7 +91,7 @@ class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
         connection_string: str | None = None,
         *,
         connection_params: dict[str, Any] | None = None,
-        handlers: Sequence[IOReader[ClickHouseBackend, Any, Any]] | None = None,
+        connectors: Sequence[ReadOnlyConnector[ClickHouseBackend, Any, Any]] | None = None,
     ) -> None:
         if connection_string is None and connection_params is None:
             raise ValueError(
@@ -103,14 +103,14 @@ class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
             connection_string=connection_string,
             backend="clickhouse" if connection_string is None else None,
             connection_params=connection_params,
-            handlers=handlers,
+            connectors=connectors,
         )
 
-    def _create_default_handlers(self) -> list[IOReader[ClickHouseBackend, Any, Any]]:
-        from metaxy.ext.clickhouse.handlers.delta import ClickHouseDeltaHandler
-        from metaxy.ext.clickhouse.handlers.native import ClickHouseTableHandler
+    def _create_default_connectors(self) -> list[ReadOnlyConnector[ClickHouseBackend, Any, Any]]:
+        from metaxy.ext.clickhouse.connectors.delta import ClickHouseDeltaConnector
+        from metaxy.ext.clickhouse.connectors.native import ClickHouseTableConnector
 
-        return [ClickHouseTableHandler(), ClickHouseDeltaHandler()]
+        return [ClickHouseTableConnector(), ClickHouseDeltaConnector()]
 
     def open(self, mode: AccessMode) -> None:
         super().open(mode)

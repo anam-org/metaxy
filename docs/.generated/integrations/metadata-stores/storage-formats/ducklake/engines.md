@@ -2,6 +2,6 @@
 
 The following query engines support this storage:
 
-| Query Engine | IO Handler | Access |
+| Query Engine | Connector | Access |
 | --- | --- | --- |
-| [`DuckDBEngine`](../query-engines/embedded/duckdb/index.md) | [`DuckDBDuckLakeHandler`][metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler] | read and write |
+| [`DuckDBEngine`](../query-engines/embedded/duckdb/index.md) | [`DuckDBDuckLakeConnector`][metaxy.ext.duckdb.connectors.ducklake.DuckDBDuckLakeConnector] | read and write |

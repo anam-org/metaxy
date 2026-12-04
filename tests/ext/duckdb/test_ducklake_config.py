@@ -9,8 +9,8 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from metaxy.ext.duckdb import DuckLakeAttachmentManager
+from metaxy.ext.duckdb.connectors.ducklake import DuckDBDuckLakeConnector
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.duckdb.handlers.ducklake import DuckDBDuckLakeHandler
 from metaxy.ext.ducklake import (
     DuckLakeConfig,
     DuckLakeStorage,
@@ -208,9 +208,9 @@ def test_duckdb_store_accepts_motherduck_ducklake_config() -> None:
     )
 
     assert isinstance(store.storage, DuckLakeStorage)
-    handler = store.engine.get_handler(store.storage)
-    assert isinstance(handler, DuckDBDuckLakeHandler)
-    extension_names = [ext.name for ext in handler.required_extensions(store.storage)]
+    connector = store.engine.get_connector(store.storage)
+    assert isinstance(connector, DuckDBDuckLakeConnector)
+    extension_names = [ext.name for ext in connector.required_extensions(store.storage)]
     assert "ducklake" in extension_names
     assert "motherduck" in extension_names
     assert DuckLakeAttachmentManager(store.storage.ducklake).preview_sql() == []
@@ -247,9 +247,9 @@ def test_duckdb_store_accepts_ducklake_config() -> None:
     )
 
     assert isinstance(store.storage, DuckLakeStorage)
-    handler = store.engine.get_handler(store.storage)
-    assert isinstance(handler, DuckDBDuckLakeHandler)
-    assert "ducklake" in [ext.name for ext in handler.required_extensions(store.storage)]
+    connector = store.engine.get_connector(store.storage)
+    assert isinstance(connector, DuckDBDuckLakeConnector)
+    assert "ducklake" in [ext.name for ext in connector.required_extensions(store.storage)]
     assert DuckLakeAttachmentManager(store.storage.ducklake).preview_sql()[-1].startswith("ATTACH IF NOT EXISTS")
     assert store.storage.resolve(FeatureKey(["a", "b"])) == SQLTableIdentifier("a__b", database="ducklake.main")
 

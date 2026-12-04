@@ -12,9 +12,9 @@ from packaging.version import Version
 from pydantic import BaseModel
 
 from metaxy._decorators import public
+from metaxy.ext.ibis.connectors.native import IbisTableConnector
 from metaxy.ext.ibis.engine import IbisEngine
-from metaxy.ext.ibis.handlers.native import IbisTableHandler
-from metaxy.metadata_store.io_handler import IOReader
+from metaxy.metadata_store.connector import ReadOnlyConnector
 from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.types import AccessMode
 from metaxy.versioning.types import HashAlgorithm
@@ -74,11 +74,11 @@ DuckDBStorageT = TypeVar("DuckDBStorageT", bound=Storage, contravariant=True)
 
 
 @public
-class DuckDBHandler(Generic[DuckDBStorageT]):
-    """Mixin for DuckDB IO handlers that declare the DuckDB extensions they need.
+class DuckDBConnector(Generic[DuckDBStorageT]):
+    """Mixin for DuckDB connectors that declare the DuckDB extensions they need.
 
-    The extensions are loaded when the engine opens a storage that the handler serves. Put the mixin before
-    [`IOHandler`][metaxy.metadata_store.io_handler.IOHandler] (or a handler class) in the bases, with the same
+    The extensions are loaded when the engine opens a storage that the connector serves. Put the mixin before
+    [`Connector`][metaxy.metadata_store.connector.Connector] (or a connector class) in the bases, with the same
     storage type, and call `super().on_open(...)` when overriding `on_open`.
     """
 
@@ -126,7 +126,7 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
             for example `{"threads": "4"}`.
         extensions: DuckDB extensions to install and load on open. A string names an extension
             from the `core` repository.
-        handlers: Extra IO handlers, tried before the default ones.
+        connectors: Extra connectors, tried before the default ones.
     """
 
     def __init__(
@@ -135,7 +135,7 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
         *,
         config: dict[str, str] | None = None,
         extensions: Sequence[str | ExtensionSpec] | None = None,
-        handlers: Sequence[IOReader[DuckDBBackend, Any, Any]] | None = None,
+        connectors: Sequence[ReadOnlyConnector[DuckDBBackend, Any, Any]] | None = None,
     ) -> None:
         self.database = str(database)
         self.extensions: list[ExtensionSpec] = _normalise_extensions(extensions or [])
@@ -150,7 +150,7 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
         super().__init__(
             backend="duckdb",
             connection_params=connection_params,
-            handlers=handlers,
+            connectors=connectors,
         )
 
     def open(self, mode: AccessMode) -> None:
@@ -175,16 +175,16 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
     def close(self) -> None:
         super().close()
 
-    def _create_default_handlers(self) -> list[IOReader[DuckDBBackend, Any, Any]]:
-        from metaxy.ext.duckdb.handlers.delta import DuckDBDeltaReader
-        from metaxy.ext.duckdb.handlers.ducklake import DuckDBDuckLakeHandler
-        from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
+    def _create_default_connectors(self) -> list[ReadOnlyConnector[DuckDBBackend, Any, Any]]:
+        from metaxy.ext.duckdb.connectors.delta import DuckDBDeltaReadOnlyConnector
+        from metaxy.ext.duckdb.connectors.ducklake import DuckDBDuckLakeConnector
+        from metaxy.ext.duckdb.connectors.lance import DuckDBLanceConnector
 
         return [
-            DuckDBDuckLakeHandler(),
-            IbisTableHandler(),
-            DuckDBLanceHandler(),
-            DuckDBDeltaReader(),
+            DuckDBDuckLakeConnector(),
+            IbisTableConnector(),
+            DuckDBLanceConnector(),
+            DuckDBDeltaReadOnlyConnector(),
         ]
 
     def _create_hash_functions(self) -> dict:

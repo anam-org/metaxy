@@ -97,11 +97,11 @@ def test_generate_engine_storages_block_without_native_storage(storage_support_d
 
     assert (storage_support_docs_dir / ".generated" / "engines" / "polars" / "storages.md").read_text() == (
         "## Supported Storage Formats\n\n"
-        "The engine supports the following storages with its default [IO handlers](./io-handlers.md):\n\n"
-        "| Storage | IO Handler | Access |\n"
+        "The engine supports the following storages with its default [connectors](./connectors.md):\n\n"
+        "| Storage | Connector | Access |\n"
         "| --- | --- | --- |\n"
         "| [`DeltaStorage`](../storage/delta.md) "
-        "| [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler] | read and write |\n"
+        "| [`PolarsDeltaConnector`][metaxy.ext.polars.connectors.delta.PolarsDeltaConnector] | read and write |\n"
     )
 
 
@@ -111,10 +111,10 @@ def test_generate_storage_engines_block(storage_support_docs_dir: Path) -> None:
     assert (storage_support_docs_dir / ".generated" / "storage" / "ducklake" / "engines.md").read_text() == (
         "## Compatible Query Engines\n\n"
         "The following query engines support this storage:\n\n"
-        "| Query Engine | IO Handler | Access |\n"
+        "| Query Engine | Connector | Access |\n"
         "| --- | --- | --- |\n"
         "| [`DuckDBEngine`](../engines/duckdb.md) "
-        "| [`DuckDBDuckLakeHandler`][metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler] | read and write |\n"
+        "| [`DuckDBDuckLakeConnector`][metaxy.ext.duckdb.connectors.ducklake.DuckDBDuckLakeConnector] | read and write |\n"
     )
 
 
@@ -123,7 +123,7 @@ def test_generate_marks_read_only_support(storage_support_docs_dir: Path) -> Non
 
     assert (
         "| [`DuckDBEngine`](../engines/duckdb.md) "
-        "| [`DuckDBDeltaReader`][metaxy.ext.duckdb.handlers.delta.DuckDBDeltaReader] | read only |"
+        "| [`DuckDBDeltaReadOnlyConnector`][metaxy.ext.duckdb.connectors.delta.DuckDBDeltaReadOnlyConnector] | read only |"
     ) in (storage_support_docs_dir / ".generated" / "storage" / "delta" / "engines.md").read_text()
 
 

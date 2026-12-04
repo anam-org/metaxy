@@ -12,7 +12,7 @@ from metaxy._hashing import HashAlgorithm
 
 @public
 class ComponentConfig(BaseModel):
-    """A store component (a query engine, a storage or an IO handler) given by its import path and constructor arguments.
+    """A store component (a query engine, a storage or a connector) given by its import path and constructor arguments.
 
     The component class is imported when the component is built.
 
@@ -63,10 +63,10 @@ class StoreConfig(BaseModel):
         location = "s3://my-bucket/prod"
         ```
 
-    Example: Custom IO handler
+    Example: Custom connector
         ```toml title="metaxy.toml"
-        [[stores.dev.handlers]]
-        type = "my_project.storage.MyFormatHandler"
+        [[stores.dev.connectors]]
+        type = "my_project.storage.MyFormatConnector"
         ```
     """
 
@@ -87,9 +87,9 @@ class StoreConfig(BaseModel):
         return data
 
     engine: ComponentConfig = PydanticField(description="Query engine that runs versioning and performs I/O.")
-    handlers: list[ComponentConfig] = PydanticField(
+    connectors: list[ComponentConfig] = PydanticField(
         default_factory=list,
-        description="Extra IO handlers for the engine. They are tried before the engine's default handlers.",
+        description="Extra connectors for the engine. They are tried before the engine's default connectors.",
     )
     storage: ComponentConfig | None = PydanticField(
         default=None,
