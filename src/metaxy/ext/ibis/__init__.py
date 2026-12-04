@@ -1,4 +1,4 @@
-"""SQL table storage in the database of an Ibis compute engine."""
+"""SQL table storage in the database of an Ibis query engine."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from metaxy.models.types import FeatureKey
 
 @public
 class IbisStorageConfig(StorageConfig):
-    """Storage configuration for SQL tables in the database of an Ibis compute engine."""
+    """Storage configuration for SQL tables in the database of an Ibis query engine."""
 
     database: str | None = Field(
         default=None,

@@ -17,7 +17,7 @@ from metaxy_testing.models import SampleFeature
 
 
 def bigquery_engine(store: MetadataStore) -> BigQueryEngine:
-    """The BigQuery compute engine of `store`."""
+    """The BigQuery query engine of `store`."""
     assert isinstance(store.engine, BigQueryEngine)
     return store.engine
 

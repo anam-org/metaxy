@@ -1,3 +1,0 @@
-- [Database Compute Engines](./databases/index.md)
-- [Embedded Compute Engines](./embedded/index.md)
-- [Metaxy + Ibis](./ibis/index.md)

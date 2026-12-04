@@ -19,7 +19,7 @@ generated:
 
     This functionality is experimental.
 
-[BigQuery](https://cloud.google.com/bigquery) is a serverless data warehouse managed by Google Cloud. To use Metaxy with BigQuery, create a [`MetadataStore`][metaxy.MetadataStore] with the [`BigQueryEngine`][metaxy.ext.bigquery.engine.BigQueryEngine] compute engine. Versioning computations run natively in BigQuery.
+[BigQuery](https://cloud.google.com/bigquery) is a serverless data warehouse managed by Google Cloud. To use Metaxy with BigQuery, create a [`MetadataStore`][metaxy.MetadataStore] with the [`BigQueryEngine`][metaxy.ext.bigquery.engine.BigQueryEngine] query engine. Versioning computations run natively in BigQuery.
 
 ## Installation
 
@@ -48,7 +48,7 @@ store = mx.MetadataStore(
 
 BigQuery partitions a table by one date or timestamp expression. A feature stored in BigQuery can have at most one [partition](../../../../../guide/concepts/metadata-stores.md#partitioning), and its column must be a `DATE`, `DATETIME`, or `TIMESTAMP` column. `DATE` columns support the `"identity"`, `"day"`, `"month"`, and `"year"` transforms. Timestamp columns support every transform except `"identity"`.
 
---8<-- ".generated/integrations/metadata-stores/compute-engines/databases/bigquery/index/storages.md"
+--8<-- ".generated/integrations/metadata-stores/query-engines/databases/bigquery/index/storages.md"
 
 ## API Reference
 
@@ -59,5 +59,5 @@ BigQuery partitions a table by one date or timestamp expression. A feature store
       show_root_heading: true
       heading_level: 2
 
---8<-- ".generated/integrations/metadata-stores/compute-engines/databases/bigquery/index/engine-config.md"
+--8<-- ".generated/integrations/metadata-stores/query-engines/databases/bigquery/index/engine-config.md"
 <!-- dprint-ignore-end -->

@@ -1,4 +1,4 @@
-"""DuckLake handler for the DuckDB compute engine."""
+"""DuckLake handler for the DuckDB query engine."""
 
 from __future__ import annotations
 

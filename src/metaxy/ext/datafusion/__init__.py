@@ -1,4 +1,4 @@
-"""Apache DataFusion compute engine extension."""
+"""Apache DataFusion query engine extension."""
 
 from metaxy.ext.datafusion.engine import DataFusionEngine
 

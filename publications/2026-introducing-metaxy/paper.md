@@ -44,7 +44,7 @@ It builds a dependency graph that connects individual data fields across process
 When a researcher modifies one step, Metaxy identifies exactly which records are affected and which can be skipped.
 This selective approach lets downstream systems avoid redundant GPU work when a change does not affect a record, while preserving complete lineage for reproducibility.
 
-The library treats the *metadata store* (which persists version entries), the *compute engine* (which evaluates feature code over dataframes), and the *orchestrator* (which schedules execution) as pluggable abstractions.
+The library treats the *metadata store* (which persists version entries), the *query engine* (which evaluates feature code over dataframes), and the *orchestrator* (which schedules execution) as pluggable abstractions.
 Concrete integrations for the widely used Python ecosystem ship with the package [@ibis; @narwhals; @dagster; @ray], so that any compatible orchestrator can consume Metaxy's record-level diffs and schedule only the necessary GPU workloads.
 
 # Statement of Need
@@ -83,7 +83,7 @@ Apache Hamilton [@hamilton] builds dataflows from Python functions and can repor
 DataChain [@datachain] combines metadata management with a Python-native data processing framework and supports delta processing over new or changed records. However, its incremental model is tied to dataset processing within that framework rather than to a standalone field-level dependency graph that can drive recomputation across multiple compute backends.
 
 Metaxy fills the gap by separating metadata from compute: it tracks field-level dependencies at record granularity and propagates version changes topologically through the dependency graph.
-This separation allows teams to integrate Metaxy with any orchestrator and compute engine, while retaining precise control over which records require reprocessing.
+This separation allows teams to integrate Metaxy with any orchestrator and query engine, while retaining precise control over which records require reprocessing.
 
 # Software Design
 
@@ -98,20 +98,20 @@ Metaxy makes this boundary explicit because static analysis cannot reliably dist
 
 Record-level hashes are computed inside the metadata store.
 For each data row, the store combines record identifiers with the upstream record versions for only the fields declared as dependencies; this function is configurable and defaults to `xxhash32` where the backend supports it.
-The result is an expected provenance signature for each output record before the compute engine runs.
+The result is an expected provenance signature for each output record before the query engine runs.
 Because each signature is tied to declared field dependencies, changes propagate only along affected paths in the graph.
 When `resolve_update` compares these expected signatures with the append-only signatures already stored, it returns the new or stale records for the orchestrator to schedule.
-The compute engine then processes only that increment, while records whose relevant upstream dependencies are unchanged are skipped.
+The query engine then processes only that increment, while records whose relevant upstream dependencies are unchanged are skipped.
 
 The metadata store is append-only: version entries are never overwritten, preserving the lineage needed for retrospective audits.
 Embedded stores suit prototyping while warehouse- and lakehouse-class stores scale to production workloads, all reached through the same feature API.
-The compute engine is equally pluggable: a backend-agnostic dataframe abstraction lets users swap implementations without touching feature code.
+The query engine is equally pluggable: a backend-agnostic dataframe abstraction lets users swap implementations without touching feature code.
 
 ## Design Trade-offs
 
 Metaxy's architecture rests on three deliberate design commitments.
 
-First, the metadata layer is decoupled from the compute engine and orchestrator by design rather than by compromise: Metaxy is a pluggable library that exposes a record-level dependency graph which any orchestrator can consume. The same version graph drives embedded prototyping, warehouse-scale production, and distributed GPU scheduling without changes to feature definitions, reusing the portable dependency-graph abstraction long studied in build-systems and data-lineage research [@mokhov2018build; @cui2003lineage; @buneman2001why].
+First, the metadata layer is decoupled from the query engine and orchestrator by design rather than by compromise: Metaxy is a pluggable library that exposes a record-level dependency graph which any orchestrator can consume. The same version graph drives embedded prototyping, warehouse-scale production, and distributed GPU scheduling without changes to feature definitions, reusing the portable dependency-graph abstraction long studied in build-systems and data-lineage research [@mokhov2018build; @cui2003lineage; @buneman2001why].
 
 Second, record-level hashing and the increment diff are pushed into the metadata store via SQL rather than computed client-side. This yields two concrete benefits: the caller never streams full metadata tables out of the store (only the computed increment crosses the wire), and the hash-and-join work runs inside the store, so `resolve_update` stays lightweight enough to invoke from laptops or dashboards while the store scales the compute (\autoref{tab:benchmark}), consistent with the principle of colocating incremental computation with its data [@acar2006adaptive].
 

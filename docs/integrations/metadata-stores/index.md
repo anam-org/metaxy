@@ -1,13 +1,13 @@
 ---
 title: "Metadata Store Integrations"
-description: "Available compute engines and storage formats for Metaxy metadata stores."
+description: "Available query engines and storage formats for Metaxy metadata stores."
 ---
 
 # Metadata Stores
 
 A [`MetadataStore`][metaxy.MetadataStore] is composed of two parts:
 
-- A [**compute engine**](./compute-engines/index.md) runs the versioning computations and performs I/O. Metaxy delegates all versioning computations to the engine as much as possible. (1)
+- A [**query engine**](./query-engines/index.md) runs the versioning computations and performs I/O. Metaxy delegates all versioning computations to the engine as much as possible. (1)
   { .annotate }
 
   1. :fire: Typically (1) the entire [`MetadataStore.resolve_update`][metaxy.MetadataStore.resolve_update] can be executed by the engine!
@@ -31,13 +31,13 @@ For **production** environments that need to handle **big metadata** volumes, co
 
 !!! example
 
-    [ClickHouse](./compute-engines/databases/clickhouse/index.md) is an excellent choice for a production metadata store.
+    [ClickHouse](./query-engines/databases/clickhouse/index.md) is an excellent choice for a production metadata store.
 
 For development, testing, branch deployments, and other scenarios where you want to keep things simple, consider an embedded engine with a storage format that needs no infrastructure.
 
 !!! example
 
-    The [Polars](./compute-engines/embedded/polars/index.md) engine with [Delta Lake](./storage-formats/delta.md) storage is an excellent choice for a metadata store with no infrastructure requirements.
+    The [Polars](./query-engines/embedded/polars/index.md) engine with [Delta Lake](./storage-formats/delta.md) storage is an excellent choice for a metadata store with no infrastructure requirements.
 
 !!! warning
 

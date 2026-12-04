@@ -17,7 +17,7 @@ generated:
 !!! warning "Experimental"
     This functionality is experimental.
 
-Metadata managed by Metaxy can be stored in [PostgreSQL](https://www.postgresql.org/) with a [`MetadataStore`][metaxy.MetadataStore] that uses the [`PostgreSQLEngine`][metaxy.ext.postgresql.engine.PostgreSQLEngine] compute engine.
+Metadata managed by Metaxy can be stored in [PostgreSQL](https://www.postgresql.org/) with a [`MetadataStore`][metaxy.MetadataStore] that uses the [`PostgreSQLEngine`][metaxy.ext.postgresql.engine.PostgreSQLEngine] query engine.
 This metadata store backend is limited in comparison to others, because PostgreSQL doesn't support map-like data types, and Metaxy's versioning engine can't run in the database.
 The local Polars versioning engine is used instead.
 This results in the following limitations for [`MetadataStore.resolve_update`][metaxy.MetadataStore.resolve_update]:
@@ -44,7 +44,7 @@ Metaxy's [`Map`](../../../../../guide/concepts/metadata-stores.md#map-datatype) 
 As a convenience feature, the default [`PostgreSQLTableHandler`][metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler] also automatically json-encodes user-defined `pl.Struct` columns when writing metadata and parses them back to `pl.Struct` when reading.
 This convenience for user columns can be disabled by passing a `PostgreSQLTableHandler` with `auto_cast_struct_for_jsonb=False` to the engine. Metaxy's versioning columns are always converted.
 
---8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/storages.md"
+--8<-- ".generated/integrations/metadata-stores/query-engines/databases/postgresql/index/storages.md"
 
 ## API Reference
 
@@ -54,4 +54,4 @@ This convenience for user columns can be disabled by passing a `PostgreSQLTableH
       show_root_heading: true
       heading_level: 2
 
---8<-- ".generated/integrations/metadata-stores/compute-engines/databases/postgresql/index/engine-config.md"
+--8<-- ".generated/integrations/metadata-stores/query-engines/databases/postgresql/index/engine-config.md"

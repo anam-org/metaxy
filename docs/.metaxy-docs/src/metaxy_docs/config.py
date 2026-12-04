@@ -25,7 +25,7 @@ def render_config(params: dict[str, Any]) -> str:
     With `show_root_heading`, the class block has a heading, so the block can stand in for the
     class in an API reference.
 
-    A class that is not a Pydantic model is a store component (a compute engine or an IO handler)
+    A class that is not a Pydantic model is a store component (a query engine or an IO handler)
     configured with its constructor arguments, see `render_constructor_config`.
     """
     class_path = params.get("class")
@@ -117,7 +117,7 @@ def render_constructor_config(
     example tabs. The attributes are added by the `ConstructorArgumentsExtension` griffe extension
     from the `Args` sections of the class and `__init__` docstrings.
 
-    The `handlers` argument of compute engines is left out: handlers have their own
+    The `handlers` argument of query engines is left out: handlers have their own
     `stores.<name>.handlers` configuration. IO handlers are entries of that array of tables,
     so their examples select the handler by its `type`.
     """

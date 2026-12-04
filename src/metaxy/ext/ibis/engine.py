@@ -1,4 +1,4 @@
-"""Ibis-based compute engine for SQL databases."""
+"""Ibis-based query engine for SQL databases."""
 
 from __future__ import annotations
 
@@ -11,12 +11,12 @@ from metaxy._decorators import public
 from metaxy.ext.ibis import IbisStorageConfig
 from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.ext.ibis.versioning import IbisVersioningEngine
-from metaxy.metadata_store.compute_engine import ComputeEngine
 from metaxy.metadata_store.exceptions import (
     HashAlgorithmNotSupportedError,
     StoreNotOpenError,
 )
 from metaxy.metadata_store.io_handler import IOReader
+from metaxy.metadata_store.query_engine import QueryEngine
 from metaxy.versioning.types import HashAlgorithm
 
 if TYPE_CHECKING:
@@ -30,13 +30,13 @@ IbisConnT = TypeVar("IbisConnT", bound="SQLBackend")
 
 
 # ---------------------------------------------------------------------------
-# Ibis compute engine
+# Ibis query engine
 # ---------------------------------------------------------------------------
 
 
 @public
-class IbisEngine(ComputeEngine[IbisConnT], ABC):
-    """Abstract compute engine for SQL backends using Ibis.
+class IbisEngine(QueryEngine[IbisConnT], ABC):
+    """Abstract query engine for SQL backends using Ibis.
 
     Concrete subclasses (DuckDB, ClickHouse, PostgreSQL, BigQuery) bind `IbisConnT` to their
     Ibis backend, must implement ``_create_hash_functions`` and may provide custom handlers.

@@ -1,4 +1,4 @@
-"""Tests for the multi-handler registry on ComputeEngine."""
+"""Tests for the multi-handler registry on QueryEngine."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ class UnhandledStorageConfig(StorageConfig):
 @pytest.mark.ibis
 @pytest.mark.duckdb
 class TestHandlerRegistry:
-    """Test the flat handler registry on ComputeEngine."""
+    """Test the flat handler registry on QueryEngine."""
 
     def test_default_handlers_loaded_lazily(self) -> None:
         engine = DuckDBEngine(database=":memory:")

@@ -22,8 +22,8 @@ Kinds:
 - `mcp-tools`: reference of the MCP server tools
 - `cli`: reference of a cyclopts CLI app
 - `child-pages`: links to the pages next to and below the page
-- `engine-storages`: the documented storages that a compute engine supports, see `metaxy_docs.storage_support`
-- `storage-engines`: the documented compute engines that support a storage
+- `engine-storages`: the documented storages that a query engine supports, see `metaxy_docs.storage_support`
+- `storage-engines`: the documented query engines that support a storage
 """
 
 from __future__ import annotations

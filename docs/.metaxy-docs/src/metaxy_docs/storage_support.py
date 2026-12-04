@@ -1,4 +1,4 @@
-"""Tables of the storages each compute engine supports, derived from the engines' default IO handlers.
+"""Tables of the storages each query engine supports, derived from the engines' default IO handlers.
 
 An engine page declares an `engine-storages` block with the import path of its engine, and a storage page
 declares a `storage-engines` block with the import path of its storage. Each table lists the counterparts
@@ -15,8 +15,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from metaxy.metadata_store.compute_engine import ComputeEngine
 from metaxy.metadata_store.io_handler import IOHandler, IOReader
+from metaxy.metadata_store.query_engine import QueryEngine
 from metaxy.metadata_store.storage_config import StorageConfig
 
 ENGINE_KIND = "engine-storages"
@@ -28,13 +28,13 @@ def _import(path: str) -> Any:
     return getattr(importlib.import_module(module_path), name)
 
 
-def _uninitialized(engine_cls: type[ComputeEngine[Any]]) -> ComputeEngine[Any]:
+def _uninitialized(engine_cls: type[QueryEngine[Any]]) -> QueryEngine[Any]:
     # The default handlers and the native storage do not depend on the engine's settings.
     return engine_cls.__new__(engine_cls)
 
 
 def find_handler(
-    engine_cls: type[ComputeEngine[Any]], storage_cls: type[StorageConfig]
+    engine_cls: type[QueryEngine[Any]], storage_cls: type[StorageConfig]
 ) -> IOReader[Any, Any, Any] | None:
     """The first default handler of `engine_cls` that can handle `storage_cls`."""
     handlers = _uninitialized(engine_cls)._create_default_handlers()
@@ -92,9 +92,9 @@ class StorageSupport:
         return f"## Supported Storage Formats\n\n{intro} with its default [IO handlers](./io-handlers.md):\n\n{table}"
 
     def render_storage(self, page: Path, storage: str) -> str:
-        """A section with the documented compute engines that support `storage`, or nothing if none does."""
+        """A section with the documented query engines that support `storage`, or nothing if none does."""
         storage_cls = _import(storage)
-        table = _table("Compute Engine", page, self.engines, lambda engine_cls: find_handler(engine_cls, storage_cls))
+        table = _table("Query Engine", page, self.engines, lambda engine_cls: find_handler(engine_cls, storage_cls))
         if not table:
             return ""
-        return f"## Compatible Compute Engines\n\nThe following compute engines support this storage:\n\n{table}"
+        return f"## Compatible Query Engines\n\nThe following query engines support this storage:\n\n{table}"

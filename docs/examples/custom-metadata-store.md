@@ -1,18 +1,18 @@
 ---
 title: "Implementing a Custom Metadata Store"
-description: "Add support for a new storage format with an IO handler, or for a new system with a compute engine."
+description: "Add support for a new storage format with an IO handler, or for a new system with a query engine."
 ---
 
 # Implementing a Custom Metadata Store
 
-A metadata store pairs a compute engine with [external storage](../guide/concepts/external-storage.md). To support a system that Metaxy does not support yet, implement only the part that is missing:
+A metadata store pairs a query engine with [external storage](../guide/concepts/external-storage.md). To support a system that Metaxy does not support yet, implement only the part that is missing:
 
-- If an existing compute engine can process the data, implement a storage and an IO handler. For example, the Polars engine can process any format that Polars can read.
-- If the system must run the computations itself, for example a database that Metaxy does not support, also implement a compute engine.
+- If an existing query engine can process the data, implement a storage and an IO handler. For example, the Polars engine can process any format that Polars can read.
+- If the system must run the computations itself, for example a database that Metaxy does not support, also implement a query engine.
 
 ## Adding a Storage Format
 
-Implement three classes: a `TableRef` that identifies one table, a `StorageConfig` that resolves feature keys into table references, and an `IOHandler` that reads and writes those tables. The example below stores each feature in a Parquet file and uses the Polars compute engine. The type arguments of `IOHandler` are the connection type of the engine, the storage type and the table reference type. The Polars engine has no connection, so the handler receives `None` as `conn`. The handler serves every storage of its storage type.
+Implement three classes: a `TableRef` that identifies one table, a `StorageConfig` that resolves feature keys into table references, and an `IOHandler` that reads and writes those tables. The example below stores each feature in a Parquet file and uses the Polars query engine. The type arguments of `IOHandler` are the connection type of the engine, the storage type and the table reference type. The Polars engine has no connection, so the handler receives `None` as `conn`. The handler serves every storage of its storage type.
 
 ```py
 from collections.abc import Sequence
@@ -141,9 +141,9 @@ directory = "/data/metaxy"
 
     The built-in handlers, such as [`IbisTableHandler`][metaxy.ext.ibis.handlers.native.IbisTableHandler] and [`PolarsDeltaHandler`][metaxy.ext.polars.handlers.delta.PolarsDeltaHandler], are public. Subclass one of them to change how a built-in storage is read or written, and pass it to the engine like any other handler.
 
-## Adding a Compute Engine
+## Adding a Query Engine
 
-A compute engine owns the connection to a system, runs the versioning computations and provides the default IO handlers for the storages that the system can access.
+A query engine owns the connection to a system, runs the versioning computations and provides the default IO handlers for the storages that the system can access.
 
 For a database that [Ibis](https://ibis-project.org/) supports, subclass [`IbisEngine`][metaxy.ext.ibis.engine.IbisEngine]. It provides the connection, the table handler and the versioning computations, so you only describe how the database computes hashes:
 
@@ -170,4 +170,4 @@ The new engine works with every storage that its handlers can handle, like the b
 trino_store = mx.MetadataStore(engine=TrinoEngine("trino://localhost:8080/hive"))
 ```
 
-The built-in engines, for example [`ClickHouseEngine`][metaxy.ext.clickhouse.engine.ClickHouseEngine], are complete references. The [API reference](../reference/api/metadata-stores/base.md#composition) lists every compute engine, storage and handler.
+The built-in engines, for example [`ClickHouseEngine`][metaxy.ext.clickhouse.engine.ClickHouseEngine], are complete references. The [API reference](../reference/api/metadata-stores/base.md#composition) lists every query engine, storage and handler.

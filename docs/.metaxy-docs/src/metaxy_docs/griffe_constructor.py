@@ -1,6 +1,6 @@
 """Griffe extension that documents the constructor arguments of store components as attributes.
 
-Compute engines and IO handlers are configured with their constructor arguments, which have no
+Query engines and IO handlers are configured with their constructor arguments, which have no
 documentation objects of their own. The extension adds an attribute for each argument that is
 described in the `Args` section of the class or `__init__` docstring, so per-argument `:::`
 blocks render them like the fields of Pydantic configs: with their annotation, default and
@@ -13,14 +13,14 @@ import griffe
 
 _COMPONENT_BASES = frozenset(
     {
-        "metaxy.metadata_store.compute_engine.ComputeEngine",
+        "metaxy.metadata_store.query_engine.QueryEngine",
         "metaxy.metadata_store.io_handler.IOReader",
     }
 )
 
 
 class ConstructorArgumentsExtension(griffe.Extension):
-    """Add an attribute for each documented constructor argument of compute engines and IO handlers."""
+    """Add an attribute for each documented constructor argument of query engines and IO handlers."""
 
     def on_package(self, *, pkg: griffe.Module, **kwargs: object) -> None:
         self._process_module(pkg)

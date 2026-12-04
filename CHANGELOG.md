@@ -469,12 +469,12 @@ This release should be considered an *alpha* release: it is ready for production
 - [Feature Definitions](/guide/concepts/definitions/features.md) and related models
 - Metaxy [versioning engine](/guide/concepts/versioning.md) and [storage layout](/reference/system-columns.md)
 - [MetadataStore API](/guide/concepts/metadata-stores.md)
-- Integrations: [DeltaLake](/integrations/metadata-stores/storage-formats/delta.md), [Dagster](/integrations/orchestration/dagster/index.md), [Ray](/integrations/compute/ray.md), [ClickHouse](/integrations/metadata-stores/compute-engines/databases/clickhouse/index.md), [MCP](/integrations/ai/mcp.md), [Claude](/integrations/ai/claude.md)
+- Integrations: [DeltaLake](/integrations/metadata-stores/storage-formats/delta.md), [Dagster](/integrations/orchestration/dagster/index.md), [Ray](/integrations/compute/ray.md), [ClickHouse](/integrations/metadata-stores/query-engines/databases/clickhouse/index.md), [MCP](/integrations/ai/mcp.md), [Claude](/integrations/ai/claude.md)
 
 ### :alembic: Experimental
 
 - [CLI](/reference/cli.md)
 - [`metaxy.lock`-based workflow](/guide/concepts/definitions/external-features.md/#metaxylock-file) for multi-environment setups
-- Integrations: [DuckDB](/integrations/metadata-stores/compute-engines/embedded/duckdb/index.md), [BigQuery](/integrations/metadata-stores/compute-engines/databases/bigquery/index.md), [LanceDB](/integrations/metadata-stores/storage-formats/lancedb.md), [SQLAlchemy](/integrations/plugins/sqlalchemy.md), [SQLModel](/integrations/plugins/sqlmodel.md)
+- Integrations: [DuckDB](/integrations/metadata-stores/query-engines/embedded/duckdb/index.md), [BigQuery](/integrations/metadata-stores/query-engines/databases/bigquery/index.md), [LanceDB](/integrations/metadata-stores/storage-formats/lancedb.md), [SQLAlchemy](/integrations/plugins/sqlalchemy.md), [SQLModel](/integrations/plugins/sqlmodel.md)
 
 <!-- --8<-- [end:releases] -->

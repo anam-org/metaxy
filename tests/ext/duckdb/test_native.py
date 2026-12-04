@@ -31,7 +31,7 @@ from tests.metadata_stores.shared import (
 
 
 def duckdb_engine(store: MetadataStore) -> DuckDBEngine:
-    """The DuckDB compute engine of `store`."""
+    """The DuckDB query engine of `store`."""
     assert isinstance(store.engine, DuckDBEngine)
     return store.engine
 

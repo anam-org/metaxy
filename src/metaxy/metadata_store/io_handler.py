@@ -1,7 +1,7 @@
 """Abstract base classes for storage handlers.
 
-An `IOReader` reads one storage format through one compute engine, and an `IOHandler` also writes it.
-The compute engine's connection is passed to each method call.
+An `IOReader` reads one storage format through one query engine, and an `IOHandler` also writes it.
+The query engine's connection is passed to each method call.
 
 Examples of concrete handlers:
 
@@ -33,7 +33,7 @@ TableRefT = TypeVar("TableRefT", bound=TableRef)
 
 @public
 class IOReader(ABC, Generic[ConnectionT, StorageT, TableRefT]):
-    """Reads a specific storage format via a specific compute engine.
+    """Reads a specific storage format via a specific query engine.
 
     A reader serves only the fallback storages of a store, which the store does not write to.
     An [`IOHandler`][metaxy.metadata_store.io_handler.IOHandler] also writes the storage, so it can serve the primary
@@ -42,7 +42,7 @@ class IOReader(ABC, Generic[ConnectionT, StorageT, TableRefT]):
     Type parameters:
 
     - `ConnectionT`: the connection type of the
-      [compute engine][metaxy.metadata_store.compute_engine.ComputeEngine], for example an Ibis [`SQLBackend`](https://ibis-project.org/reference/connection). It is
+      [query engine][metaxy.metadata_store.query_engine.QueryEngine], for example an Ibis [`SQLBackend`](https://ibis-project.org/reference/connection). It is
       contravariant: a reader that accepts any `SQLBackend` can serve a DuckDB engine,
       but a reader that requires a DuckDB connection cannot serve a ClickHouse engine.
 
@@ -116,18 +116,18 @@ class IOReader(ABC, Generic[ConnectionT, StorageT, TableRefT]):
         return {}
 
     def on_open(self, conn: ConnectionT, mode: AccessMode, storage_config: StorageT) -> None:
-        """Called after the compute engine connects, once for each storage this reader serves.
+        """Called after the query engine connects, once for each storage this reader serves.
 
         Override to prepare the connection for `storage_config` (e.g. load extensions, attach catalogs).
         """
 
     def on_close(self, conn: ConnectionT, storage_config: StorageT) -> None:
-        """Called before the compute engine disconnects, once for each storage this reader serves."""
+        """Called before the query engine disconnects, once for each storage this reader serves."""
 
 
 @public
 class IOHandler(IOReader[ConnectionT, StorageT, TableRefT]):
-    """Reads and writes a specific storage format via a specific compute engine.
+    """Reads and writes a specific storage format via a specific query engine.
 
     A handler implements every operation of a metadata store on its storage: reading, writing, dropping tables and
     deleting rows. Type parameters are the same as for [`IOReader`][metaxy.metadata_store.io_handler.IOReader].

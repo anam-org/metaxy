@@ -13,7 +13,6 @@ from narwhals.typing import Frame, FrameT, IntoFrame
 
 from metaxy._decorators import public
 from metaxy.config import MetaxyConfig, StoreConfig
-from metaxy.metadata_store.compute_engine import ComputeEngine
 from metaxy.metadata_store.exceptions import (
     FeatureNotFoundError,
     StoreNotOpenError,
@@ -21,6 +20,7 @@ from metaxy.metadata_store.exceptions import (
     VersioningEngineMismatchError,
 )
 from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.query_engine import QueryEngine
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
@@ -133,7 +133,7 @@ class MetadataStore:
 
     def __init__(
         self,
-        engine: ComputeEngine,
+        engine: QueryEngine,
         *,
         name: str | None = None,
         hash_algorithm: HashAlgorithm | None = None,
@@ -174,7 +174,7 @@ class MetadataStore:
             materialization_id: Optional external orchestration ID.
                 If provided, all metadata writes will include this ID in the `metaxy_materialization_id` column.
                 Can be overridden per [`MetadataStore.write`][metaxy.MetadataStore.write] call.
-            engine: Compute engine that runs versioning and performs I/O.
+            engine: Query engine that runs versioning and performs I/O.
             storage: Primary storage. All writes, deletes and drops go here, and it is read first.
                 If not provided, the engine's native storage is used.
             fallback_storage: Ordered read-only storages, read through the same engine.
@@ -198,7 +198,7 @@ class MetadataStore:
         self._exit_stack: list[AbstractContextManager[Any]] = []
         self._transaction_timestamp: datetime | None = None
         self._soft_delete_in_progress: bool = False
-        self._engine: ComputeEngine[Any] = engine
+        self._engine: QueryEngine[Any] = engine
         self._storage: StorageConfig | None = storage if storage is not None else engine.native_storage()
         self._fallback_storage: tuple[StorageConfig, ...] = tuple(fallback_storage)
         if self._storage is not None:
@@ -1086,8 +1086,8 @@ class MetadataStore:
             if not isinstance(handler, IOHandler):
                 raise TypeError(f"`handlers` must build IOHandlers, got {type(handler).__name__}.")
         engine = config.engine.build(handlers=handlers) if handlers else config.engine.build()
-        if not isinstance(engine, ComputeEngine):
-            raise TypeError(f"`engine` must build a ComputeEngine, got {type(engine).__name__}.")
+        if not isinstance(engine, QueryEngine):
+            raise TypeError(f"`engine` must build a QueryEngine, got {type(engine).__name__}.")
         storage = config.storage.build() if config.storage is not None else None
         fallback_storage = [component.build() for component in config.fallback_storage]
         for built in [storage, *fallback_storage]:
@@ -1135,8 +1135,8 @@ class MetadataStore:
         return f"{cls.__module__}.{cls.__qualname__}"
 
     @property
-    def engine(self) -> ComputeEngine[Any]:
-        """The compute engine that runs versioning and performs I/O."""
+    def engine(self) -> QueryEngine[Any]:
+        """The query engine that runs versioning and performs I/O."""
         return self._engine
 
     @property
@@ -1151,7 +1151,7 @@ class MetadataStore:
 
     @property
     def engine_type(self) -> str:
-        """Fully qualified class name of the compute engine."""
+        """Fully qualified class name of the query engine."""
         cls = self._engine.__class__
         return f"{cls.__module__}.{cls.__qualname__}"
 
@@ -1266,12 +1266,12 @@ class MetadataStore:
                 self._is_open = False
 
     def _open(self, mode: AccessMode) -> None:
-        """Open a session of the compute engine."""
+        """Open a session of the query engine."""
         self._engine_session = self._engine.session(mode)
         self._engine_session.__enter__()
 
     def _close(self) -> None:
-        """Close the session of the compute engine."""
+        """Close the session of the query engine."""
         if self._engine_session is not None:
             self._engine_session.__exit__(None, None, None)
             self._engine_session = None
@@ -1968,7 +1968,7 @@ class MetadataStore:
     def sqlalchemy_url(self) -> str:
         """Return the SQLAlchemy connection URL for this store.
 
-        Delegates to the compute engine. Raises ValueError if the engine
+        Delegates to the query engine. Raises ValueError if the engine
         does not support SQLAlchemy URLs (e.g. Polars-only stores).
         """
         if hasattr(self._engine, "sqlalchemy_url"):

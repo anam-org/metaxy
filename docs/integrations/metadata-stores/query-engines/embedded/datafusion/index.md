@@ -1,5 +1,5 @@
 ---
-title: "Apache DataFusion Compute Engine"
+title: "Apache DataFusion Query Engine"
 description: "How to use Apache DataFusion with a Metaxy metadata store."
 generated:
   storages:
@@ -36,7 +36,7 @@ Native tables live in memory for the lifetime of the engine's DataFusion session
 
 `MetadataStore.delete()` supports soft deletion for native DataFusion tables. Requests for hard deletion raise `NotImplementedError`.
 
---8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/datafusion/index/storages.md"
+--8<-- ".generated/integrations/metadata-stores/query-engines/embedded/datafusion/index/storages.md"
 
 ## API Reference
 

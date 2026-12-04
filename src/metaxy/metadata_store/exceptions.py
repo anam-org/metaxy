@@ -86,7 +86,7 @@ class NoHandlerError(MetadataStoreError):
 
 @public
 class ReadOnlyStorageError(MetadataStoreError):
-    """The compute engine can only read the storage, but the operation writes to it."""
+    """The query engine can only read the storage, but the operation writes to it."""
 
     pass
 

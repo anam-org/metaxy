@@ -1,6 +1,6 @@
-"""Abstract base class for compute engines.
+"""Abstract base class for query engines.
 
-A `ComputeEngine` maintains a flat handler registry of
+A `QueryEngine` maintains a flat handler registry of
 [`IOReader`][metaxy.metadata_store.io_handler.IOReader] and [`IOHandler`][metaxy.metadata_store.io_handler.IOHandler]
 instances.
 User-provided handlers take priority; defaults are lazily appended
@@ -17,7 +17,7 @@ mx.MetadataStore(
 )
 ```
 
-The store opens the engine with [`ComputeEngine.session`][metaxy.metadata_store.compute_engine.ComputeEngine.session].
+The store opens the engine with [`QueryEngine.session`][metaxy.metadata_store.query_engine.QueryEngine.session].
 """
 
 from __future__ import annotations
@@ -47,8 +47,8 @@ ConnT = TypeVar("ConnT")
 
 
 @public
-class ComputeEngine(ABC, Generic[ConnT]):
-    """Abstract compute engine with a flat handler registry.
+class QueryEngine(ABC, Generic[ConnT]):
+    """Abstract query engine with a flat handler registry.
 
     Subclasses provide a ``connection``, default handlers, and versioning support.
     Only handlers that accept the engine's connection type `ConnT` can be registered.
@@ -160,7 +160,7 @@ class ComputeEngine(ABC, Generic[ConnT]):
     @property
     @abstractmethod
     def connection(self) -> ConnT:
-        """The compute engine's active connection."""
+        """The query engine's active connection."""
         ...
 
     # --- lifecycle -----------------------------------------------------------
