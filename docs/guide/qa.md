@@ -25,7 +25,7 @@ In short: it's handy for some integrations, and allows to have more type annotat
 Kinda.
 
 !!! warning
-    PostgreSQL is a [really bad choice](/integrations/metadata-stores/compute-engines/databases/postgresql/index.md) for a metadata store backend.
+    PostgreSQL is a [really bad choice](/integrations/metadata-stores/query-engines/databases/postgresql/index.md) for a metadata store backend.
 
 ## What does the logo mean?
 

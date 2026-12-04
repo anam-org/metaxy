@@ -13,7 +13,7 @@ Bring your own... really everything. Metaxy is a universal glue for metadata. Us
 
 <div class="annotate" markdown>
 
-- Your database or storage format of choice to keep metadata where you want. [DuckDB](../integrations/metadata-stores/compute-engines/embedded/duckdb/index.md), [ClickHouse](../integrations/metadata-stores/compute-engines/databases/clickhouse/index.md) and **20+ databases** via [Ibis](https://ibis-project.org/) (1), **lakehouse storage** formats such as DeltaLake or DuckLake, and other solutions such as [LanceDB](../integrations/metadata-stores/storage-formats/lancedb.md). All of this is available through a unified [interface](../guide/concepts/metadata-stores.md).
+- Your database or storage format of choice to keep metadata where you want. [DuckDB](../integrations/metadata-stores/query-engines/embedded/duckdb/index.md), [ClickHouse](../integrations/metadata-stores/query-engines/databases/clickhouse/index.md) and **20+ databases** via [Ibis](https://ibis-project.org/) (1), **lakehouse storage** formats such as DeltaLake or DuckLake, and other solutions such as [LanceDB](../integrations/metadata-stores/storage-formats/lancedb.md). All of this is available through a unified [interface](../guide/concepts/metadata-stores.md).
 - Your favorite dataframe library: Polars, Pandas, or even run **all Metaxy computations in the DB** thanks to [Narwhals](https://narwhals-dev.github.io/narwhals/)
 - Orchestrators: see the excellent [Dagster integration](../integrations/orchestration/dagster/index.md) :octopus:
 - Compute frameworks like [Ray](../integrations/compute/ray.md). We totally don't care how **data** (2) is produced or where it is stored.
@@ -27,7 +27,7 @@ Bring your own... really everything. Metaxy is a universal glue for metadata. Us
 
 ## 🪨 Reliable
 
-Metaxy is obsessively tested across all supported tabular compute engines. We guarantee to produce [versioning hashes](../guide/concepts/versioning.md) that are **consistent across DBs and local** compute engines. We really have tested this very well! (1)
+Metaxy is obsessively tested across all supported tabular query engines. We guarantee to produce [versioning hashes](../guide/concepts/versioning.md) that are **consistent across DBs and local** query engines. We really have tested this very well! (1)
 { .annotate }
 
 1. We have a rich test suite that's run against Linux, Windows and MacOS on all supported Python versions

@@ -1,4 +1,4 @@
-"""Apache DataFusion compute engine using Ibis."""
+"""Apache DataFusion query engine using Ibis."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 @public
 class DataFusionEngine(IbisEngine["DataFusionBackend"]):
-    """Compute engine for Apache DataFusion through Ibis.
+    """Query engine for Apache DataFusion through Ibis.
 
     DataFusion tables live in its session context. Pass a ``SessionContext`` to
     share registered tables with other DataFusion code.

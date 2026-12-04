@@ -7,7 +7,7 @@ description: "Learn how to use Metadata Stores."
 
 Metaxy abstracts interactions with metadata stored in external systems such as databases, files, or object stores, through a unified interface: [`MetadataStore`][metaxy.MetadataStore]. `MetadataStore` is implemented to satisfy [storage design choices](../../metaxy/design.md#storage).
 
-Every metadata store is a `MetadataStore` built from a **compute engine**, which runs versioning and performs I/O, and a **storage**, which describes where the metadata lives. For example, the DuckDB engine stores metadata in its database, and the Polars engine can store it in Delta tables. Learn more in [External Storage](./external-storage.md).
+Every metadata store is a `MetadataStore` built from a **query engine**, which runs versioning and performs I/O, and a **storage**, which describes where the metadata lives. For example, the DuckDB engine stores metadata in its database, and the Polars engine can store it in Delta tables. Learn more in [External Storage](./external-storage.md).
 
 All operations with metadata stores may reference features as one of the supported [syntactic sugar](./syntactic-sugar.md#features) alternatives. In practice, it is typically convenient to either use feature classes or stringified feature keys.
 
@@ -344,7 +344,7 @@ Fallback stores can be chained at arbitrary depth.
 
 !!! tip
 
-    A store can also read from [fallback storages](./external-storage.md#fallback-storages) through its own compute engine, which keeps reads lazy.
+    A store can also read from [fallback storages](./external-storage.md#fallback-storages) through its own query engine, which keeps reads lazy.
 
 ## `Map` Datatype
 
@@ -353,11 +353,11 @@ Metaxy uses dictionary-like columns internally for its field-level versioning co
 !!! note "Stores with no `Map` support"
     Stores whose storage engine has no native `Map` type still present `Map` columns to Metaxy: they convert the versioning columns to a storable representation on write and reconstruct `Map` on read.
 
-    For example, the [PostgreSQL metadata store](../../integrations/metadata-stores/compute-engines/databases/postgresql/index.md) stores them as JSON.
+    For example, the [PostgreSQL metadata store](../../integrations/metadata-stores/query-engines/databases/postgresql/index.md) stores them as JSON.
 
 ## External Storage
 
-A metadata store can keep its metadata in external storage, such as an object store, and process it with a compute engine of your choice, such as DuckDB. See [External Storage](./external-storage.md) to learn how to set this up.
+A metadata store can keep its metadata in external storage, such as an object store, and process it with a query engine of your choice, such as DuckDB. See [External Storage](./external-storage.md) to learn how to set this up.
 
 ## Metadata Store Implementations
 

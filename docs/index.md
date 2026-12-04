@@ -65,8 +65,8 @@ Metaxy allows creating and updating *feature definitions* which can independentl
     - Metaxy is **pluggable**, **declarative**, **composable** and **extensible** (3): use it to build custom integrations and workflows, benefit from emergent capabilities that enable tooling, visualizations and optimizations you didn't even plan for.
 
 
-1. Our experience at [Anam](https://anam.ai/) with [ClickHouse](./integrations/metadata-stores/compute-engines/databases/clickhouse/index.md)
-2. For example, develop against [DeltaLake](./integrations/metadata-stores/storage-formats/delta.md) and scale production with [ClickHouse](./integrations/metadata-stores/compute-engines/databases/clickhouse/index.md) without code changes.
+1. Our experience at [Anam](https://anam.ai/) with [ClickHouse](./integrations/metadata-stores/query-engines/databases/clickhouse/index.md)
+2. For example, develop against [DeltaLake](./integrations/metadata-stores/storage-formats/delta.md) and scale production with [ClickHouse](./integrations/metadata-stores/query-engines/databases/clickhouse/index.md) without code changes.
 3. See our official integrations [here](./integrations/index.md)
 
 And now the killer feature:
@@ -90,7 +90,7 @@ Metaxy was [designed](./metaxy/design.md) to handle large amounts of **big metad
 
 Metaxy is fanatically tested across all supported metadata stores, Python versions and platforms [^1]. We guarantee versioning consistency across the supported metadata stores.
 
-We have been dogfooding Metaxy at [Anam](https://anam.ai/) since December 2025. We are running it in production with [ClickHouse](./integrations/metadata-stores/compute-engines/databases/clickhouse/index.md), [Dagster](./integrations/orchestration/dagster/index.md), and [Ray](./integrations/compute/ray.md) (1), and it's powering all our pipelines that prepare training data for our video generation models.
+We have been dogfooding Metaxy at [Anam](https://anam.ai/) since December 2025. We are running it in production with [ClickHouse](./integrations/metadata-stores/query-engines/databases/clickhouse/index.md), [Dagster](./integrations/orchestration/dagster/index.md), and [Ray](./integrations/compute/ray.md) (1), and it's powering all our pipelines that prepare training data for our video generation models.
 { .annotate }
 
 1. and integrations with these tools are probably the most complete at the moment

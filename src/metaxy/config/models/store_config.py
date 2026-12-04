@@ -12,7 +12,7 @@ from metaxy._hashing import HashAlgorithm
 
 @public
 class ComponentConfig(BaseModel):
-    """A store component (a compute engine, a storage or an IO handler) given by its import path and constructor arguments.
+    """A store component (a query engine, a storage or an IO handler) given by its import path and constructor arguments.
 
     The component class is imported when the component is built.
 
@@ -44,7 +44,7 @@ class ComponentConfig(BaseModel):
 
 @public
 class StoreConfig(BaseModel):
-    """Configuration of a [`MetadataStore`][metaxy.MetadataStore]: a compute engine, its storages and fallback stores.
+    """Configuration of a [`MetadataStore`][metaxy.MetadataStore]: a query engine, its storages and fallback stores.
 
     Example:
         ```toml title="metaxy.toml"
@@ -86,7 +86,7 @@ class StoreConfig(BaseModel):
             )
         return data
 
-    engine: ComponentConfig = PydanticField(description="Compute engine that runs versioning and performs I/O.")
+    engine: ComponentConfig = PydanticField(description="Query engine that runs versioning and performs I/O.")
     handlers: list[ComponentConfig] = PydanticField(
         default_factory=list,
         description="Extra IO handlers for the engine. They are tried before the engine's default handlers.",

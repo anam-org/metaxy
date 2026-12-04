@@ -14,7 +14,7 @@ generated:
 
 # Metaxy + DuckDB
 
-[DuckDB](https://duckdb.org/) is an embedded analytical database. To use Metaxy with DuckDB, create a [`MetadataStore`][metaxy.MetadataStore] with the [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] compute engine. Versioning computations run natively in DuckDB, and features are stored in tables of the DuckDB database unless the store is given another [storage](../../../../../guide/concepts/external-storage.md).
+[DuckDB](https://duckdb.org/) is an embedded analytical database. To use Metaxy with DuckDB, create a [`MetadataStore`][metaxy.MetadataStore] with the [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] query engine. Versioning computations run natively in DuckDB, and features are stored in tables of the DuckDB database unless the store is given another [storage](../../../../../guide/concepts/external-storage.md).
 
 !!! warning
 
@@ -54,7 +54,7 @@ store = mx.MetadataStore(engine=DuckDBEngine("metadata.db"), storage=IbisStorage
 
 DuckDB can also store features in a [DuckLake](../../../storage-formats/ducklake.md) catalog or in [Lance](https://lance.org/) datasets.
 
---8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/duckdb/index/storages.md"
+--8<-- ".generated/integrations/metadata-stores/query-engines/embedded/duckdb/index/storages.md"
 
 ## API Reference
 
@@ -65,7 +65,7 @@ DuckDB can also store features in a [DuckLake](../../../storage-formats/ducklake
       show_root_heading: true
       heading_level: 2
 
---8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/duckdb/index/engine-config.md"
+--8<-- ".generated/integrations/metadata-stores/query-engines/embedded/duckdb/index/engine-config.md"
 
 ::: metaxy.ext.duckdb.ExtensionSpec
     options:

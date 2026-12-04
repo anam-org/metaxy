@@ -109,9 +109,9 @@ def test_generate_storage_engines_block(storage_support_docs_dir: Path) -> None:
     generate(storage_support_docs_dir, EXAMPLES_DIR)
 
     assert (storage_support_docs_dir / ".generated" / "storage" / "ducklake" / "engines.md").read_text() == (
-        "## Compatible Compute Engines\n\n"
-        "The following compute engines support this storage:\n\n"
-        "| Compute Engine | IO Handler | Access |\n"
+        "## Compatible Query Engines\n\n"
+        "The following query engines support this storage:\n\n"
+        "| Query Engine | IO Handler | Access |\n"
         "| --- | --- | --- |\n"
         "| [`DuckDBEngine`](../engines/duckdb.md) "
         "| [`DuckDBDuckLakeHandler`][metaxy.ext.duckdb.handlers.ducklake.DuckDBDuckLakeHandler] | read and write |\n"

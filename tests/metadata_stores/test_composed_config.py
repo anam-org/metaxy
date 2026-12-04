@@ -104,7 +104,7 @@ def test_storage_defaults_to_engine_native_storage(make_config: Callable[..., Me
 @pytest.mark.parametrize(
     ("store_config", "message"),
     [
-        pytest.param({"engine": {"type": DELTA_STORAGE, "location": "x"}}, "must build a ComputeEngine", id="engine"),
+        pytest.param({"engine": {"type": DELTA_STORAGE, "location": "x"}}, "must build a QueryEngine", id="engine"),
         pytest.param(
             {"engine": {"type": POLARS_ENGINE}, "storage": {"type": POLARS_ENGINE}},
             "must build a StorageConfig",

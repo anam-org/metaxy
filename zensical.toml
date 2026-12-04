@@ -70,35 +70,35 @@ nav = [
     ] },
     { "Metadata Stores" = [
       "integrations/metadata-stores/index.md",
-      { "Compute Engines" = [
-        "integrations/metadata-stores/compute-engines/index.md",
+      { "Query Engines" = [
+        "integrations/metadata-stores/query-engines/index.md",
         { "Embedded" = [
-          "integrations/metadata-stores/compute-engines/embedded/index.md",
-          { "Apache DataFusion" = "integrations/metadata-stores/compute-engines/embedded/datafusion/index.md" },
+          "integrations/metadata-stores/query-engines/embedded/index.md",
+          { "Apache DataFusion" = "integrations/metadata-stores/query-engines/embedded/datafusion/index.md" },
           { "DuckDB" = [
-            "integrations/metadata-stores/compute-engines/embedded/duckdb/index.md",
-            { "IO Handlers" = "integrations/metadata-stores/compute-engines/embedded/duckdb/io-handlers.md" },
+            "integrations/metadata-stores/query-engines/embedded/duckdb/index.md",
+            { "IO Handlers" = "integrations/metadata-stores/query-engines/embedded/duckdb/io-handlers.md" },
           ] },
           { "Polars" = [
-            "integrations/metadata-stores/compute-engines/embedded/polars/index.md",
-            { "IO Handlers" = "integrations/metadata-stores/compute-engines/embedded/polars/io-handlers.md" },
+            "integrations/metadata-stores/query-engines/embedded/polars/index.md",
+            { "IO Handlers" = "integrations/metadata-stores/query-engines/embedded/polars/io-handlers.md" },
           ] },
         ] },
         { "Databases" = [
-          "integrations/metadata-stores/compute-engines/databases/index.md",
-          { "BigQuery" = "integrations/metadata-stores/compute-engines/databases/bigquery/index.md" },
+          "integrations/metadata-stores/query-engines/databases/index.md",
+          { "BigQuery" = "integrations/metadata-stores/query-engines/databases/bigquery/index.md" },
           { "ClickHouse" = [
-            "integrations/metadata-stores/compute-engines/databases/clickhouse/index.md",
-            { "IO Handlers" = "integrations/metadata-stores/compute-engines/databases/clickhouse/io-handlers.md" },
+            "integrations/metadata-stores/query-engines/databases/clickhouse/index.md",
+            { "IO Handlers" = "integrations/metadata-stores/query-engines/databases/clickhouse/io-handlers.md" },
           ] },
           { "PostgreSQL" = [
-            "integrations/metadata-stores/compute-engines/databases/postgresql/index.md",
-            { "IO Handlers" = "integrations/metadata-stores/compute-engines/databases/postgresql/io-handlers.md" },
+            "integrations/metadata-stores/query-engines/databases/postgresql/index.md",
+            { "IO Handlers" = "integrations/metadata-stores/query-engines/databases/postgresql/io-handlers.md" },
           ] },
         ] },
         { "Ibis" = [
-          "integrations/metadata-stores/compute-engines/ibis/index.md",
-          { "IO Handlers" = "integrations/metadata-stores/compute-engines/ibis/io-handlers.md" },
+          "integrations/metadata-stores/query-engines/ibis/index.md",
+          { "IO Handlers" = "integrations/metadata-stores/query-engines/ibis/io-handlers.md" },
         ] },
       ] },
       { "Storage Formats" = [

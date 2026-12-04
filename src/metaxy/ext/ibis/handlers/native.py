@@ -1,4 +1,4 @@
-"""Table handler for the native SQL tables of Ibis compute engines."""
+"""Table handler for the native SQL tables of Ibis query engines."""
 
 from __future__ import annotations
 

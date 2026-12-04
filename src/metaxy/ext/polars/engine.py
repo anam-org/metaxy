@@ -5,8 +5,8 @@ from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
 from metaxy._decorators import public
-from metaxy.metadata_store.compute_engine import ComputeEngine
 from metaxy.metadata_store.io_handler import IOReader
+from metaxy.metadata_store.query_engine import QueryEngine
 from metaxy.metadata_store.types import AccessMode
 from metaxy.versioning import VersioningEngine
 from metaxy.versioning.types import HashAlgorithm
@@ -16,8 +16,8 @@ if TYPE_CHECKING:
 
 
 @public
-class PolarsEngine(ComputeEngine[None]):
-    """Compute engine for backends that use Polars for versioning (e.g. Delta, Lance).
+class PolarsEngine(QueryEngine[None]):
+    """Query engine for backends that use Polars for versioning (e.g. Delta, Lance).
 
     Has no persistent connection — handlers receive ``None`` and manage their own I/O.
 

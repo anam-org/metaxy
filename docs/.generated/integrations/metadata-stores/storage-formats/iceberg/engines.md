@@ -1,7 +1,7 @@
-## Compatible Compute Engines
+## Compatible Query Engines
 
-The following compute engines support this storage:
+The following query engines support this storage:
 
-| Compute Engine | IO Handler | Access |
+| Query Engine | IO Handler | Access |
 | --- | --- | --- |
-| [`PolarsEngine`](../compute-engines/embedded/polars/index.md) | [`PolarsIcebergHandler`][metaxy.ext.polars.handlers.iceberg.PolarsIcebergHandler] | read and write |
+| [`PolarsEngine`](../query-engines/embedded/polars/index.md) | [`PolarsIcebergHandler`][metaxy.ext.polars.handlers.iceberg.PolarsIcebergHandler] | read and write |

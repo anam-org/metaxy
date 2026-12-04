@@ -1,7 +1,6 @@
 """Metadata store for feature pipeline management."""
 
 from metaxy.metadata_store.base import MetadataStore
-from metaxy.metadata_store.compute_engine import ComputeEngine
 from metaxy.metadata_store.exceptions import (
     DependencyError,
     FeatureNotFoundError,
@@ -14,6 +13,7 @@ from metaxy.metadata_store.exceptions import (
     StoreNotOpenError,
 )
 from metaxy.metadata_store.io_handler import IOHandler, IOReader
+from metaxy.metadata_store.query_engine import QueryEngine
 from metaxy.metadata_store.storage_config import StorageConfig
 from metaxy.metadata_store.system import (
     FEATURE_VERSIONS_KEY,
@@ -23,7 +23,7 @@ from metaxy.metadata_store.types import AccessMode
 
 __all__ = [
     "MetadataStore",
-    "ComputeEngine",
+    "QueryEngine",
     "IOHandler",
     "IOReader",
     "StorageConfig",

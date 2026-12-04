@@ -1,6 +1,6 @@
 ---
 title: "Metaxy + Polars"
-description: "Learn how to use Polars as the compute engine of a Metaxy metadata store."
+description: "Learn how to use Polars as the query engine of a Metaxy metadata store."
 generated:
   storages:
     kind: engine-storages
@@ -22,7 +22,7 @@ from metaxy.ext.delta import DeltaStorageConfig
 store = mx.MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location="/path/to/metaxy"))
 ```
 
---8<-- ".generated/integrations/metadata-stores/compute-engines/embedded/polars/index/storages.md"
+--8<-- ".generated/integrations/metadata-stores/query-engines/embedded/polars/index/storages.md"
 
 ## API Reference
 

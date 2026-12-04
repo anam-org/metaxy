@@ -441,7 +441,7 @@ class DuckLakeConfig(BaseModel):
 class DuckLakeStorageConfig(StorageConfig):
     """Storage configuration for tables in a [DuckLake](https://ducklake.select/) catalog.
 
-    The catalog is attached to the DuckDB connection of the compute engine, so tables are read and written with SQL.
+    The catalog is attached to the DuckDB connection of the query engine, so tables are read and written with SQL.
     Table names are qualified with the catalog, so several DuckLake catalogs and native DuckDB tables can share
     one engine.
 

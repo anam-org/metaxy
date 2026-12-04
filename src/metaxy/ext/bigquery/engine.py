@@ -1,4 +1,4 @@
-"""BigQuery compute engine using Ibis."""
+"""BigQuery query engine using Ibis."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
 @public
 class BigQueryEngine(IbisEngine["BigQueryBackend"]):
-    """Compute engine for BigQuery backends using Ibis.
+    """Query engine for BigQuery backends using Ibis.
 
     Example:
         ```toml title="metaxy.toml"

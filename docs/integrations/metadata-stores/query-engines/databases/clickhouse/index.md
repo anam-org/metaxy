@@ -14,7 +14,7 @@ generated:
 
 # Metaxy + ClickHouse
 
-[ClickHouse](https://clickhouse.com/) is a (1) column-oriented OLAP database designed for real-time analytics. To use Metaxy with ClickHouse, create a [`MetadataStore`][metaxy.MetadataStore] with the [`ClickHouseEngine`][metaxy.ext.clickhouse.engine.ClickHouseEngine] compute engine. Versioning computations run natively in ClickHouse, making it well-suited for high-throughput production workloads.
+[ClickHouse](https://clickhouse.com/) is a (1) column-oriented OLAP database designed for real-time analytics. To use Metaxy with ClickHouse, create a [`MetadataStore`][metaxy.MetadataStore] with the [`ClickHouseEngine`][metaxy.ext.clickhouse.engine.ClickHouseEngine] query engine. Versioning computations run natively in ClickHouse, making it well-suited for high-throughput production workloads.
 { .annotate }
 
 1. extremely fast
@@ -97,7 +97,7 @@ pip install clickhouse-sqlalchemy
     - **Partitioning**: Declare [partitions](../../../../../guide/concepts/metadata-stores.md#partitioning) on the feature, and Metaxy creates the table with `PARTITION BY`.
     - **Ordering**: It's probably a good idea to use `(metaxy_feature_version, <id_columns>, metaxy_updated_at)`
 
---8<-- ".generated/integrations/metadata-stores/compute-engines/databases/clickhouse/index/storages.md"
+--8<-- ".generated/integrations/metadata-stores/query-engines/databases/clickhouse/index/storages.md"
 
 ## API Reference
 
@@ -108,5 +108,5 @@ pip install clickhouse-sqlalchemy
       show_root_heading: true
       heading_level: 2
 
---8<-- ".generated/integrations/metadata-stores/compute-engines/databases/clickhouse/index/engine-config.md"
+--8<-- ".generated/integrations/metadata-stores/query-engines/databases/clickhouse/index/engine-config.md"
 <!-- dprint-ignore-end -->

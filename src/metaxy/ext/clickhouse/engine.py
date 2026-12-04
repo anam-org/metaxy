@@ -1,4 +1,4 @@
-"""ClickHouse compute engine using Ibis."""
+"""ClickHouse query engine using Ibis."""
 
 from __future__ import annotations
 
@@ -69,7 +69,7 @@ class ClickHouseVersioningEngine(IbisVersioningEngine):
 
 @public
 class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
-    """Compute engine for ClickHouse backends using Ibis.
+    """Query engine for ClickHouse backends using Ibis.
 
     Example:
         ```toml title="metaxy.toml"

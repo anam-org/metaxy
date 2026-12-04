@@ -75,7 +75,7 @@ generated:
 
 [DuckLake](https://ducklake.select) is a modern LakeHouse which uses a relational database as metadata catalog.
 
-Currently, there is only one production-ready implementation of DuckLake - via DuckDB. A [`MetadataStore`][metaxy.MetadataStore] with the [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] compute engine can use a [`DuckLakeStorageConfig`][metaxy.ext.ducklake.DuckLakeStorageConfig] as its [external storage](../../../guide/concepts/external-storage.md). The engine attaches the DuckLake catalog to its DuckDB connection. Learn more about the DuckDB integration [here](/integrations/metadata-stores/compute-engines/embedded/duckdb/index.md).
+Currently, there is only one production-ready implementation of DuckLake - via DuckDB. A [`MetadataStore`][metaxy.MetadataStore] with the [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] query engine can use a [`DuckLakeStorageConfig`][metaxy.ext.ducklake.DuckLakeStorageConfig] as its [external storage](../../../guide/concepts/external-storage.md). The engine attaches the DuckLake catalog to its DuckDB connection. Learn more about the DuckDB integration [here](/integrations/metadata-stores/query-engines/embedded/duckdb/index.md).
 
 --8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/engines.md"
 

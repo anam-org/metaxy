@@ -17,7 +17,7 @@ generated:
 
 [Lance](https://lance.org/) is a columnar data format for multimodal AI data. A [`LanceStorageConfig`][metaxy.ext.lance.LanceStorageConfig] stores each feature as a Lance dataset in a directory on the local filesystem or in an object store.
 
-The Lance datasets can be read and written by several compute engines. To store metadata in a LanceDB database, for example LanceDB Cloud, use [LanceDB](./lancedb.md) instead.
+The Lance datasets can be read and written by several query engines. To store metadata in a LanceDB database, for example LanceDB Cloud, use [LanceDB](./lancedb.md) instead.
 
 ## Installation
 

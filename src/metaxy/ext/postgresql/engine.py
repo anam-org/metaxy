@@ -1,4 +1,4 @@
-"""PostgreSQL compute engine using Ibis with Polars versioning."""
+"""PostgreSQL query engine using Ibis with Polars versioning."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 @public
 class PostgreSQLEngine(IbisEngine["PostgresBackend"]):
-    """Compute engine for PostgreSQL backends using Ibis with Polars versioning.
+    """Query engine for PostgreSQL backends using Ibis with Polars versioning.
 
     Example:
         ```toml title="metaxy.toml"

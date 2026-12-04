@@ -1,4 +1,4 @@
-"""[Lance](https://lance.org/) dataset storage, readable by the Polars and DuckDB compute engines."""
+"""[Lance](https://lance.org/) dataset storage, readable by the Polars and DuckDB query engines."""
 
 from __future__ import annotations
 

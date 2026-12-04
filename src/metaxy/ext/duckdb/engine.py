@@ -1,4 +1,4 @@
-"""DuckDB compute engine using Ibis."""
+"""DuckDB query engine using Ibis."""
 
 from __future__ import annotations
 
@@ -107,7 +107,7 @@ def _normalise_extensions(
 
 @public
 class DuckDBEngine(IbisEngine["DuckDBBackend"]):
-    """Compute engine for DuckDB backends using Ibis.
+    """Query engine for DuckDB backends using Ibis.
 
     Example:
         ```toml title="metaxy.toml"
