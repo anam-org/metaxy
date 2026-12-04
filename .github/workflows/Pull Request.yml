@@ -64,9 +64,24 @@ jobs:
   docs-preview-comment:
     needs: docs-preview
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
+      contents: read
+      pages: read
       pull-requests: write
     steps:
+      # The push to gh-pages starts a GitHub Pages build, which takes a few minutes to go live.
+      # Any build created after the current gh-pages head was committed includes this preview.
+      - name: Wait for GitHub Pages to publish the preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          pushed_at=$(gh api "repos/$REPO/commits/gh-pages" --jq .commit.committer.date)
+          until [ "$(gh api "repos/$REPO/pages/builds/latest" --jq "select(.status == \"built\" and .created_at >= \"$pushed_at\") | .status")" = built ]; do
+            sleep 10
+          done
+
       - name: Link the docs preview
         uses: marocchino/sticky-pull-request-comment@v3.0.5
         with:
