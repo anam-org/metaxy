@@ -12,7 +12,7 @@ import polars as pl
 import pytest
 from metaxy import FeatureGraph, HashAlgorithm
 from metaxy.ext.delta import DeltaStorage
-from metaxy.ext.duckdb import DuckDBDeltaReader
+from metaxy.ext.duckdb import DuckDBDeltaReadOnlyConnector
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.metadata_store import MetadataStore, ReadOnlyStorageError
@@ -110,7 +110,7 @@ def test_missing_delta_table_is_not_found(local_delta: DeltaStorage, upstream: F
 
 
 def test_delta_cannot_be_the_primary_storage(local_delta: DeltaStorage) -> None:
-    with pytest.raises(ReadOnlyStorageError, match="DuckDBDeltaReader only reads DeltaStorage"):
+    with pytest.raises(ReadOnlyStorageError, match="DuckDBDeltaReadOnlyConnector only reads DeltaStorage"):
         MetadataStore(engine=DuckDBEngine(database=":memory:"), storage=local_delta)
 
 
@@ -125,7 +125,7 @@ def test_secret_sql_maps_the_storage_options() -> None:
         },
     )
 
-    sql = DuckDBDeltaReader().secret_sql(storage)
+    sql = DuckDBDeltaReadOnlyConnector().secret_sql(storage)
 
     assert sql.startswith("CREATE OR REPLACE SECRET metaxy_delta_")
     assert sql.endswith(
@@ -137,7 +137,11 @@ def test_secret_sql_maps_the_storage_options() -> None:
 def test_secret_sql_uses_the_credential_chain_without_keys() -> None:
     storage = DeltaStorage(location="s3://bucket/metaxy")
 
-    assert DuckDBDeltaReader().secret_sql(storage).endswith("(TYPE s3, PROVIDER credential_chain, SCOPE 's3://bucket')")
+    assert (
+        DuckDBDeltaReadOnlyConnector()
+        .secret_sql(storage)
+        .endswith("(TYPE s3, PROVIDER credential_chain, SCOPE 's3://bucket')")
+    )
 
 
 @pytest.fixture(scope="module")

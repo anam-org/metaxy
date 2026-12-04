@@ -1,4 +1,4 @@
-"""PostgreSQL table handler with JSON/Struct round-tripping."""
+"""PostgreSQL table connector with JSON/Struct round-tripping."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import polars as pl
 from narwhals.typing import Frame
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.handlers.native import IbisTableHandler
+from metaxy.ext.ibis.connectors.native import IbisTableConnector
 from metaxy.metadata_store.exceptions import TableNotFoundError
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
@@ -33,15 +33,15 @@ _METAXY_STRUCT_COLUMNS = frozenset({METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERS
 
 
 @public
-class PostgreSQLTableHandler(IbisTableHandler):
-    """SQL storage handler for PostgreSQL with JSON/Struct round-tripping.
+class PostgreSQLTableConnector(IbisTableConnector):
+    """SQL storage connector for PostgreSQL with JSON/Struct round-tripping.
 
     PostgreSQL has no Map or Struct types, so Struct columns are stored as `JSONB`.
 
     Example: Keep user-defined Struct columns as they are
         ```toml title="metaxy.toml"
-        [[stores.dev.handlers]]
-        type = "metaxy.ext.postgresql.PostgreSQLTableHandler"
+        [[stores.dev.connectors]]
+        type = "metaxy.ext.postgresql.PostgreSQLTableConnector"
         auto_cast_struct_for_jsonb = false
         ```
 

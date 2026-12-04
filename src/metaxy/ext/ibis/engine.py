@@ -9,13 +9,13 @@ from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from metaxy._decorators import public
 from metaxy.ext.ibis import IbisStorage
-from metaxy.ext.ibis.handlers.native import IbisTableHandler
+from metaxy.ext.ibis.connectors.native import IbisTableConnector
 from metaxy.ext.ibis.versioning import IbisVersioningEngine
+from metaxy.metadata_store.connector import ReadOnlyConnector
 from metaxy.metadata_store.exceptions import (
     HashAlgorithmNotSupportedError,
     StoreNotOpenError,
 )
-from metaxy.metadata_store.io_handler import IOReader
 from metaxy.metadata_store.query_engine import QueryEngine
 from metaxy.versioning.types import HashAlgorithm
 
@@ -39,14 +39,14 @@ class IbisEngine(QueryEngine[IbisConnT], ABC):
     """Abstract query engine for SQL backends using Ibis.
 
     Concrete subclasses (DuckDB, ClickHouse, PostgreSQL, BigQuery) bind `IbisConnT` to their
-    Ibis backend, must implement ``_create_hash_functions`` and may provide custom handlers.
+    Ibis backend, must implement ``_create_hash_functions`` and may provide custom connectors.
 
     Args:
         connection_string: Ibis connection string, for example `clickhouse://host:9000/db`.
         backend: Ibis backend name, for example `clickhouse`, `postgres` or `duckdb`. Used with `connection_params`
             if `connection_string` is not set.
         connection_params: Backend-specific connection parameters.
-        handlers: Extra IO handlers, tried before the default ones.
+        connectors: Extra connectors, tried before the default ones.
     """
 
     _versioning_engine_cls = IbisVersioningEngine
@@ -57,9 +57,9 @@ class IbisEngine(QueryEngine[IbisConnT], ABC):
         connection_string: str | None = None,
         backend: str | None = None,
         connection_params: dict[str, Any] | None = None,
-        handlers: Sequence[IOReader[IbisConnT, Any, Any]] | None = None,
+        connectors: Sequence[ReadOnlyConnector[IbisConnT, Any, Any]] | None = None,
     ) -> None:
-        super().__init__(handlers=handlers)
+        super().__init__(connectors=connectors)
         self.connection_string = connection_string
         self.backend = backend
         self.connection_params = connection_params or {}
@@ -73,8 +73,8 @@ class IbisEngine(QueryEngine[IbisConnT], ABC):
 
     # --- lifecycle -----------------------------------------------------------
 
-    def _create_default_handlers(self) -> list[IOReader[IbisConnT, Any, Any]]:
-        return [IbisTableHandler()]
+    def _create_default_connectors(self) -> list[ReadOnlyConnector[IbisConnT, Any, Any]]:
+        return [IbisTableConnector()]
 
     def native_storage(self) -> IbisStorage:
         return IbisStorage()

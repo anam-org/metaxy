@@ -26,7 +26,7 @@ class _DuckLakeComponentConfig(BaseModel):
     """Base for DuckLake catalog and storage backend configs.
 
     Each backend declares the DuckDB extensions it needs via
-    ``required_extensions``; the handler merges them with the base
+    ``required_extensions``; the connector merges them with the base
     ``ducklake`` extension.
     """
 

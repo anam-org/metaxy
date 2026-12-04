@@ -1,8 +1,8 @@
-"""Tables of the storages each query engine supports, derived from the engines' default IO handlers.
+"""Tables of the storages each query engine supports, derived from the engines' default connectors.
 
 An engine page declares an `engine-storages` block with the import path of its engine, and a storage page
 declares a `storage-engines` block with the import path of its storage. Each table lists the counterparts
-documented on the other pages, with the default IO handler that connects them. A block renders as a whole section,
+documented on the other pages, with the default connector that connects them. A block renders as a whole section,
 which is empty when there is nothing to list.
 """
 
@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from metaxy.metadata_store.io_handler import IOHandler, IOReader
+from metaxy.metadata_store.connector import Connector, ReadOnlyConnector
 from metaxy.metadata_store.query_engine import QueryEngine
 from metaxy.metadata_store.storage import Storage
 
@@ -29,38 +29,40 @@ def _import(path: str) -> Any:
 
 
 def _uninitialized(engine_cls: type[QueryEngine[Any]]) -> QueryEngine[Any]:
-    # The default handlers and the native storage do not depend on the engine's settings.
+    # The default connectors and the native storage do not depend on the engine's settings.
     return engine_cls.__new__(engine_cls)
 
 
-def find_handler(engine_cls: type[QueryEngine[Any]], storage_cls: type[Storage]) -> IOReader[Any, Any, Any] | None:
-    """The first default handler of `engine_cls` that can handle `storage_cls`."""
-    handlers = _uninitialized(engine_cls)._create_default_handlers()
+def find_connector(
+    engine_cls: type[QueryEngine[Any]], storage_cls: type[Storage]
+) -> ReadOnlyConnector[Any, Any, Any] | None:
+    """The first default connector of `engine_cls` that supports `storage_cls`."""
+    connectors = _uninitialized(engine_cls)._create_default_connectors()
     storage = storage_cls.model_construct()
-    return next((handler for handler in handlers if handler.can_handle(storage)), None)
+    return next((connector for connector in connectors if connector.supports(storage)), None)
 
 
 def _table(
     header: str,
     page: Path,
     documented: dict[str, Path],
-    handler_for: Callable[[Any], IOReader[Any, Any, Any] | None],
+    connector_for: Callable[[Any], ReadOnlyConnector[Any, Any, Any] | None],
 ) -> str:
     rows: list[str] = []
     for path, target in sorted(documented.items(), key=lambda item: item[1]):
         cls = _import(path)
-        handler = handler_for(cls)
-        if handler is None:
+        connector = connector_for(cls)
+        if connector is None:
             continue
-        handler_cls = type(handler)
-        access = "read and write" if isinstance(handler, IOHandler) else "read only"
+        connector_cls = type(connector)
+        access = "read and write" if isinstance(connector, Connector) else "read only"
         rows.append(
             f"| [`{cls.__name__}`]({os.path.relpath(target, page.parent)}) "
-            f"| [`{handler_cls.__name__}`][{handler_cls.__module__}.{handler_cls.__qualname__}] | {access} |"
+            f"| [`{connector_cls.__name__}`][{connector_cls.__module__}.{connector_cls.__qualname__}] | {access} |"
         )
     if not rows:
         return ""
-    return "\n".join([f"| {header} | IO Handler | Access |", "| --- | --- | --- |", *rows])
+    return "\n".join([f"| {header} | Connector | Access |", "| --- | --- | --- |", *rows])
 
 
 @dataclass
@@ -79,7 +81,7 @@ class StorageSupport:
     def render_engine(self, page: Path, engine: str) -> str:
         """A section with the documented storages that `engine` supports, or nothing if it supports none."""
         engine_cls = _import(engine)
-        table = _table("Storage", page, self.storages, lambda storage_cls: find_handler(engine_cls, storage_cls))
+        table = _table("Storage", page, self.storages, lambda storage_cls: find_connector(engine_cls, storage_cls))
         if not table:
             return ""
         intro = (
@@ -87,12 +89,12 @@ class StorageSupport:
             if _uninitialized(engine_cls).native_storage() is not None
             else "The engine supports the following storages"
         )
-        return f"## Supported Storage Formats\n\n{intro} with its default [IO handlers](./io-handlers.md):\n\n{table}"
+        return f"## Supported Storage Formats\n\n{intro} with its default [connectors](./connectors.md):\n\n{table}"
 
     def render_storage(self, page: Path, storage: str) -> str:
         """A section with the documented query engines that support `storage`, or nothing if none does."""
         storage_cls = _import(storage)
-        table = _table("Query Engine", page, self.engines, lambda engine_cls: find_handler(engine_cls, storage_cls))
+        table = _table("Query Engine", page, self.engines, lambda engine_cls: find_connector(engine_cls, storage_cls))
         if not table:
             return ""
         return f"## Compatible Query Engines\n\nThe following query engines support this storage:\n\n{table}"

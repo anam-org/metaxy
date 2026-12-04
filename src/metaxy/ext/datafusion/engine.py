@@ -6,9 +6,9 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
 from metaxy._decorators import public
-from metaxy.ext.datafusion.handlers.native import DataFusionTableHandler
+from metaxy.ext.datafusion.connectors.native import DataFusionTableConnector
 from metaxy.ext.ibis.engine import IbisEngine
-from metaxy.metadata_store.io_handler import IOReader
+from metaxy.metadata_store.connector import ReadOnlyConnector
 from metaxy.versioning.types import HashAlgorithm
 
 if TYPE_CHECKING:
@@ -39,21 +39,21 @@ class DataFusionEngine(IbisEngine["DataFusionBackend"]):
         self,
         context: SessionContext | None = None,
         *,
-        handlers: Sequence[IOReader[DataFusionBackend, Any, Any]] | None = None,
+        connectors: Sequence[ReadOnlyConnector[DataFusionBackend, Any, Any]] | None = None,
     ) -> None:
         if context is None:
             from datafusion import SessionContext
 
             context = SessionContext()
-        super().__init__(backend="datafusion", connection_params={"config": context}, handlers=handlers)
+        super().__init__(backend="datafusion", connection_params={"config": context}, connectors=connectors)
 
     def open(self, mode: AccessMode) -> None:  # noqa: ARG002
         from metaxy.ext.datafusion._ibis import connect
 
         self._conn = connect(self.connection_params["config"])
 
-    def _create_default_handlers(self) -> list[IOReader[DataFusionBackend, Any, Any]]:
-        return [DataFusionTableHandler()]
+    def _create_default_connectors(self) -> list[ReadOnlyConnector[DataFusionBackend, Any, Any]]:
+        return [DataFusionTableConnector()]
 
     def get_default_hash_algorithm(self) -> HashAlgorithm:
         return HashAlgorithm.XXHASH64

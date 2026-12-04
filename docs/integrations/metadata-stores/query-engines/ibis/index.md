@@ -12,7 +12,7 @@ generated:
 
 # Metaxy + Ibis
 
-Metaxy uses [Ibis](https://ibis-project.org/) as a portable dataframe abstraction for SQL-based metadata stores. The [`IbisEngine`][metaxy.ext.ibis.engine.IbisEngine] is the base class for the query engines of all SQL-backed stores. Its [`IbisTableHandler`][metaxy.ext.ibis.handlers.native.IbisTableHandler] reads and writes the tables of the engine's database.
+Metaxy uses [Ibis](https://ibis-project.org/) as a portable dataframe abstraction for SQL-based metadata stores. The [`IbisEngine`][metaxy.ext.ibis.engine.IbisEngine] is the base class for the query engines of all SQL-backed stores. Its [`IbisTableConnector`][metaxy.ext.ibis.connectors.native.IbisTableConnector] reads and writes the tables of the engine's database.
 
 ## API Reference
 

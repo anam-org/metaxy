@@ -10,7 +10,7 @@ import boto3
 import clickhouse_connect
 import pytest
 from metaxy import FeatureDefinition, HashAlgorithm
-from metaxy.ext.clickhouse import ClickHouseDeltaHandler
+from metaxy.ext.clickhouse import ClickHouseDeltaConnector
 from metaxy.ext.clickhouse.engine import ClickHouseEngine
 from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
 from metaxy.metadata_store import MetadataStore
@@ -154,7 +154,7 @@ def test_table_function_uses_the_storage_endpoint() -> None:
         },
     )
 
-    assert ClickHouseDeltaHandler().table_function(table_id) == (
+    assert ClickHouseDeltaConnector().table_function(table_id) == (
         "deltaLake('http://minio:9000/bucket/metaxy/feature.delta/', 'key', 'it\\'s')"
     )
 
@@ -162,7 +162,7 @@ def test_table_function_uses_the_storage_endpoint() -> None:
 def test_table_function_without_endpoint_or_credentials() -> None:
     table_id = DeltaTableIdentifier(uri="s3://bucket/metaxy/feature.delta")
 
-    assert ClickHouseDeltaHandler().table_function(table_id) == (
+    assert ClickHouseDeltaConnector().table_function(table_id) == (
         "deltaLake('https://bucket.s3.amazonaws.com/metaxy/feature.delta/')"
     )
 

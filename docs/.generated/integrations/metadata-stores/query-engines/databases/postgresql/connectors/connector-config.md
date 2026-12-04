@@ -1,10 +1,10 @@
-::: metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler
+::: metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector
     options:
         heading_level: 2
         members: false
         show_docstring_parameters: false
 
-::: metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler.auto_cast_struct_for_jsonb
+::: metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector.auto_cast_struct_for_jsonb
     options:
         heading_level: 3
         show_root_heading: true
@@ -14,15 +14,15 @@
 === "metaxy.toml"
 
     ```toml
-    [[stores.dev.handlers]]
-    type = "metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler"
+    [[stores.dev.connectors]]
+    type = "metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector"
     auto_cast_struct_for_jsonb = true
     ```
 
 === "pyproject.toml"
 
     ```toml
-    [[tool.metaxy.stores.dev.handlers]]
-    type = "metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler"
+    [[tool.metaxy.stores.dev.connectors]]
+    type = "metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector"
     auto_cast_struct_for_jsonb = true
     ```

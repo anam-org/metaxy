@@ -1,4 +1,4 @@
-"""BigQuery-specific table handler."""
+"""BigQuery-specific table connector."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 from metaxy._decorators import public
-from metaxy.ext.ibis.handlers.native import IbisTableHandler
+from metaxy.ext.ibis.connectors.native import IbisTableConnector
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.models.feature_spec import Partition
 
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 
 @public
-class BigQueryTableHandler(IbisTableHandler):
+class BigQueryTableConnector(IbisTableConnector):
     """Creates BigQuery tables partitioned by a date or timestamp column.
 
     BigQuery partitions a table by one expression, so a feature can have at most one partition.

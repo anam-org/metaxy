@@ -1,4 +1,4 @@
-"""LanceDB database handler — reads and writes LanceDB tables with the LanceDB client and Polars."""
+"""LanceDB database connector — reads and writes LanceDB tables with the LanceDB client and Polars."""
 
 from __future__ import annotations
 
@@ -12,14 +12,14 @@ from narwhals.typing import Frame
 
 from metaxy._decorators import public
 from metaxy.ext.lancedb import LanceDBStorage, LanceDBTableIdentifier
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.connector import Connector
 from metaxy.metadata_store.utils import is_local_path
 from metaxy.models.feature_spec import Partition
 from metaxy.utils import collect_to_polars
 
 
 @public
-class PolarsLanceDBHandler(IOHandler[None, LanceDBStorage, LanceDBTableIdentifier]):
+class PolarsLanceDBConnector(Connector[None, LanceDBStorage, LanceDBTableIdentifier]):
     """Reads and writes the tables of a [LanceDB](https://lancedb.github.io/lancedb/) database with Polars.
 
     Database connections are opened on first use and released when the engine closes. Requires the `lancedb` extras.

@@ -9,8 +9,8 @@ import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
 from metaxy.ext.iceberg import IcebergStorage
+from metaxy.ext.polars.connectors.iceberg import PolarsIcebergConnector
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.polars.handlers.iceberg import PolarsIcebergHandler
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.models.types import FeatureKey
@@ -76,9 +76,9 @@ def iceberg_storage(store: MetadataStore) -> IcebergStorage:
 def iceberg_catalog(store: MetadataStore) -> Catalog:
     """The PyIceberg catalog of the open `store`."""
     storage = iceberg_storage(store)
-    handler = store.engine.get_handler(storage)
-    assert isinstance(handler, PolarsIcebergHandler)
-    return handler.catalog(storage)
+    connector = store.engine.get_connector(storage)
+    assert isinstance(connector, PolarsIcebergConnector)
+    return connector.catalog(storage)
 
 
 def test_iceberg_table_identifier(iceberg_store: MetadataStore) -> None:

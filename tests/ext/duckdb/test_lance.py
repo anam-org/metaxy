@@ -1,11 +1,11 @@
-"""DuckDB + Lance storage handler tests."""
+"""DuckDB + Lance storage connector tests."""
 
 from pathlib import Path
 
 import pytest
 from metaxy import HashAlgorithm
+from metaxy.ext.duckdb.connectors.lance import DuckDBLanceConnector
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
 from metaxy.ext.lance import LanceStorage
 from metaxy.metadata_store import MetadataStore
 
@@ -36,7 +36,7 @@ class TestDuckDBLance(
     @pytest.fixture
     def store(self, tmp_path: Path) -> MetadataStore:
         lance_path = tmp_path / "duckdb_lance_store"
-        engine = DuckDBEngine(database=":memory:", handlers=[DuckDBLanceHandler()])
+        engine = DuckDBEngine(database=":memory:", connectors=[DuckDBLanceConnector()])
         return MetadataStore(
             engine=engine,
             storage=LanceStorage(location=str(lance_path)),

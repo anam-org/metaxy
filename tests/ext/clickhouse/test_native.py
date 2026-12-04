@@ -7,7 +7,7 @@ import ibis.expr.datatypes as dt
 import polars as pl
 import pytest
 from metaxy import BaseFeature, FeatureDefinition, HashAlgorithm
-from metaxy.ext.clickhouse import ClickHouseTableHandler
+from metaxy.ext.clickhouse import ClickHouseTableConnector
 from metaxy.ext.clickhouse.engine import ClickHouseEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature import FeatureGraph
@@ -817,28 +817,28 @@ def test_clickhouse_user_defined_map_column(
 
 
 @pytest.fixture
-def ch_handler() -> ClickHouseTableHandler:
-    """ClickHouse table handler for type conversion tests (no connection needed)."""
-    return ClickHouseTableHandler()
+def ch_connector() -> ClickHouseTableConnector:
+    """ClickHouse table connector for type conversion tests (no connection needed)."""
+    return ClickHouseTableConnector()
 
 
-def test_clickhouse_ibis_map_type_to_polars(ch_handler: ClickHouseTableHandler) -> None:
-    result = ch_handler.ibis_type_to_polars(dt.Map(key_type=dt.String(), value_type=dt.Int64()))
+def test_clickhouse_ibis_map_type_to_polars(ch_connector: ClickHouseTableConnector) -> None:
+    result = ch_connector.ibis_type_to_polars(dt.Map(key_type=dt.String(), value_type=dt.Int64()))
     assert result == pl.List(pl.Struct({"key": pl.String, "value": pl.Int64}))
 
 
-def test_clickhouse_ibis_type_to_polars_nested_map(ch_handler: ClickHouseTableHandler) -> None:
+def test_clickhouse_ibis_type_to_polars_nested_map(ch_connector: ClickHouseTableConnector) -> None:
     nested = dt.Map(
         key_type=dt.String(),
         value_type=dt.Map(key_type=dt.String(), value_type=dt.Float64()),
     )
     inner = pl.List(pl.Struct({"key": pl.String, "value": pl.Float64}))
-    assert ch_handler.ibis_type_to_polars(nested) == pl.List(pl.Struct({"key": pl.String, "value": inner}))
+    assert ch_connector.ibis_type_to_polars(nested) == pl.List(pl.Struct({"key": pl.String, "value": inner}))
 
 
-def test_clickhouse_ibis_type_to_polars_delegates_non_map(ch_handler: ClickHouseTableHandler) -> None:
-    assert ch_handler.ibis_type_to_polars(dt.String()) == pl.String
-    assert ch_handler.ibis_type_to_polars(dt.UUID()) == pl.String
+def test_clickhouse_ibis_type_to_polars_delegates_non_map(ch_connector: ClickHouseTableConnector) -> None:
+    assert ch_connector.ibis_type_to_polars(dt.String()) == pl.String
+    assert ch_connector.ibis_type_to_polars(dt.UUID()) == pl.String
 
 
 def clickhouse_partition_key(store: MetadataStore, feature: type[BaseFeature]) -> str:

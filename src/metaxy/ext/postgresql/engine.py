@@ -9,8 +9,8 @@ from typing import TYPE_CHECKING, Any
 from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisEngine
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
+from metaxy.metadata_store.connector import ReadOnlyConnector
 from metaxy.metadata_store.exceptions import HashAlgorithmNotSupportedError
-from metaxy.metadata_store.io_handler import IOReader
 from metaxy.models.plan import FeaturePlan
 from metaxy.versioning.types import HashAlgorithm
 
@@ -37,14 +37,14 @@ class PostgreSQLEngine(IbisEngine["PostgresBackend"]):
         connection_string: str | None = None,
         *,
         connection_params: dict[str, Any] | None = None,
-        handlers: Sequence[IOReader[PostgresBackend, Any, Any]] | None = None,
+        connectors: Sequence[ReadOnlyConnector[PostgresBackend, Any, Any]] | None = None,
     ) -> None:
         """Initialize the engine.
 
         Args:
             connection_string: PostgreSQL connection string.
             connection_params: Ibis connection parameters, used if `connection_string` is not set.
-            handlers: Extra IO handlers, tried before the default ones.
+            connectors: Extra connectors, tried before the default ones.
         """
         if connection_string is None and connection_params is None:
             raise ValueError("Must provide either connection_string or connection_params for PostgreSQL")
@@ -53,13 +53,13 @@ class PostgreSQLEngine(IbisEngine["PostgresBackend"]):
             connection_string=connection_string,
             backend="postgres" if connection_string is None else None,
             connection_params=connection_params,
-            handlers=handlers,
+            connectors=connectors,
         )
 
-    def _create_default_handlers(self) -> list[IOReader[PostgresBackend, Any, Any]]:
-        from metaxy.ext.postgresql.handlers.native import PostgreSQLTableHandler
+    def _create_default_connectors(self) -> list[ReadOnlyConnector[PostgresBackend, Any, Any]]:
+        from metaxy.ext.postgresql.connectors.native import PostgreSQLTableConnector
 
-        return [PostgreSQLTableHandler()]
+        return [PostgreSQLTableConnector()]
 
     def _create_hash_functions(self) -> dict:
         return {}

@@ -13,13 +13,13 @@ from narwhals.typing import Frame, FrameT, IntoFrame
 
 from metaxy._decorators import public
 from metaxy.config import MetaxyConfig, StoreConfig
+from metaxy.metadata_store.connector import Connector
 from metaxy.metadata_store.exceptions import (
     FeatureNotFoundError,
     StoreNotOpenError,
     SystemDataNotFoundError,
     VersioningEngineMismatchError,
 )
-from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.query_engine import QueryEngine
 from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
@@ -108,8 +108,8 @@ def _cast_present_system_columns(
 def _by_field_columns_to_maps(df: Frame) -> Frame:
     """Convert Struct `*_by_field` columns of in-memory and Polars frames to `Map(String, value)`.
 
-    This is the frame contract of [`IOHandler.write`][metaxy.metadata_store.io_handler.IOHandler.write].
-    Lazy SQL frames are left as they are: their handlers convert them in SQL.
+    This is the frame contract of [`Connector.write`][metaxy.metadata_store.connector.Connector.write].
+    Lazy SQL frames are left as they are: their connectors convert them in SQL.
     """
     import polars as pl
 
@@ -184,7 +184,7 @@ class MetadataStore:
 
         Raises:
             ValueError: If fallback stores use different hash algorithms or truncation lengths
-            NoHandlerError: If the engine has no handler for one of the storages.
+            NoConnectorError: If the engine has no connector for one of the storages.
             ReadOnlyStorageError: If the engine can only read the primary storage.
             VersioningEngineMismatchError: If the versioning engine is attempted to be switched
                 to Polars and `versioning_engine` is set to `native`.
@@ -204,7 +204,7 @@ class MetadataStore:
         if self._storage is not None:
             engine.get_writer(self._storage)
         for fallback in self._fallback_storage:
-            engine.get_handler(fallback)
+            engine.get_connector(fallback)
         self._versioning_engine_cls = engine._versioning_engine_cls
 
         if auto_create_tables is None:
@@ -1081,11 +1081,11 @@ class MetadataStore:
         """
         from metaxy.metadata_store.fallback import FallbackStoreList
 
-        handlers = [component.build() for component in config.handlers]
-        for handler in handlers:
-            if not isinstance(handler, IOHandler):
-                raise TypeError(f"`handlers` must build IOHandlers, got {type(handler).__name__}.")
-        engine = config.engine.build(handlers=handlers) if handlers else config.engine.build()
+        connectors = [component.build() for component in config.connectors]
+        for connector in connectors:
+            if not isinstance(connector, Connector):
+                raise TypeError(f"`connectors` must build Connectors, got {type(connector).__name__}.")
+        engine = config.engine.build(connectors=connectors) if connectors else config.engine.build()
         if not isinstance(engine, QueryEngine):
             raise TypeError(f"`engine` must build a QueryEngine, got {type(engine).__name__}.")
         storage = config.storage.build() if config.storage is not None else None

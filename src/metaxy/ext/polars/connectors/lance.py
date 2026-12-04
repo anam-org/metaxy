@@ -1,4 +1,4 @@
-"""Lance dataset handler — reads and writes Lance datasets with the `lance` package and Polars."""
+"""Lance dataset connector — reads and writes Lance datasets with the `lance` package and Polars."""
 
 from __future__ import annotations
 
@@ -11,13 +11,13 @@ from narwhals.typing import Frame
 
 from metaxy._decorators import public
 from metaxy.ext.lance import LanceStorage, LanceTableIdentifier
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.connector import Connector
 from metaxy.models.feature_spec import Partition
 from metaxy.utils import collect_to_polars
 
 
 @public
-class PolarsLanceHandler(IOHandler[None, LanceStorage, LanceTableIdentifier]):
+class PolarsLanceConnector(Connector[None, LanceStorage, LanceTableIdentifier]):
     """Reads and writes [Lance](https://lance.org/) datasets with the `lance` package and Polars.
 
     Requires the `lance` extras.

@@ -25,7 +25,7 @@ def render_config(params: dict[str, Any]) -> str:
     With `show_root_heading`, the class block has a heading, so the block can stand in for the
     class in an API reference.
 
-    A class that is not a Pydantic model is a store component (a query engine or an IO handler)
+    A class that is not a Pydantic model is a store component (a query engine or a connector)
     configured with its constructor arguments, see `render_constructor_config`.
     """
     class_path = params.get("class")
@@ -117,15 +117,15 @@ def render_constructor_config(
     example tabs. The attributes are added by the `ConstructorArgumentsExtension` griffe extension
     from the `Args` sections of the class and `__init__` docstrings.
 
-    The `handlers` argument of query engines is left out: handlers have their own
-    `stores.<name>.handlers` configuration. IO handlers are entries of that array of tables,
-    so their examples select the handler by its `type`.
+    The `connectors` argument of query engines is left out: connectors have their own
+    `stores.<name>.connectors` configuration. connectors are entries of that array of tables,
+    so their examples select the connector by its `type`.
     """
-    from metaxy.metadata_store.io_handler import IOReader
+    from metaxy.metadata_store.connector import ReadOnlyConnector
 
     init = component_class.__init__  # ty: ignore[unresolved-attribute]
     namespace = vars(sys.modules[init.__module__])
-    component_type = class_path if issubclass(component_class, IOReader) else None
+    component_type = class_path if issubclass(component_class, ReadOnlyConnector) else None
 
     parts = [
         f"::: {class_path}\n"
@@ -135,7 +135,7 @@ def render_constructor_config(
         f"        show_docstring_parameters: false\n"
     ]
     for parameter in list(inspect.signature(init).parameters.values())[1:]:
-        if parameter.name in {"handlers", *exclude_fields}:
+        if parameter.name in {"connectors", *exclude_fields}:
             continue
         required = parameter.default is inspect.Parameter.empty
         annotation = (

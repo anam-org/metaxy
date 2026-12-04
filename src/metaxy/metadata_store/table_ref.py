@@ -1,7 +1,7 @@
 """Table identifier types for metadata store backends.
 
 Each storage backend has its own way of identifying tables. Storages resolve feature keys into these
-frozen table references, and IO handlers operate on them.
+frozen table references, and connectors operate on them.
 """
 
 from __future__ import annotations

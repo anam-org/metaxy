@@ -80,6 +80,6 @@ When a child config extends a parent, scalar fields are replaced, dictionary fie
 
 The [`stores`](#metaxy.config.MetaxyConfig.stores) field configures metadata store backends. This is a mapping of store names to their configurations. The [default store](#metaxy.config.MetaxyConfig.store) is named `"dev"`.
 
-Each store has a query engine and, optionally, IO handlers and storages. Each of them is a [`ComponentConfig`][metaxy.ComponentConfig]: its `type` is the import path of the class, and the other keys are passed to the class constructor. Environment variables can set these keys too, for example `METAXY_STORES__DEV__STORAGE__LOCATION`.
+Each store has a query engine and, optionally, connectors and storages. Each of them is a [`ComponentConfig`][metaxy.ComponentConfig]: its `type` is the import path of the class, and the other keys are passed to the class constructor. Environment variables can set these keys too, for example `METAXY_STORES__DEV__STORAGE__LOCATION`.
 
 --8<-- ".generated/reference/configuration/store-config.md"

@@ -41,8 +41,8 @@ with store:
 
 PostgreSQL doesn't have native map-like or struct types, so Metaxy's versioning columns are stored as `JSONB`.
 Metaxy's [`Map`](../../../../../guide/concepts/metadata-stores.md#map-datatype) versioning columns are decomposed into named `Struct` columns, JSON-encoded for storage, and reconstructed as `Map` on read, so callers always see `Map` columns.
-As a convenience feature, the default [`PostgreSQLTableHandler`][metaxy.ext.postgresql.handlers.native.PostgreSQLTableHandler] also automatically json-encodes user-defined `pl.Struct` columns when writing metadata and parses them back to `pl.Struct` when reading.
-This convenience for user columns can be disabled by passing a `PostgreSQLTableHandler` with `auto_cast_struct_for_jsonb=False` to the engine. Metaxy's versioning columns are always converted.
+As a convenience feature, the default [`PostgreSQLTableConnector`][metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector] also automatically json-encodes user-defined `pl.Struct` columns when writing metadata and parses them back to `pl.Struct` when reading.
+This convenience for user columns can be disabled by passing a `PostgreSQLTableConnector` with `auto_cast_struct_for_jsonb=False` to the engine. Metaxy's versioning columns are always converted.
 
 --8<-- ".generated/integrations/metadata-stores/query-engines/databases/postgresql/index/storages.md"
 

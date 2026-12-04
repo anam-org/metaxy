@@ -1,4 +1,4 @@
-"""ClickHouse Delta Lake handler — reads and writes Delta tables in S3 with ClickHouse's `deltaLake` table function."""
+"""ClickHouse Delta Lake connector — reads and writes Delta tables in S3 with ClickHouse's `deltaLake` table function."""
 
 from __future__ import annotations
 
@@ -12,8 +12,8 @@ from narwhals.typing import Frame
 
 from metaxy._decorators import experimental, public
 from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
-from metaxy.ext.ibis.handlers.native import IbisTableHandler
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.ext.ibis.connectors.native import IbisTableConnector
+from metaxy.metadata_store.connector import Connector
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
 from metaxy.models.feature_spec import Partition
@@ -40,7 +40,7 @@ def _storage_option(options: dict[str, Any], *names: str) -> str | None:
 
 @public
 @experimental
-class ClickHouseDeltaHandler(IOHandler["ClickHouseBackend", DeltaStorage, DeltaTableIdentifier]):
+class ClickHouseDeltaConnector(Connector["ClickHouseBackend", DeltaStorage, DeltaTableIdentifier]):
     """Reads and writes Delta Lake tables in S3 through a ClickHouse connection.
 
     ClickHouse reads the tables with its [`deltaLake`](https://clickhouse.com/docs/sql-reference/table-functions/deltalake)
@@ -143,7 +143,7 @@ class ClickHouseDeltaHandler(IOHandler["ClickHouseBackend", DeltaStorage, DeltaT
         """Append `df` to the table with ClickHouse. Rows of a local frame are uploaded to ClickHouse first."""
         upload_table = None
         if df.implementation == nw.Implementation.IBIS:
-            expr = cast("ibis.Table", IbisTableHandler._handle_ibis_map_columns(df, _MAP_COLUMNS, {}).to_native())
+            expr = cast("ibis.Table", IbisTableConnector._handle_ibis_map_columns(df, _MAP_COLUMNS, {}).to_native())
             schema = expr.schema().to_pyarrow()
         else:
             from metaxy.utils import collect_to_polars

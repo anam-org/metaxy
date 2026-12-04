@@ -1,7 +1,7 @@
 ## Supported Storage Formats
 
-Besides its native storage, the engine supports the following external storages with its default [IO handlers](./io-handlers.md):
+Besides its native storage, the engine supports the following external storages with its default [connectors](./connectors.md):
 
-| Storage | IO Handler | Access |
+| Storage | Connector | Access |
 | --- | --- | --- |
-| [`DeltaStorage`](../../../storage-formats/delta.md) | [`ClickHouseDeltaHandler`][metaxy.ext.clickhouse.handlers.delta.ClickHouseDeltaHandler] | read and write |
+| [`DeltaStorage`](../../../storage-formats/delta.md) | [`ClickHouseDeltaConnector`][metaxy.ext.clickhouse.connectors.delta.ClickHouseDeltaConnector] | read and write |

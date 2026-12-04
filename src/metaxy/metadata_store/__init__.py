@@ -1,6 +1,7 @@
 """Metadata store for feature pipeline management."""
 
 from metaxy.metadata_store.base import MetadataStore
+from metaxy.metadata_store.connector import Connector, ReadOnlyConnector
 from metaxy.metadata_store.exceptions import (
     DependencyError,
     FeatureNotFoundError,
@@ -8,11 +9,10 @@ from metaxy.metadata_store.exceptions import (
     HashAlgorithmNotSupportedError,
     MetadataSchemaError,
     MetadataStoreError,
-    NoHandlerError,
+    NoConnectorError,
     ReadOnlyStorageError,
     StoreNotOpenError,
 )
-from metaxy.metadata_store.io_handler import IOHandler, IOReader
 from metaxy.metadata_store.query_engine import QueryEngine
 from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.system import (
@@ -24,8 +24,8 @@ from metaxy.metadata_store.types import AccessMode
 __all__ = [
     "MetadataStore",
     "QueryEngine",
-    "IOHandler",
-    "IOReader",
+    "Connector",
+    "ReadOnlyConnector",
     "Storage",
     "TableRef",
     "SQLTableIdentifier",
@@ -36,7 +36,7 @@ __all__ = [
     "DependencyError",
     "StoreNotOpenError",
     "HashAlgorithmNotSupportedError",
-    "NoHandlerError",
+    "NoConnectorError",
     "ReadOnlyStorageError",
     "FEATURE_VERSIONS_KEY",
     "AccessMode",

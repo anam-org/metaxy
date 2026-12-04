@@ -54,12 +54,12 @@ component_management:
     - component_id: delta
       name: Delta Lake
       paths:
-        - src/metaxy/ext/polars/handlers/delta.py
+        - src/metaxy/ext/polars/connectors/delta.py
 
     - component_id: iceberg
       name: Iceberg
       paths:
-        - src/metaxy/ext/polars/handlers/iceberg.py
+        - src/metaxy/ext/polars/connectors/iceberg.py
 
     - component_id: lancedb
       name: LanceDB

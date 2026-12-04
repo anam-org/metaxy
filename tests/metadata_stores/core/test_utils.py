@@ -5,14 +5,14 @@ import polars as pl
 import pytest
 from ibis.common.collections import FrozenOrderedDict
 from ibis.common.temporal import IntervalUnit
-from metaxy.ext.ibis.handlers.native import IbisTableHandler
+from metaxy.ext.ibis.connectors.native import IbisTableConnector
 from metaxy.metadata_store.utils import is_local_path
 
 
 @pytest.fixture
-def handler() -> IbisTableHandler:
-    """Ibis table handler for testing ibis_type_to_polars."""
-    return IbisTableHandler()
+def connector() -> IbisTableConnector:
+    """Ibis table connector for testing ibis_type_to_polars."""
+    return IbisTableConnector()
 
 
 def test_is_local_path() -> None:
@@ -58,9 +58,9 @@ def test_is_local_path() -> None:
     ids=lambda v: str(v),
 )
 def test_ibis_type_to_polars_simple(
-    handler: IbisTableHandler, ibis_type: dt.DataType, expected_polars_type: pl.DataType
+    connector: IbisTableConnector, ibis_type: dt.DataType, expected_polars_type: pl.DataType
 ) -> None:
-    assert handler.ibis_type_to_polars(ibis_type) == expected_polars_type
+    assert connector.ibis_type_to_polars(ibis_type) == expected_polars_type
 
 
 # -- ibis_type_to_polars: custom-handled fallback types --
@@ -80,61 +80,61 @@ def test_ibis_type_to_polars_simple(
     ids=lambda v: str(v),
 )
 def test_ibis_type_to_polars_fallback(
-    handler: IbisTableHandler, ibis_type: dt.DataType, expected_polars_type: pl.DataType
+    connector: IbisTableConnector, ibis_type: dt.DataType, expected_polars_type: pl.DataType
 ) -> None:
-    assert handler.ibis_type_to_polars(ibis_type) == expected_polars_type
+    assert connector.ibis_type_to_polars(ibis_type) == expected_polars_type
 
 
 # -- ibis_type_to_polars: parametric types --
 
 
-def test_ibis_type_to_polars_timestamp_no_tz(handler: IbisTableHandler) -> None:
-    result = handler.ibis_type_to_polars(dt.Timestamp())
+def test_ibis_type_to_polars_timestamp_no_tz(connector: IbisTableConnector) -> None:
+    result = connector.ibis_type_to_polars(dt.Timestamp())
     assert result == pl.Datetime("ns")
 
 
-def test_ibis_type_to_polars_timestamp_with_tz(handler: IbisTableHandler) -> None:
-    result = handler.ibis_type_to_polars(dt.Timestamp(timezone="UTC"))
+def test_ibis_type_to_polars_timestamp_with_tz(connector: IbisTableConnector) -> None:
+    result = connector.ibis_type_to_polars(dt.Timestamp(timezone="UTC"))
     assert result == pl.Datetime("ns", "UTC")
 
 
-def test_ibis_type_to_polars_decimal(handler: IbisTableHandler) -> None:
-    result = handler.ibis_type_to_polars(dt.Decimal(precision=10, scale=2))
+def test_ibis_type_to_polars_decimal(connector: IbisTableConnector) -> None:
+    result = connector.ibis_type_to_polars(dt.Decimal(precision=10, scale=2))
     assert result == pl.Decimal(precision=10, scale=2)
 
 
-def test_ibis_type_to_polars_interval(handler: IbisTableHandler) -> None:
-    result = handler.ibis_type_to_polars(dt.Interval(unit=IntervalUnit.MICROSECOND))
+def test_ibis_type_to_polars_interval(connector: IbisTableConnector) -> None:
+    result = connector.ibis_type_to_polars(dt.Interval(unit=IntervalUnit.MICROSECOND))
     assert result == pl.Duration("us")
 
 
 # -- ibis_type_to_polars: recursive / compound types --
 
 
-def test_ibis_type_to_polars_array(handler: IbisTableHandler) -> None:
-    result = handler.ibis_type_to_polars(dt.Array(value_type=dt.Int64()))
+def test_ibis_type_to_polars_array(connector: IbisTableConnector) -> None:
+    result = connector.ibis_type_to_polars(dt.Array(value_type=dt.Int64()))
     assert result == pl.List(pl.Int64)
 
 
-def test_ibis_type_to_polars_nested_array(handler: IbisTableHandler) -> None:
-    result = handler.ibis_type_to_polars(dt.Array(value_type=dt.Array(value_type=dt.String())))
+def test_ibis_type_to_polars_nested_array(connector: IbisTableConnector) -> None:
+    result = connector.ibis_type_to_polars(dt.Array(value_type=dt.Array(value_type=dt.String())))
     assert result == pl.List(pl.List(pl.String))
 
 
-def test_ibis_type_to_polars_struct(handler: IbisTableHandler) -> None:
+def test_ibis_type_to_polars_struct(connector: IbisTableConnector) -> None:
     ibis_struct = dt.Struct(fields=FrozenOrderedDict({"name": dt.String(), "age": dt.Int32()}))
-    result = handler.ibis_type_to_polars(ibis_struct)
+    result = connector.ibis_type_to_polars(ibis_struct)
     assert result == pl.Struct({"name": pl.String, "age": pl.Int32})
 
 
 # -- ibis_type_to_polars: Map raises at base level --
 
 
-def test_ibis_map_type_to_polars_raises(handler: IbisTableHandler) -> None:
+def test_ibis_map_type_to_polars_raises(connector: IbisTableConnector) -> None:
     with pytest.raises(NotImplementedError):
-        handler.ibis_type_to_polars(dt.Map(key_type=dt.String(), value_type=dt.Int64()))
+        connector.ibis_type_to_polars(dt.Map(key_type=dt.String(), value_type=dt.Int64()))
 
 
-def test_ibis_type_to_polars_unknown_raises(handler: IbisTableHandler) -> None:
+def test_ibis_type_to_polars_unknown_raises(connector: IbisTableConnector) -> None:
     with pytest.raises(NotImplementedError):
-        handler.ibis_type_to_polars(dt.Unknown())
+        connector.ibis_type_to_polars(dt.Unknown())

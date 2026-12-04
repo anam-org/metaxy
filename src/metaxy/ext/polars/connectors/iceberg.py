@@ -15,7 +15,7 @@ from narwhals.typing import Frame
 
 from metaxy._decorators import public
 from metaxy.ext.iceberg import IcebergStorage, IcebergTableIdentifier, TableIdentifier
-from metaxy.metadata_store.io_handler import IOHandler
+from metaxy.metadata_store.connector import Connector
 from metaxy.metadata_store.storage import Storage
 from metaxy.models.feature_spec import Partition
 from metaxy.utils import collect_to_polars
@@ -37,7 +37,7 @@ def _strip_casts() -> Callable[[Any], Any]:
 
 
 @public
-class PolarsIcebergHandler(IOHandler[None, IcebergStorage, IcebergTableIdentifier]):
+class PolarsIcebergConnector(Connector[None, IcebergStorage, IcebergTableIdentifier]):
     """Reads and writes Apache Iceberg tables with PyIceberg and Polars.
 
     Catalogs are loaded on first use and closed when the engine closes.

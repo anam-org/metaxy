@@ -1,4 +1,4 @@
-"""DuckDB Delta Lake reader — reads Delta tables with DuckDB's `delta` extension."""
+"""DuckDB Delta Lake read-only connector — reads Delta tables with DuckDB's `delta` extension."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ import narwhals as nw
 
 from metaxy._decorators import public
 from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
-from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
-from metaxy.metadata_store.io_handler import IOReader
+from metaxy.ext.duckdb.engine import DuckDBConnector, ExtensionSpec
+from metaxy.metadata_store.connector import ReadOnlyConnector
 from metaxy.metadata_store.types import AccessMode
 
 if TYPE_CHECKING:
@@ -34,11 +34,13 @@ def _is_s3(location: str) -> bool:
 
 
 @public
-class DuckDBDeltaReader(DuckDBHandler[DeltaStorage], IOReader["DuckDBBackend", DeltaStorage, DeltaTableIdentifier]):
+class DuckDBDeltaReadOnlyConnector(
+    DuckDBConnector[DeltaStorage], ReadOnlyConnector["DuckDBBackend", DeltaStorage, DeltaTableIdentifier]
+):
     """Reads Delta Lake tables with DuckDB's [`delta`](https://duckdb.org/docs/stable/core_extensions/delta) extension.
 
     DuckDB scans the tables, so versioning computations on them run in DuckDB. The tables can be local or in S3.
-    For S3, the reader creates a DuckDB secret for the bucket from the storage options of the storage: the
+    For S3, the connector creates a DuckDB secret for the bucket from the storage options of the storage: the
     `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_REGION` and `AWS_ENDPOINT_URL` options.
     Without credentials, DuckDB uses the AWS credential chain.
 
