@@ -53,7 +53,7 @@ uv add metaxy
 
 ## Using Metaxy
 
-Metaxy is highly pluggable and generally can be used with any kind of incremental pipelines, storage, metadata storage, and dataframe libraries.
+Metaxy is highly pluggable and generally can be used with any pipeline orchestrator, query engine, storage, and dataframe libraries.
 
 Metaxy provides integrations with popular tools such as [Dagster](https://docs.metaxy.io/stable/integrations/orchestration/dagster), [Ray](https://docs.metaxy.io/stable/integrations/compute/ray), [ClickHouse](https://docs.metaxy.io/stable/integrations/metadata-stores/query-engines/databases/clickhouse/), [DeltaLake](https://docs.metaxy.io/stable/integrations/metadata-stores/storage-formats/delta/), [SQLModel](https://docs.metaxy.io/stable/integrations/plugins/sqlmodel/).
 
