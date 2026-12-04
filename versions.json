@@ -1,13 +1,5 @@
 [
   {
-    "version": "pr-1378",
-    "title": "pr-1378",
-    "aliases": [],
-    "properties": {
-      "hidden": true
-    }
-  },
-  {
     "version": "main",
     "title": "main",
     "aliases": [
