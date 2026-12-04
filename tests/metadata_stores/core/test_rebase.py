@@ -18,7 +18,7 @@ from metaxy import (
     MetadataStore,
 )
 from metaxy.config import MetaxyConfig
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.metadata_store.system.storage import SystemTableStorage
 from metaxy.models.lineage import LineageRelationship
@@ -178,7 +178,7 @@ def test_rebase_recalculates_provenance_by_field(tmp_path: Path, make_graph: lis
 
     Uses Delta Lake storage because DuckDB silently drops new struct keys on insert.
     """
-    store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store")))
+    store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store")))
     downstream_spec_v1 = SampleFeatureSpec(
         key=DOWNSTREAM_KEY,
         deps=[FeatureDep(feature=UPSTREAM_KEY)],

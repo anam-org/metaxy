@@ -12,7 +12,7 @@ from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
 from metaxy.ext.ducklake import (
     DuckDBCatalogConfig,
     DuckLakeConfig,
-    DuckLakeStorageConfig,
+    DuckLakeStorage,
     MotherDuckCatalogConfig,
     PostgresCatalogConfig,
     SQLiteCatalogConfig,
@@ -105,16 +105,16 @@ class DuckLakeAttachmentManager:
 
 
 @public
-class DuckDBDuckLakeHandler(DuckDBHandler[DuckLakeStorageConfig], IbisTableHandler[DuckLakeStorageConfig]):
+class DuckDBDuckLakeHandler(DuckDBHandler[DuckLakeStorage], IbisTableHandler[DuckLakeStorage]):
     """Storage handler for DuckLake tables accessed through a DuckDB connection.
 
     The DuckLake catalog of each storage is attached when the engine opens it and stays attached for the lifetime of
     the connection.
     """
 
-    def on_open(self, conn: Any, mode: AccessMode, storage_config: DuckLakeStorageConfig) -> None:
-        super().on_open(conn, mode, storage_config)
-        DuckLakeAttachmentManager(storage_config.ducklake).configure(conn.con)
+    def on_open(self, conn: Any, mode: AccessMode, storage: DuckLakeStorage) -> None:
+        super().on_open(conn, mode, storage)
+        DuckLakeAttachmentManager(storage.ducklake).configure(conn.con)
 
     def create_table(
         self,
@@ -139,9 +139,9 @@ class DuckDBDuckLakeHandler(DuckDBHandler[DuckLakeStorageConfig], IbisTableHandl
         conn.raw_sql(f"ALTER TABLE {table} SET PARTITIONED BY ({keys})")
         conn.insert(table_id.table_name, obj=obj, database=table_id.database)
 
-    def required_extensions(self, storage_config: DuckLakeStorageConfig) -> list[ExtensionSpec]:
+    def required_extensions(self, storage: DuckLakeStorage) -> list[ExtensionSpec]:
         """The base `ducklake` extension plus the extensions of the catalog and storage backends."""
-        config = storage_config.ducklake
+        config = storage.ducklake
         names = ["ducklake", *config.catalog.required_extensions()]
         if config.storage is not None:
             names += config.storage.required_extensions()

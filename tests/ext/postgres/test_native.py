@@ -6,7 +6,7 @@ import narwhals as nw
 import polars as pl
 import polars.testing
 import pytest
-from metaxy.ext.ibis import IbisStorageConfig
+from metaxy.ext.ibis import IbisStorage
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
 from metaxy.ext.postgresql import PostgreSQLTableHandler
 from metaxy.ext.postgresql.engine import PostgreSQLEngine
@@ -1588,7 +1588,7 @@ def test_postgresql_storage_database_keeps_tables_in_schema(
     feature = test_features["UpstreamFeatureA"]
     store = MetadataStore(
         engine=PostgreSQLEngine(clean_postgres_db),
-        storage=IbisStorageConfig(database="analytics"),
+        storage=IbisStorage(database="analytics"),
         auto_create_tables=True,
     )
     df = pl.DataFrame(

@@ -15,7 +15,7 @@ from metaxy._decorators import public
 from metaxy.ext.ibis.engine import IbisEngine
 from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.metadata_store.io_handler import IOReader
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.types import AccessMode
 from metaxy.versioning.types import HashAlgorithm
 
@@ -70,7 +70,7 @@ def load_extensions(conn: DuckDBPyConnection, extensions: Iterable[ExtensionSpec
             conn.execute(sql)
 
 
-DuckDBStorageT = TypeVar("DuckDBStorageT", bound=StorageConfig, contravariant=True)
+DuckDBStorageT = TypeVar("DuckDBStorageT", bound=Storage, contravariant=True)
 
 
 @public
@@ -82,12 +82,12 @@ class DuckDBHandler(Generic[DuckDBStorageT]):
     storage type, and call `super().on_open(...)` when overriding `on_open`.
     """
 
-    def required_extensions(self, storage_config: DuckDBStorageT) -> list[ExtensionSpec]:  # noqa: ARG002
-        """The DuckDB extensions needed to read and write `storage_config`."""
+    def required_extensions(self, storage: DuckDBStorageT) -> list[ExtensionSpec]:  # noqa: ARG002
+        """The DuckDB extensions needed to read and write `storage`."""
         return []
 
-    def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage_config: DuckDBStorageT) -> None:  # noqa: ARG002
-        load_extensions(conn.con, self.required_extensions(storage_config))
+    def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage: DuckDBStorageT) -> None:  # noqa: ARG002
+        load_extensions(conn.con, self.required_extensions(storage))
 
 
 def _normalise_extensions(

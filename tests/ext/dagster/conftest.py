@@ -22,7 +22,7 @@ class DagsterStoreConfigCases:
         return mx.StoreConfig(
             engine={"type": "metaxy.ext.polars.engine.PolarsEngine"},
             storage={
-                "type": "metaxy.ext.delta.DeltaStorageConfig",
+                "type": "metaxy.ext.delta.DeltaStorage",
                 "location": str(tmp_path / "delta_store"),
             },
         )

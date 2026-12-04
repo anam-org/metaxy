@@ -6,7 +6,7 @@ import pytest
 from metaxy import HashAlgorithm
 from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.ext.duckdb.handlers.lance import DuckDBLanceHandler
-from metaxy.ext.lance import LanceStorageConfig
+from metaxy.ext.lance import LanceStorage
 from metaxy.metadata_store import MetadataStore
 
 from tests.metadata_stores.shared import (
@@ -39,6 +39,6 @@ class TestDuckDBLance(
         engine = DuckDBEngine(database=":memory:", handlers=[DuckDBLanceHandler()])
         return MetadataStore(
             engine=engine,
-            storage=LanceStorageConfig(location=str(lance_path)),
+            storage=LanceStorage(location=str(lance_path)),
             hash_algorithm=HashAlgorithm.XXHASH64,
         )

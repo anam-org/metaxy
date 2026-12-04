@@ -9,7 +9,7 @@ from typing import Annotated, Any, Literal
 from pydantic import AfterValidator, Field
 
 from metaxy._decorators import public
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.table_ref import TableRef
 from metaxy.metadata_store.utils import normalize_location, sanitize_uri
 from metaxy.models.types import FeatureKey
@@ -29,8 +29,8 @@ class DeltaTableIdentifier(TableRef):
 
 
 @public
-class DeltaStorageConfig(StorageConfig):
-    """Storage configuration for Delta Lake tables under `location`.
+class DeltaStorage(Storage):
+    """Storage for Delta Lake tables under `location`.
 
     Local paths are resolved to absolute paths.
 
@@ -40,7 +40,7 @@ class DeltaStorageConfig(StorageConfig):
         type = "metaxy.ext.polars.engine.PolarsEngine"
 
         [stores.dev.storage]
-        type = "metaxy.ext.delta.DeltaStorageConfig"
+        type = "metaxy.ext.delta.DeltaStorage"
         location = "s3://my-bucket/metaxy"
 
         [stores.dev.storage.storage_options]
@@ -75,4 +75,4 @@ class DeltaStorageConfig(StorageConfig):
         return sanitize_uri(self.location)
 
 
-__all__ = ["DeltaStorageConfig", "DeltaTableIdentifier"]
+__all__ = ["DeltaStorage", "DeltaTableIdentifier"]

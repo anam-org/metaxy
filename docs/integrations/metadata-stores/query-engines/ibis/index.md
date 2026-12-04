@@ -4,7 +4,7 @@ description: "Ibis-based metadata store for SQL databases."
 generated:
   storage-config:
     kind: config
-    class: metaxy.ext.ibis.IbisStorageConfig
+    class: metaxy.ext.ibis.IbisStorage
     path_prefix: stores.dev.storage
     header_level: 3
     show_root_heading: true

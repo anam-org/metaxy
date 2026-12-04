@@ -1,4 +1,4 @@
-::: metaxy.ext.ibis.IbisStorageConfig
+::: metaxy.ext.ibis.IbisStorage
     options:
         heading_level: 3
         show_root_heading: true
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.ibis.IbisStorageConfig.database
+::: metaxy.ext.ibis.IbisStorage.database
     options:
         heading_level: 4
         show_root_heading: true

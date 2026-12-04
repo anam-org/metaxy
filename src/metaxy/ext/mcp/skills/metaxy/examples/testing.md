@@ -38,7 +38,7 @@ def test_with_custom_config(tmp_path):
     with mx.MetaxyConfig(
         stores={"test": mx.StoreConfig(
             engine={"type": "metaxy.ext.polars.engine.PolarsEngine"},
-            storage={"type": "metaxy.ext.delta.DeltaStorageConfig", "location": str(tmp_path / "delta_test")},
+            storage={"type": "metaxy.ext.delta.DeltaStorage", "location": str(tmp_path / "delta_test")},
         )}
     ).use() as config:
         store = config.get_store("test")
@@ -58,7 +58,7 @@ def metaxy_env(tmp_path):
         with mx.MetaxyConfig(
             stores={"test": mx.StoreConfig(
                 engine={"type": "metaxy.ext.polars.engine.PolarsEngine"},
-                storage={"type": "metaxy.ext.delta.DeltaStorageConfig", "location": str(tmp_path / "delta_test")},
+                storage={"type": "metaxy.ext.delta.DeltaStorage", "location": str(tmp_path / "delta_test")},
             )}
         ).use() as config:
             yield config

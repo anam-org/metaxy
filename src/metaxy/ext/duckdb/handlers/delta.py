@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 import narwhals as nw
 
 from metaxy._decorators import public
-from metaxy.ext.delta import DeltaStorageConfig, DeltaTableIdentifier
+from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
 from metaxy.ext.duckdb.engine import DuckDBHandler, ExtensionSpec
 from metaxy.metadata_store.io_handler import IOReader
 from metaxy.metadata_store.types import AccessMode
@@ -34,9 +34,7 @@ def _is_s3(location: str) -> bool:
 
 
 @public
-class DuckDBDeltaReader(
-    DuckDBHandler[DeltaStorageConfig], IOReader["DuckDBBackend", DeltaStorageConfig, DeltaTableIdentifier]
-):
+class DuckDBDeltaReader(DuckDBHandler[DeltaStorage], IOReader["DuckDBBackend", DeltaStorage, DeltaTableIdentifier]):
     """Reads Delta Lake tables with DuckDB's [`delta`](https://duckdb.org/docs/stable/core_extensions/delta) extension.
 
     DuckDB scans the tables, so versioning computations on them run in DuckDB. The tables can be local or in S3.
@@ -47,12 +45,12 @@ class DuckDBDeltaReader(
     Example:
         ```py
         import metaxy as mx
-        from metaxy.ext.delta import DeltaStorageConfig
+        from metaxy.ext.delta import DeltaStorage
         from metaxy.ext.duckdb.engine import DuckDBEngine
 
         store = mx.MetadataStore(
             engine=DuckDBEngine(database=":memory:"),
-            fallback_storage=[DeltaStorageConfig(location="s3://prod-bucket/metaxy")],
+            fallback_storage=[DeltaStorage(location="s3://prod-bucket/metaxy")],
         )
         ```
 
@@ -61,22 +59,22 @@ class DuckDBDeltaReader(
         a fallback storage of a store with the DuckDB engine.
     """
 
-    def required_extensions(self, storage_config: DeltaStorageConfig) -> list[ExtensionSpec]:
-        if not _is_s3(storage_config.location):
+    def required_extensions(self, storage: DeltaStorage) -> list[ExtensionSpec]:
+        if not _is_s3(storage.location):
             return [ExtensionSpec(name="delta")]
-        has_keys = _storage_option(storage_config.storage_options, "aws_access_key_id", "access_key_id") is not None
+        has_keys = _storage_option(storage.storage_options, "aws_access_key_id", "access_key_id") is not None
         return [ExtensionSpec(name=name) for name in ["delta", "httpfs", *([] if has_keys else ["aws"])]]
 
-    def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage_config: DeltaStorageConfig) -> None:
-        super().on_open(conn, mode, storage_config)
-        if _is_s3(storage_config.location):
-            conn.con.execute(self.secret_sql(storage_config))
+    def on_open(self, conn: DuckDBBackend, mode: AccessMode, storage: DeltaStorage) -> None:
+        super().on_open(conn, mode, storage)
+        if _is_s3(storage.location):
+            conn.con.execute(self.secret_sql(storage))
 
-    def secret_sql(self, storage_config: DeltaStorageConfig) -> str:
-        """The `CREATE SECRET` statement that gives DuckDB access to the S3 bucket of `storage_config`."""
-        options = storage_config.storage_options
-        bucket = urlsplit(storage_config.location).netloc
-        name = f"metaxy_delta_{hashlib.sha256(storage_config.location.encode()).hexdigest()[:12]}"
+    def secret_sql(self, storage: DeltaStorage) -> str:
+        """The `CREATE SECRET` statement that gives DuckDB access to the S3 bucket of `storage`."""
+        options = storage.storage_options
+        bucket = urlsplit(storage.location).netloc
+        name = f"metaxy_delta_{hashlib.sha256(storage.location.encode()).hexdigest()[:12]}"
         parameters = {
             "KEY_ID": _storage_option(options, "aws_access_key_id", "access_key_id"),
             "SECRET": _storage_option(options, "aws_secret_access_key", "secret_access_key"),

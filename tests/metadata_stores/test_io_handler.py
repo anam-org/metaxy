@@ -10,19 +10,19 @@ import narwhals as nw
 import polars as pl
 import pytest
 from metaxy import FeatureDefinition, MetadataStore
-from metaxy.ext.delta import DeltaStorageConfig, DeltaTableIdentifier
-from metaxy.ext.iceberg import IcebergStorageConfig
-from metaxy.ext.lance import LanceStorageConfig
+from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
+from metaxy.ext.iceberg import IcebergStorage
+from metaxy.ext.lance import LanceStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import PolarsDeltaHandler
 from metaxy.metadata_store.exceptions import ReadOnlyStorageError
 from metaxy.metadata_store.io_handler import IOHandler, IOReader
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.table_ref import TableRef
 from metaxy.utils import collect_to_polars
 from narwhals.typing import Frame
 
-StorageT = TypeVar("StorageT", bound=StorageConfig)
+StorageT = TypeVar("StorageT", bound=Storage)
 
 
 class GenericHandler(IOHandler[None, StorageT, TableRef]):
@@ -53,11 +53,11 @@ class GenericHandler(IOHandler[None, StorageT, TableRef]):
         raise NotImplementedError
 
 
-class DeltaOnlyHandler(GenericHandler[DeltaStorageConfig]):
+class DeltaOnlyHandler(GenericHandler[DeltaStorage]):
     pass
 
 
-class DeltaOrIcebergHandler(GenericHandler[DeltaStorageConfig | IcebergStorageConfig]):
+class DeltaOrIcebergHandler(GenericHandler[DeltaStorage | IcebergStorage]):
     pass
 
 
@@ -66,23 +66,21 @@ class InheritingHandler(DeltaOnlyHandler):
 
 
 @pytest.fixture
-def delta_storage() -> DeltaStorageConfig:
-    return DeltaStorageConfig(location="s3://bucket/delta")
+def delta_storage() -> DeltaStorage:
+    return DeltaStorage(location="s3://bucket/delta")
 
 
 @pytest.fixture
-def iceberg_storage() -> IcebergStorageConfig:
-    return IcebergStorageConfig.model_construct()
+def iceberg_storage() -> IcebergStorage:
+    return IcebergStorage.model_construct()
 
 
 @pytest.fixture
-def lance_storage() -> LanceStorageConfig:
-    return LanceStorageConfig(location="s3://bucket/lance")
+def lance_storage() -> LanceStorage:
+    return LanceStorage(location="s3://bucket/lance")
 
 
-def test_handler_serves_its_storage_type(
-    delta_storage: DeltaStorageConfig, iceberg_storage: IcebergStorageConfig
-) -> None:
+def test_handler_serves_its_storage_type(delta_storage: DeltaStorage, iceberg_storage: IcebergStorage) -> None:
     handler = DeltaOnlyHandler()
 
     assert handler.can_handle(delta_storage)
@@ -90,7 +88,7 @@ def test_handler_serves_its_storage_type(
 
 
 def test_handler_serves_every_type_of_a_union(
-    delta_storage: DeltaStorageConfig, iceberg_storage: IcebergStorageConfig, lance_storage: LanceStorageConfig
+    delta_storage: DeltaStorage, iceberg_storage: IcebergStorage, lance_storage: LanceStorage
 ) -> None:
     handler = DeltaOrIcebergHandler()
 
@@ -99,25 +97,23 @@ def test_handler_serves_every_type_of_a_union(
     assert not handler.can_handle(lance_storage)
 
 
-def test_subclass_inherits_the_storage_type(
-    delta_storage: DeltaStorageConfig, lance_storage: LanceStorageConfig
-) -> None:
+def test_subclass_inherits_the_storage_type(delta_storage: DeltaStorage, lance_storage: LanceStorage) -> None:
     handler = InheritingHandler()
 
     assert handler.can_handle(delta_storage)
     assert not handler.can_handle(lance_storage)
 
 
-def test_handler_without_storage_type_fails(delta_storage: DeltaStorageConfig) -> None:
+def test_handler_without_storage_type_fails(delta_storage: DeltaStorage) -> None:
     with pytest.raises(TypeError, match="GenericHandler does not set the storage type of IOReader"):
         GenericHandler().can_handle(delta_storage)
 
 
-class ReadOnlyDeltaStorageConfig(DeltaStorageConfig):
+class ReadOnlyDeltaStorage(DeltaStorage):
     """Delta tables that the test store only reads."""
 
 
-class DeltaReader(IOReader[None, ReadOnlyDeltaStorageConfig, DeltaTableIdentifier]):
+class DeltaReader(IOReader[None, ReadOnlyDeltaStorage, DeltaTableIdentifier]):
     """Reads Delta tables, but does not write them."""
 
     def __init__(self) -> None:
@@ -146,7 +142,7 @@ def upstream(test_features: dict[str, FeatureDefinition]) -> FeatureDefinition:
 def prod_location(tmp_path: Path, upstream: FeatureDefinition) -> str:
     """A directory of Delta tables with two rows of `upstream`, written by a full handler."""
     location = str(tmp_path / "prod")
-    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=location)).open("w") as prod:
+    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=location)).open("w") as prod:
         prod.write(
             upstream,
             pl.DataFrame({"sample_uid": [1, 2], "metaxy_provenance_by_field": [{"frames": "h", "audio": "h"}] * 2}),
@@ -157,8 +153,8 @@ def prod_location(tmp_path: Path, upstream: FeatureDefinition) -> str:
 def test_reader_serves_a_fallback_storage(tmp_path: Path, prod_location: str, upstream: FeatureDefinition) -> None:
     store = MetadataStore(
         engine=PolarsEngine(handlers=[DeltaReader()]),
-        storage=DeltaStorageConfig(location=str(tmp_path / "dev")),
-        fallback_storage=[ReadOnlyDeltaStorageConfig(location=prod_location)],
+        storage=DeltaStorage(location=str(tmp_path / "dev")),
+        fallback_storage=[ReadOnlyDeltaStorage(location=prod_location)],
     )
 
     with store:
@@ -166,8 +162,8 @@ def test_reader_serves_a_fallback_storage(tmp_path: Path, prod_location: str, up
 
 
 def test_reader_cannot_serve_the_primary_storage(prod_location: str) -> None:
-    with pytest.raises(ReadOnlyStorageError, match="DeltaReader only reads ReadOnlyDeltaStorageConfig"):
+    with pytest.raises(ReadOnlyStorageError, match="DeltaReader only reads ReadOnlyDeltaStorage"):
         MetadataStore(
             engine=PolarsEngine(handlers=[DeltaReader()]),
-            storage=ReadOnlyDeltaStorageConfig(location=prod_location),
+            storage=ReadOnlyDeltaStorage(location=prod_location),
         )

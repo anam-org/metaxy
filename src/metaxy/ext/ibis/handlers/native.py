@@ -10,18 +10,18 @@ from narwhals.typing import Frame
 from typing_extensions import TypeVar
 
 from metaxy._decorators import public
-from metaxy.ext.ibis import IbisStorageConfig
+from metaxy.ext.ibis import IbisStorage
 from metaxy.metadata_store.exceptions import (
     FeatureNotFoundError,
     TableNotFoundError,
 )
 from metaxy.metadata_store.io_handler import IOHandler
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.models.feature_spec import Partition
 
 # Subclasses that read and write SQL tables of another storage, such as DuckLake, set the storage type.
-IbisStorageT = TypeVar("IbisStorageT", bound=StorageConfig, default=IbisStorageConfig, contravariant=True)
+IbisStorageT = TypeVar("IbisStorageT", bound=Storage, default=IbisStorage, contravariant=True)
 
 if TYPE_CHECKING:
     import ibis

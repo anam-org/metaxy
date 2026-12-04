@@ -1,4 +1,4 @@
-::: metaxy.ext.lancedb.LanceDBStorageConfig
+::: metaxy.ext.lancedb.LanceDBStorage
     options:
         heading_level: 3
         show_root_heading: true
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.lancedb.LanceDBStorageConfig.location
+::: metaxy.ext.lancedb.LanceDBStorage.location
     options:
         heading_level: 4
         show_root_heading: true
@@ -37,7 +37,7 @@
     ```
 
 
-::: metaxy.ext.lancedb.LanceDBStorageConfig.connect_kwargs
+::: metaxy.ext.lancedb.LanceDBStorage.connect_kwargs
     options:
         heading_level: 4
         show_root_heading: true

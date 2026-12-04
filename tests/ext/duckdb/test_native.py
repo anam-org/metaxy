@@ -9,7 +9,7 @@ import pytest
 from metaxy import BaseFeature, HashAlgorithm
 from metaxy.config import MetaxyConfig, StoreConfig
 from metaxy.ext.duckdb import DuckDBEngine
-from metaxy.ext.ducklake import DuckLakeStorageConfig
+from metaxy.ext.ducklake import DuckLakeStorage
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
 from metaxy.models.feature import FeatureGraph
@@ -502,10 +502,10 @@ def test_duckdb_ducklake_integration(tmp_path: Path, test_graph: FeatureGraph, t
 
     with MetadataStore(
         engine=DuckDBEngine(db_path, extensions=["json"]),
-        storage=DuckLakeStorageConfig(ducklake=ducklake_config),
+        storage=DuckLakeStorage(ducklake=ducklake_config),
         auto_create_tables=True,
     ) as store:
-        assert isinstance(store.storage, DuckLakeStorageConfig)
+        assert isinstance(store.storage, DuckLakeStorage)
         assert store.storage.ducklake.alias == "lake"
 
         duckdb_conn = duckdb_engine(store)._duckdb_raw_connection()

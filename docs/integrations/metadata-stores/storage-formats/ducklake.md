@@ -4,10 +4,10 @@ description: "Learn how to store Metaxy metadata in DuckLake."
 generated:
   engines:
     kind: storage-engines
-    storage: metaxy.ext.ducklake.DuckLakeStorageConfig
+    storage: metaxy.ext.ducklake.DuckLakeStorage
   ducklake-storage-config:
     kind: config
-    class: metaxy.ext.ducklake.DuckLakeStorageConfig
+    class: metaxy.ext.ducklake.DuckLakeStorage
     path_prefix: stores.dev.storage
     header_level: 3
     show_root_heading: true
@@ -75,7 +75,7 @@ generated:
 
 [DuckLake](https://ducklake.select) is a modern LakeHouse which uses a relational database as metadata catalog.
 
-Currently, there is only one production-ready implementation of DuckLake - via DuckDB. A [`MetadataStore`][metaxy.MetadataStore] with the [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] query engine can use a [`DuckLakeStorageConfig`][metaxy.ext.ducklake.DuckLakeStorageConfig] as its [external storage](../../../guide/concepts/external-storage.md). The engine attaches the DuckLake catalog to its DuckDB connection. Learn more about the DuckDB integration [here](/integrations/metadata-stores/query-engines/embedded/duckdb/index.md).
+Currently, there is only one production-ready implementation of DuckLake - via DuckDB. A [`MetadataStore`][metaxy.MetadataStore] with the [`DuckDBEngine`][metaxy.ext.duckdb.engine.DuckDBEngine] query engine can use a [`DuckLakeStorage`][metaxy.ext.ducklake.DuckLakeStorage] as its [external storage](../../../guide/concepts/external-storage.md). The engine attaches the DuckLake catalog to its DuckDB connection. Learn more about the DuckDB integration [here](/integrations/metadata-stores/query-engines/embedded/duckdb/index.md).
 
 --8<-- ".generated/integrations/metadata-stores/storage-formats/ducklake/engines.md"
 
@@ -101,7 +101,7 @@ Each piece of configuration that manages secrets (e.g. PostgreSQL, S3, R2, GCS) 
     database = "metadata.duckdb"
 
     [stores.dev.storage]
-    type = "metaxy.ext.ducklake.DuckLakeStorageConfig"
+    type = "metaxy.ext.ducklake.DuckLakeStorage"
 
     [stores.dev.storage.ducklake.catalog]
     type = "postgres"
@@ -131,7 +131,7 @@ Each piece of configuration that manages secrets (e.g. PostgreSQL, S3, R2, GCS) 
     database = "dev.duckdb"
 
     [[stores.dev.fallback_storage]]
-    type = "metaxy.ext.ducklake.DuckLakeStorageConfig"
+    type = "metaxy.ext.ducklake.DuckLakeStorage"
     ducklake = { catalog = { type = "duckdb", uri = "catalog.duckdb" }, storage = { type = "local", path = "data/" } }
     ```
 

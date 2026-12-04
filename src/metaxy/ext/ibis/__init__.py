@@ -5,14 +5,14 @@ from __future__ import annotations
 from pydantic import Field
 
 from metaxy._decorators import public
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.models.types import FeatureKey
 
 
 @public
-class IbisStorageConfig(StorageConfig):
-    """Storage configuration for SQL tables in the database of an Ibis query engine."""
+class IbisStorage(Storage):
+    """Storage for SQL tables in the database of an Ibis query engine."""
 
     database: str | None = Field(
         default=None,
@@ -27,4 +27,4 @@ class IbisStorageConfig(StorageConfig):
         return f"{self.database or 'default'}.*"
 
 
-__all__ = ["IbisStorageConfig"]
+__all__ = ["IbisStorage"]

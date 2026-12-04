@@ -60,9 +60,9 @@ def test_extract_field_info_discriminator_detection() -> None:
 
 def test_extract_field_info_nested_model_detection() -> None:
     """Test that nested pydantic model fields are detected."""
-    from metaxy.ext.ducklake import DuckLakeStorageConfig
+    from metaxy.ext.ducklake import DuckLakeStorage
 
-    fields = extract_field_info(DuckLakeStorageConfig)
+    fields = extract_field_info(DuckLakeStorage)
 
     ducklake_fields = [f for f in fields if f["name"] == "ducklake"]
     assert len(ducklake_fields) == 1

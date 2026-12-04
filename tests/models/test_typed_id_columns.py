@@ -6,7 +6,7 @@ from typing import Any
 import narwhals as nw
 import polars as pl
 import pytest
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
 from metaxy.metadata_store import MetadataStore
@@ -278,7 +278,7 @@ def test_metadata_store_with_custom_id_columns(graph: FeatureGraph, tmp_path: Pa
     ):
         pass
 
-    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))).open(
+    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
         "w"
     ) as store:
         # Write metadata with string ID

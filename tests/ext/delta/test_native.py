@@ -8,7 +8,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.feature_definition import FeatureDefinition
@@ -26,9 +26,9 @@ from tests.metadata_stores.shared import (
 )
 
 
-def delta_storage(store: MetadataStore) -> DeltaStorageConfig:
+def delta_storage(store: MetadataStore) -> DeltaStorage:
     """The Delta storage of `store`."""
-    assert isinstance(store.storage, DeltaStorageConfig)
+    assert isinstance(store.storage, DeltaStorage)
     return store.storage
 
 
@@ -40,7 +40,7 @@ def feature_uri(store: MetadataStore, key: FeatureKey) -> str:
 @pytest.fixture
 def delta_store(tmp_path: Path) -> MetadataStore:
     """A MetadataStore backed by a local temporary directory."""
-    return MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store")))
+    return MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store")))
 
 
 @pytest.fixture
@@ -49,7 +49,7 @@ def delta_s3_store(s3_bucket_and_storage_options: tuple[str, dict[str, str]]) ->
     bucket_name, storage_options = s3_bucket_and_storage_options
     return MetadataStore(
         engine=PolarsEngine(),
-        storage=DeltaStorageConfig(location=f"s3://{bucket_name}/delta_store", storage_options=storage_options),
+        storage=DeltaStorage(location=f"s3://{bucket_name}/delta_store", storage_options=storage_options),
     )
 
 
@@ -69,7 +69,7 @@ class TestDelta(
     def store(self, tmp_path: Path) -> MetadataStore:
         return MetadataStore(
             engine=PolarsEngine(),
-            storage=DeltaStorageConfig(location=str(tmp_path / "delta_store")),
+            storage=DeltaStorage(location=str(tmp_path / "delta_store")),
             hash_algorithm=HashAlgorithm.XXHASH64,
         )
 
@@ -93,7 +93,7 @@ class TestDeltaFlatLayout(CRUDTests, DeletionTests, FilterTests, ResolveUpdateTe
     def store(self, tmp_path: Path) -> MetadataStore:
         return MetadataStore(
             engine=PolarsEngine(),
-            storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"), layout="flat"),
+            storage=DeltaStorage(location=str(tmp_path / "delta_store"), layout="flat"),
             hash_algorithm=HashAlgorithm.XXHASH64,
         )
 

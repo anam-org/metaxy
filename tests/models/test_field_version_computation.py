@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.graph.diff.differ import GraphDiffer
 from metaxy.metadata_store import MetadataStore
@@ -62,7 +62,7 @@ def test_load_snapshot_data_computes_proper_field_versions(
     # Field versions should be different from each other (different code versions)
     assert parent_field1_version != parent_field2_version
 
-    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))).open(
+    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
         "w"
     ) as store:
         # Record snapshot
@@ -107,7 +107,7 @@ def test_load_snapshot_data_fallback_when_graph_reconstruction_fails(
     ):
         pass
 
-    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))).open(
+    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
         "w"
     ) as store:
         # Record snapshot
@@ -146,7 +146,7 @@ def test_field_key_normalization(graph: FeatureGraph, tmp_path: Path):
     ):
         pass
 
-    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store"))).open(
+    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
         "w"
     ) as store:
         # Record snapshot

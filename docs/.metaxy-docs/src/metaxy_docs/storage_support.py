@@ -17,7 +17,7 @@ from typing import Any
 
 from metaxy.metadata_store.io_handler import IOHandler, IOReader
 from metaxy.metadata_store.query_engine import QueryEngine
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 
 ENGINE_KIND = "engine-storages"
 STORAGE_KIND = "storage-engines"
@@ -33,9 +33,7 @@ def _uninitialized(engine_cls: type[QueryEngine[Any]]) -> QueryEngine[Any]:
     return engine_cls.__new__(engine_cls)
 
 
-def find_handler(
-    engine_cls: type[QueryEngine[Any]], storage_cls: type[StorageConfig]
-) -> IOReader[Any, Any, Any] | None:
+def find_handler(engine_cls: type[QueryEngine[Any]], storage_cls: type[Storage]) -> IOReader[Any, Any, Any] | None:
     """The first default handler of `engine_cls` that can handle `storage_cls`."""
     handlers = _uninitialized(engine_cls)._create_default_handlers()
     storage = storage_cls.model_construct()

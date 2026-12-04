@@ -1,4 +1,4 @@
-::: metaxy.ext.delta.DeltaStorageConfig
+::: metaxy.ext.delta.DeltaStorage
     options:
         heading_level: 3
         show_root_heading: true
@@ -8,7 +8,7 @@
         members: false
 
 
-::: metaxy.ext.delta.DeltaStorageConfig.location
+::: metaxy.ext.delta.DeltaStorage.location
     options:
         heading_level: 4
         show_root_heading: true
@@ -37,7 +37,7 @@
     ```
 
 
-::: metaxy.ext.delta.DeltaStorageConfig.layout
+::: metaxy.ext.delta.DeltaStorage.layout
     options:
         heading_level: 4
         show_root_heading: true
@@ -66,7 +66,7 @@
     ```
 
 
-::: metaxy.ext.delta.DeltaStorageConfig.storage_options
+::: metaxy.ext.delta.DeltaStorage.storage_options
     options:
         heading_level: 4
         show_root_heading: true
@@ -95,7 +95,7 @@
     ```
 
 
-::: metaxy.ext.delta.DeltaStorageConfig.write_options
+::: metaxy.ext.delta.DeltaStorage.write_options
     options:
         heading_level: 4
         show_root_heading: true

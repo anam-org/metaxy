@@ -14,7 +14,7 @@ from metaxy._hashing import (
     truncate_struct_column,
 )
 from metaxy.config import MetaxyConfig
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
@@ -28,7 +28,7 @@ from metaxy_testing import by_field_maps_to_structs
 
 @pytest.fixture
 def delta_store(tmp_path: Path) -> MetadataStore:
-    return MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_store")))
+    return MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store")))
 
 
 class TestHashTruncationUtils:
@@ -367,7 +367,7 @@ hash_truncation_length = 16
 type = "metaxy.ext.polars.engine.PolarsEngine"
 
 [stores.dev.storage]
-type = "metaxy.ext.delta.DeltaStorageConfig"
+type = "metaxy.ext.delta.DeltaStorage"
 location = "{delta_path}"
 """)
 

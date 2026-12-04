@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import polars as pl
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
-from metaxy.ext.iceberg import IcebergStorageConfig
+from metaxy.ext.iceberg import IcebergStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.iceberg import PolarsIcebergHandler
 from metaxy.metadata_store import MetadataStore
@@ -34,7 +34,7 @@ from tests.metadata_stores.shared import (
 @pytest.fixture
 def iceberg_store(tmp_path: Path) -> MetadataStore:
     """Default Iceberg store with warehouse at tmp_path/iceberg_store."""
-    return MetadataStore(engine=PolarsEngine(), storage=IcebergStorageConfig(location=str(tmp_path / "iceberg_store")))
+    return MetadataStore(engine=PolarsEngine(), storage=IcebergStorage(location=str(tmp_path / "iceberg_store")))
 
 
 @pytest.fixture
@@ -42,7 +42,7 @@ def iceberg_custom_ns_store(tmp_path: Path) -> MetadataStore:
     """Iceberg store with a custom namespace."""
     return MetadataStore(
         engine=PolarsEngine(),
-        storage=IcebergStorageConfig(location=str(tmp_path / "iceberg_store"), namespace="custom_ns"),
+        storage=IcebergStorage(location=str(tmp_path / "iceberg_store"), namespace="custom_ns"),
     )
 
 
@@ -62,14 +62,14 @@ class TestIceberg(
     def store(self, tmp_path: Path) -> MetadataStore:
         return MetadataStore(
             engine=PolarsEngine(),
-            storage=IcebergStorageConfig(location=str(tmp_path / "iceberg_store")),
+            storage=IcebergStorage(location=str(tmp_path / "iceberg_store")),
             hash_algorithm=HashAlgorithm.XXHASH64,
         )
 
 
-def iceberg_storage(store: MetadataStore) -> IcebergStorageConfig:
+def iceberg_storage(store: MetadataStore) -> IcebergStorage:
     """The Iceberg storage of `store`."""
-    assert isinstance(store.storage, IcebergStorageConfig)
+    assert isinstance(store.storage, IcebergStorage)
     return store.storage
 
 

@@ -8,7 +8,7 @@ from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from metaxy._decorators import public
-from metaxy.ext.ibis import IbisStorageConfig
+from metaxy.ext.ibis import IbisStorage
 from metaxy.ext.ibis.handlers.native import IbisTableHandler
 from metaxy.ext.ibis.versioning import IbisVersioningEngine
 from metaxy.metadata_store.exceptions import (
@@ -76,8 +76,8 @@ class IbisEngine(QueryEngine[IbisConnT], ABC):
     def _create_default_handlers(self) -> list[IOReader[IbisConnT, Any, Any]]:
         return [IbisTableHandler()]
 
-    def native_storage(self) -> IbisStorageConfig:
-        return IbisStorageConfig()
+    def native_storage(self) -> IbisStorage:
+        return IbisStorage()
 
     def open(self, mode: AccessMode) -> None:  # noqa: ARG002
         import ibis

@@ -4,10 +4,10 @@ description: "Learn how to use Delta Lake to store Metaxy metadata."
 generated:
   engines:
     kind: storage-engines
-    storage: metaxy.ext.delta.DeltaStorageConfig
+    storage: metaxy.ext.delta.DeltaStorage
   delta-storage-config:
     kind: config
-    class: metaxy.ext.delta.DeltaStorageConfig
+    class: metaxy.ext.delta.DeltaStorage
     path_prefix: stores.dev.storage
     header_level: 3
     show_root_heading: true
@@ -15,7 +15,7 @@ generated:
 
 # Metaxy + Delta Lake
 
-[Delta Lake](https://delta.io/) is an open-source lakehouse storage format with ACID transactions and schema enforcement. To use Metaxy with Delta Lake, create a [`MetadataStore`][metaxy.MetadataStore] with a [`DeltaStorageConfig`][metaxy.ext.delta.DeltaStorageConfig]. The store persists metadata as Delta tables. With the [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine], versioning computations run in memory with Polars.
+[Delta Lake](https://delta.io/) is an open-source lakehouse storage format with ACID transactions and schema enforcement. To use Metaxy with Delta Lake, create a [`MetadataStore`][metaxy.MetadataStore] with a [`DeltaStorage`][metaxy.ext.delta.DeltaStorage]. The store persists metadata as Delta tables. With the [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine], versioning computations run in memory with Polars.
 
 It supports the local filesystem and remote object stores.
 
@@ -29,11 +29,11 @@ pip install 'metaxy[delta]'
 
 ```py
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 
 store = mx.MetadataStore(
     engine=PolarsEngine(),
-    storage=DeltaStorageConfig(location="s3://my-bucket/metaxy", storage_options={"AWS_REGION": "us-west-2"}),
+    storage=DeltaStorage(location="s3://my-bucket/metaxy", storage_options={"AWS_REGION": "us-west-2"}),
 )
 ```
 

@@ -9,9 +9,9 @@ from typing import Any
 import polars as pl
 import pytest
 from metaxy.config import InvalidConfigError, MetaxyConfig, StoreConfig
-from metaxy.ext.delta import DeltaStorageConfig, DeltaTableIdentifier
+from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
 from metaxy.ext.duckdb.engine import DuckDBEngine
-from metaxy.ext.ibis import IbisStorageConfig
+from metaxy.ext.ibis import IbisStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.handlers.delta import PolarsDeltaHandler
 from metaxy.metadata_store import MetadataStore
@@ -21,7 +21,7 @@ from metaxy.models.feature_spec import Partition
 from metaxy.utils import collect_to_polars
 from narwhals.typing import Frame
 
-DELTA_STORAGE = "metaxy.ext.delta.DeltaStorageConfig"
+DELTA_STORAGE = "metaxy.ext.delta.DeltaStorage"
 
 
 class RecordingDeltaHandler(PolarsDeltaHandler):
@@ -83,8 +83,8 @@ def test_store_is_built_from_engine_and_storages(
 
     dev_store = config.get_store("dev")
     assert isinstance(dev_store.engine, PolarsEngine)
-    assert dev_store.storage == DeltaStorageConfig(location=dev, layout="flat")
-    assert dev_store._fallback_storage == (DeltaStorageConfig(location=prod),)
+    assert dev_store.storage == DeltaStorage(location=dev, layout="flat")
+    assert dev_store._fallback_storage == (DeltaStorage(location=prod),)
     with dev_store:
         assert collect_to_polars(dev_store.read(upstream))["sample_uid"].to_list() == [1]
 
@@ -98,7 +98,7 @@ def test_storage_defaults_to_engine_native_storage(make_config: Callable[..., Me
 
     assert isinstance(store, MetadataStore)
     assert isinstance(store.engine, DuckDBEngine)
-    assert store.storage == IbisStorageConfig()
+    assert store.storage == IbisStorage()
 
 
 @pytest.mark.parametrize(
@@ -107,7 +107,7 @@ def test_storage_defaults_to_engine_native_storage(make_config: Callable[..., Me
         pytest.param({"engine": {"type": DELTA_STORAGE, "location": "x"}}, "must build a QueryEngine", id="engine"),
         pytest.param(
             {"engine": {"type": POLARS_ENGINE}, "storage": {"type": POLARS_ENGINE}},
-            "must build a StorageConfig",
+            "must build a Storage",
             id="storage",
         ),
     ],
@@ -165,7 +165,7 @@ def test_ducklake_storage(
         dev={
             "engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": str(tmp_path / "m.duckdb")},
             "storage": {
-                "type": "metaxy.ext.ducklake.DuckLakeStorageConfig",
+                "type": "metaxy.ext.ducklake.DuckLakeStorage",
                 "ducklake": {
                     "catalog": {"type": "duckdb", "uri": str(tmp_path / "catalog.duckdb")},
                     "storage": {"type": "local", "path": str(tmp_path / "data")},
@@ -188,7 +188,7 @@ def test_lance_storage_on_polars_engine(
     config = make_config(
         dev={
             "engine": {"type": POLARS_ENGINE},
-            "storage": {"type": "metaxy.ext.lance.LanceStorageConfig", "location": str(tmp_path)},
+            "storage": {"type": "metaxy.ext.lance.LanceStorage", "location": str(tmp_path)},
         }
     )
 
@@ -224,8 +224,8 @@ def test_delta_write_options(
 def test_delta_storage_resolves_local_paths(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
 
-    assert DeltaStorageConfig(location="file://relative").location == str(tmp_path / "relative")
-    assert DeltaStorageConfig(location="s3://bucket/prefix/").location == "s3://bucket/prefix"
+    assert DeltaStorage(location="file://relative").location == str(tmp_path / "relative")
+    assert DeltaStorage(location="s3://bucket/prefix/").location == "s3://bucket/prefix"
 
 
 @pytest.mark.delta
@@ -264,7 +264,7 @@ def test_ducklake_fallback_next_to_native_tables(
     make_config: Callable[..., MetaxyConfig], tmp_path: Path, upstream: Any, upstream_df: pl.DataFrame
 ) -> None:
     ducklake = {
-        "type": "metaxy.ext.ducklake.DuckLakeStorageConfig",
+        "type": "metaxy.ext.ducklake.DuckLakeStorage",
         "ducklake": {
             "catalog": {"type": "duckdb", "uri": str(tmp_path / "catalog.duckdb")},
             "storage": {"type": "local", "path": str(tmp_path / "data")},
@@ -292,9 +292,9 @@ def test_lancedb_storage_needs_the_lancedb_client(make_config: Callable[..., Met
     config = make_config(
         dev={
             "engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": str(tmp_path / "m.duckdb")},
-            "storage": {"type": "metaxy.ext.lancedb.LanceDBStorageConfig", "location": "db://my-database"},
+            "storage": {"type": "metaxy.ext.lancedb.LanceDBStorage", "location": "db://my-database"},
         }
     )
 
-    with pytest.raises(InvalidConfigError, match="No handler registered for LanceDBStorageConfig"):
+    with pytest.raises(InvalidConfigError, match="No handler registered for LanceDBStorage"):
         config.get_store("dev")

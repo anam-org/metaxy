@@ -7,7 +7,7 @@ import pytest
 from datafusion import SessionContext
 from metaxy import FeatureDep, FeatureGraph, MetadataStore
 from metaxy.ext.datafusion import DataFusionEngine
-from metaxy.ext.ibis import IbisStorageConfig
+from metaxy.ext.ibis import IbisStorage
 from metaxy.ext.ibis.versioning import IbisVersioningEngine
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_arrow
@@ -39,7 +39,7 @@ def test_datafusion_engine_uses_shared_context_and_executes_hashes() -> None:
             {"md5": "0cc175b9c0f1b6a831c399e269772661", "xxhash64": "15154266338359012955"}
         ]
 
-        storage = IbisStorageConfig()
+        storage = IbisStorage()
         engine.write(
             table_key,
             nw.from_native(ibis.memtable({"value": ["xyz"]})),
@@ -89,7 +89,7 @@ def test_datafusion_versioning_maps_multivalue_rows_with_nulls() -> None:
 
 def test_datafusion_hard_delete_removes_matching_rows() -> None:
     engine = DataFusionEngine()
-    storage = IbisStorageConfig()
+    storage = IbisStorage()
     key = FeatureKey(["delete_test"])
 
     with engine.session("w"):

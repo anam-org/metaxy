@@ -21,7 +21,7 @@ from metaxy.metadata_store.exceptions import (
 )
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.metadata_store.query_engine import QueryEngine
-from metaxy.metadata_store.storage_config import StorageConfig
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
 from metaxy.metadata_store.table_ref import SQLTableIdentifier
 from metaxy.metadata_store.types import AccessMode
@@ -141,8 +141,8 @@ class MetadataStore:
         fallback_stores: Sequence[MetadataStore | str] | None = None,
         auto_create_tables: bool | None = None,
         materialization_id: str | None = None,
-        storage: StorageConfig | None = None,
-        fallback_storage: Sequence[StorageConfig] = (),
+        storage: Storage | None = None,
+        fallback_storage: Sequence[Storage] = (),
     ):
         """
         Initialize the metadata store.
@@ -199,12 +199,12 @@ class MetadataStore:
         self._transaction_timestamp: datetime | None = None
         self._soft_delete_in_progress: bool = False
         self._engine: QueryEngine[Any] = engine
-        self._storage: StorageConfig | None = storage if storage is not None else engine.native_storage()
-        self._fallback_storage: tuple[StorageConfig, ...] = tuple(fallback_storage)
+        self._storage: Storage | None = storage if storage is not None else engine.native_storage()
+        self._fallback_storage: tuple[Storage, ...] = tuple(fallback_storage)
         if self._storage is not None:
             engine.get_writer(self._storage)
-        for storage_config in self._fallback_storage:
-            engine.get_handler(storage_config)
+        for fallback in self._fallback_storage:
+            engine.get_handler(fallback)
         self._versioning_engine_cls = engine._versioning_engine_cls
 
         if auto_create_tables is None:
@@ -1091,8 +1091,8 @@ class MetadataStore:
         storage = config.storage.build() if config.storage is not None else None
         fallback_storage = [component.build() for component in config.fallback_storage]
         for built in [storage, *fallback_storage]:
-            if built is not None and not isinstance(built, StorageConfig):
-                raise TypeError(f"Storages must build a StorageConfig, got {type(built).__name__}.")
+            if built is not None and not isinstance(built, Storage):
+                raise TypeError(f"Storages must build a Storage, got {type(built).__name__}.")
         store = cls(
             engine,
             storage=storage,
@@ -1140,12 +1140,12 @@ class MetadataStore:
         return self._engine
 
     @property
-    def storage(self) -> StorageConfig | None:
+    def storage(self) -> Storage | None:
         """The primary storage, or `None` if the engine has no native storage and none was given."""
         return self._storage
 
     @property
-    def fallback_storage(self) -> tuple[StorageConfig, ...]:
+    def fallback_storage(self) -> tuple[Storage, ...]:
         """The read-only storages, in read order after the primary storage."""
         return self._fallback_storage
 
@@ -1377,16 +1377,16 @@ class MetadataStore:
 
     # ========== Helper Methods ==========
 
-    def _read_storages(self) -> tuple[StorageConfig, ...]:
+    def _read_storages(self) -> tuple[Storage, ...]:
         """Return the storages in read order: the primary storage, then the fallback storages."""
         primary = () if self._storage is None else (self._storage,)
         return (*primary, *self._fallback_storage)
 
-    def _find_read_storage(self, key: FeatureKey) -> StorageConfig | None:
+    def _find_read_storage(self, key: FeatureKey) -> Storage | None:
         """Return the first storage in read order that has `key`, or `None`."""
         return next((sc for sc in self._read_storages() if self._engine.has_feature(key, sc)), None)
 
-    def _write_storage(self) -> StorageConfig:
+    def _write_storage(self) -> Storage:
         """Return the primary storage, the only storage that is written to."""
         if self._storage is None:
             raise ValueError(

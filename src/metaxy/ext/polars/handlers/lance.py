@@ -10,14 +10,14 @@ import polars as pl
 from narwhals.typing import Frame
 
 from metaxy._decorators import public
-from metaxy.ext.lance import LanceStorageConfig, LanceTableIdentifier
+from metaxy.ext.lance import LanceStorage, LanceTableIdentifier
 from metaxy.metadata_store.io_handler import IOHandler
 from metaxy.models.feature_spec import Partition
 from metaxy.utils import collect_to_polars
 
 
 @public
-class PolarsLanceHandler(IOHandler[None, LanceStorageConfig, LanceTableIdentifier]):
+class PolarsLanceHandler(IOHandler[None, LanceStorage, LanceTableIdentifier]):
     """Reads and writes [Lance](https://lance.org/) datasets with the `lance` package and Polars.
 
     Requires the `lance` extras.

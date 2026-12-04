@@ -27,7 +27,7 @@ class PolarsEngine(QueryEngine[None]):
         type = "metaxy.ext.polars.engine.PolarsEngine"
 
         [stores.dev.storage]
-        type = "metaxy.ext.delta.DeltaStorageConfig"
+        type = "metaxy.ext.delta.DeltaStorage"
         location = "/path/to/metaxy"
         ```
     """

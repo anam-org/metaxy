@@ -16,7 +16,7 @@ from metaxy import (
     FieldKey,
     FieldSpec,
 )
-from metaxy.ext.delta import DeltaStorageConfig
+from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.metadata_store import (
     FeatureNotFoundError,
@@ -143,15 +143,15 @@ def multi_env_stores(
     tmp_path: Path,
 ) -> Iterator[dict[str, MetadataStore]]:
     """Multi-environment store setup (prod, staging, dev)."""
-    prod = MetadataStore(engine=PolarsEngine(), storage=DeltaStorageConfig(location=str(tmp_path / "delta_prod")))
+    prod = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_prod")))
     staging = MetadataStore(
         engine=PolarsEngine(),
-        storage=DeltaStorageConfig(location=str(tmp_path / "delta_staging")),
+        storage=DeltaStorage(location=str(tmp_path / "delta_staging")),
         fallback_stores=[prod],
     )
     dev = MetadataStore(
         engine=PolarsEngine(),
-        storage=DeltaStorageConfig(location=str(tmp_path / "delta_dev")),
+        storage=DeltaStorage(location=str(tmp_path / "delta_dev")),
         fallback_stores=[staging],
     )
 
