@@ -115,14 +115,16 @@ jobs:
         run: >
           dagger call --engine=cloud
           ${{ github.ref == 'refs/heads/main' && '--codecov-token env://CODECOV_TOKEN' || '' }}
+          ${{ !inputs.use-tach && '--full' || '' }}
           extra-tests
           get --key ${{ matrix.suite }}
           run
 
   test-python-versions:
     needs: filter
-    # Cloud Checks run the suites on Python 3.11; this job runs them on the other versions.
-    if: ${{ (inputs.run-all-checks || needs.filter.outputs.test == 'true') && inputs.python-versions != '["3.11"]' }}
+    # Cloud Checks run the suites on Python 3.11. On pull requests they skip unaffected tests, so a pull request
+    # without use-tach also runs 3.11 here; otherwise this job runs only the other versions.
+    if: ${{ (inputs.run-all-checks || needs.filter.outputs.test == 'true') && ((github.event_name == 'pull_request' && !inputs.use-tach) || inputs.python-versions != '["3.11"]') }}
     permissions:
       contents: read
     runs-on: depot-ubuntu-latest
@@ -130,8 +132,7 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ${{ fromJSON(inputs.python-versions) }}
-        exclude:
-          - python-version: "3.11"
+        exclude: ${{ (github.event_name != 'pull_request' || inputs.use-tach) && fromJSON('[{"python-version":"3.11"}]') || fromJSON('[]') }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v6.0.2
@@ -143,10 +144,11 @@ jobs:
       - name: Run the test suites on Python ${{ matrix.python-version }}
         env:
           DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}
-        # The python-<version> workspace environments in dagger.toml set the suites' Python version.
+        # The python-<version> workspace environments in dagger.toml set the suites' Python version,
+        # and the python-<version>-full ones also run every test.
         run: >
           dagger check --engine=cloud
-          --env "python-${{ matrix.python-version }}"
+          --env "python-${{ matrix.python-version }}${{ !inputs.use-tach && '-full' || '' }}"
           'dag+check://?check=run'
 
   test-windows:

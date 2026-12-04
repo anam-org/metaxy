@@ -86,10 +86,11 @@ async def _run(
     ws: Workspace,
     suite: TestSuite,
     python_version: str,
+    full: bool,
     motherduck_token: Secret | None,
     codecov_token: Secret | None,
 ) -> None:
-    """Run `suite`, skipping the tests unaffected by the changes since the merge base with `main`.
+    """Run `suite`. Unless `full`, skip the tests unaffected by the changes since the merge base with `main`.
 
     On `main`, with `codecov_token`, every test runs under coverage and the report is uploaded to Codecov.
     Tests get nested Dagger access to start the services they need.
@@ -105,7 +106,7 @@ async def _run(
             return await merge_base(ws)
 
     ctr, (base, head) = await asyncio.gather(build(), find_merge_base())
-    tach = tach_args(base, head)
+    tach = [] if full else tach_args(base, head)
     if tach:
         # Last, so only the pytest run depends on the merge base. Intent-to-add
         # entries make the files that are new since the merge base part of the diff.
@@ -186,6 +187,7 @@ class Suite:
     # checks builds nothing.
     ws: Workspace | None = None
     python_version: str = "3.11"
+    full: bool = False
     motherduck_token: Secret | None = None
     codecov_token: Secret | None = None
 
@@ -200,7 +202,7 @@ class Suite:
     async def run(self) -> None:
         """Run the suite's tests."""
         assert self.ws is not None
-        await _run(self.ws, self.suite, self.python_version, self.motherduck_token, self.codecov_token)
+        await _run(self.ws, self.suite, self.python_version, self.full, self.motherduck_token, self.codecov_token)
 
 
 @object_type
@@ -212,6 +214,7 @@ class ExtraSuite:
     # Not `field()`s: only `container` and `run` read them.
     ws: Workspace | None = None
     python_version: str = "3.11"
+    full: bool = False
     motherduck_token: Secret | None = None
     codecov_token: Secret | None = None
 
@@ -225,7 +228,7 @@ class ExtraSuite:
     async def run(self) -> None:
         """Run the suite's tests."""
         assert self.ws is not None
-        await _run(self.ws, self.suite, self.python_version, self.motherduck_token, self.codecov_token)
+        await _run(self.ws, self.suite, self.python_version, self.full, self.motherduck_token, self.codecov_token)
 
 
 @object_type
@@ -239,6 +242,7 @@ class TestSuites:
     ws: Workspace | None = None
     config: str = ""
     python_version: str = "3.11"
+    full: bool = False
     motherduck_token: Secret | None = None
     codecov_token: Secret | None = None
 
@@ -250,6 +254,7 @@ class TestSuites:
             suite=TestSuite.from_config(tomllib.loads(self.config), name),
             ws=self.ws,
             python_version=self.python_version,
+            full=self.full,
             motherduck_token=self.motherduck_token,
             codecov_token=self.codecov_token,
         )
@@ -266,6 +271,7 @@ class ExtraTestSuites:
     ws: Workspace | None = None
     config: str = ""
     python_version: str = "3.11"
+    full: bool = False
     motherduck_token: Secret | None = None
     codecov_token: Secret | None = None
 
@@ -277,6 +283,7 @@ class ExtraTestSuites:
             suite=TestSuite.from_config(tomllib.loads(self.config), name),
             ws=self.ws,
             python_version=self.python_version,
+            full=self.full,
             motherduck_token=self.motherduck_token,
             codecov_token=self.codecov_token,
         )

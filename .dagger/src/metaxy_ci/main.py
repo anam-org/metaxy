@@ -23,6 +23,9 @@ class MetaxyCi:
         Secret | None, Doc("Codecov token. With it, the test suites upload coverage to Codecov on the main branch.")
     ] = None
     python_version: Annotated[str, Doc("Python version the test suites run on, e.g. 3.13.")] = "3.11"
+    full: Annotated[
+        bool, Doc("Run every test. Otherwise the test suites skip the tests that the changes since main do not affect.")
+    ] = False
 
     @function
     async def image(
@@ -48,6 +51,7 @@ class MetaxyCi:
             ws=self.ws,
             config=config,
             python_version=self.python_version,
+            full=self.full,
             motherduck_token=self.motherduck_token,
             codecov_token=self.codecov_token,
         )
@@ -61,6 +65,7 @@ class MetaxyCi:
             ws=self.ws,
             config=config,
             python_version=self.python_version,
+            full=self.full,
             motherduck_token=self.motherduck_token,
             codecov_token=self.codecov_token,
         )

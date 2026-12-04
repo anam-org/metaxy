@@ -136,6 +136,7 @@ type ModuleTypes {
             .withArg("motherduck_token", typeDef.withOptional(true).withObject("Secret").withOptional(true), description: "MotherDuck token for the MotherDuck tests, which are skipped without it.", defaultValue: ("null" :: Dagger.JSON!))
             .withArg("codecov_token", typeDef.withOptional(true).withObject("Secret").withOptional(true), description: "Codecov token. With it, the test suites upload coverage to Codecov on the main branch.", defaultValue: ("null" :: Dagger.JSON!))
             .withArg("python_version", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Python version the test suites run on, e.g. 3.13.", defaultValue: ("\"3.11\"" :: Dagger.JSON!))
+            .withArg("full", typeDef.withKind(TypeDefKind.BOOLEAN_KIND), description: "Run every test. Otherwise the test suites skip the tests that the changes since main do not affect.", defaultValue: ("false" :: Dagger.JSON!))
         ),
     ]
   }
