@@ -83,28 +83,36 @@ async def generate(ws: Workspace) -> Changeset:
     return before.without_directory(_GENERATED_DIR).with_directory(_GENERATED_DIR, generated).changes(before)
 
 
-async def _slides(ctr: Container) -> Directory:
+# Rewrites the built files in place, so their contents never pass through the Dagger API.
+_RELATIVIZE_SCRIPT = """
+import json, sys
+from pathlib import Path
+replacements = json.loads(sys.argv[1])
+for path in Path("dist").rglob("*"):
+    if path.suffix in {".html", ".js", ".css"}:
+        text = path.read_text()
+        for old, new in replacements:
+            text = text.replace(old, new)
+        path.write_text(text)
+"""
+
+
+def _slides(ctr: Container) -> Directory:
     """The built slide deck with relative URLs."""
-    dist = (
+    return (
         ctr.with_workdir(_SLIDES)
         .with_exec(["bun", "install", "--frozen-lockfile"])
         .with_exec(["bun", "run", "build", "--", "introducing-metaxy.md", "--out", "dist", "--base", "/"])
+        .with_exec(["python", "-c", _RELATIVIZE_SCRIPT, json.dumps(_SLIDEV_RELATIVE_URLS)])
         .directory("dist")
     )
-    for pattern in ("**/*.html", "**/*.js", "**/*.css"):
-        for path in await dist.glob(pattern):
-            text = await dist.file(path).contents()
-            for old, new in _SLIDEV_RELATIVE_URLS:
-                text = text.replace(old, new)
-            dist = dist.with_new_file(path, text)
-    return dist
 
 
 async def site_container(ws: Workspace) -> Container:
     """The documentation container with the slides and the paper placed below `docs/`."""
     ctr = await docs_container(ws)
     with get_tracer().start_as_current_span("build the slides"):
-        slides = await (await _slides(ctr)).sync()
+        slides = await _slides(ctr).sync()
     return (
         ctr.with_directory(f"docs/{_SLIDES}/dist", slides)
         .with_file(f"docs/{_SLIDES}/intro.md", ctr.file(f"{_SLIDES}/intro.md"))
