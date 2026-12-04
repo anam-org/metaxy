@@ -13,9 +13,9 @@ from narwhals.typing import Frame
 from metaxy._decorators import public
 from metaxy.ext.duckdb.engine import DuckDBConnector, ExtensionSpec
 from metaxy.ext.ibis.connectors.native import IbisTableConnector
-from metaxy.ext.lance import LanceStorage, LanceTableIdentifier
+from metaxy.ext.lance import LanceStorage, LanceTableRef
 from metaxy.metadata_store.connector import Connector
-from metaxy.metadata_store.table_ref import SQLTableIdentifier
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.metadata_store.types import AccessMode
 from metaxy.models.feature_spec import Partition
 
@@ -36,14 +36,12 @@ def _sql_literal(value: str) -> str:
     return "'" + value.replace("'", "''") + "'"
 
 
-def _sql_table(table_id: LanceTableIdentifier) -> SQLTableIdentifier:
-    return SQLTableIdentifier(table_name=table_id.table_name, database=f"{_catalog_name(table_id.database)}.main")
+def _sql_table(table_ref: LanceTableRef) -> SQLTableRef:
+    return SQLTableRef(table_name=table_ref.table_name, database=f"{_catalog_name(table_ref.database)}.main")
 
 
 @public
-class DuckDBLanceConnector(
-    DuckDBConnector[LanceStorage], Connector["DuckDBBackend", LanceStorage, LanceTableIdentifier]
-):
+class DuckDBLanceConnector(DuckDBConnector[LanceStorage], Connector["DuckDBBackend", LanceStorage, LanceTableRef]):
     """Reads and writes Lance datasets with SQL through DuckDB's `lance` extension.
 
     The directory of each storage is attached to the DuckDB connection as a Lance namespace, so every dataset in it
@@ -67,23 +65,23 @@ class DuckDBLanceConnector(
     def read(
         self,
         conn: DuckDBBackend,
-        table_id: LanceTableIdentifier,
+        table_ref: LanceTableRef,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        if not self.has_table(conn, table_id):
+        if not self.has_table(conn, table_ref):
             return None
-        view_name = f"lance_scan_{_digest(table_id.uri)}"
+        view_name = f"lance_scan_{_digest(table_ref.uri)}"
         conn.con.execute(
-            f"CREATE OR REPLACE TEMP VIEW {view_name} AS SELECT * FROM __lance_scan({_sql_literal(table_id.uri)})"
+            f"CREATE OR REPLACE TEMP VIEW {view_name} AS SELECT * FROM __lance_scan({_sql_literal(table_ref.uri)})"
         )
-        return self._sql.read(conn, SQLTableIdentifier(view_name), filters=filters, columns=columns)
+        return self._sql.read(conn, SQLTableRef(view_name), filters=filters, columns=columns)
 
     def write(
         self,
         conn: DuckDBBackend,
-        table_id: LanceTableIdentifier,
+        table_ref: LanceTableRef,
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
@@ -92,28 +90,28 @@ class DuckDBLanceConnector(
         # Lance datasets are created on write, like Delta tables.
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message="AUTO_CREATE_TABLES", category=UserWarning)
-            self._sql.write(conn, _sql_table(table_id), df, auto_create_tables=True, partitions=partitions)
+            self._sql.write(conn, _sql_table(table_ref), df, auto_create_tables=True, partitions=partitions)
 
-    def has_table(self, conn: DuckDBBackend, table_id: LanceTableIdentifier) -> bool:
-        return self._sql.has_table(conn, _sql_table(table_id))
+    def has_table(self, conn: DuckDBBackend, table_ref: LanceTableRef) -> bool:
+        return self._sql.has_table(conn, _sql_table(table_ref))
 
-    def drop(self, conn: DuckDBBackend, table_id: LanceTableIdentifier) -> None:
-        self._sql.drop(conn, _sql_table(table_id))
+    def drop(self, conn: DuckDBBackend, table_ref: LanceTableRef) -> None:
+        self._sql.drop(conn, _sql_table(table_ref))
 
     def delete(
         self,
         conn: DuckDBBackend,
-        table_id: LanceTableIdentifier,
+        table_ref: LanceTableRef,
         filters: Sequence[nw.Expr] | None,
     ) -> None:
-        if not self.has_table(conn, table_id):
+        if not self.has_table(conn, table_ref):
             return
-        predicate = self._sql.filters_to_sql_predicate(conn, _sql_table(table_id), filters) if filters else "true"
-        uri = _sql_literal(table_id.uri)
+        predicate = self._sql.filters_to_sql_predicate(conn, _sql_table(table_ref), filters) if filters else "true"
+        uri = _sql_literal(table_ref.uri)
         conn.con.execute(
             f"COPY (SELECT * FROM __lance_scan({uri}) WHERE ({predicate}) IS NOT TRUE) "
             f"TO {uri} (FORMAT LANCE, mode 'overwrite')"
         )
 
-    def get_store_metadata(self, table_id: LanceTableIdentifier) -> dict[str, Any]:
-        return {"uri": table_id.uri}
+    def get_store_metadata(self, table_ref: LanceTableRef) -> dict[str, Any]:
+        return {"uri": table_ref.uri}

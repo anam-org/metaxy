@@ -11,7 +11,7 @@ import narwhals as nw
 from narwhals.typing import Frame
 
 from metaxy._decorators import public
-from metaxy.ext.lancedb import LanceDBStorage, LanceDBTableIdentifier
+from metaxy.ext.lancedb import LanceDBStorage, LanceDBTableRef
 from metaxy.metadata_store.connector import Connector
 from metaxy.metadata_store.utils import is_local_path
 from metaxy.models.feature_spec import Partition
@@ -19,7 +19,7 @@ from metaxy.utils import collect_to_polars
 
 
 @public
-class PolarsLanceDBConnector(Connector[None, LanceDBStorage, LanceDBTableIdentifier]):
+class PolarsLanceDBConnector(Connector[None, LanceDBStorage, LanceDBTableRef]):
     """Reads and writes the tables of a [LanceDB](https://lancedb.github.io/lancedb/) database with Polars.
 
     Database connections are opened on first use and released when the engine closes. Requires the `lancedb` extras.
@@ -39,8 +39,8 @@ class PolarsLanceDBConnector(Connector[None, LanceDBStorage, LanceDBTableIdentif
             self._connections[key] = lancedb.connect(database, **connect_kwargs)
         return self._connections[key]
 
-    def _database(self, table_id: LanceDBTableIdentifier) -> Any:
-        return self.connection(table_id.database, table_id.connect_kwargs)
+    def _database(self, table_ref: LanceDBTableRef) -> Any:
+        return self.connection(table_ref.database, table_ref.connect_kwargs)
 
     def on_close(self, conn: None, storage: LanceDBStorage) -> None:  # noqa: ARG002
         self._connections.clear()
@@ -48,14 +48,14 @@ class PolarsLanceDBConnector(Connector[None, LanceDBStorage, LanceDBTableIdentif
     def read(
         self,
         conn: None,
-        table_id: LanceDBTableIdentifier,
+        table_ref: LanceDBTableRef,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        if not self.has_table(conn, table_id):
+        if not self.has_table(conn, table_ref):
             return None
-        lazy = nw.from_native(self._database(table_id).open_table(table_id.table_name).to_polars())
+        lazy = nw.from_native(self._database(table_ref).open_table(table_ref.table_name).to_polars())
         if filters:
             lazy = lazy.filter(*filters)
         if columns is not None:
@@ -65,26 +65,26 @@ class PolarsLanceDBConnector(Connector[None, LanceDBStorage, LanceDBTableIdentif
     def write(
         self,
         conn: None,
-        table_id: LanceDBTableIdentifier,
+        table_ref: LanceDBTableRef,
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
         partitions: Sequence[Partition] | None = None,  # noqa: ARG002
     ) -> None:
         df_polars = collect_to_polars(df)
-        if self.has_table(conn, table_id):
-            self._database(table_id).open_table(table_id.table_name).add(df_polars)
+        if self.has_table(conn, table_ref):
+            self._database(table_ref).open_table(table_ref.table_name).add(df_polars)
         else:
-            self._database(table_id).create_table(table_id.table_name, data=df_polars)
+            self._database(table_ref).create_table(table_ref.table_name, data=df_polars)
 
     def has_table(
         self,
         conn: None,  # noqa: ARG002
-        table_id: LanceDBTableIdentifier,
+        table_ref: LanceDBTableRef,
     ) -> bool:
         # Opening the table is cheaper than listing all tables, especially on object storage.
         try:
-            self._database(table_id).open_table(table_id.table_name)
+            self._database(table_ref).open_table(table_ref.table_name)
         except (ValueError, FileNotFoundError):
             return False
         return True
@@ -92,21 +92,21 @@ class PolarsLanceDBConnector(Connector[None, LanceDBStorage, LanceDBTableIdentif
     def drop(
         self,
         conn: None,
-        table_id: LanceDBTableIdentifier,
+        table_ref: LanceDBTableRef,
     ) -> None:
-        if self.has_table(conn, table_id):
-            self._database(table_id).drop_table(table_id.table_name)
+        if self.has_table(conn, table_ref):
+            self._database(table_ref).drop_table(table_ref.table_name)
 
     def delete(
         self,
         conn: None,
-        table_id: LanceDBTableIdentifier,
+        table_ref: LanceDBTableRef,
         filters: Sequence[nw.Expr] | None,
     ) -> None:
-        lazy = self.read(conn, table_id)
+        lazy = self.read(conn, table_ref)
         if lazy is None:
             return
-        table = self._database(table_id).open_table(table_id.table_name)
+        table = self._database(table_ref).open_table(table_ref.table_name)
         if not filters:
             table.delete()
             return

@@ -23,7 +23,7 @@ from metaxy.metadata_store.exceptions import (
 from metaxy.metadata_store.query_engine import QueryEngine
 from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
-from metaxy.metadata_store.table_ref import SQLTableIdentifier
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.metadata_store.types import AccessMode
 from metaxy.metadata_store.utils import (
     empty_frame_like,
@@ -1975,23 +1975,23 @@ class MetadataStore:
             return str(self._engine.sqlalchemy_url)
         raise ValueError(f"{self._engine.__class__.__name__} does not provide a sqlalchemy_url")
 
-    def get_table_identifier(self, key: FeatureKey) -> SQLTableIdentifier:
-        """Return the identifier of the SQL table that holds `key` in the primary storage.
+    def get_table_ref(self, key: FeatureKey) -> SQLTableRef:
+        """Return the reference to the SQL table that holds `key` in the primary storage.
 
         Raises:
             TypeError: If the primary storage does not store features in SQL tables.
         """
         table_ref = self._write_storage().resolve(key)
-        if not isinstance(table_ref, SQLTableIdentifier):
+        if not isinstance(table_ref, SQLTableRef):
             raise TypeError(f"{type(self._storage).__name__} does not store features in SQL tables.")
         return table_ref
 
     def get_table_name(self, key: FeatureKey) -> str:
         """Return the unqualified name of the SQL table that holds `key` in the primary storage.
 
-        Use [`get_table_identifier`][metaxy.MetadataStore.get_table_identifier] for the database that holds it.
+        Use [`get_table_ref`][metaxy.MetadataStore.get_table_ref] for the database that holds it.
         """
-        return self.get_table_identifier(key).table_name
+        return self.get_table_ref(key).table_name
 
     def display(self) -> str:
         """Return a human-readable display string for this store."""

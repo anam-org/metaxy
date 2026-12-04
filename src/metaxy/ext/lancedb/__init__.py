@@ -16,7 +16,7 @@ from metaxy.models.types import FeatureKey
 
 @public
 @dataclass(frozen=True, slots=True)
-class LanceDBTableIdentifier(TableRef):
+class LanceDBTableRef(TableRef):
     """Identifies the table `table_name` in the LanceDB database at `database`.
 
     `connect_kwargs` are the arguments to connect to the database.
@@ -55,8 +55,8 @@ class LanceDBStorage(Storage):
         default_factory=dict, description="Extra keyword arguments passed to `lancedb.connect`."
     )
 
-    def resolve(self, key: FeatureKey) -> LanceDBTableIdentifier:
-        return LanceDBTableIdentifier(
+    def resolve(self, key: FeatureKey) -> LanceDBTableRef:
+        return LanceDBTableRef(
             table_name=key.table_name,
             database=self.location,
             connect_kwargs=dict(self.connect_kwargs),
@@ -66,4 +66,4 @@ class LanceDBStorage(Storage):
         return sanitize_uri(self.location)
 
 
-__all__ = ["LanceDBStorage", "LanceDBTableIdentifier"]
+__all__ = ["LanceDBStorage", "LanceDBTableRef"]

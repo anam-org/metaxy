@@ -108,21 +108,21 @@ The built-in connectors are documented on the connectors page of each [query eng
 
 ::: metaxy.metadata_store.table_ref.TableRef
 
-::: metaxy.metadata_store.table_ref.SQLTableIdentifier
+::: metaxy.metadata_store.table_ref.SQLTableRef
 
-::: metaxy.ext.delta.DeltaTableIdentifier
+::: metaxy.ext.delta.DeltaTableRef
     options:
       heading_level: 4
 
-::: metaxy.ext.iceberg.IcebergTableIdentifier
+::: metaxy.ext.iceberg.IcebergTableRef
     options:
       heading_level: 4
 
-::: metaxy.ext.lance.LanceTableIdentifier
+::: metaxy.ext.lance.LanceTableRef
     options:
       heading_level: 4
 
-::: metaxy.ext.lancedb.LanceDBTableIdentifier
+::: metaxy.ext.lancedb.LanceDBTableRef
     options:
       heading_level: 4
 

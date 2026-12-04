@@ -203,7 +203,7 @@ def test_postgresql_auto_cast_false_only_converts_system_columns(
         assert connector is not None
         transformed = collect_to_polars(
             connector.transform_before_write(
-                store.engine.connection, nw.from_native(metadata), store.get_table_identifier(feature.key)
+                store.engine.connection, nw.from_native(metadata), store.get_table_ref(feature.key)
             )
         )
 

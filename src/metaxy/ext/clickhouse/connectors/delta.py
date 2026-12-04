@@ -11,7 +11,7 @@ import narwhals as nw
 from narwhals.typing import Frame
 
 from metaxy._decorators import experimental, public
-from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
+from metaxy.ext.delta import DeltaStorage, DeltaTableRef
 from metaxy.ext.ibis.connectors.native import IbisTableConnector
 from metaxy.metadata_store.connector import Connector
 from metaxy.metadata_store.types import AccessMode
@@ -40,7 +40,7 @@ def _storage_option(options: dict[str, Any], *names: str) -> str | None:
 
 @public
 @experimental
-class ClickHouseDeltaConnector(Connector["ClickHouseBackend", DeltaStorage, DeltaTableIdentifier]):
+class ClickHouseDeltaConnector(Connector["ClickHouseBackend", DeltaStorage, DeltaTableRef]):
     """Reads and writes Delta Lake tables in S3 through a ClickHouse connection.
 
     ClickHouse reads the tables with its [`deltaLake`](https://clickhouse.com/docs/sql-reference/table-functions/deltalake)
@@ -80,10 +80,10 @@ class ClickHouseDeltaConnector(Connector["ClickHouseBackend", DeltaStorage, Delt
         if version < _MIN_CLICKHOUSE_VERSION:
             raise RuntimeError(f"Delta Lake storage requires ClickHouse 26.7 or later, got ClickHouse {conn.version}.")
 
-    def table_function(self, table_id: DeltaTableIdentifier) -> str:
-        """The `deltaLake` table function call that reads and writes `table_id`."""
-        options = table_id.storage_options
-        location = urlsplit(str(table_id.uri))
+    def table_function(self, table_ref: DeltaTableRef) -> str:
+        """The `deltaLake` table function call that reads and writes `table_ref`."""
+        options = table_ref.storage_options
+        location = urlsplit(str(table_ref.uri))
         endpoint = _storage_option(options, "aws_endpoint_url", "aws_endpoint", "endpoint_url", "endpoint")
         url = (
             f"{endpoint.rstrip('/')}/{location.netloc}{location.path}/"
@@ -100,21 +100,21 @@ class ClickHouseDeltaConnector(Connector["ClickHouseBackend", DeltaStorage, Delt
     def read(
         self,
         conn: ClickHouseBackend,
-        table_id: DeltaTableIdentifier,
+        table_ref: DeltaTableRef,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        if not self.has_table(conn, table_id):
+        if not self.has_table(conn, table_ref):
             return None
         import ibis.expr.datatypes as dt
         import pyarrow as pa
 
-        table = conn.sql(f"SELECT * FROM {self.table_function(table_id)}")
+        table = conn.sql(f"SELECT * FROM {self.table_function(table_ref)}")
         # ClickHouse reads Delta `timestamp` columns, which are in UTC, without their time zone.
         utc_columns = [
             field.name
-            for field in self._delta_schema(table_id)
+            for field in self._delta_schema(table_ref)
             if pa.types.is_timestamp(field.type) and field.type.tz is not None and field.name in table.columns
         ]
         if utc_columns:
@@ -134,7 +134,7 @@ class ClickHouseDeltaConnector(Connector["ClickHouseBackend", DeltaStorage, Delt
     def write(
         self,
         conn: ClickHouseBackend,
-        table_id: DeltaTableIdentifier,
+        table_ref: DeltaTableRef,
         df: Frame,
         *,
         auto_create_tables: bool,  # noqa: ARG002
@@ -154,18 +154,18 @@ class ClickHouseDeltaConnector(Connector["ClickHouseBackend", DeltaStorage, Delt
             upload_table = f"metaxy_delta_upload_{uuid.uuid4().hex}"
             expr = conn.create_table(upload_table, obj=rows, engine="Memory")
         try:
-            if self.has_table(conn, table_id):
-                new_columns = set(expr.columns) - {field.name for field in self._delta_schema(table_id)}
+            if self.has_table(conn, table_ref):
+                new_columns = set(expr.columns) - {field.name for field in self._delta_schema(table_ref)}
                 if new_columns:
                     raise RuntimeError(
-                        f"ClickHouse cannot add columns to the Delta Lake table {table_id.uri}, "
+                        f"ClickHouse cannot add columns to the Delta Lake table {table_ref.uri}, "
                         f"got new columns {sorted(new_columns)}."
                     )
             else:
-                self._create_table(table_id, schema, partitions)
+                self._create_table(table_ref, schema, partitions)
             columns = ", ".join(f"`{column}`" for column in expr.columns)
             conn.raw_sql(
-                f"INSERT INTO TABLE FUNCTION {self.table_function(table_id)} ({columns}) "
+                f"INSERT INTO TABLE FUNCTION {self.table_function(table_ref)} ({columns}) "
                 f"SETTINGS allow_delta_lake_writes = 1 {conn.compile(expr)}"
             )
         finally:
@@ -173,7 +173,7 @@ class ClickHouseDeltaConnector(Connector["ClickHouseBackend", DeltaStorage, Delt
                 conn.drop_table(upload_table)
 
     def _create_table(
-        self, table_id: DeltaTableIdentifier, schema: pa.Schema, partitions: Sequence[Partition] | None
+        self, table_ref: DeltaTableRef, schema: pa.Schema, partitions: Sequence[Partition] | None
     ) -> None:
         """Create an empty Delta table with `schema`."""
         import deltalake
@@ -181,57 +181,57 @@ class ClickHouseDeltaConnector(Connector["ClickHouseBackend", DeltaStorage, Delt
         if partitions and (transformed := [p.name for p in partitions if p.transform != "identity"]):
             raise ValueError(f"Delta Lake tables support only identity partitions, got transforms for {transformed}.")
         deltalake.write_deltalake(
-            str(table_id.uri),
+            str(table_ref.uri),
             schema.empty_table(),
             mode="append",
-            storage_options=table_id.storage_options or None,
+            storage_options=table_ref.storage_options or None,
             partition_by=[p.column for p in partitions] if partitions else None,
         )
 
-    def has_table(self, conn: ClickHouseBackend, table_id: DeltaTableIdentifier) -> bool:  # noqa: ARG002
+    def has_table(self, conn: ClickHouseBackend, table_ref: DeltaTableRef) -> bool:  # noqa: ARG002
         from deltalake.exceptions import TableNotFoundError
 
         try:
-            self._open_table(table_id, without_files=True)
+            self._open_table(table_ref, without_files=True)
         except TableNotFoundError:
             return False
         return True
 
-    def drop(self, conn: ClickHouseBackend, table_id: DeltaTableIdentifier) -> None:
-        if self.has_table(conn, table_id):
-            self._open_table(table_id).delete()
+    def drop(self, conn: ClickHouseBackend, table_ref: DeltaTableRef) -> None:
+        if self.has_table(conn, table_ref):
+            self._open_table(table_ref).delete()
 
     def delete(
         self,
         conn: ClickHouseBackend,
-        table_id: DeltaTableIdentifier,
+        table_ref: DeltaTableRef,
         filters: Sequence[nw.Expr] | None,
     ) -> None:
         """Hard-delete rows with the Delta `DELETE` operation of delta-rs."""
-        if not self.has_table(conn, table_id):
+        if not self.has_table(conn, table_ref):
             return
         if not filters:
-            self._open_table(table_id).delete()
+            self._open_table(table_ref).delete()
             return
 
         from metaxy.metadata_store.utils import narwhals_expr_to_sql_predicate
 
-        schema = nw.from_native(self._delta_schema(table_id).empty_table()).schema
+        schema = nw.from_native(self._delta_schema(table_ref).empty_table()).schema
         predicate = narwhals_expr_to_sql_predicate(filters, schema, dialect="datafusion")
-        self._open_table(table_id).delete(predicate=predicate)
+        self._open_table(table_ref).delete(predicate=predicate)
 
-    def get_store_metadata(self, table_id: DeltaTableIdentifier) -> dict[str, Any]:
-        return {"uri": str(table_id.uri)}
+    def get_store_metadata(self, table_ref: DeltaTableRef) -> dict[str, Any]:
+        return {"uri": str(table_ref.uri)}
 
-    def _delta_schema(self, table_id: DeltaTableIdentifier) -> pa.Schema:
+    def _delta_schema(self, table_ref: DeltaTableRef) -> pa.Schema:
         import pyarrow as pa
 
-        return pa.schema(self._open_table(table_id, without_files=True).schema().to_arrow())
+        return pa.schema(self._open_table(table_ref, without_files=True).schema().to_arrow())
 
     @staticmethod
-    def _open_table(table_id: DeltaTableIdentifier, *, without_files: bool = False) -> Any:
+    def _open_table(table_ref: DeltaTableRef, *, without_files: bool = False) -> Any:
         import deltalake
 
         return deltalake.DeltaTable(
-            str(table_id.uri), storage_options=table_id.storage_options or None, without_files=without_files
+            str(table_ref.uri), storage_options=table_ref.storage_options or None, without_files=without_files
         )

@@ -13,7 +13,7 @@ from metaxy.ext.ibis.connectors.native import IbisTableConnector
 if TYPE_CHECKING:
     from ibis.backends.sql import SQLBackend
 
-    from metaxy.metadata_store.table_ref import SQLTableIdentifier
+    from metaxy.metadata_store.table_ref import SQLTableRef
     from metaxy.models.feature_spec import Partition
 
 
@@ -24,7 +24,7 @@ class DataFusionTableConnector(IbisTableConnector):
     def create_table(
         self,
         conn: SQLBackend,
-        table_id: SQLTableIdentifier,
+        table_ref: SQLTableRef,
         obj: Any,
         *,
         partitions: Sequence[Partition] | None = None,
@@ -34,18 +34,18 @@ class DataFusionTableConnector(IbisTableConnector):
         # Ibis emits nested type casts that the DataFusion SQL parser rejects.
         if isinstance(obj, ibis.expr.types.Table) and any(dtype.is_nested() for dtype in obj.schema().types):
             obj = conn.to_pyarrow(obj)
-        super().create_table(conn, table_id, obj, partitions=partitions)
+        super().create_table(conn, table_ref, obj, partitions=partitions)
 
-    def delete(self, conn: SQLBackend, table_id: SQLTableIdentifier, filters: Sequence[nw.Expr] | None) -> None:
+    def delete(self, conn: SQLBackend, table_ref: SQLTableRef, filters: Sequence[nw.Expr] | None) -> None:
         """Hard-delete rows by replacing the table with the rows that do not match `filters`.
 
         DataFusion has no `DELETE` statement for in-memory tables.
         """
         from metaxy.metadata_store.exceptions import TableNotFoundError
 
-        lazy = self.read(conn, table_id)
+        lazy = self.read(conn, table_ref)
         if lazy is None:
-            raise TableNotFoundError(f"Table '{table_id.qualified_name}' does not exist.")
+            raise TableNotFoundError(f"Table '{table_ref.qualified_name}' does not exist.")
         matches = nw.all_horizontal(*filters, ignore_nulls=False).fill_null(False) if filters else nw.lit(True)
         remaining = conn.to_pyarrow(lazy.filter(~matches).to_native())
-        conn.create_table(table_id.table_name, obj=remaining, database=table_id.database, overwrite=True)
+        conn.create_table(table_ref.table_name, obj=remaining, database=table_ref.database, overwrite=True)

@@ -10,7 +10,7 @@ from metaxy import Partition
 from metaxy.ext.bigquery.connectors.native import BigQueryTableConnector
 from metaxy.ext.bigquery.engine import BigQueryEngine
 from metaxy.metadata_store import MetadataStore
-from metaxy.metadata_store.table_ref import SQLTableIdentifier
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.models.feature import FeatureGraph
 from metaxy.versioning.types import HashAlgorithm
 from metaxy_testing.models import SampleFeature
@@ -307,9 +307,9 @@ def test_bigquery_creates_partitioned_tables(
     bigquery_connector: BigQueryTableConnector, time_rows: pa.Table, partition: Partition, key: str
 ) -> None:
     conn = MagicMock()
-    table_id = SQLTableIdentifier(table_name="chunk", database="test-project.test_dataset")
+    table_ref = SQLTableRef(table_name="chunk", database="test-project.test_dataset")
 
-    bigquery_connector.create_table(conn, table_id, time_rows, partitions=[partition])
+    bigquery_connector.create_table(conn, table_ref, time_rows, partitions=[partition])
 
     [sql] = conn.raw_sql.call_args.args
     assert sql.startswith("CREATE TABLE `test-project`.`test_dataset`.`chunk` (`day` DATE, ")
@@ -333,5 +333,5 @@ def test_bigquery_rejects_unsupported_partitions(
     conn = MagicMock()
 
     with pytest.raises(ValueError, match=match):
-        bigquery_connector.create_table(conn, SQLTableIdentifier(table_name="chunk"), time_rows, partitions=partitions)
+        bigquery_connector.create_table(conn, SQLTableRef(table_name="chunk"), time_rows, partitions=partitions)
     conn.raw_sql.assert_not_called()

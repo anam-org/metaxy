@@ -50,7 +50,7 @@ class ReadOnlyConnector(ABC, Generic[ConnectionT, StorageT, TableRefT]):
       serves, for example [`DeltaStorage`][metaxy.ext.delta.DeltaStorage], or a union of storage types.
 
     - `TableRefT`: the [`TableRef`][metaxy.metadata_store.table_ref.TableRef] type, for example
-      [`SQLTableIdentifier`][metaxy.metadata_store.table_ref.SQLTableIdentifier].
+      [`SQLTableRef`][metaxy.metadata_store.table_ref.SQLTableRef].
     """
 
     # The `StorageT` argument of the class, or a type variable of a generic connector class.
@@ -85,12 +85,12 @@ class ReadOnlyConnector(ABC, Generic[ConnectionT, StorageT, TableRefT]):
     def read(
         self,
         conn: ConnectionT,
-        table_id: TableRefT,
+        table_ref: TableRefT,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        """Read from `table_id` using `conn`.
+        """Read from `table_ref` using `conn`.
 
         Returns `None` when the table does not exist.
         """
@@ -100,16 +100,16 @@ class ReadOnlyConnector(ABC, Generic[ConnectionT, StorageT, TableRefT]):
     def has_table(
         self,
         conn: ConnectionT,
-        table_id: TableRefT,
+        table_ref: TableRefT,
     ) -> bool:
-        """Whether `table_id` exists."""
+        """Whether `table_ref` exists."""
         ...
 
     def get_store_metadata(
         self,
-        table_id: TableRefT,
+        table_ref: TableRefT,
     ) -> dict[str, Any]:
-        """Return backend-specific metadata for `table_id`.
+        """Return backend-specific metadata for `table_ref`.
 
         Default returns an empty dict.
         """
@@ -137,13 +137,13 @@ class Connector(ReadOnlyConnector[ConnectionT, StorageT, TableRefT]):
     def write(
         self,
         conn: ConnectionT,
-        table_id: TableRefT,
+        table_ref: TableRefT,
         df: Frame,
         *,
         auto_create_tables: bool,
         partitions: Sequence[Partition] | None = None,
     ) -> None:
-        """Write `df` to `table_id` using `conn`.
+        """Write `df` to `table_ref` using `conn`.
 
         Missing tables are created if `auto_create_tables` is set or if the storage format creates them on write.
         Storage formats with native partitioning partition the tables they create by `partitions`.
@@ -157,19 +157,19 @@ class Connector(ReadOnlyConnector[ConnectionT, StorageT, TableRefT]):
     def drop(
         self,
         conn: ConnectionT,
-        table_id: TableRefT,
+        table_ref: TableRefT,
     ) -> None:
-        """Drop the table identified by `table_id`."""
+        """Drop the table identified by `table_ref`."""
         ...
 
     @abstractmethod
     def delete(
         self,
         conn: ConnectionT,
-        table_id: TableRefT,
+        table_ref: TableRefT,
         filters: Sequence[nw.Expr] | None,
     ) -> None:
-        """Hard-delete rows matching `filters` from `table_id`."""
+        """Hard-delete rows matching `filters` from `table_ref`."""
         ...
 
     @contextmanager

@@ -16,7 +16,7 @@ from metaxy.models.types import FeatureKey
 
 @public
 @dataclass(frozen=True, slots=True)
-class LanceTableIdentifier(TableRef):
+class LanceTableRef(TableRef):
     """Identifies a Lance dataset by its URI and by its table name in the Lance database at `database`."""
 
     uri: str
@@ -49,8 +49,8 @@ class LanceStorage(Storage):
         description="Directory or object store URI of the datasets."
     )
 
-    def resolve(self, key: FeatureKey) -> LanceTableIdentifier:
-        return LanceTableIdentifier(
+    def resolve(self, key: FeatureKey) -> LanceTableRef:
+        return LanceTableRef(
             uri=f"{self.location}/{key.table_name}.lance", table_name=key.table_name, database=self.location
         )
 
@@ -58,4 +58,4 @@ class LanceStorage(Storage):
         return sanitize_uri(self.location)
 
 
-__all__ = ["LanceStorage", "LanceTableIdentifier"]
+__all__ = ["LanceStorage", "LanceTableRef"]

@@ -14,7 +14,7 @@ from pydantic import (
 
 from metaxy._decorators import public
 from metaxy.metadata_store.storage import Storage
-from metaxy.metadata_store.table_ref import SQLTableIdentifier
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.models.types import FeatureKey
 
 # ---------------------------------------------------------------------------
@@ -458,8 +458,8 @@ class DuckLakeStorage(Storage):
 
     ducklake: DuckLakeConfig = Field(description="DuckLake catalog and data storage.")
 
-    def resolve(self, key: FeatureKey) -> SQLTableIdentifier:
-        return SQLTableIdentifier(table_name=key.table_name, database=f"{self.ducklake.database_name}.main")
+    def resolve(self, key: FeatureKey) -> SQLTableRef:
+        return SQLTableRef(table_name=key.table_name, database=f"{self.ducklake.database_name}.main")
 
     def display(self) -> str:
         return f"ducklake:{self.ducklake.database_name}"

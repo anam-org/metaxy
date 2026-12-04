@@ -18,7 +18,7 @@ from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.system import (
     FEATURE_VERSIONS_KEY,
 )
-from metaxy.metadata_store.table_ref import SQLTableIdentifier, TableRef
+from metaxy.metadata_store.table_ref import SQLTableRef, TableRef
 from metaxy.metadata_store.types import AccessMode
 
 __all__ = [
@@ -28,7 +28,7 @@ __all__ = [
     "ReadOnlyConnector",
     "Storage",
     "TableRef",
-    "SQLTableIdentifier",
+    "SQLTableRef",
     "MetadataStoreError",
     "FeatureNotFoundError",
     "FieldNotFoundError",

@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 import narwhals as nw
 
 from metaxy._decorators import public
-from metaxy.ext.delta import DeltaStorage, DeltaTableIdentifier
+from metaxy.ext.delta import DeltaStorage, DeltaTableRef
 from metaxy.ext.duckdb.engine import DuckDBConnector, ExtensionSpec
 from metaxy.metadata_store.connector import ReadOnlyConnector
 from metaxy.metadata_store.types import AccessMode
@@ -35,7 +35,7 @@ def _is_s3(location: str) -> bool:
 
 @public
 class DuckDBDeltaReadOnlyConnector(
-    DuckDBConnector[DeltaStorage], ReadOnlyConnector["DuckDBBackend", DeltaStorage, DeltaTableIdentifier]
+    DuckDBConnector[DeltaStorage], ReadOnlyConnector["DuckDBBackend", DeltaStorage, DeltaTableRef]
 ):
     """Reads Delta Lake tables with DuckDB's [`delta`](https://duckdb.org/docs/stable/core_extensions/delta) extension.
 
@@ -99,15 +99,15 @@ class DuckDBDeltaReadOnlyConnector(
     def read(
         self,
         conn: DuckDBBackend,
-        table_id: DeltaTableIdentifier,
+        table_ref: DeltaTableRef,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        if not self.has_table(conn, table_id):
+        if not self.has_table(conn, table_ref):
             return None
         frame = nw.from_native(
-            conn.sql(f"SELECT * FROM delta_scan({_sql_literal(str(table_id.uri))})"), eager_only=False
+            conn.sql(f"SELECT * FROM delta_scan({_sql_literal(str(table_ref.uri))})"), eager_only=False
         )
         if not isinstance(frame, nw.LazyFrame):
             raise TypeError(f"Expected a Narwhals LazyFrame from the Ibis table, got {type(frame)}")
@@ -118,10 +118,10 @@ class DuckDBDeltaReadOnlyConnector(
             lazy = lazy.select(columns)
         return lazy
 
-    def has_table(self, conn: DuckDBBackend, table_id: DeltaTableIdentifier) -> bool:
-        log = _sql_literal(f"{str(table_id.uri).rstrip('/')}/_delta_log/*.json")
+    def has_table(self, conn: DuckDBBackend, table_ref: DeltaTableRef) -> bool:
+        log = _sql_literal(f"{str(table_ref.uri).rstrip('/')}/_delta_log/*.json")
         row = conn.con.execute(f"SELECT count(*) FROM glob({log})").fetchone()
         return row is not None and row[0] > 0
 
-    def get_store_metadata(self, table_id: DeltaTableIdentifier) -> dict[str, Any]:
-        return {"uri": str(table_id.uri)}
+    def get_store_metadata(self, table_ref: DeltaTableRef) -> dict[str, Any]:
+        return {"uri": str(table_ref.uri)}

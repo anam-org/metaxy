@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from metaxy._decorators import public
 from metaxy.ext.ibis.connectors.native import IbisTableConnector
-from metaxy.metadata_store.table_ref import SQLTableIdentifier
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.models.feature_spec import Partition
 
 if TYPE_CHECKING:
@@ -26,14 +26,14 @@ class BigQueryTableConnector(IbisTableConnector):
     def create_table(
         self,
         conn: SQLBackend,
-        table_id: SQLTableIdentifier,
+        table_ref: SQLTableRef,
         obj: Any,
         *,
         partitions: Sequence[Partition] | None = None,
     ) -> None:
         """Create the table with `PARTITION BY` on `partitions`, before any rows are written."""
         if not partitions:
-            super().create_table(conn, table_id, obj, partitions=partitions)
+            super().create_table(conn, table_ref, obj, partitions=partitions)
             return
 
         import ibis
@@ -45,11 +45,11 @@ class BigQueryTableConnector(IbisTableConnector):
         key = _bigquery_partition_key(partitions, schema)
         columns = ", ".join(column.sql("bigquery") for column in schema.to_sqlglot_column_defs("bigquery"))
         # `raw_sql` has no default dataset, so the table name is qualified with the connection's dataset.
-        database = table_id.database or f"{bigquery.current_catalog}.{bigquery.current_database}"
-        parts = (*database.split("."), table_id.table_name)
+        database = table_ref.database or f"{bigquery.current_catalog}.{bigquery.current_database}"
+        parts = (*database.split("."), table_ref.table_name)
         table = ".".join(sg.to_identifier(part, quoted=True).sql("bigquery") for part in parts)
         bigquery.raw_sql(f"CREATE TABLE {table} ({columns}) PARTITION BY {key}")
-        bigquery.insert(table_id.table_name, obj=obj, database=table_id.database)
+        bigquery.insert(table_ref.table_name, obj=obj, database=table_ref.database)
 
 
 def _bigquery_partition_key(partitions: Sequence[Partition], schema: Schema) -> str:

@@ -48,14 +48,14 @@ class ParquetConnector(Connector[None, ParquetStorage, ParquetFile]):
     def read(
         self,
         conn: None,
-        table_id: ParquetFile,
+        table_ref: ParquetFile,
         *,
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        if not table_id.path.exists():
+        if not table_ref.path.exists():
             return None
-        lazy = nw.from_native(pl.scan_parquet(table_id.path))
+        lazy = nw.from_native(pl.scan_parquet(table_ref.path))
         if filters:
             lazy = lazy.filter(*filters)
         return lazy if columns is None else lazy.select(columns)
@@ -63,35 +63,35 @@ class ParquetConnector(Connector[None, ParquetStorage, ParquetFile]):
     def write(
         self,
         conn: None,
-        table_id: ParquetFile,
+        table_ref: ParquetFile,
         df: Frame,
         *,
         auto_create_tables: bool,
         partitions: Sequence[Partition] | None = None,
     ) -> None:
         frame = collect_to_polars(df)
-        if table_id.path.exists():
-            frame = pl.concat([pl.read_parquet(table_id.path), frame], how="diagonal_relaxed")
-        table_id.path.parent.mkdir(parents=True, exist_ok=True)
-        frame.write_parquet(table_id.path)
+        if table_ref.path.exists():
+            frame = pl.concat([pl.read_parquet(table_ref.path), frame], how="diagonal_relaxed")
+        table_ref.path.parent.mkdir(parents=True, exist_ok=True)
+        frame.write_parquet(table_ref.path)
 
-    def has_table(self, conn: None, table_id: ParquetFile) -> bool:
-        return table_id.path.exists()
+    def has_table(self, conn: None, table_ref: ParquetFile) -> bool:
+        return table_ref.path.exists()
 
-    def drop(self, conn: None, table_id: ParquetFile) -> None:
-        table_id.path.unlink(missing_ok=True)
+    def drop(self, conn: None, table_ref: ParquetFile) -> None:
+        table_ref.path.unlink(missing_ok=True)
 
     def delete(
         self,
         conn: None,
-        table_id: ParquetFile,
+        table_ref: ParquetFile,
         filters: Sequence[nw.Expr] | None,
     ) -> None:
-        if not table_id.path.exists():
+        if not table_ref.path.exists():
             return
         matches = nw.all_horizontal(*filters, ignore_nulls=False).fill_null(False) if filters else nw.lit(True)
-        remaining = nw.from_native(pl.read_parquet(table_id.path)).filter(~matches)
-        remaining.to_native().write_parquet(table_id.path)
+        remaining = nw.from_native(pl.read_parquet(table_ref.path)).filter(~matches)
+        remaining.to_native().write_parquet(table_ref.path)
 ```
 
 Pass the connector to the engine and the storage to the store:

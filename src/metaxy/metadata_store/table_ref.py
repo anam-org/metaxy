@@ -1,4 +1,4 @@
-"""Table identifier types for metadata store backends.
+"""Table reference types for metadata store backends.
 
 Each storage backend has its own way of identifying tables. Storages resolve feature keys into these
 frozen table references, and connectors operate on them.
@@ -14,7 +14,7 @@ from metaxy._decorators import public
 
 @public
 class TableRef(ABC):
-    """Base class for table identifiers."""
+    """Base class for table references."""
 
     @abstractmethod
     def table_parts(self) -> tuple[str, ...]:
@@ -23,7 +23,7 @@ class TableRef(ABC):
 
 @public
 @dataclass(frozen=True, slots=True)
-class SQLTableIdentifier(TableRef):
+class SQLTableRef(TableRef):
     """Identifies a table in a SQL database.
 
     `database` is the dotted `catalog.schema` path that holds the table. If not set, the connection's default is used.
