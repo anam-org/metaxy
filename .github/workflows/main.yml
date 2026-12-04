@@ -48,9 +48,6 @@ jobs:
     concurrency:
       group: docs-deploy-${{ github.ref }}
       cancel-in-progress: true
-    needs: qa
-    # Docs are deployed even when tests fail; `needs` only orders the jobs.
-    if: ${{ !cancelled() }}
     uses: ./.github/workflows/_docs.yml
     permissions:
       contents: write
