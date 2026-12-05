@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 import narwhals as nw
@@ -24,47 +24,38 @@ if TYPE_CHECKING:
 class ClickHouseVersioningEngine(IbisVersioningEngine):
     """Versioning engine for ClickHouse backend.
 
-    Overrides concat_strings_over_groups to use ClickHouse-compatible
-    syntax with collect() (groupArray) + arrayStringConcat.
+    Overrides concat_strings_by_group because ClickHouse does not support an
+    ordered `group_concat`. It sorts a `groupArray` of tuples instead.
     """
 
-    def concat_strings_over_groups(
+    def concat_strings_by_group(
         self,
         df: FrameT,
-        source_column: str,
-        target_column: str,
+        columns: Mapping[str, str],
         group_by_columns: list[str],
         order_by_columns: list[str],
         separator: str = "|",
     ) -> FrameT:
-        """Concatenate string values within groups using ClickHouse window functions.
-
-        Uses collect() (groupArray) + arrayStringConcat instead of group_concat().over()
-        which generates invalid SQL for ClickHouse.
-        """
+        """Reduce to one row per group and concatenate string values in sorted order."""
         import ibis
         import ibis.expr.types
 
         assert df.implementation == nw.Implementation.IBIS, "Only Ibis DataFrames are accepted"
         ibis_table: ibis.expr.types.Table = cast(ibis.expr.types.Table, df.to_native())
 
-        @ibis.udf.scalar.builtin
-        def arrayStringConcat(arr: list[str], sep: str) -> str:  # ty: ignore[invalid-implicit-return-in-function-with-stub-body]
-            """ClickHouse arrayStringConcat() function."""
-            ...
-
-        effective_order_by = order_by_columns if order_by_columns else group_by_columns
-        window = ibis.window(
-            group_by=group_by_columns,
-            order_by=[ibis_table[col] for col in effective_order_by],
+        # One sorted array per group holds all source columns. Tuples sort lexicographically:
+        # order columns first, then the values as tiebreaker. arraySort puts NULL members last,
+        # like the other engines. arrayStringConcat skips NULL values, like group_concat.
+        members = {f"__o{i}": ibis_table[col] for i, col in enumerate(order_by_columns)}
+        members.update({f"__v{i}": ibis_table[source].cast("string") for i, source in enumerate(columns)})
+        sorted_members = ibis.struct(members).collect().sort()
+        result = ibis_table.group_by(group_by_columns).aggregate(
+            **{
+                target: sorted_members.map(lambda m, i=i: m[f"__v{i}"]).join(separator)
+                for i, target in enumerate(columns.values())
+            }
         )
-
-        arr_expr = ibis_table[source_column].cast("string").collect().over(window)
-        concat_expr = arrayStringConcat(arr_expr, separator)
-
-        ibis_table = ibis_table.mutate(**{target_column: concat_expr})
-
-        return cast(FrameT, nw.from_native(ibis_table))
+        return cast(FrameT, nw.from_native(result))
 
 
 @public

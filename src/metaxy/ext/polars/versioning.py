@@ -1,6 +1,6 @@
 """Polars implementation of VersioningEngine."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import cast
 
 import narwhals as nw
@@ -107,31 +107,22 @@ class PolarsVersioningEngine(VersioningEngine):
         map_expr = pl.concat_list(kv_pairs).list.drop_nulls().cast(pl.Map(pl.String, pl.String)).alias(col_name)
         return cast(FrameT, nw.from_native(df_pl.with_columns(map_expr)))
 
-    def concat_strings_over_groups(
+    def concat_strings_by_group(
         self,
         df: FrameT,
-        source_column: str,
-        target_column: str,
+        columns: Mapping[str, str],
         group_by_columns: list[str],
         order_by_columns: list[str],
         separator: str = "|",
     ) -> FrameT:
-        """Concatenate string values within groups using Polars window functions.
-
-        Uses sort_by + str.join over window to concatenate values in deterministic order.
-        All rows in the same group receive identical concatenated values.
-        """
+        """Reduce to one row per group and concatenate string values with a Polars `group_by`."""
         assert df.implementation == nw.Implementation.POLARS, "Only Polars DataFrames are accepted"
         df_pl = cast(pl.DataFrame | pl.LazyFrame, df.to_native())
-
-        # Use sort_by within the window to ensure deterministic ordering
-        # then join all values with the separator
-        # Fall back to group_by columns for ordering if no explicit order_by columns
-        effective_order_by = order_by_columns if order_by_columns else group_by_columns
-        concat_expr = pl.col(source_column).sort_by(*effective_order_by).str.join(separator).over(group_by_columns)
-        df_pl = df_pl.with_columns(concat_expr.alias(target_column))
-
-        return cast(FrameT, nw.from_native(df_pl))
+        result = df_pl.group_by(group_by_columns).agg(
+            pl.col(source).sort_by([*order_by_columns, *columns], nulls_last=True).str.join(separator).alias(target)
+            for source, target in columns.items()
+        )
+        return cast(FrameT, nw.from_native(result))
 
     @staticmethod
     def keep_latest_by_group(

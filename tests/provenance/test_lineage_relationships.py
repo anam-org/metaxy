@@ -407,29 +407,18 @@ def test_aggregation_lineage_load_upstream(
 
     result_df = result.collect()
 
-    # With aggregation lineage using window functions, all original rows are preserved
-    # but metaxy columns are aggregated field-by-field (all rows in a group have identical values)
-    # 5 original rows: s1 has 3 readings, s2 has 2 readings
-    assert len(result_df) == 5
-    assert result_df["sensor_id"].to_list().count("s1") == 3
-    assert result_df["sensor_id"].to_list().count("s2") == 2
+    # Aggregation reduces the 5 readings (s1 has 3, s2 has 2) to one row per group
+    assert len(result_df) == 2
+    assert sorted(result_df["sensor_id"].to_list()) == ["s1", "s2"]
+    assert "reading_id" not in result_df.columns
 
     # Provenance should be computed for each aggregated group
     assert "metaxy_provenance" in result_df.columns
     assert "metaxy_provenance_by_field" in result_df.columns
 
-    # Verify that all rows within a group have identical metaxy values (window function behavior)
     result_polars = result_df.to_polars()
-
-    # Check s1 group: all 3 rows should have identical provenance
-    s1_rows = result_polars.filter(result_polars["sensor_id"] == "s1")
-    s1_provenance = s1_rows["metaxy_provenance"].to_list()
-    assert len(set(s1_provenance)) == 1, "All s1 rows should have identical provenance"
-
-    # Check s2 group: both rows should have identical provenance
-    s2_rows = result_polars.filter(result_polars["sensor_id"] == "s2")
-    s2_provenance = s2_rows["metaxy_provenance"].to_list()
-    assert len(set(s2_provenance)) == 1, "All s2 rows should have identical provenance"
+    s1_provenance = result_polars.filter(result_polars["sensor_id"] == "s1")["metaxy_provenance"].to_list()
+    s2_provenance = result_polars.filter(result_polars["sensor_id"] == "s2")["metaxy_provenance"].to_list()
 
     # s1 and s2 should have different provenance (different upstream data)
     assert s1_provenance[0] != s2_provenance[0], "Different groups should have different provenance"
@@ -462,23 +451,15 @@ def test_aggregation_lineage_resolve_increment_no_current(
 
     added = added_lazy.collect()
 
-    # When current is None, all rows are added (5 original rows with aggregated metaxy values)
+    # When current is None, every aggregation group is added once
     assert changed_lazy is None
     assert removed_lazy is None
-    assert len(added) == 5  # All 5 rows preserved with aggregated metaxy values
+    assert len(added) == 2
 
-    # Verify that all rows within a group have identical metaxy values
     added_polars = added.to_polars()
-
-    # Check s1 group: all 3 rows should have identical provenance
-    s1_rows = added_polars.filter(added_polars["sensor_id"] == "s1")
-    s1_provenance = s1_rows["metaxy_provenance"].to_list()
-    assert len(set(s1_provenance)) == 1, "All s1 rows should have identical provenance"
-
-    # Check s2 group: both rows should have identical provenance
-    s2_rows = added_polars.filter(added_polars["sensor_id"] == "s2")
-    s2_provenance = s2_rows["metaxy_provenance"].to_list()
-    assert len(set(s2_provenance)) == 1, "All s2 rows should have identical provenance"
+    s1_provenance = added_polars.filter(added_polars["sensor_id"] == "s1")["metaxy_provenance"].to_list()
+    s2_provenance = added_polars.filter(added_polars["sensor_id"] == "s2")["metaxy_provenance"].to_list()
+    assert s1_provenance != s2_provenance
 
 
 def test_aggregation_lineage_resolve_increment_with_changes(
@@ -600,7 +581,7 @@ def test_aggregation_lineage_new_readings_trigger_change(
         sample=None,
     )
     added_v1 = added_v1_lazy.collect()
-    assert len(added_v1) == 2  # 2 rows with aggregated metaxy values (s1 has 2 readings)
+    assert len(added_v1) == 1  # s1's 2 readings reduce to one hourly stat
 
     # Updated upstream: 3 readings for s1 in hour 10 (added r3)
     upstream_v2 = nw.from_native(
@@ -1987,11 +1968,12 @@ def test_aggregation_columns_auto_included_when_columns_specified(
 
     result_df = result.collect()
 
-    # With window functions, all 3 original rows are preserved with aggregated metaxy values
-    # (d1, d2 in group g1; d3 in group g2)
-    assert len(result_df) == 3
-    assert result_df["group_col"].to_list().count("g1") == 2
-    assert result_df["group_col"].to_list().count("g2") == 1
+    # Provenance is computed at group level: one row per group
+    assert sorted(result_df["group_col"].to_list()) == ["g1", "g2"]
+
+    # Selected per-row columns are not part of the group-level frame
+    assert "field_x" not in result_df.columns
+    assert "field_y" not in result_df.columns
 
 
 def test_two_deps_with_aggregation_on_same_column_with_explicit_columns(
@@ -2168,10 +2150,18 @@ def test_two_deps_with_aggregation_on_same_column_with_explicit_columns(
 
     result_df = result.collect()
 
-    # With window functions, all joined rows are preserved with aggregated metaxy values
-    # encodings (2 rows) × texts (3 rows) = 6 rows, all with chunk_id="c1"
-    assert len(result_df) == 6
-    assert all(cid == "c1" for cid in result_df["chunk_id"].to_list())
+    # Both deps reduce to one row per chunk before the join
+    assert result_df["chunk_id"].to_list() == ["c1"]
+
+    # The increment also has one row: 2 encodings and 3 texts do not multiply to 6 rows
+    added, _, _, _ = engine.resolve_increment_with_provenance(
+        current=None,
+        upstream=upstream,
+        hash_algorithm=HashAlgorithm.XXHASH64,
+        filters={},
+        sample=None,
+    )
+    assert added.collect().to_polars()["chunk_id"].to_list() == ["c1"]
 
 
 def test_two_deps_with_same_upstream_id_column_and_aggregation(
@@ -2344,10 +2334,18 @@ def test_two_deps_with_same_upstream_id_column_and_aggregation(
 
     result_df = result.collect()
 
-    # With window functions, all joined rows are preserved with aggregated metaxy values
-    # encodings (2 rows) × texts (3 rows) = 6 rows, all with chunk_id="c1"
-    assert len(result_df) == 6
-    assert all(cid == "c1" for cid in result_df["chunk_id"].to_list())
+    # Both deps reduce to one row per chunk before the join
+    assert result_df["chunk_id"].to_list() == ["c1"]
+
+    # The increment also has one row: 2 encodings and 3 texts do not multiply to 6 rows
+    added, _, _, _ = engine.resolve_increment_with_provenance(
+        current=None,
+        upstream=upstream,
+        hash_algorithm=HashAlgorithm.XXHASH64,
+        filters={},
+        sample=None,
+    )
+    assert added.collect().to_polars()["chunk_id"].to_list() == ["c1"]
 
 
 def test_expansion_columns_auto_included_when_columns_specified(
@@ -2829,21 +2827,15 @@ def test_aggregation_field_level_provenance_multiple_groups(
         filters={},
     ).collect()
 
-    result_polars = by_field_maps_to_structs(collect_to_polars(result)).sort("sensor_id", "reading_id")
-    # With window functions, all 4 original rows are preserved
-    assert len(result_polars) == 4  # 4 rows (2 per sensor)
+    result_polars = by_field_maps_to_structs(collect_to_polars(result)).sort("sensor_id")
+    # One row per sensor group; the upstream reading_id is not part of the result
+    assert result_polars["sensor_id"].to_list() == ["s1", "s2"]
+    assert "reading_id" not in result_polars.columns
 
-    # All rows in the same sensor group should have identical provenance
     s1_rows = result_polars.filter(result_polars["sensor_id"] == "s1")
     s2_rows = result_polars.filter(result_polars["sensor_id"] == "s2")
-
-    # Verify all s1 rows have the same provenance
     s1_provenance = s1_rows["metaxy_provenance"].to_list()
-    assert len(set(s1_provenance)) == 1, "All s1 rows should have identical provenance"
-
-    # Verify all s2 rows have the same provenance
     s2_provenance = s2_rows["metaxy_provenance"].to_list()
-    assert len(set(s2_provenance)) == 1, "All s2 rows should have identical provenance"
 
     s1_prov = s1_rows["metaxy_provenance_by_field"][0]
     s2_prov = s2_rows["metaxy_provenance_by_field"][0]
@@ -3061,3 +3053,113 @@ def test_aggregation_field_level_provenance_definition_change() -> None:
         "avg_humidity provenance should NOT change when only temperature "
         "code_version changes (humidity data_version unchanged)"
     )
+
+
+# ============================================================================
+# Regression: several aggregated dependencies on the same group (issue #1350)
+# ============================================================================
+
+_ROWS_PER_DEP = 50
+
+
+@pytest.fixture
+def two_aggregated_deps_features(graph: FeatureGraph) -> dict[str, type[SampleFeature]]:
+    """Summary aggregates two item-level features on `doc`."""
+
+    class Item(
+        SampleFeature,
+        spec=SampleFeatureSpec(
+            key=FeatureKey(["item"]),
+            id_columns=("doc", "item"),
+            fields=[FieldSpec(key=FieldKey(["v"]), code_version="1")],
+        ),
+    ):
+        pass
+
+    class Other(
+        SampleFeature,
+        spec=SampleFeatureSpec(
+            key=FeatureKey(["other"]),
+            id_columns=("doc", "item"),
+            fields=[FieldSpec(key=FieldKey(["w"]), code_version="1")],
+        ),
+    ):
+        pass
+
+    class Summary(
+        SampleFeature,
+        spec=SampleFeatureSpec(
+            key=FeatureKey(["summary"]),
+            id_columns=("doc",),
+            deps=[
+                FeatureDep(feature=Item, lineage=LineageRelationship.aggregation(on=["doc"])),
+                FeatureDep(
+                    feature=Other,
+                    rename={"item": "other_item"},
+                    lineage=LineageRelationship.aggregation(on=["doc"]),
+                ),
+            ],
+            fields=[FieldSpec(key=FieldKey(["s"]), code_version="1", deps=SpecialFieldDep.ALL)],
+        ),
+    ):
+        pass
+
+    return {"Item": Item, "Other": Other, "Summary": Summary}
+
+
+def _item_level_frame(field: str, prefix: str) -> pl.DataFrame:
+    hashes = [f"{prefix}_h{i}" for i in range(_ROWS_PER_DEP)]
+    return pl.DataFrame(
+        {
+            "doc": ["d1"] * _ROWS_PER_DEP,
+            "item": [f"i{i:03d}" for i in range(_ROWS_PER_DEP)],
+            "metaxy_provenance_by_field": [{field: h} for h in hashes],
+            "metaxy_data_version_by_field": [{field: h} for h in hashes],
+            "metaxy_provenance": hashes,
+            "metaxy_data_version": hashes,
+        }
+    )
+
+
+@pytest.fixture
+def item_upstream() -> pl.DataFrame:
+    return _item_level_frame("v", "item")
+
+
+@pytest.fixture
+def other_upstream() -> pl.DataFrame:
+    return _item_level_frame("w", "other")
+
+
+def test_two_aggregated_deps_return_one_row_per_group(
+    two_aggregated_deps_features: dict[str, type[SampleFeature]],
+    item_upstream: pl.DataFrame,
+    other_upstream: pl.DataFrame,
+    graph: FeatureGraph,
+) -> None:
+    """Each aggregated dependency reduces to one row per group before the join.
+
+    The join must not build the N1 × N2 cross product, and the provenance must not
+    depend on the input row order.
+    """
+    plan = graph._get_feature_plan(two_aggregated_deps_features["Summary"].spec().key)
+    engine = PolarsVersioningEngine(plan)
+
+    def resolve(item: pl.DataFrame, other: pl.DataFrame) -> pl.DataFrame:
+        added, _, _, _ = engine.resolve_increment_with_provenance(
+            current=None,
+            upstream={
+                FeatureKey(["item"]): nw.from_native(item.lazy()),
+                FeatureKey(["other"]): nw.from_native(other.lazy()),
+            },
+            hash_algorithm=HashAlgorithm.XXHASH64,
+            filters={},
+            sample=None,
+        )
+        return collect_to_polars(added)
+
+    ordered = resolve(item_upstream, other_upstream)
+    shuffled = resolve(item_upstream.sample(fraction=1.0, shuffle=True, seed=1), other_upstream.reverse())
+
+    assert ordered["doc"].to_list() == ["d1"]
+    assert shuffled["metaxy_provenance"].to_list() == ordered["metaxy_provenance"].to_list()
