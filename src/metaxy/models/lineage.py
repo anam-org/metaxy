@@ -51,6 +51,10 @@ class _BaseLineageRelationship(BaseModel, ABC):
         """
         raise NotImplementedError
 
+    def _get_join_columns(self) -> Sequence[str] | None:
+        """Return dependency-specific join columns when the relationship needs them."""
+        return None
+
 
 @public
 class IdentityRelationship(_BaseLineageRelationship):
