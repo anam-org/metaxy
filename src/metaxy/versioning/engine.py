@@ -703,7 +703,7 @@ class VersioningEngine(ABC):
         if sample is None and self.plan.only_broadcast_dependencies:
             raise ValueError(
                 f"Feature {self.plan.feature.key} has only broadcast dependencies, which carry no rows of input "
-                "data. Provide `samples` at the feature's ID grain."
+                "data. Provide `samples` with the feature's ID columns and field provenance."
             )
 
         if sample is not None:

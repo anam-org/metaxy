@@ -60,7 +60,7 @@ class FeatureDep(_FrozenBaseModel):
 
             - `LineageRelationship.expansion(on=...)`: 1:N, one upstream row expands to multiple downstream rows
 
-            - `LineageRelationship.broadcast(on=...)`: many child rows look up one coarser upstream row without reducing the child grain
+            - `LineageRelationship.broadcast(on=...)`: many child rows look up shared upstream provenance by key and keep their individual IDs
 
         optional: Whether individual samples of the downstream feature can be computed without
             the corresponding samples of the upstream feature. If upstream samples are missing,

@@ -171,7 +171,7 @@ class ExpansionRelationship(_BaseLineageRelationship):
 
 @public
 class BroadcastRelationship(_BaseLineageRelationship):
-    """Many-to-one lookup that preserves the downstream dependency grain.
+    """Many-to-one lookup that lets child samples share parent provenance.
 
     ``on`` names a non-empty subset of the upstream ID columns after
     ``FeatureDep.rename``. If the parent has more ID columns than ``on``, its
@@ -185,7 +185,7 @@ class BroadcastRelationship(_BaseLineageRelationship):
         self,
         target_id_columns: Sequence[str],
     ) -> Sequence[str] | None:
-        """Broadcast relationships do not aggregate rows."""
+        """Child rows keep their individual IDs during the join."""
         return None
 
     def _get_join_columns(self) -> Sequence[str]:
@@ -268,7 +268,12 @@ class LineageRelationship(BaseModel):
 
     @classmethod
     def broadcast(cls, on: Sequence[str]) -> Self:
-        """Create a lookup from each child row to one coarser parent row.
+        """Track a shared parent dependency for each matching child sample.
+
+        If several parent rows match the same lookup key, Metaxy combines their
+        field versions before joining them to the child samples. When every
+        dependency is a broadcast lookup, supply the child ID columns and
+        `metaxy_provenance_by_field` in the `samples` argument to `resolve_update`.
 
         Args:
             on: A non-empty subset of parent ID columns after any dependency
@@ -277,7 +282,22 @@ class LineageRelationship(BaseModel):
                 broadcast lookup.
 
         Returns:
-            A broadcast lineage relationship that preserves the child grain.
+            A lookup relationship keyed by `on`.
+
+        !!! example "Index each page with its document title"
+
+            Page text is identified by `(doc_id, page_no)` and titles by `doc_id`.
+            An index entry depends on both its page text and its document title:
+
+            ```python
+            deps = [
+                mx.FeatureDep(feature="page_text"),
+                mx.FeatureDep(feature="document_title", lineage=mx.LineageRelationship.broadcast(on=["doc_id"])),
+            ]
+            ```
+
+            Editing one page makes that page's entry stale. Renaming a document
+            makes every entry for its pages stale.
         """
         return cls(relationship=BroadcastRelationship(on=tuple(on)))
 
