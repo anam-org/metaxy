@@ -11,9 +11,9 @@ Metaxy supports a few common mappings from parent to child samples out of the bo
 
 - `1:N` mapping with [`LineageRelationship.expansion`][metaxy.models.lineage.LineageRelationship.expansion]
 
-- `N:1` mapping with [`LineageRelationship.aggregation`][metaxy.models.lineage.LineageRelationship.aggregation]
+- [`LineageRelationship.aggregation`][metaxy.models.lineage.LineageRelationship.aggregation] groups many parent samples into one child sample (`N:1`).
 
-- `N:1` lookup with [`LineageRelationship.broadcast`][metaxy.models.lineage.LineageRelationship.broadcast], where each child keeps its own ID and shares parent metadata with other children that match the lookup key.
+- [`LineageRelationship.broadcast`][metaxy.models.lineage.LineageRelationship.broadcast] lets many child samples look up the same parent metadata (`N:1`) while keeping their individual IDs.
 
 !!! tip
 
