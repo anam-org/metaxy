@@ -416,6 +416,12 @@ class MetadataStore:
                 f"Root features require manual {METAXY_PROVENANCE_BY_FIELD} computation."
             )
 
+        if plan.only_broadcast_dependencies and samples_nw is None:
+            raise ValueError(
+                f"Feature {feature_key} has only broadcast dependencies, which carry no rows of input data. "
+                "Provide `samples` at the feature's ID grain."
+            )
+
         # Combine feature-specific filters, global filters, and target filters for current feature
         # target_filters are ONLY applied to the current feature, not to upstream features
         current_feature_filters = [

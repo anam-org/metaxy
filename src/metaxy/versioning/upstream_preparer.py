@@ -186,16 +186,26 @@ class UpstreamPreparer(Generic[FrameT]):
             METAXY_DELETED_AT,
             METAXY_MATERIALIZATION_ID,
         }
-        id_cols = set(self.engine.shared_id_columns)
-        colliding_columns = [
-            col
+        feature_deps = self.plan.feature_deps or []
+        if feature_deps:
+            join_columns_by_feature = {dep.feature: set(self.engine.join_columns_for_dep(dep)) for dep in feature_deps}
+        else:
+            # Preserve the legacy shared-ID behavior when no dependency plan exists.
+            join_columns = set(self.engine.shared_id_columns)
+            join_columns_by_feature = {feature_key: join_columns for feature_key in dfs}
+        id_cols = set().union(*join_columns_by_feature.values())
+        collisions = {
+            col: features
             for col, features in all_columns.items()
-            if len(features) > 1 and col not in id_cols and col not in allowed_system_columns
-        ]
+            if len(features) > 1
+            and col not in allowed_system_columns
+            and any(col not in join_columns_by_feature.get(feature, set()) for feature in features)
+        }
 
-        if colliding_columns:
+        if collisions:
             raise ValueError(
-                f"Found column collisions {colliding_columns} across upstream features for feature {self.plan.feature.key}: "
-                f"Only ID columns {list(id_cols)} and required system columns {list(allowed_system_columns)} should be shared. "
+                f"Found column collisions {collisions} across upstream features for feature {self.plan.feature.key}: "
+                f"Only dependency join columns {list(id_cols)} and required system columns "
+                f"{list(allowed_system_columns)} should be shared. "
                 f"Please add explicit renames in your FeatureDep to avoid column collisions."
             )

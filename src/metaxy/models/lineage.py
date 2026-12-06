@@ -25,6 +25,7 @@ class LineageRelationshipType(str, Enum):
     IDENTITY = "1:1"
     AGGREGATION = "N:1"
     EXPANSION = "1:N"
+    BROADCAST = "broadcast"
 
 
 class _BaseLineageRelationship(BaseModel, ABC):
@@ -168,8 +169,33 @@ class ExpansionRelationship(_BaseLineageRelationship):
         return None
 
 
+@public
+class BroadcastRelationship(_BaseLineageRelationship):
+    """Many-to-one lookup that preserves the downstream dependency grain.
+
+    ``on`` names a non-empty subset of the upstream ID columns after
+    ``FeatureDep.rename``. If the parent has more ID columns than ``on``, its
+    versions are aggregated per ``on`` group before they are joined.
+    """
+
+    type: Literal[LineageRelationshipType.BROADCAST] = LineageRelationshipType.BROADCAST
+    on: tuple[str, ...]
+
+    def get_aggregation_columns(
+        self,
+        target_id_columns: Sequence[str],
+    ) -> Sequence[str] | None:
+        """Broadcast relationships do not aggregate rows."""
+        return None
+
+    def _get_join_columns(self) -> Sequence[str]:
+        return self.on
+
+
 # Discriminated union type for all lineage relationships
-LineageRelationshipUnion = IdentityRelationship | AggregationRelationship | ExpansionRelationship
+LineageRelationshipUnion = (
+    IdentityRelationship | AggregationRelationship | ExpansionRelationship | BroadcastRelationship
+)
 
 
 @public
@@ -239,6 +265,21 @@ class LineageRelationship(BaseModel):
             ```
         """
         return cls(relationship=ExpansionRelationship(on=on, id_generation_pattern=id_generation_pattern))
+
+    @classmethod
+    def broadcast(cls, on: Sequence[str]) -> Self:
+        """Create a lookup from each child row to one coarser parent row.
+
+        Args:
+            on: A non-empty subset of parent ID columns after any dependency
+                renames. The columns must be shared input IDs of non-broadcast
+                dependencies, or child ID columns when every dependency is a
+                broadcast lookup.
+
+        Returns:
+            A broadcast lineage relationship that preserves the child grain.
+        """
+        return cls(relationship=BroadcastRelationship(on=tuple(on)))
 
     def get_aggregation_columns(self, target_id_columns: Sequence[str]) -> Sequence[str] | None:
         """Get columns to aggregate on for this relationship.

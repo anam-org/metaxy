@@ -47,6 +47,7 @@ from metaxy.models.constants import (
 from metaxy.models.field import FieldSpec
 from metaxy.models.plan import FeaturePlan
 from metaxy.models.types import FieldKey
+from metaxy.utils import collect_to_polars
 from metaxy.versioning.types import HashAlgorithm, Increment, LazyIncrement
 from metaxy_testing.models import SampleFeature, SampleFeatureSpec
 from metaxy_testing.parametric import (
@@ -1161,6 +1162,439 @@ class ResolveUpdateTests:
                 f"but got {removed_count}. This suggests expansion lineage is counting "
                 f"at the frame level instead of the parent video level."
             )
+
+    def test_broadcast_lineage_preserves_child_grain(self, store: MetadataStore) -> None:
+        """Broadcast parent changes update matching items without collapsing their IDs."""
+        from metaxy.models.lineage import LineageRelationship
+
+        graph = FeatureGraph()
+        with graph.use():
+
+            class Documents(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_test", "documents"]),
+                    id_columns=("doc_id",),
+                    fields=[FieldSpec(key=FieldKey(["title"]))],
+                ),
+            ):
+                pass
+
+            class Scores(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_test", "scores"]),
+                    id_columns=("source_id", "item_id"),
+                    fields=[FieldSpec(key=FieldKey(["score"]))],
+                ),
+            ):
+                pass
+
+            class Labels(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_test", "labels"]),
+                    id_columns=("source_id", "item_id"),
+                    fields=[FieldSpec(key=FieldKey(["label"]))],
+                ),
+            ):
+                pass
+
+            class Items(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_test", "items"]),
+                    id_columns=("source_id", "item_id"),
+                    deps=[
+                        FeatureDep(feature=Scores, optional=True),
+                        FeatureDep(feature=Labels, optional=True),
+                        FeatureDep(
+                            feature=Documents,
+                            rename={"doc_id": "source_id"},
+                            filters=["metaxy_deleted_at IS NULL"],
+                            lineage=LineageRelationship.broadcast(on=["source_id"]),
+                        ),
+                    ],
+                    fields=[FieldSpec(key=FieldKey(["result"]))],
+                ),
+            ):
+                pass
+
+        with store.open("w"), graph.use():
+            store.write(
+                Documents,
+                pl.DataFrame(
+                    {
+                        "doc_id": ["d1", "d2"],
+                        "metaxy_provenance_by_field": [{"title": "title_1"}, {"title": "title_2"}],
+                    }
+                ),
+            )
+            store.write(
+                Scores,
+                pl.DataFrame(
+                    {
+                        "source_id": ["d1", "d1", "d2"],
+                        "item_id": ["i1", "i2", "i3"],
+                        "metaxy_provenance_by_field": [{"score": "s1"}, {"score": "s2"}, {"score": "s3"}],
+                    }
+                ),
+            )
+            store.write(
+                Labels,
+                pl.DataFrame(
+                    {
+                        "source_id": ["d1", "d2"],
+                        "item_id": ["i1", "i3"],
+                        "metaxy_provenance_by_field": [{"label": "l1"}, {"label": "l3"}],
+                    }
+                ),
+            )
+
+            first = store.resolve_update(Items, lazy=False)
+            assert sorted(collect_to_polars(first.new).select("source_id", "item_id").iter_rows()) == [
+                ("d1", "i1"),
+                ("d1", "i2"),
+                ("d2", "i3"),
+            ]
+            store.write(Items, first.new)
+            unchanged = store.resolve_update(Items, lazy=False)
+            assert len(unchanged.new) == 0
+            assert len(unchanged.stale) == 0
+
+            store.write(
+                Scores,
+                pl.DataFrame(
+                    {
+                        "source_id": ["d1"],
+                        "item_id": ["i1"],
+                        "metaxy_provenance_by_field": [{"score": "s1_changed"}],
+                    }
+                ),
+            )
+            item_change = store.resolve_update(Items, lazy=False)
+            assert collect_to_polars(item_change.stale).select("item_id").to_series().to_list() == ["i1"]
+            store.write(Items, item_change.stale)
+
+            store.write(
+                Scores,
+                pl.DataFrame(
+                    {
+                        "source_id": ["d1"],
+                        "item_id": ["i4"],
+                        "metaxy_provenance_by_field": [{"score": "s4"}],
+                    }
+                ),
+            )
+            item_added = store.resolve_update(Items, lazy=False)
+            assert collect_to_polars(item_added.new).select("item_id").to_series().to_list() == ["i4"]
+            store.write(Items, item_added.new)
+
+            store.delete(Scores, filters=nw.col("item_id") == "i2")
+            item_removed = store.resolve_update(Items, lazy=False)
+            assert collect_to_polars(item_removed.orphaned).select("item_id").to_series().to_list() == ["i2"]
+
+            store.write(
+                Documents,
+                pl.DataFrame(
+                    {
+                        "doc_id": ["d1"],
+                        "metaxy_provenance_by_field": [{"title": "title_1_changed"}],
+                    }
+                ),
+            )
+            changed = store.resolve_update(Items, lazy=False)
+            assert sorted(collect_to_polars(changed.stale).select("source_id", "item_id").iter_rows()) == [
+                ("d1", "i1"),
+                ("d1", "i4"),
+            ]
+
+    def test_broadcast_lineage_rejects_payload_id_collision(self, store: MetadataStore) -> None:
+        """A document payload column cannot shadow an item-grain join key."""
+        from metaxy.models.lineage import LineageRelationship
+
+        graph = FeatureGraph()
+        with graph.use():
+
+            class Documents(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_collision", "documents"]),
+                    id_columns=("doc_id",),
+                    fields=[FieldSpec(key=FieldKey(["title"]))],
+                ),
+            ):
+                pass
+
+            class Scores(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_collision", "scores"]),
+                    id_columns=("doc_id", "item_id"),
+                    fields=[FieldSpec(key=FieldKey(["score"]))],
+                ),
+            ):
+                pass
+
+            class Items(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_collision", "items"]),
+                    id_columns=("doc_id", "item_id"),
+                    deps=[
+                        FeatureDep(feature=Scores),
+                        FeatureDep(
+                            feature=Documents,
+                            select=("item_id",),
+                            lineage=LineageRelationship.broadcast(on=["doc_id"]),
+                        ),
+                    ],
+                    fields=[FieldSpec(key=FieldKey(["result"]))],
+                ),
+            ):
+                pass
+
+        with store.open("w"), graph.use():
+            store.write(
+                Documents,
+                pl.DataFrame(
+                    {
+                        "doc_id": ["d1"],
+                        "item_id": ["payload"],
+                        "metaxy_provenance_by_field": [{"title": "t1"}],
+                    }
+                ),
+            )
+            store.write(
+                Scores,
+                pl.DataFrame(
+                    {
+                        "doc_id": ["d1"],
+                        "item_id": ["i1"],
+                        "metaxy_provenance_by_field": [{"score": "s1"}],
+                    }
+                ),
+            )
+
+            with pytest.raises(ValueError, match="item_id"):
+                store.resolve_update(Items, lazy=False)
+
+    def test_broadcast_aggregates_finer_parent_by_lookup_key(self, store: MetadataStore) -> None:
+        """A finer broadcast parent contributes one ordered provenance row per lookup key."""
+        from metaxy.models.lineage import LineageRelationship
+
+        graph = FeatureGraph()
+        with graph.use():
+
+            class Sections(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_aggregate", "sections"]),
+                    id_columns=("doc_id", "section_id"),
+                    fields=[FieldSpec(key=FieldKey(["text"]))],
+                ),
+            ):
+                pass
+
+            class Scores(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_aggregate", "scores"]),
+                    id_columns=("doc_id", "item_id"),
+                    fields=[FieldSpec(key=FieldKey(["score"]))],
+                ),
+            ):
+                pass
+
+            class Items(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_aggregate", "items"]),
+                    id_columns=("doc_id", "item_id"),
+                    deps=[
+                        FeatureDep(feature=Scores),
+                        FeatureDep(
+                            feature=Sections,
+                            select=("doc_id",),
+                            lineage=LineageRelationship.broadcast(on=["doc_id"]),
+                        ),
+                    ],
+                    fields=[FieldSpec(key=FieldKey(["value"]))],
+                ),
+            ):
+                pass
+
+        with store.open("w"), graph.use():
+            store.write(
+                Sections,
+                pl.DataFrame(
+                    {
+                        "doc_id": ["d1", "d1", "d2"],
+                        "section_id": ["s1", "s2", "s3"],
+                        "metaxy_provenance_by_field": [{"text": "a"}, {"text": "b"}, {"text": "c"}],
+                    }
+                ),
+            )
+            store.write(
+                Scores,
+                pl.DataFrame(
+                    {
+                        "doc_id": ["d1", "d1", "d2"],
+                        "item_id": ["i1", "i2", "i3"],
+                        "metaxy_provenance_by_field": [{"score": "x"}, {"score": "y"}, {"score": "z"}],
+                    }
+                ),
+            )
+
+            assert set(graph._get_feature_plan(Items.spec().key).input_id_columns) == {"doc_id", "item_id"}
+            first = store.resolve_update(Items, lazy=False)
+            assert len(first.new) == 3
+            store.write(Items, first.new)
+            assert len(store.resolve_update(Items, lazy=False).stale) == 0
+
+            store.write(
+                Sections,
+                pl.DataFrame(
+                    {
+                        "doc_id": ["d1"],
+                        "section_id": ["s1"],
+                        "metaxy_provenance_by_field": [{"text": "a2"}],
+                    }
+                ),
+            )
+            changed = store.resolve_update(Items, lazy=False)
+            assert sorted(collect_to_polars(changed.stale).select("doc_id", "item_id").iter_rows()) == [
+                ("d1", "i1"),
+                ("d1", "i2"),
+            ]
+            store.write(Items, changed.stale)
+
+            store.write(
+                Sections,
+                pl.DataFrame(
+                    {
+                        "doc_id": ["d1"],
+                        "section_id": ["s9"],
+                        "metaxy_provenance_by_field": [{"text": "new"}],
+                    }
+                ),
+            )
+            added_parent = store.resolve_update(Items, lazy=False)
+            assert sorted(collect_to_polars(added_parent.stale).select("item_id").to_series().to_list()) == [
+                "i1",
+                "i2",
+            ]
+            store.write(Items, added_parent.stale)
+
+            store.delete(Sections, filters=nw.col("section_id") == "s2")
+            removed_parent = store.resolve_update(Items, lazy=False)
+            assert sorted(collect_to_polars(removed_parent.stale).select("item_id").to_series().to_list()) == [
+                "i1",
+                "i2",
+            ]
+            store.write(Items, removed_parent.stale)
+
+            store.write(
+                Scores,
+                pl.DataFrame(
+                    {
+                        "doc_id": ["d2"],
+                        "item_id": ["i3"],
+                        "metaxy_provenance_by_field": [{"score": "z2"}],
+                    }
+                ),
+            )
+            item_change = store.resolve_update(Items, lazy=False)
+            assert list(collect_to_polars(item_change.stale).select("doc_id", "item_id").iter_rows()) == [("d2", "i3")]
+            store.write(Items, item_change.stale)
+            assert len(store.resolve_update(Items, lazy=False).stale) == 0
+
+    def test_all_broadcast_dependencies_use_caller_samples(self, store: MetadataStore) -> None:
+        """All-broadcast features use caller rows at their own ID grain."""
+        from metaxy.models.lineage import LineageRelationship
+
+        graph = FeatureGraph()
+        with graph.use():
+
+            class Documents(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_samples", "documents"]),
+                    id_columns=("doc_id",),
+                    fields=[FieldSpec(key=FieldKey(["text"]))],
+                ),
+            ):
+                pass
+
+            class Sections(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_samples", "sections"]),
+                    id_columns=("doc_id", "section_id"),
+                    fields=[FieldSpec(key=FieldKey(["text"]))],
+                ),
+            ):
+                pass
+
+            class Elements(
+                SampleFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["broadcast_samples", "elements"]),
+                    id_columns=("doc_id", "element_id"),
+                    deps=[
+                        FeatureDep(
+                            feature=Documents,
+                            lineage=LineageRelationship.broadcast(on=["doc_id"]),
+                        ),
+                        FeatureDep(
+                            feature=Sections,
+                            select=("doc_id",),
+                            lineage=LineageRelationship.broadcast(on=["doc_id"]),
+                        ),
+                    ],
+                    fields=[FieldSpec(key=FieldKey(["value"]))],
+                ),
+            ):
+                pass
+
+        elements = [("d1", "e1"), ("d1", "e2"), ("d2", "e3")]
+
+        def make_samples(versions: dict[str, str]) -> pl.DataFrame:
+            return pl.DataFrame(
+                [
+                    {
+                        "doc_id": doc_id,
+                        "element_id": element_id,
+                        "metaxy_provenance_by_field": {"value": versions[element_id]},
+                    }
+                    for doc_id, element_id in elements
+                ]
+            )
+
+        with store.open("w"), graph.use():
+            assert graph._get_feature_plan(Elements.spec().key).input_id_columns == ["doc_id", "element_id"]
+            initial_samples = make_samples({"e1": "t1|a", "e2": "t1|a", "e3": "t1|b"})
+            first = store.resolve_update(Elements, samples=initial_samples, lazy=False)
+            assert sorted(collect_to_polars(first.new).select("doc_id", "element_id").iter_rows()) == elements
+            store.write(Elements, first.new)
+            unchanged = store.resolve_update(Elements, samples=initial_samples, lazy=False)
+            assert len(unchanged.new) == 0
+            assert len(unchanged.stale) == 0
+
+            changed_samples = make_samples({"e1": "t2|a", "e2": "t2|a", "e3": "t1|b"})
+            changed = store.resolve_update(Elements, samples=changed_samples, lazy=False)
+            assert sorted(collect_to_polars(changed.stale).select("element_id").to_series().to_list()) == ["e1", "e2"]
+            store.write(Elements, changed.stale)
+
+            elements.remove(("d2", "e3"))
+            elements.append(("d2", "e4"))
+            rekeyed_samples = make_samples({"e1": "t2|a", "e2": "t2|a", "e4": "t1|b"})
+            rekeyed = store.resolve_update(Elements, samples=rekeyed_samples, lazy=False)
+            assert collect_to_polars(rekeyed.new).select("element_id").to_series().to_list() == ["e4"]
+            assert collect_to_polars(rekeyed.orphaned).select("element_id").to_series().to_list() == ["e3"]
+
+            with pytest.raises(ValueError, match="only broadcast dependencies"):
+                store.resolve_update(Elements, lazy=False)
 
     def test_expansion_lineage_orphaned_when_upstream_removed(
         self,

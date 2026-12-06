@@ -9,11 +9,12 @@ from metaxy.models.constants import (
     _COLUMNS_TO_DROP_BEFORE_JOIN,
     METAXY_DATA_VERSION,
     METAXY_DATA_VERSION_BY_FIELD,
+    METAXY_DELETED_AT,
     METAXY_PROVENANCE,
     METAXY_PROVENANCE_BY_FIELD,
 )
 from metaxy.models.feature_spec import FeatureDep, FeatureSpec
-from metaxy.models.lineage import AggregationRelationship
+from metaxy.models.lineage import AggregationRelationship, BroadcastRelationship
 from metaxy.models.plan import FeaturePlan
 from metaxy.models.types import FeatureKey
 from metaxy.versioning.renamed_df import RenamedDataFrame
@@ -146,6 +147,10 @@ class FeatureDepTransformer:
         if self.renamed_columns:
             renamed_df = renamed_df.select(*self.renamed_columns)
 
+        # Filters can use the deletion timestamp, but the column must not collide in joins.
+        if METAXY_DELETED_AT in renamed_df.collect_schema().names():
+            renamed_df = renamed_df.drop(METAXY_DELETED_AT)
+
         # Create RenamedDataFrame with the complete ID column tracker
         return RenamedDataFrame(
             df=renamed_df,
@@ -234,11 +239,19 @@ class FeatureDepTransformer:
     def _lineage_required_columns(self) -> list[str]:
         """Lineage-required columns (after rename) not already in user selection."""
         already_selected = set(self._user_requested_columns)
+        if isinstance(self.dep.lineage.relationship, BroadcastRelationship):
+            return [col for col in self.dep.lineage.relationship.on if col not in already_selected]
         return [
             self._apply_rename(col)
             for col in self._lineage_on_columns
             if self._apply_rename(col) not in already_selected
         ]
+
+    @cached_property
+    def is_broadcast_reduction(self) -> bool:
+        """Whether broadcast lineage reduces a finer parent grain to lookup grain."""
+        relationship = self.dep.lineage.relationship
+        return isinstance(relationship, BroadcastRelationship) and len(relationship.on) < len(self.renamed_id_columns)
 
     @cached_property
     def _join_required_columns(self) -> list[str]:
@@ -256,7 +269,13 @@ class FeatureDepTransformer:
 
         These columns are dropped after aggregation.
         """
-        if self.dep.select is None or not isinstance(self.dep.lineage.relationship, AggregationRelationship):
+        relationship = self.dep.lineage.relationship
+        if self.is_broadcast_reduction and self.dep.select is None:
+            assert isinstance(relationship, BroadcastRelationship)
+            assert relationship.on is not None
+            return [col for col in self.renamed_id_columns if col not in relationship.on]
+        needs_group_order = isinstance(relationship, AggregationRelationship) or self.is_broadcast_reduction
+        if self.dep.select is None or not needs_group_order:
             return []
         already_selected = {
             *self._user_requested_columns,

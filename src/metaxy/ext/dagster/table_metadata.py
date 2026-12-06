@@ -254,6 +254,7 @@ def _get_id_column_mapping(
     """
     from metaxy.models.lineage import (
         AggregationRelationship,
+        BroadcastRelationship,
         ExpansionRelationship,
         IdentityRelationship,
     )
@@ -280,7 +281,7 @@ def _get_id_column_mapping(
                 if upstream_col in upstream_id_columns:
                     mapping[downstream_col] = upstream_col
 
-    elif isinstance(rel, ExpansionRelationship):
+    elif isinstance(rel, (ExpansionRelationship, BroadcastRelationship)):
         # 1:N - `on` columns (parent ID columns) map to upstream ID columns
         for downstream_col in rel.on:
             if downstream_col in downstream_id_columns:
