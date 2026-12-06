@@ -339,6 +339,8 @@
       
         
       
+        
+      
     
     
     
@@ -3209,6 +3211,8 @@
       
         
       
+        
+      
     
     
     
@@ -3305,6 +3309,33 @@
     
   
   Aggregation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../examples/broadcast/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Broadcast
 
     
   </span>
@@ -7933,7 +7964,7 @@ regardless of whether their upstream provenance has changed:</p>
 </span><span id="metaxy.MetadataStore.resolve_update--source--__span-0-419"><a id="metaxy.MetadataStore.resolve_update--source--__codelineno-0-419" name="metaxy.MetadataStore.resolve_update--source--__codelineno-0-419"></a><a href="#metaxy.MetadataStore.resolve_update--source--__codelineno-0-419"><span class="linenos" data-linenos="419 "></span></a>    <span class="k">if</span> <span class="n">plan</span><span class="o">.</span><span class="n">only_broadcast_dependencies</span> <span class="ow">and</span> <span class="n">samples_nw</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
 </span><span id="metaxy.MetadataStore.resolve_update--source--__span-0-420"><a id="metaxy.MetadataStore.resolve_update--source--__codelineno-0-420" name="metaxy.MetadataStore.resolve_update--source--__codelineno-0-420"></a><a href="#metaxy.MetadataStore.resolve_update--source--__codelineno-0-420"><span class="linenos" data-linenos="420 "></span></a>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
 </span><span id="metaxy.MetadataStore.resolve_update--source--__span-0-421"><a id="metaxy.MetadataStore.resolve_update--source--__codelineno-0-421" name="metaxy.MetadataStore.resolve_update--source--__codelineno-0-421"></a><a href="#metaxy.MetadataStore.resolve_update--source--__codelineno-0-421"><span class="linenos" data-linenos="421 "></span></a>            <span class="sa">f</span><span class="s2">&quot;Feature </span><span class="si">{</span><span class="n">feature_key</span><span class="si">}</span><span class="s2"> has only broadcast dependencies, which carry no rows of input data. &quot;</span>
-</span><span id="metaxy.MetadataStore.resolve_update--source--__span-0-422"><a id="metaxy.MetadataStore.resolve_update--source--__codelineno-0-422" name="metaxy.MetadataStore.resolve_update--source--__codelineno-0-422"></a><a href="#metaxy.MetadataStore.resolve_update--source--__codelineno-0-422"><span class="linenos" data-linenos="422 "></span></a>            <span class="s2">&quot;Provide `samples` at the feature&#39;s ID grain.&quot;</span>
+</span><span id="metaxy.MetadataStore.resolve_update--source--__span-0-422"><a id="metaxy.MetadataStore.resolve_update--source--__codelineno-0-422" name="metaxy.MetadataStore.resolve_update--source--__codelineno-0-422"></a><a href="#metaxy.MetadataStore.resolve_update--source--__codelineno-0-422"><span class="linenos" data-linenos="422 "></span></a>            <span class="s2">&quot;Provide `samples` with the feature&#39;s ID columns and field provenance.&quot;</span>
 </span><span id="metaxy.MetadataStore.resolve_update--source--__span-0-423"><a id="metaxy.MetadataStore.resolve_update--source--__codelineno-0-423" name="metaxy.MetadataStore.resolve_update--source--__codelineno-0-423"></a><a href="#metaxy.MetadataStore.resolve_update--source--__codelineno-0-423"><span class="linenos" data-linenos="423 "></span></a>        <span class="p">)</span>
 </span><span id="metaxy.MetadataStore.resolve_update--source--__span-0-424"><a id="metaxy.MetadataStore.resolve_update--source--__codelineno-0-424" name="metaxy.MetadataStore.resolve_update--source--__codelineno-0-424"></a><a href="#metaxy.MetadataStore.resolve_update--source--__codelineno-0-424"><span class="linenos" data-linenos="424 "></span></a>
 </span><span id="metaxy.MetadataStore.resolve_update--source--__span-0-425"><a id="metaxy.MetadataStore.resolve_update--source--__codelineno-0-425" name="metaxy.MetadataStore.resolve_update--source--__codelineno-0-425"></a><a href="#metaxy.MetadataStore.resolve_update--source--__codelineno-0-425"><span class="linenos" data-linenos="425 "></span></a>    <span class="c1"># Combine feature-specific filters, global filters, and target filters for current feature</span>
@@ -12026,11 +12057,6 @@ from the <code>core</code> repository.</p>
 </span></code></pre></div>
       </details>
     
-      <p>Config:</p>
-      <ul>
-          <li><code>frozen</code>: <code class="highlight language-python"><span class="kc">True</span></code></li>
-          <li><code>extra</code>: <code class="highlight language-python"><span class="n">forbid</span></code></li>
-      </ul>
 
 
 
@@ -13745,6 +13771,11 @@ a LanceDB Cloud or Enterprise database (<code>db://...</code>), so it is only ac
 </span></code></pre></div>
       </details>
     
+      <p>Config:</p>
+      <ul>
+          <li><code>frozen</code>: <code class="highlight language-python"><span class="kc">True</span></code></li>
+          <li><code>extra</code>: <code class="highlight language-python"><span class="n">forbid</span></code></li>
+      </ul>
 
 
 
