@@ -99,7 +99,7 @@ class TestUpstreamIdColumns:
             pass
 
         plan = graph._get_feature_plan(Downstream.spec().key)
-        assert set(plan.upstream_id_columns) == {"video_id", "frame_id", "audio_id"}
+        assert plan.upstream_id_columns == ["video_id", "frame_id", "audio_id"]
 
     def test_with_rename_applies_column_mapping(self, graph: FeatureGraph):
         """FeatureDep.rename is applied to upstream id_columns."""
@@ -201,7 +201,7 @@ class TestInputIdColumns:
             pass
 
         plan = graph._get_feature_plan(Downstream.spec().key)
-        assert set(plan.input_id_columns) == {"video_id", "frame_id"}
+        assert plan.input_id_columns == ["video_id", "frame_id"]
         assert plan.input_id_columns == plan.upstream_id_columns
 
     def test_aggregation_lineage_returns_aggregation_columns(self, graph: FeatureGraph):
@@ -293,7 +293,7 @@ class TestInputIdColumns:
             BaseFeature,
             spec=SampleFeatureSpec(
                 key=FeatureKey(["upstream_b"]),
-                id_columns=["sensor_id", "hour"],  # UpstreamB also has hour column
+                id_columns=["hour", "sensor_id"],  # Deliberately reversed
                 fields=[FieldSpec(key=FieldKey(["humidity"]), code_version="1")],
             ),
         ):
@@ -320,9 +320,9 @@ class TestInputIdColumns:
         plan = graph._get_feature_plan(Aggregated.spec().key)
         # input_id_columns is intersection of:
         # - UpstreamA after aggregation: ["sensor_id", "hour"]
-        # - UpstreamB with identity: ["sensor_id", "hour"]
+        # - UpstreamB with identity: ["hour", "sensor_id"]
         # Intersection: ["sensor_id", "hour"]
-        assert set(plan.input_id_columns) == {"sensor_id", "hour"}
+        assert plan.input_id_columns == ["sensor_id", "hour"]
 
     def test_expansion_with_renamed_upstream(self, graph: FeatureGraph):
         """Expansion lineage with renamed upstream columns."""
