@@ -2,9 +2,11 @@
 # name: test_feature_definition_version_recorded_in_metadata_store
   dict({
     'feature_key': 'recorded/feature',
-    'metaxy_definition_version': '6ae82168',
+    'hash_algorithm': 'xxhash32',
+    'hash_truncation_length': 8,
+    'metaxy_definition_version': '84d7b7af',
     'metaxy_feature_version': '3599b5f9',
-    'metaxy_project_version': '95274cd2',
+    'metaxy_project_version': 'c5448fb1',
   })
 # ---
 # name: test_feature_spec_version_deterministic
@@ -147,7 +149,9 @@
       'partitions': list([
       ]),
     }),
-    'metaxy_definition_version': 'b67e504d',
+    'hash_algorithm': 'xxhash32',
+    'hash_truncation_length': 8,
+    'metaxy_definition_version': 'a51e4d33',
     'metaxy_feature_version': 'd22026d5',
     'project': 'test_spec_version',
   })
