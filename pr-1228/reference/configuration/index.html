@@ -4895,6 +4895,19 @@
           
 
 <li class="md-nav__item">
+  <a href="#metaxy.config.MetaxyConfig.hash_algorithm" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        <code class="doc-symbol doc-symbol-toc doc-symbol-attribute"></code>&nbsp;hash_algorithm
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          
+
+<li class="md-nav__item">
   <a href="#metaxy.config.MetaxyConfig.hash_truncation_length" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -5731,6 +5744,47 @@
 
 
 
+<h4 id="metaxy.config.MetaxyConfig.hash_algorithm" class="doc doc-heading">
+<code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">hash_algorithm</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-pydantic-field"><code>pydantic-field</code></small>
+  </span>
+
+<a href="#metaxy.config.MetaxyConfig.hash_algorithm" class="headerlink" title="Permanent link">&para;</a></h4>
+<div class="language-python doc-signature highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">hash_algorithm</span><span class="p">:</span> <span class="n"><a class="autorefs autorefs-internal" title="&lt;code class=&quot;doc-symbol doc-symbol-heading doc-symbol-class&quot;&gt;&lt;/code&gt;            &lt;span class=&quot;doc doc-object-name doc-class-name&quot;&gt;metaxy.HashAlgorithm&lt;/span&gt; (&lt;code&gt;metaxy._hashing.HashAlgorithm&lt;/code&gt;)" href="../api/types/#metaxy.HashAlgorithm">HashAlgorithm</a></span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span></code></pre></div>
+
+    <div class="doc doc-contents first">
+
+        <p>Hash algorithm attached to feature definitions. Defaults to the selected store's algorithm.</p>
+
+    </div>
+
+</div><div class="tabbed-set tabbed-alternate" data-tabs="4:3"><input checked="checked" id="configuration-options-metaxytoml_3" name="__tabbed_4" type="radio" /><input id="configuration-options-pyprojecttoml_3" name="__tabbed_4" type="radio" /><input id="configuration-options-environment-variable_3" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_3">metaxy.toml</label><label for="configuration-options-pyprojecttoml_3">pyproject.toml</label><label for="configuration-options-environment-variable_3">Environment Variable</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">hash_algorithm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">[tool.metaxy]</span>
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">hash_algorithm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
+</span></code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_HASH_ALGORITHM</span><span class="o">=</span>...
+</span></code></pre></div>
+</div>
+</div>
+</div>
+
+
+<div class="doc doc-object doc-attribute">
+
+
+
 <h4 id="metaxy.config.MetaxyConfig.hash_truncation_length" class="doc doc-heading">
 <code class="doc-symbol doc-symbol-heading doc-symbol-attribute"></code>            <span class="doc doc-object-name doc-attribute-name">hash_truncation_length</span>
 
@@ -5749,19 +5803,19 @@
 
     </div>
 
-</div><div class="tabbed-set tabbed-alternate" data-tabs="4:3"><input checked="checked" id="configuration-options-metaxytoml_3" name="__tabbed_4" type="radio" /><input id="configuration-options-pyprojecttoml_3" name="__tabbed_4" type="radio" /><input id="configuration-options-environment-variable_3" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_3">metaxy.toml</label><label for="configuration-options-pyprojecttoml_3">pyproject.toml</label><label for="configuration-options-environment-variable_3">Environment Variable</label></div>
+</div><div class="tabbed-set tabbed-alternate" data-tabs="5:3"><input checked="checked" id="configuration-options-metaxytoml_4" name="__tabbed_5" type="radio" /><input id="configuration-options-pyprojecttoml_4" name="__tabbed_5" type="radio" /><input id="configuration-options-environment-variable_4" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_4">metaxy.toml</label><label for="configuration-options-pyprojecttoml_4">pyproject.toml</label><label for="configuration-options-environment-variable_4">Environment Variable</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="n">hash_truncation_length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">hash_truncation_length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">[tool.metaxy]</span>
-</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="n">hash_truncation_length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">[tool.metaxy]</span>
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="n">hash_truncation_length</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_HASH_TRUNCATION_LENGTH</span><span class="o">=</span><span class="m">8</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_HASH_TRUNCATION_LENGTH</span><span class="o">=</span><span class="m">8</span>
 </span></code></pre></div>
 </div>
 </div>
@@ -5790,19 +5844,19 @@
 
     </div>
 
-</div><div class="tabbed-set tabbed-alternate" data-tabs="5:3"><input checked="checked" id="configuration-options-metaxytoml_4" name="__tabbed_5" type="radio" /><input id="configuration-options-pyprojecttoml_4" name="__tabbed_5" type="radio" /><input id="configuration-options-environment-variable_4" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_4">metaxy.toml</label><label for="configuration-options-pyprojecttoml_4">pyproject.toml</label><label for="configuration-options-environment-variable_4">Environment Variable</label></div>
+</div><div class="tabbed-set tabbed-alternate" data-tabs="6:3"><input checked="checked" id="configuration-options-metaxytoml_5" name="__tabbed_6" type="radio" /><input id="configuration-options-pyprojecttoml_5" name="__tabbed_6" type="radio" /><input id="configuration-options-environment-variable_5" name="__tabbed_6" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_5">metaxy.toml</label><label for="configuration-options-pyprojecttoml_5">pyproject.toml</label><label for="configuration-options-environment-variable_5">Environment Variable</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="n">auto_create_tables</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">auto_create_tables</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a><span class="k">[tool.metaxy]</span>
-</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="n">auto_create_tables</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="k">[tool.metaxy]</span>
+</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="n">auto_create_tables</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-17-1"><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_AUTO_CREATE_TABLES</span><span class="o">=</span><span class="nb">false</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_AUTO_CREATE_TABLES</span><span class="o">=</span><span class="nb">false</span>
 </span></code></pre></div>
 </div>
 </div>
@@ -5831,19 +5885,19 @@
 
     </div>
 
-</div><div class="tabbed-set tabbed-alternate" data-tabs="6:3"><input checked="checked" id="configuration-options-metaxytoml_5" name="__tabbed_6" type="radio" /><input id="configuration-options-pyprojecttoml_5" name="__tabbed_6" type="radio" /><input id="configuration-options-environment-variable_5" name="__tabbed_6" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_5">metaxy.toml</label><label for="configuration-options-pyprojecttoml_5">pyproject.toml</label><label for="configuration-options-environment-variable_5">Environment Variable</label></div>
+</div><div class="tabbed-set tabbed-alternate" data-tabs="7:3"><input checked="checked" id="configuration-options-metaxytoml_6" name="__tabbed_7" type="radio" /><input id="configuration-options-pyprojecttoml_6" name="__tabbed_7" type="radio" /><input id="configuration-options-environment-variable_6" name="__tabbed_7" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_6">metaxy.toml</label><label for="configuration-options-pyprojecttoml_6">pyproject.toml</label><label for="configuration-options-environment-variable_6">Environment Variable</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="n">project</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">project</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-19-1"><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="k">[tool.metaxy]</span>
-</span><span id="__span-19-2"><a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="n">project</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="k">[tool.metaxy]</span>
+</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="n">project</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-20-1"><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_PROJECT</span><span class="o">=</span>...
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_PROJECT</span><span class="o">=</span>...
 </span></code></pre></div>
 </div>
 </div>
@@ -5872,19 +5926,19 @@
 
     </div>
 
-</div><div class="tabbed-set tabbed-alternate" data-tabs="7:3"><input checked="checked" id="configuration-options-metaxytoml_6" name="__tabbed_7" type="radio" /><input id="configuration-options-pyprojecttoml_6" name="__tabbed_7" type="radio" /><input id="configuration-options-environment-variable_6" name="__tabbed_7" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_6">metaxy.toml</label><label for="configuration-options-pyprojecttoml_6">pyproject.toml</label><label for="configuration-options-environment-variable_6">Environment Variable</label></div>
+</div><div class="tabbed-set tabbed-alternate" data-tabs="8:3"><input checked="checked" id="configuration-options-metaxytoml_7" name="__tabbed_8" type="radio" /><input id="configuration-options-pyprojecttoml_7" name="__tabbed_8" type="radio" /><input id="configuration-options-environment-variable_7" name="__tabbed_8" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_7">metaxy.toml</label><label for="configuration-options-pyprojecttoml_7">pyproject.toml</label><label for="configuration-options-environment-variable_7">Environment Variable</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-21-1"><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="n">locked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="n">locked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-22-1"><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="k">[tool.metaxy]</span>
-</span><span id="__span-22-2"><a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="n">locked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="k">[tool.metaxy]</span>
+</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="n">locked</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-23-1"><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_LOCKED</span><span class="o">=</span>...
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_LOCKED</span><span class="o">=</span>...
 </span></code></pre></div>
 </div>
 </div>
@@ -5913,19 +5967,19 @@
 
     </div>
 
-</div><div class="tabbed-set tabbed-alternate" data-tabs="8:3"><input checked="checked" id="configuration-options-metaxytoml_7" name="__tabbed_8" type="radio" /><input id="configuration-options-pyprojecttoml_7" name="__tabbed_8" type="radio" /><input id="configuration-options-environment-variable_7" name="__tabbed_8" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_7">metaxy.toml</label><label for="configuration-options-pyprojecttoml_7">pyproject.toml</label><label for="configuration-options-environment-variable_7">Environment Variable</label></div>
+</div><div class="tabbed-set tabbed-alternate" data-tabs="9:3"><input checked="checked" id="configuration-options-metaxytoml_8" name="__tabbed_9" type="radio" /><input id="configuration-options-pyprojecttoml_8" name="__tabbed_9" type="radio" /><input id="configuration-options-environment-variable_8" name="__tabbed_9" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_8">metaxy.toml</label><label for="configuration-options-pyprojecttoml_8">pyproject.toml</label><label for="configuration-options-environment-variable_8">Environment Variable</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-24-1"><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="n">sync</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="n">sync</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-25-1"><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="k">[tool.metaxy]</span>
-</span><span id="__span-25-2"><a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="n">sync</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="k">[tool.metaxy]</span>
+</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="n">sync</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">true</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-26-1"><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_SYNC</span><span class="o">=</span><span class="nb">true</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_SYNC</span><span class="o">=</span><span class="nb">true</span>
 </span></code></pre></div>
 </div>
 </div>
@@ -5988,19 +6042,19 @@
 
     </div>
 
-</div><div class="tabbed-set tabbed-alternate" data-tabs="9:3"><input checked="checked" id="configuration-options-metaxytoml_8" name="__tabbed_9" type="radio" /><input id="configuration-options-pyprojecttoml_8" name="__tabbed_9" type="radio" /><input id="configuration-options-environment-variable_8" name="__tabbed_9" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_8">metaxy.toml</label><label for="configuration-options-pyprojecttoml_8">pyproject.toml</label><label for="configuration-options-environment-variable_8">Environment Variable</label></div>
+</div><div class="tabbed-set tabbed-alternate" data-tabs="10:3"><input checked="checked" id="configuration-options-metaxytoml_9" name="__tabbed_10" type="radio" /><input id="configuration-options-pyprojecttoml_9" name="__tabbed_10" type="radio" /><input id="configuration-options-environment-variable_9" name="__tabbed_10" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_9">metaxy.toml</label><label for="configuration-options-pyprojecttoml_9">pyproject.toml</label><label for="configuration-options-environment-variable_9">Environment Variable</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-27-1"><a id="__codelineno-27-1" name="__codelineno-27-1" href="#__codelineno-27-1"></a><span class="n">metaxy_lock_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="n">metaxy_lock_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-28-1"><a id="__codelineno-28-1" name="__codelineno-28-1" href="#__codelineno-28-1"></a><span class="k">[tool.metaxy]</span>
-</span><span id="__span-28-2"><a id="__codelineno-28-2" name="__codelineno-28-2" href="#__codelineno-28-2"></a><span class="n">metaxy_lock_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="k">[tool.metaxy]</span>
+</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="n">metaxy_lock_path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_METAXY_LOCK_PATH</span><span class="o">=</span>...
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_METAXY_LOCK_PATH</span><span class="o">=</span>...
 </span></code></pre></div>
 </div>
 </div>
@@ -6338,20 +6392,20 @@
 
     </div>
 
-</div><div class="tabbed-set tabbed-alternate" data-tabs="10:3"><input checked="checked" id="configuration-options-metaxytoml_9" name="__tabbed_10" type="radio" /><input id="configuration-options-pyprojecttoml_9" name="__tabbed_10" type="radio" /><input id="configuration-options-environment-variable_9" name="__tabbed_10" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_9">metaxy.toml</label><label for="configuration-options-pyprojecttoml_9">pyproject.toml</label><label for="configuration-options-environment-variable_9">Environment Variable</label></div>
+</div><div class="tabbed-set tabbed-alternate" data-tabs="11:3"><input checked="checked" id="configuration-options-metaxytoml_10" name="__tabbed_11" type="radio" /><input id="configuration-options-pyprojecttoml_10" name="__tabbed_11" type="radio" /><input id="configuration-options-environment-variable_10" name="__tabbed_11" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_10">metaxy.toml</label><label for="configuration-options-pyprojecttoml_10">pyproject.toml</label><label for="configuration-options-environment-variable_10">Environment Variable</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="k">[stores.dev]</span>
-</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a><span class="n">fallback_stores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="k">[stores.dev]</span>
+</span><span id="__span-33-2"><a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="n">fallback_stores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="k">[tool.metaxy.stores.dev]</span>
-</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a><span class="n">fallback_stores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="k">[tool.metaxy.stores.dev]</span>
+</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a><span class="n">fallback_stores</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">[]</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_STORES__DEV__FALLBACK_STORES</span><span class="o">=[]</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_STORES__DEV__FALLBACK_STORES</span><span class="o">=[]</span>
 </span></code></pre></div>
 </div>
 </div>
@@ -6380,20 +6434,20 @@
 
     </div>
 
-</div><div class="tabbed-set tabbed-alternate" data-tabs="11:3"><input checked="checked" id="configuration-options-metaxytoml_10" name="__tabbed_11" type="radio" /><input id="configuration-options-pyprojecttoml_10" name="__tabbed_11" type="radio" /><input id="configuration-options-environment-variable_10" name="__tabbed_11" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_10">metaxy.toml</label><label for="configuration-options-pyprojecttoml_10">pyproject.toml</label><label for="configuration-options-environment-variable_10">Environment Variable</label></div>
+</div><div class="tabbed-set tabbed-alternate" data-tabs="12:3"><input checked="checked" id="configuration-options-metaxytoml_11" name="__tabbed_12" type="radio" /><input id="configuration-options-pyprojecttoml_11" name="__tabbed_12" type="radio" /><input id="configuration-options-environment-variable_11" name="__tabbed_12" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_11">metaxy.toml</label><label for="configuration-options-pyprojecttoml_11">pyproject.toml</label><label for="configuration-options-environment-variable_11">Environment Variable</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-33-1"><a id="__codelineno-33-1" name="__codelineno-33-1" href="#__codelineno-33-1"></a><span class="k">[stores.dev]</span>
-</span><span id="__span-33-2"><a id="__codelineno-33-2" name="__codelineno-33-2" href="#__codelineno-33-2"></a><span class="n">hash_algorithm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="k">[stores.dev]</span>
+</span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="n">hash_algorithm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-34-1"><a id="__codelineno-34-1" name="__codelineno-34-1" href="#__codelineno-34-1"></a><span class="k">[tool.metaxy.stores.dev]</span>
-</span><span id="__span-34-2"><a id="__codelineno-34-2" name="__codelineno-34-2" href="#__codelineno-34-2"></a><span class="n">hash_algorithm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="k">[tool.metaxy.stores.dev]</span>
+</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="n">hash_algorithm</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;...&quot;</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-35-1"><a id="__codelineno-35-1" name="__codelineno-35-1" href="#__codelineno-35-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_STORES__DEV__HASH_ALGORITHM</span><span class="o">=</span>...
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_STORES__DEV__HASH_ALGORITHM</span><span class="o">=</span>...
 </span></code></pre></div>
 </div>
 </div>
@@ -6424,20 +6478,20 @@
 
     </div>
 
-</div><div class="tabbed-set tabbed-alternate" data-tabs="12:3"><input checked="checked" id="configuration-options-metaxytoml_11" name="__tabbed_12" type="radio" /><input id="configuration-options-pyprojecttoml_11" name="__tabbed_12" type="radio" /><input id="configuration-options-environment-variable_11" name="__tabbed_12" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_11">metaxy.toml</label><label for="configuration-options-pyprojecttoml_11">pyproject.toml</label><label for="configuration-options-environment-variable_11">Environment Variable</label></div>
+</div><div class="tabbed-set tabbed-alternate" data-tabs="13:3"><input checked="checked" id="configuration-options-metaxytoml_12" name="__tabbed_13" type="radio" /><input id="configuration-options-pyprojecttoml_12" name="__tabbed_13" type="radio" /><input id="configuration-options-environment-variable_12" name="__tabbed_13" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_12">metaxy.toml</label><label for="configuration-options-pyprojecttoml_12">pyproject.toml</label><label for="configuration-options-environment-variable_12">Environment Variable</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-36-1"><a id="__codelineno-36-1" name="__codelineno-36-1" href="#__codelineno-36-1"></a><span class="k">[stores.dev]</span>
-</span><span id="__span-36-2"><a id="__codelineno-36-2" name="__codelineno-36-2" href="#__codelineno-36-2"></a><span class="n">versioning_engine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;auto&quot;</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-39-1"><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="k">[stores.dev]</span>
+</span><span id="__span-39-2"><a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a><span class="n">versioning_engine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;auto&quot;</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-37-1"><a id="__codelineno-37-1" name="__codelineno-37-1" href="#__codelineno-37-1"></a><span class="k">[tool.metaxy.stores.dev]</span>
-</span><span id="__span-37-2"><a id="__codelineno-37-2" name="__codelineno-37-2" href="#__codelineno-37-2"></a><span class="n">versioning_engine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;auto&quot;</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-40-1"><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="k">[tool.metaxy.stores.dev]</span>
+</span><span id="__span-40-2"><a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a><span class="n">versioning_engine</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">&quot;auto&quot;</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-38-1"><a id="__codelineno-38-1" name="__codelineno-38-1" href="#__codelineno-38-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_STORES__DEV__VERSIONING_ENGINE</span><span class="o">=</span>auto
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_STORES__DEV__VERSIONING_ENGINE</span><span class="o">=</span>auto
 </span></code></pre></div>
 </div>
 </div>
@@ -6466,20 +6520,20 @@
 
     </div>
 
-</div><div class="tabbed-set tabbed-alternate" data-tabs="13:3"><input checked="checked" id="configuration-options-metaxytoml_12" name="__tabbed_13" type="radio" /><input id="configuration-options-pyprojecttoml_12" name="__tabbed_13" type="radio" /><input id="configuration-options-environment-variable_12" name="__tabbed_13" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_12">metaxy.toml</label><label for="configuration-options-pyprojecttoml_12">pyproject.toml</label><label for="configuration-options-environment-variable_12">Environment Variable</label></div>
+</div><div class="tabbed-set tabbed-alternate" data-tabs="14:3"><input checked="checked" id="configuration-options-metaxytoml_13" name="__tabbed_14" type="radio" /><input id="configuration-options-pyprojecttoml_13" name="__tabbed_14" type="radio" /><input id="configuration-options-environment-variable_13" name="__tabbed_14" type="radio" /><div class="tabbed-labels"><label for="configuration-options-metaxytoml_13">metaxy.toml</label><label for="configuration-options-pyprojecttoml_13">pyproject.toml</label><label for="configuration-options-environment-variable_13">Environment Variable</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-39-1"><a id="__codelineno-39-1" name="__codelineno-39-1" href="#__codelineno-39-1"></a><span class="k">[stores.dev]</span>
-</span><span id="__span-39-2"><a id="__codelineno-39-2" name="__codelineno-39-2" href="#__codelineno-39-2"></a><span class="n">auto_create_tables</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-42-1"><a id="__codelineno-42-1" name="__codelineno-42-1" href="#__codelineno-42-1"></a><span class="k">[stores.dev]</span>
+</span><span id="__span-42-2"><a id="__codelineno-42-2" name="__codelineno-42-2" href="#__codelineno-42-2"></a><span class="n">auto_create_tables</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-toml highlight"><pre><span></span><code><span id="__span-40-1"><a id="__codelineno-40-1" name="__codelineno-40-1" href="#__codelineno-40-1"></a><span class="k">[tool.metaxy.stores.dev]</span>
-</span><span id="__span-40-2"><a id="__codelineno-40-2" name="__codelineno-40-2" href="#__codelineno-40-2"></a><span class="n">auto_create_tables</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
+<div class="language-toml highlight"><pre><span></span><code><span id="__span-43-1"><a id="__codelineno-43-1" name="__codelineno-43-1" href="#__codelineno-43-1"></a><span class="k">[tool.metaxy.stores.dev]</span>
+</span><span id="__span-43-2"><a id="__codelineno-43-2" name="__codelineno-43-2" href="#__codelineno-43-2"></a><span class="n">auto_create_tables</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="kc">false</span>
 </span></code></pre></div>
 </div>
 <div class="tabbed-block">
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-41-1"><a id="__codelineno-41-1" name="__codelineno-41-1" href="#__codelineno-41-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_STORES__DEV__AUTO_CREATE_TABLES</span><span class="o">=</span>...
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-44-1"><a id="__codelineno-44-1" name="__codelineno-44-1" href="#__codelineno-44-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">METAXY_STORES__DEV__AUTO_CREATE_TABLES</span><span class="o">=</span>...
 </span></code></pre></div>
 </div>
 </div>
