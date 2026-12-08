@@ -4680,6 +4680,10 @@
 </tbody>
 </table>
 <p>If the index instead stored one entry per document combining the text of all its pages, the page text dependency would use <a href=".././aggregation/">aggregation</a>.</p>
+<p>At least one non-broadcast dependency must supply the page rows for automatic lookup and provenance
+tracking. If every dependency is broadcast, <code>resolve_update</code> requires <code>samples</code> with the child IDs
+and precomputed <code>metaxy_provenance_by_field</code>. In that mode Metaxy does not read the upstream
+tables. The caller must incorporate any changes to those tables into the supplied provenance.</p>
 
 
 
