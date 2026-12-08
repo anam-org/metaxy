@@ -10,6 +10,7 @@ from narwhals.typing import FrameT
 
 from metaxy.models.lineage import (
     AggregationRelationship,
+    BroadcastRelationship,
     ExpansionRelationship,
     LineageRelationshipType,
 )
@@ -177,6 +178,34 @@ class ExpansionLineageHandler(LineageHandler):
         return current.group_by(*join_columns).agg(*[nw.col(c).any_value(ignore_nulls=True) for c in non_key_cols])
 
 
+class BroadcastLineageHandler(AggregationLineageHandler):
+    """Look up parent metadata while preserving the child's input grain."""
+
+    @property
+    def requires_aggregation(self) -> bool:
+        return self.dep_transformer.is_broadcast_reduction
+
+    def get_required_columns(self) -> set[str]:
+        relationship = self.dep.lineage.relationship
+        if isinstance(relationship, BroadcastRelationship):
+            return set(relationship.on)
+        return set()
+
+    def transform_upstream(
+        self,
+        df: FrameT,
+        hash_algorithm: HashAlgorithm,
+    ) -> FrameT:
+        relationship = self.dep.lineage.relationship
+        assert isinstance(relationship, BroadcastRelationship)
+        if not self.dep_transformer.is_broadcast_reduction:
+            return df
+
+        aggregated = super().transform_upstream(df, hash_algorithm)
+        order_columns = self.dep_transformer.selected_id_columns
+        return aggregated.unique(subset=list(relationship.on), keep="first", order_by=order_columns)
+
+
 def create_lineage_handler(
     feature_dep: FeatureDep,
     plan: FeaturePlan,
@@ -192,6 +221,8 @@ def create_lineage_handler(
         return AggregationLineageHandler(feature_dep, plan, engine, dep_transformer)
     elif relationship_type == LineageRelationshipType.EXPANSION:
         return ExpansionLineageHandler(feature_dep, plan, engine, dep_transformer)
+    elif relationship_type == LineageRelationshipType.BROADCAST:
+        return BroadcastLineageHandler(feature_dep, plan, engine, dep_transformer)
     else:
         raise ValueError(f"Unknown lineage relationship type: {relationship_type}")
 
@@ -199,7 +230,7 @@ def create_lineage_handler(
 def get_lineage_required_columns(feature_dep: FeatureDep) -> set[str]:
     """Get 'on' columns required by lineage relationship. Empty set for identity lineage."""
     relationship = feature_dep.lineage.relationship
-    if isinstance(relationship, (AggregationRelationship, ExpansionRelationship)):
+    if isinstance(relationship, (AggregationRelationship, ExpansionRelationship, BroadcastRelationship)):
         if relationship.on:
             return set(relationship.on)
     return set()

@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from metaxy.models.constants import ALL_SYSTEM_COLUMNS
 from metaxy.models.feature_spec import FeatureDep
+from metaxy.models.lineage import BroadcastRelationship
 from metaxy.versioning.feature_dep_transformer import FeatureDepTransformer
 
 if TYPE_CHECKING:
@@ -36,9 +37,39 @@ def validate_column_configuration(plan: FeaturePlan) -> None:
 
     # First, validate each dependency individually for basic rename errors
     _validate_individual_dep_renames(plan)
+    _validate_broadcast_dependencies(plan)
 
     # Then validate cross-dependency column collisions
     _validate_no_column_collisions(plan)
+
+
+def _validate_broadcast_dependencies(plan: FeaturePlan) -> None:
+    for dep in plan.feature_deps or []:
+        relationship = dep.lineage.relationship
+        if not isinstance(relationship, BroadcastRelationship):
+            continue
+
+        lookup_keys = set(relationship.on)
+        if not lookup_keys or len(lookup_keys) != len(relationship.on):
+            raise ValueError("Broadcast lineage keys must be a non-empty sequence without duplicates.")
+
+        renamed_ids = FeatureDepTransformer(dep=dep, plan=plan).renamed_id_columns
+        if not lookup_keys <= set(renamed_ids):
+            raise ValueError(
+                f"Broadcast lineage keys {list(relationship.on)} must be a subset of the dependency's renamed ID "
+                f"columns {renamed_ids}."
+            )
+
+        if not lookup_keys <= set(plan.input_id_columns):
+            expected = (
+                "the child ID columns"
+                if plan.only_broadcast_dependencies
+                else "the non-broadcast dependencies' shared input ID columns"
+            )
+            raise ValueError(
+                f"Broadcast lineage keys {list(relationship.on)} must be a subset of "
+                f"{expected} {sorted(plan.input_id_columns)}."
+            )
 
 
 def _validate_individual_dep_renames(plan: FeaturePlan) -> None:
@@ -88,8 +119,8 @@ def _validate_individual_dep_renames(plan: FeaturePlan) -> None:
 def _validate_no_column_collisions(plan: FeaturePlan) -> None:
     """Validate that no non-ID columns collide across dependencies."""
     column_counter: Counter[str] = Counter()
-    all_id_columns: set[str] = set()
 
+    all_id_columns: set[str] = set()
     for dep in plan.feature_deps or []:
         if not isinstance(dep, FeatureDep):
             continue
@@ -98,17 +129,15 @@ def _validate_no_column_collisions(plan: FeaturePlan) -> None:
         renamed_cols = transformer.renamed_columns
 
         if renamed_cols is not None:
-            # Filter out metaxy system columns from validation
-            # (they're handled separately and allowed to collide)
-            user_cols = [c for c in renamed_cols if c not in transformer.renamed_metaxy_cols]
+            user_cols = [col for col in renamed_cols if col not in transformer.renamed_metaxy_cols]
             column_counter.update(user_cols)
 
-        # Allow both upstream ID columns and output ID columns to repeat
         all_id_columns.update(transformer.renamed_id_columns)
         all_id_columns.update(plan.get_input_id_columns_for_dep(dep))
 
-    # Find columns that appear more than once but aren't ID columns
-    repeated_columns = [col for col, count in column_counter.items() if count > 1 and col not in all_id_columns]
+    repeated_columns = [
+        column for column, count in column_counter.items() if count > 1 and column not in all_id_columns
+    ]
 
     if repeated_columns:
         raise ValueError(

@@ -1835,6 +1835,62 @@ class TestMetaxifyColumnLineage:
         # New chunk_id column should not have lineage (generated)
         assert "chunk_id" not in column_lineage.deps_by_column
 
+    def test_metaxify_column_lineage_with_broadcast_relationship(self):
+        """Test broadcast lookup keys retain upstream table column lineage."""
+        from metaxy.ext.dagster.constants import DAGSTER_COLUMN_LINEAGE_METADATA_KEY
+
+        upstream_spec = mx.FeatureSpec(
+            key=["test", "broadcast_upstream"],
+            id_columns=["doc_id"],
+            fields=["content"],
+        )
+
+        class UpstreamFeature(mx.BaseFeature, spec=upstream_spec):
+            doc_id: str
+            content: str
+
+        grain_spec = mx.FeatureSpec(
+            key=["test", "broadcast_grain"],
+            id_columns=["source_id", "item_id"],
+            fields=["score"],
+        )
+
+        class GrainFeature(mx.BaseFeature, spec=grain_spec):
+            source_id: str
+            item_id: str
+            score: str
+
+        downstream_spec = mx.FeatureSpec(
+            key=["test", "broadcast_downstream"],
+            id_columns=["source_id", "item_id"],
+            fields=["result"],
+            deps=[
+                mx.FeatureDep(feature=GrainFeature),
+                mx.FeatureDep(
+                    feature=UpstreamFeature,
+                    rename={"doc_id": "source_id"},
+                    lineage=mx.LineageRelationship.broadcast(on=["source_id"]),
+                ),
+            ],
+        )
+
+        class DownstreamFeature(mx.BaseFeature, spec=downstream_spec):
+            source_id: str
+            item_id: str
+            result: str
+
+        @metaxify()
+        @dg.asset(metadata={"metaxy/feature": "test/broadcast_downstream"})
+        def my_asset():
+            pass
+
+        asset_spec = list(my_asset.specs)[0]
+        column_lineage = asset_spec.metadata[DAGSTER_COLUMN_LINEAGE_METADATA_KEY]
+
+        assert column_lineage.deps_by_column["source_id"][-1].column_name == "doc_id"
+        item_id_deps = column_lineage.deps_by_column["item_id"]
+        assert all(dep.asset_key.path == ["test", "broadcast_grain"] for dep in item_id_deps)
+
     def test_metaxify_column_lineage_multiple_upstreams(self):
         """Test column lineage with multiple upstream dependencies."""
         from metaxy.ext.dagster.constants import DAGSTER_COLUMN_LINEAGE_METADATA_KEY
