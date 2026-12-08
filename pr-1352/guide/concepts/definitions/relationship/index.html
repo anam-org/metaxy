@@ -4860,15 +4860,14 @@ They use Pydantic's discriminated unions under the hood to ensure correct type c
 </div>
 <h2 id="aggregation-increments">Aggregation increments<a class="headerlink" href="#aggregation-increments" title="Permanent link">&para;</a></h2>
 <p>By default, aggregation lineage keeps the existing upstream rows and selected payload columns.
-Set <code>reduce_aggregation_rows = true</code> in <code>metaxy.toml</code>, or pass
-<code>reduce_aggregation_rows=True</code> to <code>resolve_update</code>, to enable the lower-memory strategy.
-Pass <code>reduce_aggregation_rows=False</code> to override a global opt-in for one call.</p>
+Enable <code>reduce_aggregation_rows</code> in <code>metaxy.toml</code>, or pass it to <code>resolve_update</code>.
+The per-call value overrides the config in either direction.</p>
 <p>With row reduction enabled, an aggregation dependency produces one row per downstream sample. Metaxy combines the provenance of all upstream rows in a group into one hash, so the increment contains one row per group.</p>
 <p>The increment holds the group columns and the Metaxy columns. The group columns are the columns in the aggregation <code>on</code> list. Put an attribute that has one value per group, such as a dataset name, in <code>on</code>. Then it is a column of the increment, and you can also use it in <code>global_filters</code>. Other upstream columns are not in the increment.</p>
 <p>To compute the aggregate, read the upstream rows of the changed groups from the store:</p>
 <!-- skip next -->
 
-<div class="language-py highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">increment</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">resolve_update</span><span class="p">(</span><span class="n">SpeakerEmbedding</span><span class="p">,</span> <span class="n">reduce_aggregation_rows</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="language-py highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">increment</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">resolve_update</span><span class="p">(</span><span class="n">SpeakerEmbedding</span><span class="p">)</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">speakers</span> <span class="o">=</span> <span class="n">increment</span><span class="o">.</span><span class="n">new</span><span class="p">[</span><span class="s2">&quot;speaker_id&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to_list</span><span class="p">()</span>
 </span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="n">recordings</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="n">Audio</span><span class="p">,</span> <span class="n">filters</span><span class="o">=</span><span class="p">[</span><span class="n">nw</span><span class="o">.</span><span class="n">col</span><span class="p">(</span><span class="s2">&quot;speaker_id&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">is_in</span><span class="p">(</span><span class="n">speakers</span><span class="p">)])</span>
 </span></code></pre></div>
