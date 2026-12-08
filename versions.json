@@ -24,6 +24,14 @@
     }
   },
   {
+    "version": "pr-1226",
+    "title": "pr-1226",
+    "aliases": [],
+    "properties": {
+      "hidden": true
+    }
+  },
+  {
     "version": "main",
     "title": "main",
     "aliases": [
