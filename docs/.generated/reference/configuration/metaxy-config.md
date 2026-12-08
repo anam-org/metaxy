@@ -156,6 +156,90 @@
     ```
 
 
+::: metaxy.config.MetaxyConfig.created_at_column
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    created_at_column = "metaxy_created_at"
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy]
+    created_at_column = "metaxy_created_at"
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_CREATED_AT_COLUMN=metaxy_created_at
+    ```
+
+
+::: metaxy.config.MetaxyConfig.updated_at_column
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    updated_at_column = "metaxy_updated_at"
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy]
+    updated_at_column = "metaxy_updated_at"
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_UPDATED_AT_COLUMN=metaxy_updated_at
+    ```
+
+
+::: metaxy.config.MetaxyConfig.deleted_at_column
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    deleted_at_column = "metaxy_deleted_at"
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy]
+    deleted_at_column = "metaxy_deleted_at"
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_DELETED_AT_COLUMN=metaxy_deleted_at
+    ```
+
+
 ::: metaxy.config.MetaxyConfig.project
     options:
         heading_level: 4
