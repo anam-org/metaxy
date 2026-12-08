@@ -44,29 +44,31 @@ def validate_column_configuration(plan: FeaturePlan) -> None:
 
 
 def _validate_broadcast_dependencies(plan: FeaturePlan) -> None:
-    broadcast_deps = [
-        dep for dep in plan.feature_deps or [] if isinstance(dep.lineage.relationship, BroadcastRelationship)
-    ]
-    if not broadcast_deps:
-        return
-
-    grain_columns = set(plan.input_id_columns)
-    for dep in broadcast_deps:
+    for dep in plan.feature_deps or []:
         relationship = dep.lineage.relationship
-        assert isinstance(relationship, BroadcastRelationship)
-        transformer = FeatureDepTransformer(dep=dep, plan=plan)
-        renamed_id_columns = set(transformer.renamed_id_columns)
-        if not relationship.on or len(set(relationship.on)) != len(relationship.on):
+        if not isinstance(relationship, BroadcastRelationship):
+            continue
+
+        lookup_keys = set(relationship.on)
+        if not lookup_keys or len(lookup_keys) != len(relationship.on):
             raise ValueError("Broadcast lineage keys must be a non-empty sequence without duplicates.")
-        if not set(relationship.on) <= renamed_id_columns:
+
+        renamed_ids = FeatureDepTransformer(dep=dep, plan=plan).renamed_id_columns
+        if not lookup_keys <= set(renamed_ids):
             raise ValueError(
                 f"Broadcast lineage keys {list(relationship.on)} must be a subset of the dependency's renamed ID "
-                f"columns {transformer.renamed_id_columns}."
+                f"columns {renamed_ids}."
             )
-        if not set(relationship.on) <= grain_columns:
+
+        if not lookup_keys <= set(plan.input_id_columns):
+            expected = (
+                "the child ID columns"
+                if plan.only_broadcast_dependencies
+                else "the non-broadcast dependencies' shared input ID columns"
+            )
             raise ValueError(
-                f"Broadcast lineage keys {list(relationship.on)} must be a subset of the non-broadcast "
-                f"dependencies' shared input ID columns {sorted(grain_columns)}."
+                f"Broadcast lineage keys {list(relationship.on)} must be a subset of "
+                f"{expected} {sorted(plan.input_id_columns)}."
             )
 
 

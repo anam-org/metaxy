@@ -419,7 +419,7 @@ class MetadataStore:
         if plan.only_broadcast_dependencies and samples_nw is None:
             raise ValueError(
                 f"Feature {feature_key} has only broadcast dependencies, which carry no rows of input data. "
-                "Provide `samples` with the feature's ID columns and field provenance."
+                "Provide `samples` with the feature's ID columns and precomputed field provenance."
             )
 
         # Combine feature-specific filters, global filters, and target filters for current feature

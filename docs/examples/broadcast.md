@@ -34,3 +34,8 @@ Suppose document A has two pages and document B has one. After the first indexin
 | Add page 3 to document B | B, page 3 (new entry) |
 
 If the index instead stored one entry per document combining the text of all its pages, the page text dependency would use [aggregation](./aggregation.md).
+
+At least one non-broadcast dependency must supply the page rows for automatic lookup and provenance
+tracking. If every dependency is broadcast, `resolve_update` requires `samples` with the child IDs
+and precomputed `metaxy_provenance_by_field`. In that mode Metaxy does not read the upstream
+tables. The caller must incorporate any changes to those tables into the supplied provenance.

@@ -140,15 +140,16 @@ class VersioningEngine(ABC):
                 # First dependency when all are optional - becomes the base
                 df = renamed_df.df
             else:
+                join_columns = self.join_columns_for_dep(dep)
                 df = df.join(
                     renamed_df.df,
-                    on=self.join_columns_for_dep(dep),
+                    on=join_columns,
                     how=optional_join_type,
                 )
 
                 # For full outer join, coalesce the ID columns
                 if optional_join_type == "full":
-                    for id_col in self.join_columns_for_dep(dep):
+                    for id_col in join_columns:
                         right_col = f"{id_col}_right"
                         # Check if the right column exists (ty ignore for generic type)
                         col_names = df.collect_schema().names()
@@ -703,7 +704,7 @@ class VersioningEngine(ABC):
         if sample is None and self.plan.only_broadcast_dependencies:
             raise ValueError(
                 f"Feature {self.plan.feature.key} has only broadcast dependencies, which carry no rows of input "
-                "data. Provide `samples` with the feature's ID columns and field provenance."
+                "data. Provide `samples` with the feature's ID columns and precomputed field provenance."
             )
 
         if sample is not None:
