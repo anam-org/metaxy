@@ -21,9 +21,8 @@ Metaxy supports a few common mappings from parent to child samples out of the bo
 ## Aggregation increments
 
 By default, aggregation lineage keeps the existing upstream rows and selected payload columns.
-Set `reduce_aggregation_rows = true` in `metaxy.toml`, or pass
-`reduce_aggregation_rows=True` to `resolve_update`, to enable the lower-memory strategy.
-Pass `reduce_aggregation_rows=False` to override a global opt-in for one call.
+Enable `reduce_aggregation_rows` in `metaxy.toml`, or pass it to `resolve_update`.
+The per-call value overrides the config in either direction.
 
 With row reduction enabled, an aggregation dependency produces one row per downstream sample. Metaxy combines the provenance of all upstream rows in a group into one hash, so the increment contains one row per group.
 
@@ -34,7 +33,7 @@ To compute the aggregate, read the upstream rows of the changed groups from the 
 <!-- skip next -->
 
 ```py
-increment = store.resolve_update(SpeakerEmbedding, reduce_aggregation_rows=True)
+increment = store.resolve_update(SpeakerEmbedding)
 speakers = increment.new["speaker_id"].to_list()
 recordings = store.read(Audio, filters=[nw.col("speaker_id").is_in(speakers)])
 ```
