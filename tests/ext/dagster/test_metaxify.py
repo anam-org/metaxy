@@ -524,6 +524,77 @@ class TestMetaxifyDeps:
         dep_keys = {dep.asset_key for dep in downstream_spec.deps}
         assert dg.AssetKey(["test", "upstream"]) in dep_keys
 
+    def test_metaxify_injected_dep_orders_materialization(
+        self,
+        downstream_feature: type[mx.BaseFeature],
+    ) -> None:
+        ran: list[str] = []
+
+        @metaxify
+        @dg.asset(metadata={"metaxy/feature": "test/downstream"})
+        def a_downstream() -> None:
+            ran.append("downstream")
+
+        @metaxify
+        @dg.asset(metadata={"metaxy/feature": "test/upstream"})
+        def b_upstream() -> None:
+            ran.append("upstream")
+
+        assert dg.materialize([a_downstream, b_upstream]).success
+        assert ran == ["upstream", "downstream"]
+
+    def test_metaxify_injected_dep_preserves_conflicting_input_name(
+        self,
+        downstream_feature: type[mx.BaseFeature],
+    ) -> None:
+        @dg.asset
+        def source() -> int:
+            return 42
+
+        @metaxify
+        @dg.asset(metadata={"metaxy/feature": "test/upstream"})
+        def upstream() -> None:
+            pass
+
+        @metaxify
+        @dg.asset(
+            metadata={"metaxy/feature": "test/downstream"},
+            ins={"metaxy_dep_0": dg.AssetIn(key=source.key)},
+        )
+        def downstream(metaxy_dep_0: int) -> None:
+            assert metaxy_dep_0 == 42
+
+        assert set(downstream.keys_by_input_name.values()) == {source.key, upstream.key}
+        assert dg.materialize([downstream, source, upstream]).success
+
+    @pytest.mark.parametrize("asset_key", ["input", "warehouse feed"])
+    def test_metaxify_injected_dep_accepts_non_identifier_asset_key(self, asset_key: str) -> None:
+        class InputFeature(
+            mx.BaseFeature,
+            spec=mx.FeatureSpec(
+                key="input",
+                id_columns=["id"],
+                fields=["value"],
+                metadata={METAXY_DAGSTER_METADATA_KEY: {"asset_key": [asset_key]}},
+            ),
+        ):
+            id: str
+
+        class OutputFeature(
+            mx.BaseFeature,
+            spec=mx.FeatureSpec(
+                key="output", id_columns=["id"], fields=["value"], deps=[mx.FeatureDep(feature=InputFeature)]
+            ),
+        ):
+            id: str
+
+        @metaxify
+        @dg.asset(metadata={"metaxy/feature": "output"})
+        def downstream() -> None:
+            pass
+
+        assert list(downstream.keys_by_input_name.values()) == [dg.AssetKey(asset_key)]
+
 
 class TestMetaxifyMixedDeps:
     """Test @metaxify with assets that have both Metaxy and non-Metaxy parent assets."""

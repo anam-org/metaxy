@@ -285,26 +285,12 @@ def _replace_specs_on_assets_definition(
     new_specs: list[dg.AssetSpec],
     keys_to_replace: dict[dg.AssetKey, dg.AssetKey],
 ) -> dg.AssetsDefinition:
-    """Replace specs on an AssetsDefinition without triggering Dagster's InputDefinition bug.
+    """Replace specs and add ordering-only inputs for new external op dependencies.
 
-    Dagster's `map_asset_specs` and `replace_specs_on_asset` have a bug where they fail
-    on assets with input definitions (from `ins=` parameter with `dg.AssetIn` objects).
-    The bug occurs because `OpDefinition.with_replaced_properties` creates an `ins` dict
-    mixing `InputDefinition` objects with `In` objects, and then `OpDefinition.__init__`
-    tries to call `to_definition()` on `InputDefinition` objects which don't have that method.
-
-    This function works around the bug by using `dagster_internal_init` directly,
-    which only updates the specs without modifying the underlying node_def.
-    This means new deps added to specs won't be reflected as actual inputs to the op,
-    but they will be tracked correctly by Dagster's asset graph for dependency purposes.
-
-    Args:
-        asset: The original AssetsDefinition to transform.
-        new_specs: The transformed specs to use.
-        keys_to_replace: A mapping of old keys to new keys for assets whose keys changed.
-
-    Returns:
-        A new AssetsDefinition with the transformed specs.
+    Dagster's spec replacement mixes InputDefinition and In when adding dependencies.
+    Rebuild the op with In objects only, preserving its existing input definitions.
+    Graph-backed assets still retain spec-only dependencies because Dagster requires
+    graph inputs to map to inputs of nodes inside the graph.
     """
     # Get the current attributes from the asset
     attrs = asset.get_attributes_dict()
@@ -318,6 +304,29 @@ def _replace_specs_on_assets_definition(
             output_name: keys_to_replace.get(key, key) for output_name, key in attrs["keys_by_output_name"].items()
         }
         attrs["selected_asset_keys"] = {keys_to_replace.get(key, key) for key in attrs["selected_asset_keys"]}
+
+    if asset.is_executable and isinstance(asset.node_def, dg.OpDefinition):
+        op = asset.node_def
+        keys_by_input_name = dict(asset.node_keys_by_input_name)
+        existing_keys = {
+            *(dep.asset_key for spec in asset.specs for dep in spec.deps),
+            *(spec.key for spec in new_specs),
+            *keys_by_input_name.values(),
+            *(keys_to_replace.get(key, key) for key in keys_by_input_name.values()),
+        }
+        added_keys = dict.fromkeys(
+            dep.asset_key for spec in new_specs for dep in spec.deps if dep.asset_key not in existing_keys
+        )
+        if added_keys:
+            ins = {input_def.name: dg.In.from_definition(input_def) for input_def in op.input_defs}
+            for index, key in enumerate(added_keys):
+                input_name = f"metaxy_dep_{index}"
+                while input_name in ins:
+                    input_name += "_"
+                ins[input_name] = dg.In(dagster_type=dg.Nothing)
+                keys_by_input_name[input_name] = key
+            attrs["node_def"] = op.with_replaced_properties(name=op.name, ins=ins)
+            attrs["keys_by_input_name"] = keys_by_input_name
 
     # Create a new AssetsDefinition with the updated attributes
     # This bypasses the buggy code path in Dagster's replace_specs_on_asset
