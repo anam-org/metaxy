@@ -5401,6 +5401,14 @@ Instead, Metaxy stores can automatically pull missing metadata from production.<
 </div>
 <p>Metaxy doesn't mix metadata from different stores: either the entire feature is going to be pulled from the fallback store, or the primary store will be used.</p>
 <p>Fallback stores can be chained at arbitrary depth.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Metaxy opens a fallback store when a read first reaches it and keeps it open until the primary store closes.
+A fallback store that does not hold the feature also stays open.
+Lazy frames that come from a fallback store therefore stay valid for the whole session of the primary store.
+The fallback store is then open for reading, and its connection can block writers to the same database.
+To write to it, close the primary store first.</p>
+</div>
 <div class="admonition tip">
 <p class="admonition-title">Tip</p>
 <p>A store can also read from <a href=".././external-storage/#fallback-storages">fallback storages</a> through its own query engine, which keeps reads lazy.</p>
