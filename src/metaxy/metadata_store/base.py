@@ -163,7 +163,7 @@ class MetadataStore:
             fallback_stores: Ordered list of read-only fallback stores.
                 Used when upstream features are not in this store.
                 `VersioningEngineMismatchError` is not raised when reading from fallback stores.
-                A fallback store that a lookup or a read opens stays open until this store closes.
+                A fallback store that a read reaches stays open until this store closes.
             auto_create_tables: Whether to automatically create tables when writing new features.
                 If not provided, the global Metaxy configuration `auto_created_tables` option will
                 be used (which can be set via `METAXY_AUTO_CREATE_TABLES` env var).
@@ -1977,8 +1977,9 @@ class MetadataStore:
             return self._has_feature_impl(feature)
         else:
             for store in self.fallback_stores:
-                if self._open_fallback(store).has_feature(feature, check_fallback=True):
-                    return True
+                with store:
+                    if store.has_feature(feature, check_fallback=True):
+                        return True
 
         return False
 
@@ -2048,12 +2049,13 @@ class MetadataStore:
         if self.has_feature(feature_key):
             return self
 
-        # Try fallback stores if enabled; they stay open until this store closes
+        # Try fallback stores if enabled (opened on demand)
         if check_fallback:
             for store in self.fallback_stores:
-                found = self._open_fallback(store).find_store_for_feature(feature_key, check_fallback=True)
-                if found is not None:
-                    return found
+                with store:
+                    found = store.find_store_for_feature(feature_key, check_fallback=True)
+                    if found is not None:
+                        return found
 
         return None
 

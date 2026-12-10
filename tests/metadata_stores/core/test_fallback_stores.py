@@ -970,25 +970,38 @@ def test_fallback_lifetime_has_feature_with_only_primary_open(
         assert duckdb_primary_store.has_feature(RootFeature, check_fallback=True)
 
 
-@pytest.mark.parametrize(
-    "resolve_store",
-    [
-        lambda store, feature: store.find_store_for_feature(feature),
-        lambda store, feature: store.read(feature, with_store_info=True)[1],
-    ],
-    ids=["find_store_for_feature", "read_with_store_info"],
-)
-def test_fallback_lifetime_resolved_store_is_open(
-    duckdb_primary_store: MetadataStore,
-    duckdb_fallback_store: MetadataStore,
-    RootFeature: type[BaseFeature],
-    resolve_store: Callable[[MetadataStore, type[BaseFeature]], MetadataStore],
+def test_fallback_lifetime_read_holds_resolved_store_open(
+    duckdb_primary_store: MetadataStore, duckdb_fallback_store: MetadataStore, RootFeature: type[BaseFeature]
 ) -> None:
     with duckdb_primary_store:
-        resolved_store = resolve_store(duckdb_primary_store, RootFeature)
+        resolved_store = duckdb_primary_store.read(RootFeature, with_store_info=True)[1]
 
         assert resolved_store is duckdb_fallback_store
         assert resolved_store._is_open
+
+
+@pytest.mark.parametrize(
+    "lookup",
+    [
+        lambda store, feature: store.has_feature(feature, check_fallback=True),
+        lambda store, feature: store.find_store_for_feature(feature),
+    ],
+    ids=["has_feature", "find_store_for_feature"],
+)
+def test_fallback_lifetime_lookup_closes_fallback_store(
+    duckdb_primary_store: MetadataStore,
+    duckdb_fallback_store: MetadataStore,
+    RootFeature: type[BaseFeature],
+    root_metadata: pl.DataFrame,
+    lookup: Callable[[MetadataStore, type[BaseFeature]], object],
+) -> None:
+    """A lookup does not hold the fallback store, so the caller can write to it in the same primary session."""
+    with duckdb_primary_store:
+        assert lookup(duckdb_primary_store, RootFeature)
+        assert not duckdb_fallback_store._is_open
+
+        with duckdb_fallback_store.open("w"):
+            duckdb_fallback_store.write(RootFeature, root_metadata)
 
 
 def test_fallback_lifetime_opened_once_per_primary_session(
