@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Generator, Mapping, Sequence
-from contextlib import AbstractContextManager, contextmanager
+from contextlib import AbstractContextManager, ExitStack, contextmanager
 from datetime import UTC, datetime
 from types import TracebackType
 from typing import TYPE_CHECKING, Any, Literal, Self, TypeAlias, cast, overload
@@ -163,6 +163,7 @@ class MetadataStore:
             fallback_stores: Ordered list of read-only fallback stores.
                 Used when upstream features are not in this store.
                 `VersioningEngineMismatchError` is not raised when reading from fallback stores.
+                A fallback store that a read reaches stays open until this store closes.
             auto_create_tables: Whether to automatically create tables when writing new features.
                 If not provided, the global Metaxy configuration `auto_created_tables` option will
                 be used (which can be set via `METAXY_AUTO_CREATE_TABLES` env var).
@@ -196,6 +197,8 @@ class MetadataStore:
         self._versioning_engine = versioning_engine
         self._materialization_id = materialization_id
         self._exit_stack: list[AbstractContextManager[Any]] = []
+        self._fallback_sessions = ExitStack()
+        self._held_fallbacks: list[MetadataStore] = []
         self._transaction_timestamp: datetime | None = None
         self._soft_delete_in_progress: bool = False
         self._engine: QueryEngine[Any] = engine
@@ -888,26 +891,13 @@ class MetadataStore:
                 return lazy_frame, self
             return lazy_frame
 
-        # Try fallback stores (opened on demand)
+        # Try fallback stores, which stay open until this store closes
         if allow_fallback:
             for store in self.fallback_stores:
                 try:
-                    # Open fallback store on demand for reading
-                    with store:
-                        # Use full read to handle nested fallback chains
-                        if with_store_info:
-                            return store.read(
-                                feature,
-                                feature_version=feature_version,
-                                filters=filters,
-                                columns=columns,
-                                allow_fallback=True,
-                                with_feature_history=with_feature_history,
-                                with_sample_history=with_sample_history,
-                                include_soft_deleted=include_soft_deleted,
-                                with_store_info=True,
-                            )
-                        return store.read(
+                    # Use full read to handle nested fallback chains
+                    if with_store_info:
+                        return self._open_fallback(store).read(
                             feature,
                             feature_version=feature_version,
                             filters=filters,
@@ -916,7 +906,18 @@ class MetadataStore:
                             with_feature_history=with_feature_history,
                             with_sample_history=with_sample_history,
                             include_soft_deleted=include_soft_deleted,
+                            with_store_info=True,
                         )
+                    return self._open_fallback(store).read(
+                        feature,
+                        feature_version=feature_version,
+                        filters=filters,
+                        columns=columns,
+                        allow_fallback=True,
+                        with_feature_history=with_feature_history,
+                        with_sample_history=with_sample_history,
+                        include_soft_deleted=include_soft_deleted,
+                    )
                 except FeatureNotFoundError:
                     # Try next fallback store
                     continue
@@ -1252,18 +1253,39 @@ class MetadataStore:
         Note:
             Users should prefer using `with store:` pattern except when write access mode is needed.
         """
-        self._mode_stack.append(mode)
+        with self._session(mode, held=False):
+            yield self
+
+    @contextmanager
+    def _session(self, mode: AccessMode, *, held: bool) -> Generator[None]:
+        """Keep the store open for the duration of the context.
+
+        A held session sits below the sessions of the caller, so it keeps the store open
+        and does not change the access mode of the caller.
+        """
+        self._mode_stack.insert(0 if held else len(self._mode_stack), mode)
         try:
             if len(self._mode_stack) == 1:
                 self._open(mode)
                 self._is_open = True
                 self._validate_after_open()
-            yield self
+            yield
         finally:
-            self._mode_stack.pop()
+            self._mode_stack.pop(0 if held else -1)
             if not self._mode_stack:
-                self._close()
-                self._is_open = False
+                try:
+                    self._fallback_sessions.close()
+                finally:
+                    self._held_fallbacks.clear()
+                    self._is_open = False
+                    self._close()
+
+    def _open_fallback(self, store: MetadataStore) -> MetadataStore:
+        """Open a fallback store and keep it open until this store closes."""
+        if store not in self._held_fallbacks:
+            self._fallback_sessions.enter_context(store._session("r", held=True))
+            self._held_fallbacks.append(store)
+        return store
 
     def _open(self, mode: AccessMode) -> None:
         """Open a session of the query engine."""
@@ -1955,8 +1977,9 @@ class MetadataStore:
             return self._has_feature_impl(feature)
         else:
             for store in self.fallback_stores:
-                if store.has_feature(feature, check_fallback=True):
-                    return True
+                with store:
+                    if store.has_feature(feature, check_fallback=True):
+                        return True
 
         return False
 
@@ -2069,8 +2092,8 @@ class MetadataStore:
     def _get_store_metadata_impl(self, feature_key: CoercibleToFeatureKey) -> dict[str, Any]:
         """Return store-specific metadata for a feature."""
         resolved_key = self._resolve_feature_key(feature_key)
-        # Finding the storage that holds the feature needs a connection. A fallback store returned by
-        # `read(with_store_info=True)` is already closed, so the store opens itself for the lookup.
+        # Finding the storage that holds the feature needs a connection. The store can be closed when
+        # the caller asks for its metadata, so the store opens itself for the lookup.
         with self:
             storage = self._find_read_storage(resolved_key) or self._write_storage()
             return self._engine.get_store_metadata(resolved_key, storage)
