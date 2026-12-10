@@ -557,6 +557,47 @@ class TestMetaxyIOManagerMetadata:
         assert "metaxy/materialized_in_run" in metadata
         assert metadata["metaxy/materialized_in_run"].value == 2
 
+    @pytest.fixture
+    def bucketed_feature(self) -> type[mx.BaseFeature]:
+        """A feature whose rows are partitioned by `bucket`."""
+
+        class Bucketed(
+            mx.BaseFeature,
+            spec=mx.FeatureSpec(
+                key=["features", "bucketed"], id_columns=["id"], fields=["value"], partitions=["bucket"]
+            ),
+        ):
+            id: str
+            bucket: str
+
+        return Bucketed
+
+    @pytest.fixture
+    def samples_across_buckets(self) -> pl.DataFrame:
+        """Three rows for two samples: sample `x` has a row in each of two buckets."""
+        return pl.DataFrame(
+            {"id": ["x", "x", "y"], "bucket": ["a", "b", "a"], "metaxy_provenance_by_field": [{"value": "h"}] * 3}
+        )
+
+    def test_materialized_in_run_counts_samples_across_partitions(
+        self,
+        bucketed_feature: type[mx.BaseFeature],
+        samples_across_buckets: pl.DataFrame,
+        resources: dict[str, Any],
+        instance: dg.DagsterInstance,
+    ):
+        """A sample with rows in several partition values is counted once."""
+
+        @dg.asset(metadata={"metaxy/feature": "features/bucketed"}, io_manager_key="metaxy_io_manager")
+        def my_asset():
+            return samples_across_buckets
+
+        result = dg.materialize([my_asset], resources=resources, instance=instance)
+
+        assert result.success
+        metadata = result.get_asset_materialization_events()[0].step_materialization_data.materialization.metadata
+        assert metadata["metaxy/materialized_in_run"].value == samples_across_buckets["id"].n_unique()
+
 
 class TestMetaxyIOManagerPartitions:
     """Test partitioned asset handling."""

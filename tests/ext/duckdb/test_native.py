@@ -126,6 +126,31 @@ def test_materialization_count_narrows_history_to_run_samples(
     } == {"sample_uid"}
 
 
+def test_materialization_count_reads_no_payload_columns(
+    scoped_duckdb_store: MetadataStore,
+    test_features: dict[str, type[BaseFeature]],
+    partly_visible_samples: pl.DataFrame,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    projections: list[Sequence[str] | None] = []
+    engine_cls = type(scoped_duckdb_store.engine)
+    read = engine_cls.read
+
+    def record(self: DuckDBEngine, key: FeatureKey, storage: Storage, **kwargs: Any) -> nw.LazyFrame[Any] | None:
+        projections.append(kwargs.get("columns"))
+        return read(self, key, storage, **kwargs)
+
+    feature = test_features["UpstreamFeatureB"]
+    with MetaxyConfig(sync=False).use(), scoped_duckdb_store.open("w") as store:
+        store.write(feature, partly_visible_samples, materialization_id="target")
+        monkeypatch.setattr(engine_cls, "read", record)
+        assert store._count_materialization_rows(feature, "target") == 1
+
+    [columns] = projections
+    assert columns is not None
+    assert not {METAXY_PROVENANCE_BY_FIELD, "visible"} & set(columns)
+
+
 @pytest.mark.ibis
 @pytest.mark.native
 @pytest.mark.duckdb
