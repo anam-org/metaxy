@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Generator, Mapping, Sequence
 from contextlib import AbstractContextManager, ExitStack, contextmanager
 from datetime import UTC, datetime
@@ -754,7 +755,7 @@ class MetadataStore:
         Args:
             feature: Feature to read metadata for
             feature_version: Explicit feature_version to filter by (mutually exclusive with with_feature_history=False).
-                Not supported for system tables.
+                Deprecated for system tables, where it has no effect.
             filters: Sequence of Narwhals filter expressions to apply to this feature.
                 Example: `[nw.col("x") > 10, nw.col("y") < 5]`
             columns: Subset of columns to return. When set, the result contains only these columns. Name each
@@ -775,8 +776,7 @@ class MetadataStore:
         Raises:
             FeatureNotFoundError: If feature not found in any store
             SystemDataNotFoundError: When attempting to read non-existent Metaxy system data
-            ValueError: If both feature_version and with_feature_history=False are provided,
-                or if feature_version is provided for a system table
+            ValueError: If both feature_version and with_feature_history=False are provided
 
         !!! info
             When this method is called with default arguments for a feature, it will return the latest (by
@@ -807,9 +807,16 @@ class MetadataStore:
         filter_deleted = not include_soft_deleted and not is_system_table
 
         if is_system_table and feature_version is not None:
-            raise ValueError(
-                f"Cannot specify feature_version when reading system table {feature_key.to_string()}. "
-                "Use the filters parameter to select rows of a system table."
+            if not with_feature_history:
+                raise ValueError(
+                    f"Cannot specify feature_version when reading system table {feature_key.to_string()}. "
+                    "Use the filters parameter to select rows of a system table."
+                )
+            warnings.warn(
+                "Passing `feature_version` when reading a system table is deprecated and will raise an error in "
+                "Metaxy 0.3.0; it has no effect. Use the `filters` parameter to select rows of a system table.",
+                DeprecationWarning,
+                stacklevel=2,
             )
 
         # Validate mutually exclusive parameters
@@ -1765,6 +1772,8 @@ class MetadataStore:
         """
         self._check_write_mode()
         feature_key = self._resolve_feature_key(feature)
+        if soft and self._is_system_table(feature_key):
+            raise NotImplementedError(f"{self.__class__.__name__} does not support soft deletes for system tables")
 
         # Normalize filters to list
         if filters is None:
