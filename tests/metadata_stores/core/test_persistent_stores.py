@@ -323,6 +323,19 @@ def test_soft_delete_rejects_system_table(system_table_store: MetadataStore) -> 
     assert_frame_equal(before, collect_to_polars(system_table_store.read(FEATURE_VERSIONS_KEY)), check_row_order=False)
 
 
+def test_hard_delete_removes_matching_system_table_rows(
+    system_table_store: MetadataStore, test_graph_feature_keys: set[str]
+) -> None:
+    """A hard delete of a system table removes the rows that match the filters and keeps the others."""
+    deleted_key = min(test_graph_feature_keys)
+
+    system_table_store.delete(FEATURE_VERSIONS_KEY, filters=nw.col("feature_key") == deleted_key, soft=False)
+
+    assert set(
+        collect_to_polars(system_table_store.read(FEATURE_VERSIONS_KEY))["feature_key"]
+    ) == test_graph_feature_keys - {deleted_key}
+
+
 def test_read_system_table_applies_filters(system_table_store: MetadataStore, test_graph: FeatureGraph) -> None:
     """The `filters` parameter selects rows of a system table."""
     selected_key = next(iter(test_graph.feature_definitions_by_key))

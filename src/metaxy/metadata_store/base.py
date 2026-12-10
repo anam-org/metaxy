@@ -1758,6 +1758,9 @@ class MetadataStore:
         Performs a soft delete by default. This is achieved by setting metaxy_deleted_at to the current timestamp.
         Subsequent [[MetadataStore.read]] calls would ignore these records by default.
 
+        Metaxy system tables support hard deletes only. A hard delete of a system table removes every row
+        that matches `filters`.
+
         Args:
             feature: Feature to delete from.
             filters: One or more Narwhals expressions or a sequence of expressions that determine which records to delete.
