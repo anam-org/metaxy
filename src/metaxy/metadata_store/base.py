@@ -163,7 +163,7 @@ class MetadataStore:
             fallback_stores: Ordered list of read-only fallback stores.
                 Used when upstream features are not in this store.
                 `VersioningEngineMismatchError` is not raised when reading from fallback stores.
-                A fallback store that a read opens stays open until this store closes.
+                A fallback store that a lookup or a read opens stays open until this store closes.
             auto_create_tables: Whether to automatically create tables when writing new features.
                 If not provided, the global Metaxy configuration `auto_created_tables` option will
                 be used (which can be set via `METAXY_AUTO_CREATE_TABLES` env var).
@@ -1253,28 +1253,37 @@ class MetadataStore:
         Note:
             Users should prefer using `with store:` pattern except when write access mode is needed.
         """
-        self._mode_stack.append(mode)
+        with self._session(mode, held=False):
+            yield self
+
+    @contextmanager
+    def _session(self, mode: AccessMode, *, held: bool) -> Generator[None]:
+        """Keep the store open for the duration of the context.
+
+        A held session sits below the sessions of the caller, so it keeps the store open
+        and does not change the access mode of the caller.
+        """
+        self._mode_stack.insert(0 if held else len(self._mode_stack), mode)
         try:
             if len(self._mode_stack) == 1:
                 self._open(mode)
                 self._is_open = True
                 self._validate_after_open()
-            yield self
+            yield
         finally:
-            self._mode_stack.pop()
+            self._mode_stack.pop(0 if held else -1)
             if not self._mode_stack:
                 try:
                     self._fallback_sessions.close()
                 finally:
                     self._held_fallbacks.clear()
-                    self._close()
                     self._is_open = False
+                    self._close()
 
     def _open_fallback(self, store: MetadataStore) -> MetadataStore:
         """Open a fallback store and keep it open until this store closes."""
         if store not in self._held_fallbacks:
-            # A fallback store that the caller opened for writing keeps its access mode.
-            self._fallback_sessions.enter_context(store.open(store._access_mode))
+            self._fallback_sessions.enter_context(store._session("r", held=True))
             self._held_fallbacks.append(store)
         return store
 
