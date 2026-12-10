@@ -1,16 +1,24 @@
 """BigQuery-specific tests that don't apply to other stores."""
 
+from datetime import UTC, date, datetime
 from unittest.mock import MagicMock, Mock, patch
 
+import ibis
 import polars as pl
 import pyarrow as pa
 import pytest
 import sqlglot
-from metaxy import Partition
+from metaxy import BaseFeature, FeatureSpec, MetaxyConfig, Partition
 from metaxy.ext.bigquery.connectors.native import BigQueryTableConnector
 from metaxy.ext.bigquery.engine import BigQueryEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.table_ref import SQLTableRef
+from metaxy.models.constants import (
+    METAXY_DELETED_AT,
+    METAXY_FEATURE_VERSION,
+    METAXY_MATERIALIZATION_ID,
+    METAXY_UPDATED_AT,
+)
 from metaxy.models.feature import FeatureGraph
 from metaxy.versioning.types import HashAlgorithm
 from metaxy_testing.models import SampleFeature
@@ -275,8 +283,6 @@ def bigquery_connector() -> BigQueryTableConnector:
 @pytest.fixture
 def time_rows() -> pa.Table:
     """Rows with a date, a timestamp with a time zone, a naive timestamp, and a string column."""
-    from datetime import UTC, date, datetime
-
     return pa.table(
         {
             "day": pa.array([date(2026, 11, 30)]),
@@ -285,6 +291,55 @@ def time_rows() -> pa.Table:
             "dataset": pa.array(["a"]),
         }
     )
+
+
+@pytest.mark.parametrize("ids", [[[1], [1], [2]], [{"n": 1}, {"n": 1}, {"n": 2}]], ids=["array", "struct"])
+@pytest.mark.parametrize("partitioned", [False, True])
+def test_bigquery_materialization_count_with_nested_ids(
+    mock_bigquery_connection: MagicMock,
+    monkeypatch: pytest.MonkeyPatch,
+    ids: list[list[int]] | list[dict[str, int]],
+    partitioned: bool,
+) -> None:
+    with FeatureGraph().use(), MetaxyConfig(sync=False).use():
+
+        class Sample(
+            BaseFeature,
+            spec=FeatureSpec(key="samples", id_columns=["sample"], partitions=["day"] if partitioned else []),
+        ):
+            sample: object
+            day: date
+
+        mock_bigquery_connection.table.return_value = ibis.memtable(
+            pa.table(
+                {
+                    "sample": ids,
+                    "day": [date(2026, 1, n) for n in (1, 2, 1)],
+                    METAXY_FEATURE_VERSION: [Sample.feature_version()] * 3,
+                    METAXY_MATERIALIZATION_ID: ["target", "target", "other"],
+                    METAXY_UPDATED_AT: [datetime(2026, 1, n, tzinfo=UTC) for n in (1, 2, 3)],
+                    METAXY_DELETED_AT: pa.nulls(3, type=pa.timestamp("us", tz="UTC")),
+                }
+            )
+        )
+        queries = []
+        to_pyarrow = ibis.Table.to_pyarrow
+
+        def collect(query: ibis.Table) -> pa.Table:
+            queries.append(sqlglot.parse_one(ibis.to_sql(query, dialect="bigquery"), read="bigquery"))
+            return to_pyarrow(query)
+
+        monkeypatch.setattr(ibis.Table, "to_pyarrow", collect)
+        with MetadataStore(engine=BigQueryEngine("test-project")) as store:
+            assert store._count_materialization_rows(Sample, "target", distinct_samples=True) == 1
+
+    [query] = queries
+    # BigQuery permits nested group keys, but cannot compare them with IS NOT DISTINCT FROM or partition windows by them.
+    compared_columns = {
+        c.name for eq in query.find_all(sqlglot.exp.NullSafeEQ) for c in eq.find_all(sqlglot.exp.Column)
+    }
+    assert compared_columns == ({"day"} if partitioned else set())
+    assert query.find(sqlglot.exp.Window) is None
 
 
 def test_bigquery_engine_uses_bigquery_connector() -> None:

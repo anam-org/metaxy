@@ -15,7 +15,7 @@ from metaxy.ext.iceberg import IcebergStorage
 from metaxy.ext.lance import LanceStorage
 from metaxy.ext.polars.connectors.delta import PolarsDeltaConnector
 from metaxy.ext.polars.engine import PolarsEngine
-from metaxy.metadata_store.connector import Connector, ReadOnlyConnector, _filter_to_matching_groups
+from metaxy.metadata_store.connector import Connector, ReadOnlyConnector
 from metaxy.metadata_store.exceptions import ReadOnlyStorageError
 from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.table_ref import TableRef
@@ -111,7 +111,7 @@ def test_matching_groups_on_a_native_duckdb_frame() -> None:
         history = conn.sql("""
             SELECT * FROM (VALUES (1, NULL, true), (2, NULL, false), (3, 'other', false)) t(id, sample, touched)
         """)
-        rows = _filter_to_matching_groups(nw.from_native(history), nw.col("touched"), ["sample"])
+        rows = GenericConnector()._filter_candidate_groups(nw.from_native(history), nw.col("touched"), ["sample"])
         assert rows.select("id").sort("id").collect().rows() == [(1,), (2,)]
 
 

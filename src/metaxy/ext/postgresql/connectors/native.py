@@ -13,7 +13,6 @@ from narwhals.typing import Frame
 
 from metaxy._decorators import public
 from metaxy.ext.ibis.connectors.native import IbisTableConnector
-from metaxy.metadata_store.connector import _filter_to_matching_groups
 from metaxy.metadata_store.exceptions import TableNotFoundError
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
 from metaxy.metadata_store.table_ref import SQLTableRef
@@ -96,7 +95,7 @@ class PostgreSQLTableConnector(IbisTableConnector):
         schema = conn.table(table_ref.table_name, database=table_ref.database).schema()
         return self._decode_rows(table_ref.table_name, schema, nw_lazy, columns)
 
-    def _read_matching_groups(
+    def _read_materialization_candidates(
         self,
         conn: SQLBackend,
         table_ref: SQLTableRef,
@@ -106,6 +105,10 @@ class PostgreSQLTableConnector(IbisTableConnector):
         predicate: nw.Expr,
         group_columns: list[str],
     ) -> nw.LazyFrame[Any] | None:
+        if type(self).read is not PostgreSQLTableConnector.read:
+            return super()._read_materialization_candidates(
+                conn, table_ref, filters=filters, columns=columns, predicate=predicate, group_columns=group_columns
+            )
         # Restrict the SQL relation before collecting rows for JSON decoding in Polars.
         rows = super().read(conn, table_ref, filters=filters, columns=columns)
         if rows is None:
@@ -114,7 +117,7 @@ class PostgreSQLTableConnector(IbisTableConnector):
         if any(col in _METAXY_STRUCT_COLUMNS or not _can_match_key_in_sql(schema[col]) for col in group_columns):
             # For example, JSON objects with different fields can decode to the same struct.
             decoded = self._decode_rows(table_ref.table_name, schema, rows, columns)
-            return _filter_to_matching_groups(decoded, predicate, group_columns)
+            return self._filter_candidate_groups(decoded, predicate, group_columns)
         history = rows.to_native()
         keys = rows.filter(predicate).select(group_columns).to_native()
         predicates = [_group_key_equality(history[col], keys[col]) for col in group_columns]

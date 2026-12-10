@@ -942,28 +942,12 @@ class MetadataStore:
         self._check_open()
         if MetaxyConfig.get(_allow_default_config=True).sync:
             sync_external_features(self)
-        key = self._resolve_feature_key(feature)
-        spec = self._resolve_feature_plan(key).feature
-        group_columns = _sample_group_columns(spec)
-        in_materialization = nw.col(METAXY_MATERIALIZATION_ID) == materialization_id
-        for storage in self._read_storages():
-            # Keep every revision of a candidate sample so a later write or deletion can still supersede it.
-            candidates = self.engine.get_connector(storage)._read_matching_groups(
-                self.engine.connection,
-                storage.resolve(key),
-                filters=[nw.col(METAXY_FEATURE_VERSION) == current_graph().get_feature_version(key)],
-                columns=list(dict.fromkeys([*group_columns, *_SAMPLE_TIMESTAMP_COLUMNS, METAXY_MATERIALIZATION_ID])),
-                predicate=in_materialization,
-                group_columns=group_columns,
-            )
-            if candidates is None:
-                continue
-            latest = self._versioning_engine_cls.keep_latest_by_group(
-                candidates, group_columns, _SAMPLE_TIMESTAMP_COLUMNS
-            )
-            rows = latest.filter(in_materialization, nw.col(METAXY_DELETED_AT).is_null())
+        spec = self._resolve_feature_plan(feature).feature
+        rows = self._read_live_materialization_rows(feature, spec, materialization_id)
+        if rows is not None:
             if distinct_samples and spec.partitions:
-                rows = rows.select(spec.id_columns).unique()
+                # GROUP BY accepts BigQuery ARRAY and STRUCT IDs, which cannot be window partition keys.
+                rows = rows.group_by(spec.id_columns).agg()
             count = rows.select(nw.len())
             if count.implementation == nw.Implementation.POLARS:
                 import polars as pl
@@ -976,10 +960,47 @@ class MetadataStore:
         for store in self.fallback_stores:
             with store:
                 try:
-                    return store._count_materialization_rows(key, materialization_id, distinct_samples=distinct_samples)
+                    return store._count_materialization_rows(
+                        feature, materialization_id, distinct_samples=distinct_samples
+                    )
                 except FeatureNotFoundError:
                     continue
-        raise FeatureNotFoundError(f"Feature {key.to_string()} not found in store or fallback stores")
+        raise FeatureNotFoundError(f"Feature {spec.key.to_string()} not found in store or fallback stores")
+
+    def _read_live_materialization_rows(
+        self, feature: CoercibleToFeatureKey, spec: FeatureSpec, materialization_id: str
+    ) -> nw.LazyFrame[Any] | None:
+        in_materialization = nw.col(METAXY_MATERIALIZATION_ID) == materialization_id
+        if type(self).read is not MetadataStore.read:
+            # A store override may apply its own policy across the whole fallback chain.
+            return self.read(feature, filters=[in_materialization])
+        if (
+            type(self)._read_feature is not MetadataStore._read_feature
+            or type(self.engine).read is not QueryEngine.read
+        ):
+            # A custom reader can change row visibility using columns outside the count projection.
+            try:
+                return self.read(feature, filters=[in_materialization], allow_fallback=False)
+            except FeatureNotFoundError:
+                return None
+
+        group_columns = _sample_group_columns(spec)
+        for storage in self._read_storages():
+            # Keep every revision of a candidate sample so a later write or deletion can still supersede it.
+            candidates = self.engine.get_connector(storage)._read_materialization_candidates(
+                self.engine.connection,
+                storage.resolve(spec.key),
+                filters=[nw.col(METAXY_FEATURE_VERSION) == current_graph().get_feature_version(spec.key)],
+                columns=list(dict.fromkeys([*group_columns, *_SAMPLE_TIMESTAMP_COLUMNS, METAXY_MATERIALIZATION_ID])),
+                predicate=in_materialization,
+                group_columns=group_columns,
+            )
+            if candidates is not None:
+                latest = self._versioning_engine_cls.keep_latest_by_group(
+                    candidates, group_columns, _SAMPLE_TIMESTAMP_COLUMNS
+                )
+                return latest.filter(in_materialization, nw.col(METAXY_DELETED_AT).is_null())
+        return None
 
     def write(
         self,

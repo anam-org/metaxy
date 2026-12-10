@@ -31,19 +31,6 @@ StorageT = TypeVar("StorageT", bound=Storage, contravariant=True)
 TableRefT = TypeVar("TableRefT", bound=TableRef)
 
 
-def _filter_to_matching_groups(
-    history: nw.LazyFrame[Any], predicate: nw.Expr, group_columns: list[str]
-) -> nw.LazyFrame[Any]:
-    if history.implementation not in (nw.Implementation.POLARS, nw.Implementation.IBIS):
-        return history.filter(predicate.any().over(group_columns))
-    # Match GROUP BY semantics for nullable keys.
-    keys = history.filter(predicate).select(group_columns).to_native()
-    rows = history.to_native()
-    if history.implementation == nw.Implementation.POLARS:
-        return nw.from_native(rows.join(keys, on=group_columns, how="semi", nulls_equal=True))
-    return nw.from_native(rows.semi_join(keys, [rows[col].identical_to(keys[col]) for col in group_columns]))
-
-
 @public
 class ReadOnlyConnector(ABC, Generic[ConnectionT, StorageT, TableRefT]):
     """Reads a specific storage format via a specific query engine.
@@ -118,7 +105,7 @@ class ReadOnlyConnector(ABC, Generic[ConnectionT, StorageT, TableRefT]):
         """Whether `table_ref` exists."""
         ...
 
-    def _read_matching_groups(
+    def _read_materialization_candidates(
         self,
         conn: ConnectionT,
         table_ref: TableRefT,
@@ -128,12 +115,27 @@ class ReadOnlyConnector(ABC, Generic[ConnectionT, StorageT, TableRefT]):
         predicate: nw.Expr,
         group_columns: list[str],
     ) -> nw.LazyFrame[Any] | None:
-        """Read all rows of groups with a matching row, within the given scan filters.
+        """Read every revision of groups with a matching row. The result may include other groups.
 
         `columns` must include the group columns and any columns referenced by `predicate`.
         """
-        history = self.read(conn, table_ref, filters=filters, columns=columns)
-        return _filter_to_matching_groups(history, predicate, group_columns) if history is not None else None
+        # A custom reader may need additional columns to determine which rows are visible.
+        history = self.read(conn, table_ref, filters=filters)
+        if history is None:
+            return None
+        return self._filter_candidate_groups(history.select(columns), predicate, group_columns)
+
+    def _filter_candidate_groups(
+        self, history: nw.LazyFrame[Any], predicate: nw.Expr, group_columns: list[str]
+    ) -> nw.LazyFrame[Any]:
+        if history.implementation not in (nw.Implementation.POLARS, nw.Implementation.IBIS):
+            return history.filter(predicate.any().over(group_columns))
+        # Match GROUP BY semantics for nullable keys.
+        keys = history.filter(predicate).select(group_columns).to_native()
+        rows = history.to_native()
+        if history.implementation == nw.Implementation.POLARS:
+            return nw.from_native(rows.join(keys, on=group_columns, how="semi", nulls_equal=True))
+        return nw.from_native(rows.semi_join(keys, [rows[col].identical_to(keys[col]) for col in group_columns]))
 
     def get_store_metadata(
         self,

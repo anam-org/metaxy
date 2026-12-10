@@ -1,5 +1,6 @@
 """DuckDB metadata store tests."""
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +12,8 @@ from metaxy.config import MetaxyConfig, StoreConfig
 from metaxy.ext.duckdb import DuckDBEngine
 from metaxy.ext.ducklake import DuckLakeStorage
 from metaxy.metadata_store import MetadataStore
-from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
+from metaxy.metadata_store.storage import Storage
+from metaxy.models.constants import METAXY_MATERIALIZATION_ID, METAXY_PROVENANCE_BY_FIELD
 from metaxy.models.feature import FeatureGraph
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
@@ -52,6 +54,42 @@ def duckdb_store_bare(tmp_path: Path) -> MetadataStore:
 def duckdb_store_memory() -> MetadataStore:
     """In-memory DuckDB store with auto_create_tables enabled."""
     return MetadataStore(engine=DuckDBEngine(":memory:"), auto_create_tables=True)
+
+
+@pytest.fixture
+def scoped_duckdb_store(duckdb_store: MetadataStore) -> MetadataStore:
+    class ScopedEngine(DuckDBEngine):
+        def read(
+            self,
+            key: FeatureKey,
+            storage: Storage,
+            *,
+            filters: Sequence[nw.Expr] | None = None,
+            columns: Sequence[str] | None = None,
+        ) -> nw.LazyFrame[Any] | None:
+            if key.table_name == "test_stores__upstream_b":
+                filters = [*(filters or ()), nw.col("visible")]
+            return super().read(key, storage, filters=filters, columns=columns)
+
+    return MetadataStore(engine=ScopedEngine(":memory:"), auto_create_tables=True, fallback_stores=[duckdb_store])
+
+
+def test_materialization_count_honors_engine_read(
+    scoped_duckdb_store: MetadataStore, duckdb_store: MetadataStore, test_features: dict[str, type[BaseFeature]]
+) -> None:
+    feature = test_features["UpstreamFeatureB"]
+    samples = pl.DataFrame(
+        {"sample_uid": [1, 2], "visible": [True, False], METAXY_PROVENANCE_BY_FIELD: [{"default": "v1"}] * 2}
+    )
+    with MetaxyConfig(sync=False).use(), scoped_duckdb_store.open("w") as store:
+        with duckdb_store.open("w"):
+            duckdb_store.write(feature, samples, materialization_id="target")
+        assert store._count_materialization_rows(feature, "target") == 2
+
+        store.write(feature, samples, materialization_id="target")
+        visible = store.read(feature, filters=[nw.col(METAXY_MATERIALIZATION_ID) == "target"])
+        assert visible.select("sample_uid").collect().rows() == [(1,)]
+        assert store._count_materialization_rows(feature, "target") == 1
 
 
 @pytest.mark.ibis
