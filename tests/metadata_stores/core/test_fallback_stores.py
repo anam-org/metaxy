@@ -5,6 +5,7 @@ based on whether upstream features are in fallback stores, and that appropriate
 warnings are issued.
 """
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Literal
 
@@ -876,7 +877,7 @@ def test_read_with_store_info(tmp_path: Path, graph: FeatureGraph) -> None:
 
 
 def test_store_info_of_a_resolved_fallback_store(tmp_path: Path, graph: FeatureGraph) -> None:
-    """A fallback store returned by `read(with_store_info=True)` reports its store info after the read closed it."""
+    """A fallback store returned by `read(with_store_info=True)` reports its store info while it is closed."""
     from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
     from metaxy_testing.models import SampleFeatureSpec
 
@@ -902,8 +903,144 @@ def test_store_info_of_a_resolved_fallback_store(tmp_path: Path, graph: FeatureG
 
     with primary_store:
         _, resolved_store = primary_store.read(TestFeature, with_store_info=True)
-        store_info = resolved_store.get_store_info(TestFeature)
 
     assert resolved_store is fallback_store
+    assert not resolved_store._is_open
+    store_info = resolved_store.get_store_info(TestFeature)
     assert store_info["name"] == "fallback"
     assert store_info["table_name"] == TestFeature.spec().key.table_name
+
+
+# ============= FALLBACK STORE LIFETIME =============
+
+
+@pytest.fixture
+def root_metadata(RootFeature: type[BaseFeature]) -> pl.DataFrame:
+    return add_metaxy_provenance_column(
+        pl.DataFrame(
+            {
+                "sample_uid": [1, 2, 3],
+                "metaxy_provenance_by_field": [{"default": "h1"}, {"default": "h2"}, {"default": "h3"}],
+            }
+        ),
+        RootFeature,
+    )
+
+
+@pytest.fixture
+def duckdb_fallback_store(tmp_path: Path, RootFeature: type[BaseFeature], root_metadata: pl.DataFrame) -> MetadataStore:
+    """A closed file-backed DuckDB store that holds `RootFeature`."""
+    store = MetadataStore(engine=DuckDBEngine(tmp_path / "fallback.duckdb"), name="fallback", auto_create_tables=True)
+    with store.open("w"):
+        store.write(RootFeature, root_metadata)
+    return store
+
+
+@pytest.fixture
+def duckdb_primary_store(tmp_path: Path, duckdb_fallback_store: MetadataStore) -> MetadataStore:
+    """A closed, empty file-backed DuckDB store that falls back to `duckdb_fallback_store`."""
+    return MetadataStore(
+        engine=DuckDBEngine(tmp_path / "primary.duckdb"), name="primary", fallback_stores=[duckdb_fallback_store]
+    )
+
+
+def test_fallback_lifetime_read_collects_with_only_primary_open(
+    duckdb_primary_store: MetadataStore, RootFeature: type[BaseFeature], root_metadata: pl.DataFrame
+) -> None:
+    with duckdb_primary_store:
+        assert len(duckdb_primary_store.read(RootFeature).collect()) == len(root_metadata)
+
+
+def test_fallback_lifetime_resolve_update_with_only_primary_open(
+    duckdb_primary_store: MetadataStore, DownstreamFeature: type[BaseFeature], root_metadata: pl.DataFrame
+) -> None:
+    with duckdb_primary_store:
+        assert len(duckdb_primary_store.resolve_update(DownstreamFeature).new) == len(root_metadata)
+
+
+def test_fallback_lifetime_has_feature_with_only_primary_open(
+    duckdb_primary_store: MetadataStore, RootFeature: type[BaseFeature]
+) -> None:
+    with duckdb_primary_store:
+        assert duckdb_primary_store.has_feature(RootFeature, check_fallback=True)
+
+
+@pytest.mark.parametrize(
+    "resolve_store",
+    [
+        lambda store, feature: store.find_store_for_feature(feature),
+        lambda store, feature: store.read(feature, with_store_info=True)[1],
+    ],
+    ids=["find_store_for_feature", "read_with_store_info"],
+)
+def test_fallback_lifetime_resolved_store_is_open(
+    duckdb_primary_store: MetadataStore,
+    duckdb_fallback_store: MetadataStore,
+    RootFeature: type[BaseFeature],
+    resolve_store: Callable[[MetadataStore, type[BaseFeature]], MetadataStore],
+) -> None:
+    with duckdb_primary_store:
+        resolved_store = resolve_store(duckdb_primary_store, RootFeature)
+
+        assert resolved_store is duckdb_fallback_store
+        assert resolved_store._is_open
+
+
+def test_fallback_lifetime_opened_once_per_primary_session(
+    duckdb_primary_store: MetadataStore, duckdb_fallback_store: MetadataStore, RootFeature: type[BaseFeature]
+) -> None:
+    """The primary store opens a fallback store once and closes it with its own session."""
+    with duckdb_primary_store:
+        duckdb_primary_store.read(RootFeature)
+        duckdb_primary_store.read(RootFeature)
+
+        assert len(duckdb_fallback_store._mode_stack) == 1
+
+    assert duckdb_fallback_store._is_open is False
+
+
+def test_fallback_lifetime_second_primary_session(
+    duckdb_primary_store: MetadataStore, RootFeature: type[BaseFeature], root_metadata: pl.DataFrame
+) -> None:
+    for _ in range(2):
+        with duckdb_primary_store:
+            assert len(duckdb_primary_store.read(RootFeature).collect()) == len(root_metadata)
+
+
+def test_fallback_lifetime_caller_opened_fallback_stays_open(
+    duckdb_primary_store: MetadataStore, duckdb_fallback_store: MetadataStore, RootFeature: type[BaseFeature]
+) -> None:
+    with duckdb_fallback_store:
+        with duckdb_primary_store:
+            duckdb_primary_store.read(RootFeature).collect()
+
+        assert duckdb_fallback_store._is_open
+
+
+def test_fallback_lifetime_caller_opened_fallback_keeps_write_access(
+    duckdb_primary_store: MetadataStore,
+    duckdb_fallback_store: MetadataStore,
+    RootFeature: type[BaseFeature],
+    root_metadata: pl.DataFrame,
+) -> None:
+    with duckdb_fallback_store.open("w"), duckdb_primary_store:
+        duckdb_primary_store.read(RootFeature).collect()
+        duckdb_fallback_store.write(RootFeature, root_metadata)
+
+
+def test_fallback_lifetime_nested_chain_with_only_primary_open(
+    tmp_path: Path, duckdb_fallback_store: MetadataStore, RootFeature: type[BaseFeature], root_metadata: pl.DataFrame
+) -> None:
+    """A read reaches the last store of a chain of two fallback stores, and the chain closes with the primary store."""
+    middle_store = MetadataStore(
+        engine=DuckDBEngine(tmp_path / "middle.duckdb"), fallback_stores=[duckdb_fallback_store]
+    )
+    primary_store = MetadataStore(
+        engine=DuckDBEngine(tmp_path / "chain_primary.duckdb"), fallback_stores=[middle_store]
+    )
+
+    with primary_store:
+        assert len(primary_store.read(RootFeature).collect()) == len(root_metadata)
+
+    assert not middle_store._is_open
+    assert not duckdb_fallback_store._is_open

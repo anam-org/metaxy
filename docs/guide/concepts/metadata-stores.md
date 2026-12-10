@@ -342,6 +342,12 @@ Metaxy doesn't mix metadata from different stores: either the entire feature is 
 
 Fallback stores can be chained at arbitrary depth.
 
+!!! note
+
+    Metaxy opens a fallback store when a read first needs it and keeps it open until the primary store closes.
+    Lazy frames that come from a fallback store therefore stay valid for the whole session of the primary store.
+    The fallback store is then open for reading. To write to it, close the primary store first.
+
 !!! tip
 
     A store can also read from [fallback storages](./external-storage.md#fallback-storages) through its own query engine, which keeps reads lazy.
