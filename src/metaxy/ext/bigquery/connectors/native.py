@@ -28,9 +28,29 @@ class BigQueryTableConnector(IbisTableConnector):
     def _filter_candidate_groups(
         self, history: nw.LazyFrame[Any], predicate: nw.Expr, group_columns: list[str]
     ) -> nw.LazyFrame[Any]:
-        # The history is not narrowed: IS NOT DISTINCT FROM cannot compare BigQuery arrays and structs.
-        # The store aggregates the projected history directly.
-        return history
+        import ibis.expr.datatypes as dt
+
+        rows = history.to_native()
+        scalar_types = (
+            dt.Boolean,
+            dt.Integer,
+            dt.Floating,
+            dt.Decimal,
+            dt.String,
+            dt.Binary,
+            dt.Date,
+            dt.Time,
+            dt.Timestamp,
+        )
+        # BigQuery's null-safe equality only accepts comparable scalar values.
+        if not all(isinstance(rows.schema()[col], scalar_types) for col in group_columns):
+            return history
+
+        # Distinct keys avoid duplicating history rows. An explicit join avoids a correlated EXISTS.
+        keys = history.filter(predicate).select(group_columns).to_native().distinct()
+        return nw.from_native(
+            rows.inner_join(keys, [rows[col].identical_to(keys[col]) for col in group_columns]).select(rows)
+        )
 
     def create_table(
         self,

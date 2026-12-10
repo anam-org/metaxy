@@ -294,7 +294,7 @@ def time_rows() -> pa.Table:
 
 
 @pytest.fixture
-def nested_id_feature(request: pytest.FixtureRequest, graph: FeatureGraph) -> type[BaseFeature]:
+def count_feature(request: pytest.FixtureRequest, graph: FeatureGraph) -> type[BaseFeature]:
     """A feature with the ID column `sample`. A true parameter partitions it by `day`."""
 
     class Sample(
@@ -308,7 +308,7 @@ def nested_id_feature(request: pytest.FixtureRequest, graph: FeatureGraph) -> ty
 
 
 @pytest.fixture
-def nested_id_rows(request: pytest.FixtureRequest, nested_id_feature: type[BaseFeature]) -> pa.Table:
+def count_rows(request: pytest.FixtureRequest, count_feature: type[BaseFeature]) -> pa.Table:
     """Three rows whose `sample` values are the parameter.
 
     The run `target` wrote the first two rows on different days. Another run wrote the last row.
@@ -317,7 +317,7 @@ def nested_id_rows(request: pytest.FixtureRequest, nested_id_feature: type[BaseF
         {
             "sample": request.param,
             "day": [date(2026, 1, n) for n in (1, 2, 1)],
-            METAXY_FEATURE_VERSION: [nested_id_feature.feature_version()] * 3,
+            METAXY_FEATURE_VERSION: [count_feature.feature_version()] * 3,
             METAXY_MATERIALIZATION_ID: ["target", "target", "other"],
             METAXY_UPDATED_AT: [datetime(2026, 1, n, tzinfo=UTC) for n in (1, 2, 3)],
             METAXY_DELETED_AT: pa.nulls(3, type=pa.timestamp("us", tz="UTC")),
@@ -326,16 +326,23 @@ def nested_id_rows(request: pytest.FixtureRequest, nested_id_feature: type[BaseF
 
 
 @pytest.mark.parametrize(
-    "nested_id_rows", [[[1], [1], [2]], [{"n": 1}, {"n": 1}, {"n": 2}]], ids=["array", "struct"], indirect=True
+    ("count_rows", "expect_join"),
+    [
+        pytest.param([None, None, 2], True, id="nullable-integer"),
+        pytest.param([[1], [1], [2]], False, id="array"),
+        pytest.param([{"n": 1}, {"n": 1}, {"n": 2}], False, id="struct"),
+    ],
+    indirect=["count_rows"],
 )
-@pytest.mark.parametrize("nested_id_feature", [False, True], ids=["unpartitioned", "partitioned"], indirect=True)
-def test_bigquery_materialization_count_with_nested_ids(
+@pytest.mark.parametrize("count_feature", [False, True], ids=["unpartitioned", "partitioned"], indirect=True)
+def test_bigquery_materialization_count(
     mock_bigquery_connection: MagicMock,
     monkeypatch: pytest.MonkeyPatch,
-    nested_id_feature: type[BaseFeature],
-    nested_id_rows: pa.Table,
+    count_feature: type[BaseFeature],
+    count_rows: pa.Table,
+    expect_join: bool,
 ) -> None:
-    mock_bigquery_connection.table.return_value = ibis.memtable(nested_id_rows)
+    mock_bigquery_connection.table.return_value = ibis.memtable(count_rows)
     queries = []
     to_pyarrow = ibis.Table.to_pyarrow
 
@@ -345,13 +352,13 @@ def test_bigquery_materialization_count_with_nested_ids(
 
     monkeypatch.setattr(ibis.Table, "to_pyarrow", collect)
     with MetaxyConfig(sync=False).use(), MetadataStore(engine=BigQueryEngine("test-project")) as store:
-        assert store._count_materialization_rows(nested_id_feature, "target", distinct_samples=True) == 1
+        assert store._count_materialization_rows(count_feature, "target", distinct_samples=True) == 1
 
     [query] = queries
-    # BigQuery cannot compare arrays and structs with IS NOT DISTINCT FROM, or partition windows by them.
-    # Ibis compiles a semi-join to EXISTS.
-    for unsupported in (sqlglot.exp.NullSafeEQ, sqlglot.exp.Join, sqlglot.exp.Exists, sqlglot.exp.Window):
-        assert query.find(unsupported) is None, query.sql(dialect="bigquery", pretty=True)
+    assert (query.find(sqlglot.exp.Join) is not None) == expect_join
+    assert (query.find(sqlglot.exp.NullSafeEQ) is not None) == expect_join
+    assert query.find(sqlglot.exp.Exists) is None
+    assert query.find(sqlglot.exp.Window) is None
 
 
 def test_bigquery_engine_uses_bigquery_connector() -> None:
