@@ -86,14 +86,16 @@ class MetaxyDatasource(Datasource):
 
             - `"stale"`: samples that have been processed but have to be reprocessed
 
+            Incremental mode uses only `filters` and `staleness_predicates` from the parameters below.
+
         staleness_predicates: Passed to [`resolve_update`][metaxy.MetadataStore.resolve_update]
             in incremental mode.
         filters: Sequence of Narwhals filter expressions to apply.
         columns: Subset of columns to return. Name each Metaxy system column that you need.
         allow_fallback: If `True`, check fallback stores on main store miss.
-        with_feature_history: If `True`, only return rows with current feature version.
+        with_feature_history: If `True`, include rows from all historical feature versions.
         feature_version: Explicit feature version to filter by (mutually exclusive with `with_feature_history=False`).
-        with_sample_history: Whether to deduplicate samples within `id_columns` groups ordered by `metaxy_created_at`.
+        with_sample_history: If `True`, include all historical materializations per sample.
         include_soft_deleted: If `True`, include soft-deleted rows in the result.
     """
 
