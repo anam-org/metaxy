@@ -283,6 +283,35 @@ def test_read_system_table_with_default_arguments(persistent_store: MetadataStor
         )
 
 
+@pytest.mark.parametrize("with_feature_history", [False, True])
+def test_read_system_table_rejects_feature_version(persistent_store: MetadataStore, with_feature_history: bool) -> None:
+    """A system table read does not accept a feature version."""
+    from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY
+
+    with (
+        persistent_store.open("w") as store,
+        pytest.raises(ValueError, match="Cannot specify feature_version when reading system table"),
+    ):
+        store.read(FEATURE_VERSIONS_KEY, feature_version="abc", with_feature_history=with_feature_history)
+
+
+def test_read_system_table_applies_filters(persistent_store: MetadataStore, test_graph: FeatureGraph) -> None:
+    """The `filters` parameter selects rows of a system table."""
+    from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY
+
+    selected_key = next(iter(test_graph.feature_definitions_by_key))
+
+    with persistent_store.open("w") as store:
+        SystemTableStorage(store).push_graph_snapshot()
+
+        assert collect_to_polars(
+            store.read(
+                FEATURE_VERSIONS_KEY,
+                filters=[nw.col("metaxy_feature_version") == test_graph.get_feature_version(selected_key)],
+            )
+        )["feature_key"].to_list() == [selected_key.to_string()]
+
+
 # Display/Repr Tests
 
 

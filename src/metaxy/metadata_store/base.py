@@ -748,9 +748,13 @@ class MetadataStore:
            - rows that have been overwritten by subsequent writes with the same feature version (configured via `with_sample_history=False`)
            - soft-deleted with `metaxy_deleted_at` set to a non-null value (configured via `include_soft_deleted=False`)
 
+        Metaxy system tables are read from this store only. `with_feature_history`, `with_sample_history` and
+        `include_soft_deleted` have no effect on them. Use `filters` to select their rows.
+
         Args:
             feature: Feature to read metadata for
-            feature_version: Explicit feature_version to filter by (mutually exclusive with with_feature_history=False)
+            feature_version: Explicit feature_version to filter by (mutually exclusive with with_feature_history=False).
+                Not supported for system tables.
             filters: Sequence of Narwhals filter expressions to apply to this feature.
                 Example: `[nw.col("x") > 10, nw.col("y") < 5]`
             columns: Subset of columns to return. When set, the result contains only these columns. Name each
@@ -771,12 +775,13 @@ class MetadataStore:
         Raises:
             FeatureNotFoundError: If feature not found in any store
             SystemDataNotFoundError: When attempting to read non-existent Metaxy system data
-            ValueError: If both feature_version and with_feature_history=False are provided
+            ValueError: If both feature_version and with_feature_history=False are provided,
+                or if feature_version is provided for a system table
 
         !!! info
-            When this method is called with default arguments, it will return the latest (by `metaxy_created_at`)
-            metadata for the current feature version excluding soft-deleted rows. Therefore, it's perfectly suitable
-            for most use cases.
+            When this method is called with default arguments for a feature, it will return the latest (by
+            `metaxy_created_at`) metadata for the current feature version excluding soft-deleted rows. Therefore,
+            it's perfectly suitable for most use cases.
 
         !!! warning
             The order of rows is not guaranteed.
@@ -800,6 +805,12 @@ class MetadataStore:
 
         # If caller wants soft-deleted records, do not filter them out later
         filter_deleted = not include_soft_deleted and not is_system_table
+
+        if is_system_table and feature_version is not None:
+            raise ValueError(
+                f"Cannot specify feature_version when reading system table {feature_key.to_string()}. "
+                "Use the filters parameter to select rows of a system table."
+            )
 
         # Validate mutually exclusive parameters
         if feature_version is not None and not with_feature_history:
