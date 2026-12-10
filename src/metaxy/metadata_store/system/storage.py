@@ -218,7 +218,7 @@ class SystemTableStorage:
         """Read system metadata.
 
         System tables are handled specially by MetadataStore.read - they don't
-        require feature plan resolution when with_feature_history=True.
+        require feature plan resolution.
 
         Note:
             The store must already be open when calling this method.
@@ -227,8 +227,7 @@ class SystemTableStorage:
             LazyFrame if table exists, empty LazyFrame with correct schema if it doesn't
         """
         try:
-            # read handles system tables specially (no feature plan needed)
-            return self.store.read(key, with_feature_history=True)
+            return self.store.read(key)
         except SystemDataNotFoundError:
             return nw.from_native(pl.DataFrame(schema=POLARS_SCHEMAS[key])).lazy()
 

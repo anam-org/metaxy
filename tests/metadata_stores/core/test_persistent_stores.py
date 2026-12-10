@@ -307,7 +307,7 @@ def test_read_system_table_warns_on_feature_version(
     system_table_store: MetadataStore, test_graph_feature_keys: set[str]
 ) -> None:
     """A feature version does not select rows of a system table and is deprecated."""
-    with pytest.warns(DeprecationWarning, match="deprecated"):
+    with pytest.warns(DeprecationWarning, match="Passing `feature_version` when reading a system table is deprecated"):
         lazy = system_table_store.read(FEATURE_VERSIONS_KEY, feature_version="abc", with_feature_history=True)
 
     assert set(collect_to_polars(lazy)["feature_key"]) == test_graph_feature_keys
