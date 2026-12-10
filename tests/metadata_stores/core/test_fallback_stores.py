@@ -877,7 +877,7 @@ def test_read_with_store_info(tmp_path: Path, graph: FeatureGraph) -> None:
 
 
 def test_store_info_of_a_resolved_fallback_store(tmp_path: Path, graph: FeatureGraph) -> None:
-    """A fallback store returned by `read(with_store_info=True)` reports its store info while it is closed."""
+    """A fallback store returned by `read(with_store_info=True)` reports its store info while held open and after it closes."""
     from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
     from metaxy_testing.models import SampleFeatureSpec
 
@@ -903,6 +903,11 @@ def test_store_info_of_a_resolved_fallback_store(tmp_path: Path, graph: FeatureG
 
     with primary_store:
         _, resolved_store = primary_store.read(TestFeature, with_store_info=True)
+        assert resolved_store._is_open
+        held_store_info = resolved_store.get_store_info(TestFeature)
+        assert held_store_info["name"] == "fallback"
+        assert held_store_info["table_name"] == TestFeature.spec().key.table_name
+        assert resolved_store._is_open
 
     assert resolved_store is fallback_store
     assert not resolved_store._is_open
