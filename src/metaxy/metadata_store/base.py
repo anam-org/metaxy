@@ -965,7 +965,10 @@ class MetadataStore:
                 rows = rows.select(spec.id_columns).unique()
             count = rows.select(nw.len())
             if count.implementation == nw.Implementation.POLARS:
-                return count.collect(engine="streaming").item()
+                import polars as pl
+
+                # Sharing the two scans buffers history while the semi-join builds its run-specific keys.
+                return count.collect(engine="streaming", optimizations=pl.QueryOptFlags(comm_subplan_elim=False)).item()
             return count.collect().item()
 
         for store in self.fallback_stores:

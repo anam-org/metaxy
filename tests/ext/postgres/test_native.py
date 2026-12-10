@@ -12,6 +12,7 @@ from metaxy.ext.postgresql import PostgreSQLTableConnector
 from metaxy.ext.postgresql.engine import PostgreSQLEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import HashAlgorithmNotSupportedError
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
 from metaxy.models.feature import FeatureGraph, current_graph
 from metaxy.models.types import FeatureKey
@@ -101,6 +102,39 @@ def test_postgresql_native_implementation(pg_store: MetadataStore, test_graph: F
 
     with pg_store as store:
         assert store.native_implementation() == nw.Implementation.POLARS
+
+
+def test_postgresql_matching_groups_can_hash_nullable_keys(
+    pg_store: MetadataStore, pg_connector: PostgreSQLTableConnector, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import ibis
+
+    queries: list[str] = []
+    with pg_store.open("w"):
+        conn = pg_store.engine.connection
+        conn.raw_sql("CREATE TABLE sample_keys (id int, kind text, tags int[], touched boolean)")
+        conn.raw_sql("""
+            INSERT INTO sample_keys VALUES
+                (1, NULL, NULL, true), (2, NULL, NULL, false), (3, NULL, '{}', false),
+                (4, NULL, '{1,NULL}', true), (5, NULL, '{1,NULL}', false), (6, '', NULL, false)
+        """)
+        # Check hash-join eligibility independently of the size of this fixture.
+        conn.raw_sql("SET enable_nestloop = off")
+        conn.raw_sql("SET enable_mergejoin = off")
+        monkeypatch.setattr(ibis.options, "verbose", True)
+        monkeypatch.setattr(ibis.options, "verbose_log", queries.append)
+        rows = pg_connector.read_matching_groups(
+            conn,
+            SQLTableRef("sample_keys"),
+            filters=[],
+            columns=["id", "kind", "tags", "touched"],
+            predicate=nw.col("touched"),
+            group_columns=["kind", "tags"],
+        )
+        assert rows is not None
+        assert sorted(rows.collect().to_polars()["id"].to_list()) == [1, 2, 4, 5]
+        plan = conn.raw_sql(f"EXPLAIN {queries[-1]}").fetchall()
+        assert any("Hash Cond:" in line and "kind" in line and "tags" in line for (line,) in plan), plan
 
 
 def test_postgresql_connection_string_init(pg_store: MetadataStore, test_graph: FeatureGraph) -> None:

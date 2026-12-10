@@ -13,7 +13,6 @@ from narwhals.typing import Frame
 
 from metaxy._decorators import public
 from metaxy.ext.ibis.connectors.native import IbisTableConnector
-from metaxy.metadata_store.connector import filter_to_matching_groups
 from metaxy.metadata_store.exceptions import TableNotFoundError
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
 from metaxy.metadata_store.table_ref import SQLTableRef
@@ -31,6 +30,21 @@ if TYPE_CHECKING:
     from ibis.expr.schema import Schema as IbisSchema
 
 _METAXY_STRUCT_COLUMNS = frozenset({METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD})
+
+
+def _group_key_equalities(left: ibis.Value, right: ibis.Value) -> list[ibis.Value]:
+    """Use equality joins while treating null group keys as equal on PostgreSQL."""
+    import ibis
+
+    dtype = left.type()
+    if not dtype.nullable:
+        return [left == right]
+    if dtype.is_array():
+        # Preserve the distinction between an empty array and a null array.
+        empty = ibis.literal([]).cast(dtype)
+        return [left.isnull() == right.isnull(), ibis.coalesce(left, empty) == ibis.coalesce(right, empty)]
+    # PostgreSQL array equality matches null elements and supports hash joins.
+    return [ibis.array([left]) == ibis.array([right])]
 
 
 @public
@@ -81,7 +95,11 @@ class PostgreSQLTableConnector(IbisTableConnector):
         rows = super().read(conn, table_ref, filters=filters, columns=columns)
         if rows is None:
             return None
-        return self._decode_rows(conn, table_ref, filter_to_matching_groups(rows, predicate, group_columns), columns)
+        history = rows.to_native()
+        keys = rows.filter(predicate).select(group_columns).to_native()
+        predicates = [expr for col in group_columns for expr in _group_key_equalities(history[col], keys[col])]
+        matching = nw.from_native(history.semi_join(keys, predicates))
+        return self._decode_rows(conn, table_ref, matching, columns)
 
     def _decode_rows(
         self, conn: SQLBackend, table_ref: SQLTableRef, nw_lazy: nw.LazyFrame[Any], columns: Sequence[str] | None

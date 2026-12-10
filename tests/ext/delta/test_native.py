@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 import pytest
@@ -11,6 +12,7 @@ from metaxy import BaseFeature, HashAlgorithm
 from metaxy.ext.delta import DeltaStorage
 from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.metadata_store import MetadataStore
+from metaxy.models.constants import METAXY_MATERIALIZATION_ID
 from metaxy.models.feature_definition import FeatureDefinition
 from metaxy.models.types import FeatureKey
 
@@ -281,3 +283,31 @@ def test_delta_prunes_partitions_on_read(
 
     assert "dataset=needle" in plan
     assert "dataset=other" not in plan
+
+
+def test_materialization_count_pushes_run_filter_into_delta_scan(
+    delta_store: MetadataStore,
+    partitioned_feature: type[BaseFeature],
+    partitioned_rows: pl.DataFrame,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    plans: list[str] = []
+    collect = pl.LazyFrame.collect
+
+    def collect_with_plan(frame: pl.LazyFrame, **kwargs: Any) -> pl.DataFrame:
+        plan = frame.show_graph(plan_stage="physical", raw_output=True, **kwargs)
+        assert plan is not None
+        plans.append(plan)
+        return collect(frame, **kwargs)
+
+    with delta_store.open("w"):
+        delta_store.write(partitioned_feature, partitioned_rows, materialization_id="previous")
+        delta_store.write(partitioned_feature, partitioned_rows.head(1), materialization_id="target")
+        monkeypatch.setattr(pl.LazyFrame, "collect", collect_with_plan)
+        assert delta_store.count_materialization_rows(partitioned_feature, "target") == 1
+
+    assert any(
+        "scan[" in line and METAXY_MATERIALIZATION_ID in line.partition("filter:")[2]
+        for plan in plans
+        for line in plan.splitlines()
+    ), plans
