@@ -265,6 +265,24 @@ def test_system_tables(persistent_store: MetadataStore, test_features: dict[str,
         assert "recorded_at" in version_history.columns
 
 
+def test_read_system_table_with_default_arguments(persistent_store: MetadataStore, test_graph: FeatureGraph) -> None:
+    """A system table read with default arguments returns every row of the table."""
+    from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY
+    from polars.testing import assert_frame_equal
+
+    with persistent_store.open("w") as store:
+        SystemTableStorage(store).push_graph_snapshot()
+
+        default_read = collect_to_polars(store.read(FEATURE_VERSIONS_KEY))
+
+        assert set(default_read["feature_key"]) == {key.to_string() for key in test_graph.feature_definitions_by_key}
+        assert_frame_equal(
+            default_read,
+            collect_to_polars(store.read(FEATURE_VERSIONS_KEY, with_feature_history=True)),
+            check_row_order=False,
+        )
+
+
 # Display/Repr Tests
 
 

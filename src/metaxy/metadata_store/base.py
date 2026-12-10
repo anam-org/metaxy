@@ -815,7 +815,7 @@ class MetadataStore:
         user_filters = list(filters) if filters else []
 
         # Add feature_version filter only when needed (this is a system filter)
-        if not with_feature_history or feature_version is not None and not is_system_table:
+        if (not with_feature_history or feature_version is not None) and not is_system_table:
             version_filter = nw.col(METAXY_FEATURE_VERSION) == (
                 current_graph().get_feature_version(feature_key) if not with_feature_history else feature_version
             )
