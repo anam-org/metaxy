@@ -19,7 +19,7 @@ from metaxy.ext.dagster.constants import (
     METAXY_DAGSTER_METADATA_KEY,
 )
 from metaxy.metadata_store.exceptions import FeatureNotFoundError
-from metaxy.models.constants import METAXY_CREATED_AT, METAXY_MATERIALIZATION_ID
+from metaxy.models.constants import METAXY_CREATED_AT, METAXY_DELETED_AT, METAXY_MATERIALIZATION_ID
 
 
 @public
@@ -513,18 +513,11 @@ def generate_materialize_results(
                     partitions_def=asset_spec.partitions_def,
                     partition_col=partition_col,
                     metaxy_partition=metaxy_partition,
+                    materialization_id=store.materialization_id,
                 )
             except FeatureNotFoundError:
                 context.log.exception(f"Feature {key.to_string()} not found in store, skipping materialization result")
                 continue
-
-            # Get materialized-in-run count if materialization_id is set
-            if store.materialization_id is not None:
-                mat_df = store.read(
-                    key,
-                    filters=[nw.col(METAXY_MATERIALIZATION_ID) == store.materialization_id],
-                )
-                metadata["metaxy/materialized_in_run"] = mat_df.select(nw.len()).collect().item(0, 0)
 
         yield dg.MaterializeResult(
             value=None,
@@ -597,6 +590,38 @@ def build_feature_info_metadata(
     }
 
 
+def _count_materialized_samples(
+    store: mx.MetadataStore,
+    feature_key: mx.FeatureKey,
+    materialization_id: str,
+    filters: Sequence[nw.Expr],
+) -> int:
+    """Count the samples that `materialization_id` wrote a live row for.
+
+    Later writes and deletions do not affect the count: it scans the sample history instead of the latest row
+    of each sample, so engines can push the filters into the scan.
+    """
+    id_columns = list(mx.get_feature_by_key(feature_key).id_columns)
+    return (
+        store.read(
+            feature_key,
+            filters=[
+                nw.col(METAXY_MATERIALIZATION_ID) == materialization_id,
+                nw.col(METAXY_DELETED_AT).is_null(),
+                *filters,
+            ],
+            columns=id_columns,
+            with_sample_history=True,
+        )
+        # GROUP BY instead of DISTINCT: BigQuery accepts ARRAY and STRUCT IDs only in GROUP BY.
+        .group_by(id_columns)
+        .agg()
+        .select(nw.len())
+        .collect()
+        .item()
+    )
+
+
 def build_runtime_feature_metadata(
     feature_key: mx.FeatureKey,
     store: mx.MetadataStore,
@@ -605,6 +630,7 @@ def build_runtime_feature_metadata(
     partitions_def: dg.PartitionsDefinition | None = None,
     partition_col: str | None = None,
     metaxy_partition: dict[str, str] | None = None,
+    materialization_id: str | None = None,
 ) -> tuple[dict[str, Any], FeatureStats]:
     """Build runtime metadata for a Metaxy feature in Dagster.
 
@@ -625,6 +651,8 @@ def build_runtime_feature_metadata(
         metaxy_partition: Optional dict mapping column names to values.
             Is expected to be set on Dagster assets that contribute to the same Metaxy feature.
             Allows computing individual metadata for these assets.
+        materialization_id: Optional materialization ID of the current run.
+            If provided, the number of samples it wrote is reported.
 
     Returns:
         A tuple of (metadata_dict, feature_stats) where:
@@ -638,6 +666,7 @@ def build_runtime_feature_metadata(
         - `dagster/table_name`: Table name from store (if available)
         - `dagster/uri`: URI from store (if available)
         - `dagster/table`: Table preview
+        - `metaxy/materialized_in_run`: Samples written with `materialization_id` (only if it is set)
 
         feature_stats contains row_count and data_version for the partition-filtered data.
 
@@ -682,6 +711,12 @@ def build_runtime_feature_metadata(
     # Read metadata with store info in a single call (avoids extra network round-trip)
     lazy_df, resolved_store = store.read(feature_key, filters=all_filters, with_store_info=True)
 
+    materialized_in_run = (
+        None
+        if materialization_id is None
+        else _count_materialized_samples(store, feature_key, materialization_id, all_filters)
+    )
+
     try:
         # Compute stats from filtered data (includes data_version for callers)
         stats = compute_stats_from_lazy_frame(lazy_df)
@@ -713,6 +748,9 @@ def build_runtime_feature_metadata(
             # When metaxy_partition is set, stats.row_count is the partition-filtered count
             # dagster/row_count should reflect what this asset sees
             metadata["dagster/row_count"] = stats.row_count
+
+        if materialized_in_run is not None:
+            metadata["metaxy/materialized_in_run"] = materialized_in_run
 
         # Map resolved_from metadata to dagster standard keys
         if "table_name" in resolved_from:

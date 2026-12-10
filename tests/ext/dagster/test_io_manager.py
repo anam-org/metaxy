@@ -580,6 +580,36 @@ class TestMetaxyIOManagerPartitions:
         """Static partitions for testing."""
         return dg.StaticPartitionsDefinition(["a", "b", "c"])
 
+    def test_materialized_in_run_counts_the_current_partition(
+        self,
+        partitioned_feature: type[mx.BaseFeature],
+        partitions_def: dg.StaticPartitionsDefinition,
+        resources: dict[str, Any],
+        instance: dg.DagsterInstance,
+    ):
+        """The count covers only the rows of the materialized partition."""
+
+        @dg.asset(
+            metadata={"metaxy/feature": "features/partitioned", "partition_by": "partition"},
+            io_manager_key="metaxy_io_manager",
+            partitions_def=partitions_def,
+        )
+        def partitioned_asset(context: dg.AssetExecutionContext):
+            # One row in the current partition and one in another partition.
+            return pl.DataFrame(
+                {
+                    "id": ["in_partition", "elsewhere"],
+                    "partition": [context.partition_key, "c"],
+                    "metaxy_provenance_by_field": [{"value": "v1"}] * 2,
+                }
+            )
+
+        result = dg.materialize([partitioned_asset], resources=resources, instance=instance, partition_key="a")
+
+        assert result.success
+        metadata = result.get_asset_materialization_events()[0].step_materialization_data.materialization.metadata
+        assert metadata["metaxy/materialized_in_run"].value == 1
+
     def test_partitioned_load_input_filters_to_single_partition(
         self,
         partitions_def: dg.StaticPartitionsDefinition,

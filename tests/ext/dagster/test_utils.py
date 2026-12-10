@@ -5,8 +5,11 @@ from typing import Any
 import dagster as dg
 import metaxy as mx
 import metaxy.ext.dagster as mxd
+import narwhals as nw
 import polars as pl
 import pytest
+from metaxy.ext.dagster.utils import _count_materialized_samples
+from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
 
 
 @pytest.fixture
@@ -1223,3 +1226,64 @@ class TestPartitionedMultiAssetIntegration:
             .value
             == 3
         )
+
+
+@pytest.fixture
+def regional_samples() -> pl.DataFrame:
+    """Three samples: `s1` and `s2` in the `us` region, `s3` in the `eu` region."""
+    return pl.DataFrame(
+        {
+            "id": ["s1", "s2", "s3"],
+            "region": ["us", "us", "eu"],
+            METAXY_PROVENANCE_BY_FIELD: [{"value": "v1"}] * 3,
+        }
+    )
+
+
+class TestCountMaterializedSamples:
+    """`metaxy/materialized_in_run` counts the samples a run wrote, ignoring later changes."""
+
+    def test_counts_samples_written_by_the_run(
+        self,
+        metadata_store: mx.MetadataStore,
+        feature_a: type[mx.BaseFeature],
+        regional_samples: pl.DataFrame,
+    ):
+        with metadata_store.open("w") as store:
+            store.write(feature_a, regional_samples.head(1), materialization_id="earlier")
+            store.write(feature_a, regional_samples, materialization_id="target")
+            # A rewrite in the same run adds a second row for `s1`.
+            store.write(feature_a, regional_samples.head(1), materialization_id="target")
+            # A later run overwrites `s2`, then `s3` is soft-deleted.
+            store.write(feature_a, regional_samples.slice(1, 1), materialization_id="later")
+            store.delete(feature_a, nw.col("id") == "s3")
+
+            assert _count_materialized_samples(store, feature_a.spec().key, "target", []) == 3
+            assert _count_materialized_samples(store, feature_a.spec().key, "earlier", []) == 1
+            assert _count_materialized_samples(store, feature_a.spec().key, "later", []) == 1
+            assert _count_materialized_samples(store, feature_a.spec().key, "empty", []) == 0
+
+    def test_applies_partition_filters(
+        self,
+        metadata_store: mx.MetadataStore,
+        feature_a: type[mx.BaseFeature],
+        regional_samples: pl.DataFrame,
+    ):
+        with metadata_store.open("w") as store:
+            store.write(feature_a, regional_samples, materialization_id="target")
+
+            assert _count_materialized_samples(store, feature_a.spec().key, "target", [nw.col("region") == "us"]) == 2
+
+    def test_excludes_tombstones_of_the_run(
+        self,
+        metadata_store: mx.MetadataStore,
+        feature_a: type[mx.BaseFeature],
+        regional_samples: pl.DataFrame,
+        monkeypatch: pytest.MonkeyPatch,
+    ):
+        with metadata_store.open("w") as store:
+            store.write(feature_a, regional_samples.head(1), materialization_id="earlier")
+            monkeypatch.setattr(store, "_materialization_id", "target")
+            store.delete(feature_a, nw.col("id") == "s1")
+
+            assert _count_materialized_samples(store, feature_a.spec().key, "target", []) == 0
