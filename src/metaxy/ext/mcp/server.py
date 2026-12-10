@@ -263,8 +263,8 @@ def _register_tools(server: FastMCP) -> None:
             store_name: Name of the metadata store to read from
             columns: List of columns to select (None for all)
             filters: List of SQL-like filter expressions (e.g., "column > 5", "name == 'foo'")
-            with_feature_history: Only return current (non-superseded) rows (default: True)
-            with_sample_history: Only return latest version of each row (default: True)
+            with_feature_history: Include rows from all historical feature versions (default: False)
+            with_sample_history: Include all historical materializations of each row (default: False)
             include_soft_deleted: Include soft-deleted rows (default: False)
             allow_fallback: If True, check fallback stores when feature is not found
                 in the primary store (default: True)

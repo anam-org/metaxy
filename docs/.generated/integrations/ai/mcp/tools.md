@@ -34,8 +34,8 @@ Query metadata for a feature from a store.
 | `store_name` | `str` | Yes | — | Name of the metadata store to read from |
 | `columns` | `list[str] | None` | No | `None` | List of columns to select (None for all) |
 | `filters` | `list[str] | None` | No | `None` | List of SQL-like filter expressions (e.g., "column > 5", "name == 'foo'") |
-| `with_feature_history` | `bool` | No | `False` | Only return current (non-superseded) rows |
-| `with_sample_history` | `bool` | No | `False` | Only return latest version of each row |
+| `with_feature_history` | `bool` | No | `False` | Include rows from all historical feature versions |
+| `with_sample_history` | `bool` | No | `False` | Include all historical materializations of each row |
 | `include_soft_deleted` | `bool` | No | `False` | Include soft-deleted rows |
 | `allow_fallback` | `bool` | No | `True` | If True, check fallback stores when feature is not found in the primary store |
 | `sort_by` | `list[str] | None` | No | `None` | List of column names to sort by |
