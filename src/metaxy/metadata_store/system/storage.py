@@ -215,10 +215,7 @@ class SystemTableStorage:
         )
 
     def _read_system_metadata(self, key: FeatureKey) -> nw.LazyFrame[Any]:
-        """Read system metadata.
-
-        System tables are handled specially by MetadataStore.read - they don't
-        require feature plan resolution.
+        """Read all rows of a system table.
 
         Note:
             The store must already be open when calling this method.
