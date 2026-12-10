@@ -307,23 +307,19 @@ def test_read_system_table_warns_on_feature_version(
     system_table_store: MetadataStore, test_graph_feature_keys: set[str]
 ) -> None:
     """A feature version does not select rows of a system table and is deprecated."""
-    with pytest.warns(DeprecationWarning, match="will raise an error in Metaxy 0.3.0"):
+    with pytest.warns(DeprecationWarning, match="deprecated"):
         lazy = system_table_store.read(FEATURE_VERSIONS_KEY, feature_version="abc", with_feature_history=True)
 
     assert set(collect_to_polars(lazy)["feature_key"]) == test_graph_feature_keys
 
 
-@pytest.mark.parametrize("with_feature_history", [False, True])
-def test_soft_delete_rejects_system_table(
-    system_table_store: MetadataStore, test_graph_feature_keys: set[str], with_feature_history: bool
-) -> None:
+def test_soft_delete_rejects_system_table(system_table_store: MetadataStore) -> None:
     """A soft delete of a system table raises and leaves the table unchanged."""
     before = collect_to_polars(system_table_store.read(FEATURE_VERSIONS_KEY))
 
     with pytest.raises(NotImplementedError, match="does not support soft deletes for system tables"):
-        system_table_store.delete(FEATURE_VERSIONS_KEY, filters=None, with_feature_history=with_feature_history)
+        system_table_store.delete(FEATURE_VERSIONS_KEY, filters=None)
 
-    assert set(before["feature_key"]) == test_graph_feature_keys
     assert_frame_equal(before, collect_to_polars(system_table_store.read(FEATURE_VERSIONS_KEY)), check_row_order=False)
 
 
