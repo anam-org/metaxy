@@ -55,7 +55,12 @@ class PolarsLanceDBConnector(Connector[None, LanceDBStorage, LanceDBTableRef]):
     ) -> nw.LazyFrame[Any] | None:
         if not self.has_table(conn, table_ref):
             return None
-        lazy = nw.from_native(self._database(table_ref).open_table(table_ref.table_name).to_polars())
+        import polars as pl
+        from lancedb.integrations.pyarrow import PyarrowDatasetAdapter
+
+        table = self._database(table_ref).open_table(table_ref.table_name)
+        # The adapter supports column projection but cannot translate PyArrow filter expressions.
+        lazy = nw.from_native(pl.scan_pyarrow_dataset(PyarrowDatasetAdapter(table), allow_pyarrow_filter=False))
         if filters:
             lazy = lazy.filter(*filters)
         if columns is not None:

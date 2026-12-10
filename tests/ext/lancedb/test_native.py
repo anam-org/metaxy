@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock, Mock
+from unittest.mock import MagicMock, Mock, patch
 
 import polars as pl
 import pytest
@@ -113,6 +113,28 @@ def test_lancedb_stores_native_map_columns(
 
     assert pa.types.is_map(schema.field("metaxy_provenance_by_field").type)
     assert pa.types.is_map(schema.field("metaxy_data_version_by_field").type)
+
+
+def test_materialization_count_projects_columns_at_the_lancedb_scan(
+    lancedb_store: MetadataStore, test_features: dict[str, FeatureDefinition]
+) -> None:
+    from lancedb.integrations.pyarrow import PyarrowDatasetAdapter
+
+    feature = test_features["UpstreamFeatureA"]
+    metadata = pl.DataFrame(
+        {"sample_uid": [1], "payload": ["data"], "metaxy_provenance_by_field": [{"frames": "h1", "audio": "h2"}]}
+    )
+    with lancedb_store.open("w") as store:
+        store.write(feature, metadata, materialization_id="run")
+        with patch.object(
+            PyarrowDatasetAdapter, "to_batches", autospec=True, side_effect=PyarrowDatasetAdapter.to_batches
+        ) as scan:
+            assert store._count_materialization_rows(feature, "run") == 1
+
+    assert scan.call_args_list
+    for call in scan.call_args_list:
+        assert call.kwargs["columns"] is not None
+        assert "payload" not in call.kwargs["columns"]
 
 
 def test_lancedb_remote_uri_no_mkdir(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
