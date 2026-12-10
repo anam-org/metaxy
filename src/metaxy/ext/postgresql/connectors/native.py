@@ -27,9 +27,21 @@ from metaxy.utils import collect_to_polars
 if TYPE_CHECKING:
     import ibis
     from ibis.backends.sql import SQLBackend
+    from ibis.expr.datatypes import DataType
     from ibis.expr.schema import Schema as IbisSchema
 
 _METAXY_STRUCT_COLUMNS = frozenset({METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD})
+
+
+def _sql_equality_covers_decoded(dtype: DataType) -> bool:
+    """Whether two values that are equal after decoding into Polars are always equal in PostgreSQL."""
+    import ibis.expr.datatypes as dt
+
+    # Other types are compared after decoding. For example, TIME WITH TIME ZONE loses its offset,
+    # and JSON objects with different fields can decode to the same struct.
+    return isinstance(
+        dtype, (dt.Boolean, dt.Integer, dt.Floating, dt.String, dt.Binary, dt.Date, dt.Timestamp, dt.UUID)
+    )
 
 
 @public
@@ -61,15 +73,59 @@ class PostgreSQLTableConnector(IbisTableConnector):
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        table_name = table_ref.table_name
-        nw_lazy = self._get_filtered_ibis_lazy(conn, table_ref, filters=filters)
+        nw_lazy = super().read(conn, table_ref, filters=filters, columns=columns)
         if nw_lazy is None:
             return None
+        return self._decode_rows(
+            table_ref.table_name,
+            conn.table(table_ref.table_name, database=table_ref.database).schema(),
+            nw_lazy,
+            columns,
+        )
 
-        if columns is not None:
-            nw_lazy = nw_lazy.select(columns)
+    def _read_candidate_groups(
+        self,
+        conn: SQLBackend,
+        table_ref: SQLTableRef,
+        *,
+        filters: Sequence[nw.Expr],
+        columns: Sequence[str],
+        predicate: nw.Expr,
+        group_columns: list[str],
+    ) -> nw.LazyFrame[Any] | None:
+        import ibis
 
-        original_schema = conn.table(table_name, database=table_ref.database).schema()
+        if type(self).read is not PostgreSQLTableConnector.read:
+            # A subclass with its own `read` decides which rows are visible.
+            return super()._read_candidate_groups(
+                conn, table_ref, filters=filters, columns=columns, predicate=predicate, group_columns=group_columns
+            )
+        rows = super().read(conn, table_ref, filters=filters, columns=columns)
+        if rows is None:
+            return None
+        schema = conn.table(table_ref.table_name, database=table_ref.database).schema()
+        if not all(_sql_equality_covers_decoded(schema[col]) for col in group_columns):
+            return self._filter_candidate_groups(
+                self._decode_rows(table_ref.table_name, schema, rows, columns), predicate, group_columns
+            )
+        history = rows.to_native()
+        keys = rows.filter(predicate).select(group_columns).to_native()
+        # Array equality matches nulls and lets PostgreSQL use a hash join.
+        # `IS NOT DISTINCT FROM` gives a nested loop.
+        return self._decode_rows(
+            table_ref.table_name,
+            schema,
+            nw.from_native(
+                history.semi_join(
+                    keys, [ibis.array([history[col]]) == ibis.array([keys[col]]) for col in group_columns]
+                )
+            ),
+            columns,
+        )
+
+    def _decode_rows(
+        self, table_name: str, original_schema: IbisSchema, nw_lazy: nw.LazyFrame[Any], columns: Sequence[str] | None
+    ) -> nw.LazyFrame[Any]:
         json_columns_to_parse = self._get_json_columns_for_struct(original_schema)
 
         pl_df = collect_to_polars(nw_lazy)

@@ -1,18 +1,26 @@
 """PostgreSQL metadata store tests."""
 
+from collections.abc import Iterator, Sequence
+from typing import Any
+
+import ibis
 import ibis.expr.datatypes as dt
 import ibis.expr.schema as sch
 import narwhals as nw
 import polars as pl
 import polars.testing
 import pytest
+from ibis.backends.postgres import Backend as PostgresBackend
+from ibis.backends.sql import SQLBackend
+from metaxy import BaseFeature, MetaxyConfig
 from metaxy.ext.ibis import IbisStorage
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
 from metaxy.ext.postgresql import PostgreSQLTableConnector
 from metaxy.ext.postgresql.engine import PostgreSQLEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import HashAlgorithmNotSupportedError
-from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
+from metaxy.metadata_store.table_ref import SQLTableRef
+from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_MATERIALIZATION_ID, METAXY_PROVENANCE_BY_FIELD
 from metaxy.models.feature import FeatureGraph, current_graph
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
@@ -93,6 +101,173 @@ def clean_pg_store_auto_cast_off(clean_postgres_db: str) -> MetadataStore:
 def pg_connector() -> PostgreSQLTableConnector:
     """PostgreSQL table connector for testing its pure JSON/Struct helpers (no connection needed)."""
     return PostgreSQLTableConnector()
+
+
+@pytest.fixture
+def pg_conn(pg_store: MetadataStore) -> Iterator[PostgresBackend]:
+    """Connection of an open PostgreSQL store."""
+    with pg_store.open("w"):
+        yield pg_store.engine.connection
+
+
+@pytest.fixture
+def executed_sql(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """SQL statements that Ibis executes during the test, in execution order."""
+    queries: list[str] = []
+    monkeypatch.setattr(ibis.options, "verbose", True)
+    monkeypatch.setattr(ibis.options, "verbose_log", queries.append)
+    return queries
+
+
+@pytest.fixture
+def nullable_keys_table(pg_conn: PostgresBackend) -> SQLTableRef:
+    """Table with nullable scalar group keys `(kind, bucket)`.
+
+    Rows 1 and 5 are touched. Rows 2 and 6 share their keys, nulls included.
+    Rows 3, 4, 7 and 8 differ from each touched key in at least one column.
+    """
+    pg_conn.raw_sql("CREATE TABLE nullable_keys (id int, kind text, bucket int, touched boolean)")
+    pg_conn.raw_sql("""
+        INSERT INTO nullable_keys VALUES
+            (1, NULL, 1, true), (2, NULL, 1, false), (3, '', 1, false), (4, NULL, 2, false),
+            (5, 'a', NULL, true), (6, 'a', NULL, false), (7, 'a', 1, false), (8, NULL, NULL, false)
+    """)
+    return SQLTableRef("nullable_keys")
+
+
+@pytest.fixture(
+    params=[
+        pytest.param(("json", '{"a": 1}', '{"a": 1.0, "b": null}', '{"a": 2}'), id="json"),
+        pytest.param(("timetz", "13:00+00", "13:00+01", "14:00+01"), id="timetz"),
+    ]
+)
+def decoded_keys_table(request: pytest.FixtureRequest, pg_conn: PostgresBackend) -> SQLTableRef:
+    """Table with a group key `key` whose values can differ in PostgreSQL and be equal in Polars.
+
+    Row 1 is touched. The key of row 2 differs in PostgreSQL and decodes to the key of row 1.
+    The key of row 3 also differs after decoding.
+    """
+    sql_type, touched_key, equal_after_decoding, other_key = request.param
+    pg_conn.raw_sql(f"""
+        CREATE TABLE decoded_keys AS
+        SELECT id, key::{sql_type} AS key, touched FROM (VALUES
+            (1, '{touched_key}', true), (2, '{equal_after_decoding}', false), (3, '{other_key}', false)
+        ) AS samples(id, key, touched)
+    """)
+    return SQLTableRef("decoded_keys")
+
+
+@pytest.fixture
+def visible_rows_pg_store(postgresql_db: str) -> MetadataStore:
+    """Unopened PostgreSQL store whose connector reads only the rows that have a true `visible` column."""
+
+    class VisibleRowsConnector(PostgreSQLTableConnector):
+        def read(
+            self,
+            conn: SQLBackend,
+            table_ref: SQLTableRef,
+            *,
+            filters: Sequence[nw.Expr] | None = None,
+            columns: Sequence[str] | None = None,
+        ) -> nw.LazyFrame[Any] | None:
+            rows = super().read(conn, table_ref, filters=filters)
+            if rows is None:
+                return None
+            if "visible" in rows.collect_schema().names():
+                rows = rows.filter(nw.col("visible"))
+            return rows.select(columns) if columns is not None else rows
+
+    return MetadataStore(
+        engine=PostgreSQLEngine(postgresql_db, connectors=[VisibleRowsConnector()]), auto_create_tables=True
+    )
+
+
+@pytest.fixture
+def partly_visible_samples() -> pl.DataFrame:
+    """Two samples, of which only the first is visible."""
+    return pl.DataFrame(
+        {"sample_uid": [1, 2], "visible": [True, False], METAXY_PROVENANCE_BY_FIELD: [{"default": "v1"}] * 2}
+    )
+
+
+def test_postgresql_candidate_groups_hash_join_nullable_scalar_keys(
+    pg_conn: PostgresBackend,
+    pg_connector: PostgreSQLTableConnector,
+    nullable_keys_table: SQLTableRef,
+    executed_sql: list[str],
+) -> None:
+    """Scalar group keys narrow in SQL: nulls match nulls, and the join is hashable on every key."""
+    rows = pg_connector._read_candidate_groups(
+        pg_conn,
+        nullable_keys_table,
+        filters=[],
+        columns=["id", "kind", "bucket", "touched"],
+        predicate=nw.col("touched"),
+        group_columns=["kind", "bucket"],
+    )
+    assert rows is not None
+    assert rows.select("id").sort("id").collect().rows() == [(1,), (2,), (5,), (6,)]
+
+    (semi_join,) = [query for query in executed_sql if "ARRAY[" in query]
+    # The planner settings make the plan independent of the size of the table.
+    pg_conn.raw_sql("SET enable_nestloop = off")
+    pg_conn.raw_sql("SET enable_mergejoin = off")
+    plan = pg_conn.raw_sql(f"EXPLAIN {semi_join}").fetchall()
+    assert any("Hash Cond:" in line and "kind" in line and "bucket" in line for (line,) in plan), plan
+
+
+def test_postgresql_candidate_groups_compare_keys_after_decoding(
+    pg_conn: PostgresBackend,
+    pg_connector: PostgreSQLTableConnector,
+    decoded_keys_table: SQLTableRef,
+    executed_sql: list[str],
+) -> None:
+    """Keys that PostgreSQL equality does not cover are compared in Polars, after decoding."""
+    rows = pg_connector._read_candidate_groups(
+        pg_conn,
+        decoded_keys_table,
+        filters=[],
+        columns=["id", "key", "touched"],
+        predicate=nw.col("touched"),
+        group_columns=["key"],
+    )
+    assert rows is not None
+    assert rows.select("id").sort("id").collect().rows() == [(1,), (2,)]
+
+    assert any(decoded_keys_table.table_name in query for query in executed_sql), executed_sql
+    assert not any("ARRAY[" in query for query in executed_sql), executed_sql
+
+
+def test_materialization_count_narrows_history_in_sql(
+    pg_store: MetadataStore,
+    partly_visible_samples: pl.DataFrame,
+    test_features: dict[str, type[BaseFeature]],
+    executed_sql: list[str],
+) -> None:
+    """The store's count reaches the SQL semi-join, so only the run's samples are decoded."""
+    with MetaxyConfig(sync=False).use(), pg_store.open("w") as store:
+        store.write(test_features["UpstreamFeatureB"], partly_visible_samples, materialization_id="target")
+        assert store._count_materialization_rows(test_features["UpstreamFeatureB"], "target") == 2
+    assert any("ARRAY[" in query for query in executed_sql)
+
+
+def test_materialization_count_honors_postgresql_connector_read(
+    visible_rows_pg_store: MetadataStore,
+    partly_visible_samples: pl.DataFrame,
+    test_features: dict[str, type[BaseFeature]],
+) -> None:
+    """The materialization count sees the rows that a connector subclass returns from `read`."""
+    feature = test_features["UpstreamFeatureB"]
+    with MetaxyConfig(sync=False).use(), visible_rows_pg_store.open("w") as store:
+        store.write(feature, partly_visible_samples, materialization_id="target")
+        visible = (
+            store.read(feature, filters=[nw.col(METAXY_MATERIALIZATION_ID) == "target"])
+            .select("sample_uid")
+            .collect()
+            .rows()
+        )
+        assert visible == [(1,)]
+        assert store._count_materialization_rows(feature, "target") == len(visible)
 
 
 def test_postgresql_native_implementation(pg_store: MetadataStore, test_graph: FeatureGraph) -> None:

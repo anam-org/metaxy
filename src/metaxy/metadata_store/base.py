@@ -946,21 +946,19 @@ class MetadataStore:
         group_columns = _sample_group_columns(spec)
         in_materialization = nw.col(METAXY_MATERIALIZATION_ID) == materialization_id
         for storage in self._read_storages():
-            history = self._engine.read(
+            # Every revision of a sample the materialization wrote is kept,
+            # so a later write or deletion can still supersede it.
+            history = self._engine._read_candidate_groups(
                 spec.key,
                 storage,
                 filters=[nw.col(METAXY_FEATURE_VERSION) == current_graph().get_feature_version(spec.key)],
                 columns=list(dict.fromkeys([*group_columns, *_SAMPLE_TIMESTAMP_COLUMNS, METAXY_MATERIALIZATION_ID])),
+                predicate=in_materialization,
+                group_columns=group_columns,
             )
             if history is not None:
-                # Every revision of a sample the materialization wrote is kept,
-                # so a later write or deletion can still supersede it.
                 rows = self._versioning_engine_cls.keep_latest_by_group(
-                    self._engine.get_connector(storage)._filter_candidate_groups(
-                        history, in_materialization, group_columns
-                    ),
-                    group_columns,
-                    _SAMPLE_TIMESTAMP_COLUMNS,
+                    history, group_columns, _SAMPLE_TIMESTAMP_COLUMNS
                 ).filter(in_materialization, nw.col(METAXY_DELETED_AT).is_null())
                 if distinct_samples and spec.partitions:
                     # GROUP BY accepts BigQuery ARRAY and STRUCT IDs, which cannot be window partition keys.

@@ -105,6 +105,25 @@ class ReadOnlyConnector(ABC, Generic[ConnectionT, StorageT, TableRefT]):
         """Whether `table_ref` exists."""
         ...
 
+    def _read_candidate_groups(
+        self,
+        conn: ConnectionT,
+        table_ref: TableRefT,
+        *,
+        filters: Sequence[nw.Expr],
+        columns: Sequence[str],
+        predicate: nw.Expr,
+        group_columns: list[str],
+    ) -> nw.LazyFrame[Any] | None:
+        """Read the rows of every group that has a row matching `predicate`. The result may include other groups.
+
+        `columns` must include the group columns and the columns of `predicate`.
+        """
+        history = self.read(conn, table_ref, filters=filters, columns=columns)
+        if history is None:
+            return None
+        return self._filter_candidate_groups(history, predicate, group_columns)
+
     def _filter_candidate_groups(
         self, history: nw.LazyFrame[Any], predicate: nw.Expr, group_columns: list[str]
     ) -> nw.LazyFrame[Any]:

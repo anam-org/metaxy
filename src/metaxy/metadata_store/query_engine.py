@@ -187,6 +187,36 @@ class QueryEngine(ABC, Generic[ConnT]):
     ) -> nw.LazyFrame[Any] | None:
         return self.get_connector(storage).read(self.connection, storage.resolve(key), filters=filters, columns=columns)
 
+    def _read_candidate_groups(
+        self,
+        key: FeatureKey,
+        storage: Storage,
+        *,
+        filters: Sequence[nw.Expr],
+        columns: Sequence[str],
+        predicate: nw.Expr,
+        group_columns: list[str],
+    ) -> nw.LazyFrame[Any] | None:
+        """Read the rows of every group that has a row matching `predicate`. The result may include other groups.
+
+        `columns` must include the group columns and the columns of `predicate`.
+        """
+        connector = self.get_connector(storage)
+        if type(self).read is QueryEngine.read:
+            return connector._read_candidate_groups(
+                self.connection,
+                storage.resolve(key),
+                filters=filters,
+                columns=columns,
+                predicate=predicate,
+                group_columns=group_columns,
+            )
+        # An engine with its own `read` decides which rows are visible.
+        history = self.read(key, storage, filters=filters, columns=columns)
+        if history is None:
+            return None
+        return connector._filter_candidate_groups(history, predicate, group_columns)
+
     def write(
         self,
         key: FeatureKey,
