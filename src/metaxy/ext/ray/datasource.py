@@ -89,7 +89,7 @@ class MetaxyDatasource(Datasource):
         staleness_predicates: Passed to [`resolve_update`][metaxy.MetadataStore.resolve_update]
             in incremental mode.
         filters: Sequence of Narwhals filter expressions to apply.
-        columns: Subset of columns to include. Metaxy's system columns are always included.
+        columns: Subset of columns to return. Name each Metaxy system column that you need.
         allow_fallback: If `True`, check fallback stores on main store miss.
         with_feature_history: If `True`, only return rows with current feature version.
         feature_version: Explicit feature version to filter by (mutually exclusive with `with_feature_history=False`).

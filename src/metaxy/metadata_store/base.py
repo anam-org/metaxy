@@ -750,7 +750,8 @@ class MetadataStore:
             feature_version: Explicit feature_version to filter by (mutually exclusive with with_feature_history=False)
             filters: Sequence of Narwhals filter expressions to apply to this feature.
                 Example: `[nw.col("x") > 10, nw.col("y") < 5]`
-            columns: Subset of columns to include. Metaxy's system columns are always included.
+            columns: Subset of columns to return. The result contains only these columns. Name each Metaxy
+                system column that you need.
             allow_fallback: Whether to allow fallback to upstream stores if the requested feature is not found in the current store.
             with_feature_history: If True, include rows from all historical feature versions.
                 By default (False), only returns rows with the currently registered feature version.
