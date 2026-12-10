@@ -18,7 +18,6 @@ from metaxy.ext.dagster.utils import (
     build_runtime_feature_metadata,
 )
 from metaxy.metadata_store.exceptions import FeatureNotFoundError
-from metaxy.models.constants import METAXY_MATERIALIZATION_ID
 from metaxy.models.types import ValidatedFeatureKey
 
 #: Type alias for MetaxyIOManager output - any narwhals-compatible dataframe or None
@@ -185,8 +184,6 @@ class MetaxyIOManager(dg.ConfigurableIOManager):
             key = self._feature_key_from_context(context)
 
             try:
-                feature = mx.get_feature_by_key(key)
-
                 # Get partition column from metadata (for Dagster partitions)
                 partition_col = context.definition_metadata.get(DAGSTER_METAXY_PARTITION_KEY)
 
@@ -204,11 +201,9 @@ class MetaxyIOManager(dg.ConfigurableIOManager):
                 )
                 context.add_output_metadata(runtime_metadata)
 
-                mat_lazy_df = self.metadata_store.read(
-                    feature,
-                    filters=[nw.col(METAXY_MATERIALIZATION_ID) == context.run_id],
+                materialized_in_run = self.metadata_store.count_materialization_rows(
+                    key, context.run_id, distinct_samples=True
                 )
-                materialized_in_run = mat_lazy_df.select(feature.id_columns).unique().collect().to_native()
-                context.add_output_metadata({"metaxy/materialized_in_run": len(materialized_in_run)})
+                context.add_output_metadata({"metaxy/materialized_in_run": materialized_in_run})
             except FeatureNotFoundError:
                 pass

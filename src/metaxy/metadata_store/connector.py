@@ -31,6 +31,20 @@ StorageT = TypeVar("StorageT", bound=Storage, contravariant=True)
 TableRefT = TypeVar("TableRefT", bound=TableRef)
 
 
+def filter_to_matching_groups(
+    history: nw.LazyFrame[Any], predicate: nw.Expr, group_columns: list[str]
+) -> nw.LazyFrame[Any]:
+    """Keep groups with at least one matching row, including groups with null keys."""
+    keys = history.filter(predicate).select(group_columns).to_native()
+    rows = history.to_native()
+    # GROUP BY treats null keys as equal. Use the native null-safe semi-joins to match that behavior.
+    if history.implementation == nw.Implementation.POLARS:
+        return nw.from_native(rows.join(keys, on=group_columns, how="semi", nulls_equal=True))
+    if history.implementation == nw.Implementation.IBIS:
+        return nw.from_native(rows.semi_join(keys, [rows[col].identical_to(keys[col]) for col in group_columns]))
+    return history.filter(predicate.any().over(group_columns))
+
+
 @public
 class ReadOnlyConnector(ABC, Generic[ConnectionT, StorageT, TableRefT]):
     """Reads a specific storage format via a specific query engine.
@@ -104,6 +118,23 @@ class ReadOnlyConnector(ABC, Generic[ConnectionT, StorageT, TableRefT]):
     ) -> bool:
         """Whether `table_ref` exists."""
         ...
+
+    def read_matching_groups(
+        self,
+        conn: ConnectionT,
+        table_ref: TableRefT,
+        *,
+        filters: Sequence[nw.Expr],
+        columns: Sequence[str],
+        predicate: nw.Expr,
+        group_columns: list[str],
+    ) -> nw.LazyFrame[Any] | None:
+        """Read all rows of groups with a matching row, within the given scan filters.
+
+        `columns` must include the group columns and any columns referenced by `predicate`.
+        """
+        rows = self.read(conn, table_ref, filters=filters, columns=columns)
+        return filter_to_matching_groups(rows, predicate, group_columns) if rows is not None else None
 
     def get_store_metadata(
         self,

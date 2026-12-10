@@ -13,6 +13,7 @@ from narwhals.typing import Frame
 
 from metaxy._decorators import public
 from metaxy.ext.ibis.connectors.native import IbisTableConnector
+from metaxy.metadata_store.connector import filter_to_matching_groups
 from metaxy.metadata_store.exceptions import TableNotFoundError
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
 from metaxy.metadata_store.table_ref import SQLTableRef
@@ -61,14 +62,31 @@ class PostgreSQLTableConnector(IbisTableConnector):
         filters: Sequence[nw.Expr] | None = None,
         columns: Sequence[str] | None = None,
     ) -> nw.LazyFrame[Any] | None:
-        table_name = table_ref.table_name
-        nw_lazy = self._get_filtered_ibis_lazy(conn, table_ref, filters=filters)
+        nw_lazy = super().read(conn, table_ref, filters=filters, columns=columns)
         if nw_lazy is None:
             return None
+        return self._decode_rows(conn, table_ref, nw_lazy, columns)
 
-        if columns is not None:
-            nw_lazy = nw_lazy.select(columns)
+    def read_matching_groups(
+        self,
+        conn: SQLBackend,
+        table_ref: SQLTableRef,
+        *,
+        filters: Sequence[nw.Expr],
+        columns: Sequence[str],
+        predicate: nw.Expr,
+        group_columns: list[str],
+    ) -> nw.LazyFrame[Any] | None:
+        # Restrict the SQL relation before collecting rows for JSON decoding in Polars.
+        rows = super().read(conn, table_ref, filters=filters, columns=columns)
+        if rows is None:
+            return None
+        return self._decode_rows(conn, table_ref, filter_to_matching_groups(rows, predicate, group_columns), columns)
 
+    def _decode_rows(
+        self, conn: SQLBackend, table_ref: SQLTableRef, nw_lazy: nw.LazyFrame[Any], columns: Sequence[str] | None
+    ) -> nw.LazyFrame[Any]:
+        table_name = table_ref.table_name
         original_schema = conn.table(table_name, database=table_ref.database).schema()
         json_columns_to_parse = self._get_json_columns_for_struct(original_schema)
 

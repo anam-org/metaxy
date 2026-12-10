@@ -1,4 +1,4 @@
-"""Compatibility for the scalar UDF API used by released Ibis versions."""
+"""Compatibility between Ibis and DataFusion."""
 
 from inspect import getmembers, isfunction, signature
 from typing import Any, cast, get_type_hints
@@ -6,12 +6,24 @@ from typing import Any, cast, get_type_hints
 from datafusion import ScalarUDF, SessionContext, udf
 from ibis.backends import datafusion as ibis_datafusion  # noqa: TID253
 from ibis.backends.datafusion import udfs  # noqa: TID253
+from ibis.backends.sql.compilers.datafusion import DataFusionCompiler  # noqa: TID253
 from ibis.expr import datatypes as dt  # noqa: TID253
 from ibis.expr import operations as ops  # noqa: TID253
 from ibis.formats.pyarrow import PyArrowType  # noqa: TID253
+from sqlglot import exp
 
 
-class _CompatibleBackend(ibis_datafusion.Backend):
+class _Compiler(DataFusionCompiler):
+    def visit_IdenticalTo(self, op: ops.IdenticalTo, *, left: exp.Expression, right: exp.Expression) -> exp.Paren:
+        # DataFusion parses an unparenthesized "a IS NOT DISTINCT FROM b AND ..." as "a IS NOT DISTINCT FROM (b AND ...)".
+        return exp.Paren(this=super().visit_IdenticalTo(op, left=left, right=right))
+
+
+class _Backend(ibis_datafusion.Backend):
+    compiler = _Compiler()
+
+
+class _CompatibleBackend(_Backend):
     # DataFusion 52 renamed the UDF type keywords that released Ibis versions pass.
     # Positional arguments avoid them. Ibis fixes this in ibis-project/ibis#12028.
     def _register_builtin_udfs(self) -> None:
@@ -43,5 +55,5 @@ class _CompatibleBackend(ibis_datafusion.Backend):
 
 
 def connect(context: SessionContext) -> ibis_datafusion.Backend:
-    backend = ibis_datafusion.Backend if hasattr(ibis_datafusion, "_scalar_udf") else _CompatibleBackend
+    backend = _Backend if hasattr(ibis_datafusion, "_scalar_udf") else _CompatibleBackend
     return cast(ibis_datafusion.Backend, backend().connect(context))

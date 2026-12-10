@@ -19,7 +19,7 @@ from metaxy.ext.dagster.constants import (
     METAXY_DAGSTER_METADATA_KEY,
 )
 from metaxy.metadata_store.exceptions import FeatureNotFoundError
-from metaxy.models.constants import METAXY_CREATED_AT, METAXY_MATERIALIZATION_ID
+from metaxy.models.constants import METAXY_CREATED_AT
 
 
 @public
@@ -520,11 +520,7 @@ def generate_materialize_results(
 
             # Get materialized-in-run count if materialization_id is set
             if store.materialization_id is not None:
-                mat_df = store.read(
-                    key,
-                    filters=[nw.col(METAXY_MATERIALIZATION_ID) == store.materialization_id],
-                )
-                metadata["metaxy/materialized_in_run"] = mat_df.select(nw.len()).collect().item(0, 0)
+                metadata["metaxy/materialized_in_run"] = store.count_materialization_rows(key, store.materialization_id)
 
         yield dg.MaterializeResult(
             value=None,

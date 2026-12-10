@@ -58,9 +58,13 @@ from metaxy.versioning.types import HashAlgorithm, Increment, LazyIncrement
 
 if TYPE_CHECKING:
     from metaxy.ext.polars.versioning import PolarsVersioningEngine
+    from metaxy.models.feature_spec import FeatureSpec
 
 
 VersioningEngineOptions: TypeAlias = Literal["auto", "native", "polars"]
+
+
+_SAMPLE_TIMESTAMP_COLUMNS = [METAXY_DELETED_AT, METAXY_UPDATED_AT]
 
 # Mapping of system columns to their expected Narwhals dtypes
 # Used to cast Null-typed columns to correct types
@@ -75,6 +79,11 @@ _SYSTEM_COLUMN_DTYPES = {
     METAXY_DELETED_AT: nw.Datetime(time_zone="UTC"),
     METAXY_MATERIALIZATION_ID: nw.String,
 }
+
+
+def _sample_group_columns(spec: FeatureSpec) -> list[str]:
+    # Partition values are constant within a sample. Grouping by them also lets engines push down partition filters.
+    return list(dict.fromkeys([*spec.id_columns, *(partition.column for partition in spec.partitions)]))
 
 
 def _cast_present_system_columns(
@@ -853,18 +862,12 @@ class MetadataStore:
         if lazy_frame is not None and not is_system_table:
             # Deduplicate first, then filter soft-deleted rows
             if not with_sample_history:
-                spec = self._resolve_feature_plan(feature_key).feature
-                # All rows of a sample share their partition column values, so grouping by the partition columns as
-                # well keeps the same rows, and lets query engines push filters on partition columns into the scans.
-                group_columns = list(
-                    dict.fromkeys([*spec.id_columns, *(partition.column for partition in spec.partitions)])
-                )
                 # Treat soft-deletes like hard deletes by ordering on the
                 # most recent lifecycle timestamp.
                 lazy_frame = self._versioning_engine_cls.keep_latest_by_group(
                     df=lazy_frame,
-                    group_columns=group_columns,
-                    timestamp_columns=[METAXY_DELETED_AT, METAXY_UPDATED_AT],
+                    group_columns=_sample_group_columns(self._resolve_feature_plan(feature_key).feature),
+                    timestamp_columns=_SAMPLE_TIMESTAMP_COLUMNS,
                 )
 
             if filter_deleted:
@@ -925,6 +928,53 @@ class MetadataStore:
         raise FeatureNotFoundError(
             f"Feature {feature_key.to_string()} not found in store" + (" or fallback stores" if allow_fallback else "")
         )
+
+    def count_materialization_rows(
+        self, feature: CoercibleToFeatureKey, materialization_id: str, *, distinct_samples: bool = False
+    ) -> int:
+        """Count current, non-deleted rows last written by this materialization.
+
+        With `distinct_samples`, count a sample ID only once even if its partition values changed between writes.
+        """
+        from metaxy.utils.external_features import sync_external_features
+
+        self._check_open()
+        if MetaxyConfig.get(_allow_default_config=True).sync:
+            sync_external_features(self)
+        key = self._resolve_feature_key(feature)
+        spec = self._resolve_feature_plan(key).feature
+        group_columns = _sample_group_columns(spec)
+        in_materialization = nw.col(METAXY_MATERIALIZATION_ID) == materialization_id
+        for storage in self._read_storages():
+            # Keep every revision of a candidate sample so a later write or deletion can still supersede it.
+            candidates = self.engine.get_connector(storage).read_matching_groups(
+                self.engine.connection,
+                storage.resolve(key),
+                filters=[nw.col(METAXY_FEATURE_VERSION) == current_graph().get_feature_version(key)],
+                columns=list(dict.fromkeys([*group_columns, *_SAMPLE_TIMESTAMP_COLUMNS, METAXY_MATERIALIZATION_ID])),
+                predicate=in_materialization,
+                group_columns=group_columns,
+            )
+            if candidates is None:
+                continue
+            latest = self._versioning_engine_cls.keep_latest_by_group(
+                candidates, group_columns, _SAMPLE_TIMESTAMP_COLUMNS
+            )
+            rows = latest.filter(in_materialization, nw.col(METAXY_DELETED_AT).is_null())
+            if distinct_samples and spec.partitions:
+                rows = rows.select(spec.id_columns).unique()
+            count = rows.select(nw.len())
+            if count.implementation == nw.Implementation.POLARS:
+                return count.collect(engine="streaming").item()
+            return count.collect().item()
+
+        for store in self.fallback_stores:
+            with store:
+                try:
+                    return store.count_materialization_rows(key, materialization_id, distinct_samples=distinct_samples)
+                except FeatureNotFoundError:
+                    continue
+        raise FeatureNotFoundError(f"Feature {key.to_string()} not found in store or fallback stores")
 
     def write(
         self,

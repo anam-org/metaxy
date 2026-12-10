@@ -8,10 +8,14 @@ from datetime import UTC, datetime, timedelta
 import narwhals as nw
 import polars as pl
 import pytest
+from metaxy import BaseFeature, FeatureSpec
 from metaxy.metadata_store import MetadataStore
 from metaxy.models.constants import (
     METAXY_CREATED_AT,
     METAXY_DELETED_AT,
+    METAXY_FEATURE_VERSION,
+    METAXY_MATERIALIZATION_ID,
+    METAXY_PROJECT_VERSION,
     METAXY_PROVENANCE_BY_FIELD,
 )
 from metaxy_testing.models import SampleFeature, SampleFeatureSpec
@@ -143,6 +147,47 @@ class DeletionTests:
         )
 
     # ---- tests from test_deletion.py ----
+
+    def test_count_materialization_rows(self, store: MetadataStore) -> None:
+        class Sample(
+            BaseFeature,
+            spec=FeatureSpec(key="materialization_count", id_columns=["sample_id", "kind"], partitions=["bucket"]),
+        ):
+            sample_id: int
+            kind: str | None
+            bucket: str
+
+        samples = pl.DataFrame(
+            {
+                "sample_id": [1, 1, 2, 2],
+                "kind": ["a", "b", "a", None],
+                "bucket": ["first", "first", "second", "second"],
+                METAXY_PROVENANCE_BY_FIELD: [{"default": "v1"}] * 4,
+            }
+        )
+        with store.open("w"):
+            store.write(Sample, samples.head(1), materialization_id="earlier")
+            store.write(Sample, samples, materialization_id="target")
+            store.write(Sample, samples.head(1), materialization_id="target")
+            store.delete(Sample, nw.col("kind") == "b")
+            store.write(Sample, samples.slice(2, 1), materialization_id="later")
+
+            historical = samples.head(1).with_columns(
+                pl.col("sample_id") + 10,
+                pl.lit("old").alias(METAXY_FEATURE_VERSION),
+                pl.lit("old").alias(METAXY_PROJECT_VERSION),
+            )
+            store.write(Sample, historical, materialization_id="target", preserve_feature_version=True)
+
+            for run_id, expected in [("target", 2), ("earlier", 0), ("later", 1), ("empty", 0)]:
+                latest = store.read(Sample, filters=[nw.col(METAXY_MATERIALIZATION_ID) == run_id])
+                assert latest.select(nw.len()).collect().item() == expected
+                assert store.count_materialization_rows(Sample, run_id) == expected
+
+            # A change in partition values leaves two live rows with the same sample ID.
+            store.write(Sample, samples.head(1).with_columns(bucket=pl.lit("moved")), materialization_id="target")
+            assert store.count_materialization_rows(Sample, "target") == 3
+            assert store.count_materialization_rows(Sample, "target", distinct_samples=True) == 2
 
     def test_soft_deleted_rows_filtered_by_default(
         self,
