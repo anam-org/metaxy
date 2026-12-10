@@ -57,7 +57,9 @@ def duckdb_store_memory() -> MetadataStore:
 
 
 @pytest.fixture
-def scoped_duckdb_store(duckdb_store: MetadataStore) -> MetadataStore:
+def scoped_duckdb_store() -> MetadataStore:
+    """A store whose engine reads only the rows with `visible` set."""
+
     class ScopedEngine(DuckDBEngine):
         def read(
             self,
@@ -67,28 +69,30 @@ def scoped_duckdb_store(duckdb_store: MetadataStore) -> MetadataStore:
             filters: Sequence[nw.Expr] | None = None,
             columns: Sequence[str] | None = None,
         ) -> nw.LazyFrame[Any] | None:
-            if key.table_name == "test_stores__upstream_b":
-                filters = [*(filters or ()), nw.col("visible")]
-            return super().read(key, storage, filters=filters, columns=columns)
+            return super().read(key, storage, filters=[*(filters or ()), nw.col("visible")], columns=columns)
 
-    return MetadataStore(engine=ScopedEngine(":memory:"), auto_create_tables=True, fallback_stores=[duckdb_store])
+    return MetadataStore(engine=ScopedEngine(":memory:"), auto_create_tables=True)
+
+
+@pytest.fixture
+def partly_visible_samples() -> pl.DataFrame:
+    """Two samples, of which only the first has `visible` set."""
+    return pl.DataFrame(
+        {"sample_uid": [1, 2], "visible": [True, False], METAXY_PROVENANCE_BY_FIELD: [{"default": "v1"}] * 2}
+    )
 
 
 def test_materialization_count_honors_engine_read(
-    scoped_duckdb_store: MetadataStore, duckdb_store: MetadataStore, test_features: dict[str, type[BaseFeature]]
+    scoped_duckdb_store: MetadataStore,
+    test_features: dict[str, type[BaseFeature]],
+    partly_visible_samples: pl.DataFrame,
 ) -> None:
     feature = test_features["UpstreamFeatureB"]
-    samples = pl.DataFrame(
-        {"sample_uid": [1, 2], "visible": [True, False], METAXY_PROVENANCE_BY_FIELD: [{"default": "v1"}] * 2}
-    )
     with MetaxyConfig(sync=False).use(), scoped_duckdb_store.open("w") as store:
-        with duckdb_store.open("w"):
-            duckdb_store.write(feature, samples, materialization_id="target")
-        assert store._count_materialization_rows(feature, "target") == 2
-
-        store.write(feature, samples, materialization_id="target")
-        visible = store.read(feature, filters=[nw.col(METAXY_MATERIALIZATION_ID) == "target"])
-        assert visible.select("sample_uid").collect().rows() == [(1,)]
+        store.write(feature, partly_visible_samples, materialization_id="target")
+        assert store.read(feature, filters=[nw.col(METAXY_MATERIALIZATION_ID) == "target"]).select(
+            "sample_uid"
+        ).collect().rows() == [(1,)]
         assert store._count_materialization_rows(feature, "target") == 1
 
 

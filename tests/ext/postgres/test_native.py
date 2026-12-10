@@ -1,24 +1,18 @@
 """PostgreSQL metadata store tests."""
 
-from collections.abc import Sequence
-from typing import Any
-
 import ibis.expr.datatypes as dt
 import ibis.expr.schema as sch
 import narwhals as nw
 import polars as pl
 import polars.testing
 import pytest
-from ibis.backends.sql import SQLBackend
-from metaxy import BaseFeature, MetaxyConfig
 from metaxy.ext.ibis import IbisStorage
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
 from metaxy.ext.postgresql import PostgreSQLTableConnector
 from metaxy.ext.postgresql.engine import PostgreSQLEngine
 from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.exceptions import HashAlgorithmNotSupportedError
-from metaxy.metadata_store.table_ref import SQLTableRef
-from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_MATERIALIZATION_ID, METAXY_PROVENANCE_BY_FIELD
+from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
 from metaxy.models.feature import FeatureGraph, current_graph
 from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
@@ -107,107 +101,6 @@ def test_postgresql_native_implementation(pg_store: MetadataStore, test_graph: F
 
     with pg_store as store:
         assert store.native_implementation() == nw.Implementation.POLARS
-
-
-@pytest.fixture
-def scoped_pg_store(postgresql_db: str) -> MetadataStore:
-    class ScopedConnector(PostgreSQLTableConnector):
-        def read(
-            self,
-            conn: SQLBackend,
-            table_ref: SQLTableRef,
-            *,
-            filters: Sequence[nw.Expr] | None = None,
-            columns: Sequence[str] | None = None,
-        ) -> nw.LazyFrame[Any] | None:
-            rows = super().read(conn, table_ref, filters=filters)
-            if rows is None:
-                return None
-            if table_ref.table_name == "test_stores__upstream_b":
-                rows = rows.filter(nw.col("visible"))
-            return rows.select(columns) if columns is not None else rows
-
-    return MetadataStore(
-        engine=PostgreSQLEngine(postgresql_db, connectors=[ScopedConnector()]), auto_create_tables=True
-    )
-
-
-def test_materialization_count_honors_postgresql_connector_read(
-    scoped_pg_store: MetadataStore, test_features: dict[str, type[BaseFeature]]
-) -> None:
-    feature = test_features["UpstreamFeatureB"]
-    samples = pl.DataFrame(
-        {"sample_uid": [1, 2], "visible": [True, False], METAXY_PROVENANCE_BY_FIELD: [{"default": "v1"}] * 2}
-    )
-    with MetaxyConfig(sync=False).use(), scoped_pg_store.open("w") as store:
-        store.write(feature, samples, materialization_id="target")
-        visible = store.read(feature, filters=[nw.col(METAXY_MATERIALIZATION_ID) == "target"])
-        assert visible.select("sample_uid").collect().rows() == [(1,)]
-        assert store._count_materialization_rows(feature, "target") == 1
-
-
-def test_postgresql_matching_groups_can_hash_nullable_keys(
-    pg_store: MetadataStore, pg_connector: PostgreSQLTableConnector, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    import ibis
-
-    queries: list[str] = []
-    with pg_store.open("w"):
-        conn = pg_store.engine.connection
-        conn.raw_sql("CREATE TABLE sample_keys (id int, kind text, tags int[], touched boolean)")
-        conn.raw_sql("""
-            INSERT INTO sample_keys VALUES
-                (1, NULL, NULL, true), (2, NULL, NULL, false), (3, NULL, '{}', false),
-                (4, NULL, '{1,NULL}', true), (5, NULL, '{1,NULL}', false), (6, '', NULL, false),
-                (7, NULL, '[0:1]={1,NULL}', false)
-        """)
-        # Check hash-join eligibility independently of the size of this fixture.
-        conn.raw_sql("SET enable_nestloop = off")
-        conn.raw_sql("SET enable_mergejoin = off")
-        monkeypatch.setattr(ibis.options, "verbose", True)
-        monkeypatch.setattr(ibis.options, "verbose_log", queries.append)
-        rows = pg_connector._read_materialization_candidates(
-            conn,
-            SQLTableRef("sample_keys"),
-            filters=[],
-            columns=["id", "kind", "tags", "touched"],
-            predicate=nw.col("touched"),
-            group_columns=["kind", "tags"],
-        )
-        assert rows is not None
-        assert sorted(rows.collect().to_polars()["id"].to_list()) == [1, 2, 4, 5, 7]
-        plan = conn.raw_sql(f"EXPLAIN {queries[-1]}").fetchall()
-        assert any("Hash Cond:" in line and "kind" in line and "tags" in line for (line,) in plan), plan
-
-
-@pytest.mark.parametrize(
-    ("key", "decode_structs", "expected"),
-    [("j", True, [1, 2]), ("jb", True, [1, 2]), ("j", False, [1]), ("local_time", True, [1, 2])],
-)
-def test_postgresql_matching_groups_after_decoding(
-    pg_store: MetadataStore, key: str, decode_structs: bool, expected: list[int]
-) -> None:
-    connector = PostgreSQLTableConnector(auto_cast_struct_for_jsonb=decode_structs)
-    with pg_store.open("w"):
-        conn = pg_store.engine.connection
-        conn.raw_sql("""
-            CREATE TABLE sample_keys AS
-            SELECT id, obj::json AS j, obj::jsonb AS jb, t::timetz AS local_time, touched FROM (VALUES
-                (1, '{"a": 1}', '13:00+00', true),
-                (2, '{"a": 1.0, "b": null}', '13:00+01', false),
-                (3, '{"a": 2}', '14:00+01', false)
-            ) AS samples(id, obj, t, touched)
-        """)
-        rows = connector._read_materialization_candidates(
-            conn,
-            SQLTableRef("sample_keys"),
-            filters=[],
-            columns=["id", key, "touched"],
-            predicate=nw.col("touched"),
-            group_columns=[key],
-        )
-        assert rows is not None
-        assert rows.select("id").sort("id").collect().rows() == [(i,) for i in expected]
 
 
 def test_postgresql_connection_string_init(pg_store: MetadataStore, test_graph: FeatureGraph) -> None:

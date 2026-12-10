@@ -293,53 +293,65 @@ def time_rows() -> pa.Table:
     )
 
 
-@pytest.mark.parametrize("ids", [[[1], [1], [2]], [{"n": 1}, {"n": 1}, {"n": 2}]], ids=["array", "struct"])
-@pytest.mark.parametrize("partitioned", [False, True])
+@pytest.fixture
+def nested_id_feature(request: pytest.FixtureRequest, graph: FeatureGraph) -> type[BaseFeature]:
+    """A feature with the ID column `sample`. A true parameter partitions it by `day`."""
+
+    class Sample(
+        BaseFeature,
+        spec=FeatureSpec(key="samples", id_columns=["sample"], partitions=["day"] if request.param else []),
+    ):
+        sample: object
+        day: date
+
+    return Sample
+
+
+@pytest.fixture
+def nested_id_rows(request: pytest.FixtureRequest, nested_id_feature: type[BaseFeature]) -> pa.Table:
+    """Three rows whose `sample` values are the parameter.
+
+    The run `target` wrote the first two rows on different days. Another run wrote the last row.
+    """
+    return pa.table(
+        {
+            "sample": request.param,
+            "day": [date(2026, 1, n) for n in (1, 2, 1)],
+            METAXY_FEATURE_VERSION: [nested_id_feature.feature_version()] * 3,
+            METAXY_MATERIALIZATION_ID: ["target", "target", "other"],
+            METAXY_UPDATED_AT: [datetime(2026, 1, n, tzinfo=UTC) for n in (1, 2, 3)],
+            METAXY_DELETED_AT: pa.nulls(3, type=pa.timestamp("us", tz="UTC")),
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "nested_id_rows", [[[1], [1], [2]], [{"n": 1}, {"n": 1}, {"n": 2}]], ids=["array", "struct"], indirect=True
+)
+@pytest.mark.parametrize("nested_id_feature", [False, True], ids=["unpartitioned", "partitioned"], indirect=True)
 def test_bigquery_materialization_count_with_nested_ids(
     mock_bigquery_connection: MagicMock,
     monkeypatch: pytest.MonkeyPatch,
-    ids: list[list[int]] | list[dict[str, int]],
-    partitioned: bool,
+    nested_id_feature: type[BaseFeature],
+    nested_id_rows: pa.Table,
 ) -> None:
-    with FeatureGraph().use(), MetaxyConfig(sync=False).use():
+    mock_bigquery_connection.table.return_value = ibis.memtable(nested_id_rows)
+    queries = []
+    to_pyarrow = ibis.Table.to_pyarrow
 
-        class Sample(
-            BaseFeature,
-            spec=FeatureSpec(key="samples", id_columns=["sample"], partitions=["day"] if partitioned else []),
-        ):
-            sample: object
-            day: date
+    def collect(query: ibis.Table) -> pa.Table:
+        queries.append(sqlglot.parse_one(ibis.to_sql(query, dialect="bigquery"), read="bigquery"))
+        return to_pyarrow(query)
 
-        mock_bigquery_connection.table.return_value = ibis.memtable(
-            pa.table(
-                {
-                    "sample": ids,
-                    "day": [date(2026, 1, n) for n in (1, 2, 1)],
-                    METAXY_FEATURE_VERSION: [Sample.feature_version()] * 3,
-                    METAXY_MATERIALIZATION_ID: ["target", "target", "other"],
-                    METAXY_UPDATED_AT: [datetime(2026, 1, n, tzinfo=UTC) for n in (1, 2, 3)],
-                    METAXY_DELETED_AT: pa.nulls(3, type=pa.timestamp("us", tz="UTC")),
-                }
-            )
-        )
-        queries = []
-        to_pyarrow = ibis.Table.to_pyarrow
-
-        def collect(query: ibis.Table) -> pa.Table:
-            queries.append(sqlglot.parse_one(ibis.to_sql(query, dialect="bigquery"), read="bigquery"))
-            return to_pyarrow(query)
-
-        monkeypatch.setattr(ibis.Table, "to_pyarrow", collect)
-        with MetadataStore(engine=BigQueryEngine("test-project")) as store:
-            assert store._count_materialization_rows(Sample, "target", distinct_samples=True) == 1
+    monkeypatch.setattr(ibis.Table, "to_pyarrow", collect)
+    with MetaxyConfig(sync=False).use(), MetadataStore(engine=BigQueryEngine("test-project")) as store:
+        assert store._count_materialization_rows(nested_id_feature, "target", distinct_samples=True) == 1
 
     [query] = queries
-    # BigQuery permits nested group keys, but cannot compare them with IS NOT DISTINCT FROM or partition windows by them.
-    compared_columns = {
-        c.name for eq in query.find_all(sqlglot.exp.NullSafeEQ) for c in eq.find_all(sqlglot.exp.Column)
-    }
-    assert compared_columns == ({"day"} if partitioned else set())
-    assert query.find(sqlglot.exp.Window) is None
+    # BigQuery cannot compare arrays and structs with IS NOT DISTINCT FROM, or partition windows by them.
+    # Ibis compiles a semi-join to EXISTS.
+    for unsupported in (sqlglot.exp.NullSafeEQ, sqlglot.exp.Join, sqlglot.exp.Exists, sqlglot.exp.Window):
+        assert query.find(unsupported) is None, query.sql(dialect="bigquery", pretty=True)
 
 
 def test_bigquery_engine_uses_bigquery_connector() -> None:

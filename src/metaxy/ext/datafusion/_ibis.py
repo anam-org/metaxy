@@ -15,8 +15,9 @@ from sqlglot import exp
 
 class _Compiler(DataFusionCompiler):
     def visit_IdenticalTo(self, op: ops.IdenticalTo, *, left: exp.Expression, right: exp.Expression) -> exp.Paren:
-        # Until all supported DataFusion versions include apache/datafusion-sqlparser-rs#2436,
-        # parentheses keep a following AND or OR out of the comparison's right operand.
+        # Parentheses keep a following AND or OR out of the comparison's right operand.
+        # Remove when the supported floor, DataFusion 55, rises to DataFusion 56: it ships sqlparser 0.63.0,
+        # the first release with apache/datafusion-sqlparser-rs#2436.
         return exp.Paren(this=super().visit_IdenticalTo(op, left=left, right=right))
 
 

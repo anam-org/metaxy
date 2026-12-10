@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -104,15 +104,34 @@ def test_subclass_inherits_the_storage_type(delta_storage: DeltaStorage, lance_s
     assert not connector.supports(lance_storage)
 
 
-def test_matching_groups_on_a_native_duckdb_frame() -> None:
-    import duckdb
+@pytest.fixture
+def nullable_key_history() -> pl.DataFrame:
+    """Rows where two share the null key `sample` and only the first is `touched`."""
+    return pl.DataFrame({"id": [1, 2, 3], "sample": [None, None, "other"], "touched": [True, False, False]})
 
-    with duckdb.connect() as conn:
-        history = conn.sql("""
-            SELECT * FROM (VALUES (1, NULL, true), (2, NULL, false), (3, 'other', false)) t(id, sample, touched)
-        """)
-        rows = GenericConnector()._filter_candidate_groups(nw.from_native(history), nw.col("touched"), ["sample"])
-        assert rows.select("id").sort("id").collect().rows() == [(1,), (2,)]
+
+@pytest.fixture(params=["polars", "ibis", "duckdb"])
+def nullable_key_frame(
+    request: pytest.FixtureRequest, nullable_key_history: pl.DataFrame
+) -> Iterator[nw.LazyFrame[Any]]:
+    """The history as a Polars lazy frame, an Ibis table, or a native DuckDB relation."""
+    if request.param == "polars":
+        yield nw.from_native(nullable_key_history.lazy())
+    elif request.param == "ibis":
+        import ibis
+
+        yield nw.from_native(ibis.memtable(nullable_key_history))
+    else:
+        import duckdb
+
+        with duckdb.connect() as conn:
+            yield nw.from_native(conn.from_arrow(nullable_key_history.to_arrow()))
+
+
+def test_matching_groups_with_a_nullable_key(nullable_key_frame: nw.LazyFrame[Any]) -> None:
+    assert GenericConnector()._filter_candidate_groups(nullable_key_frame, nw.col("touched"), ["sample"]).select(
+        "id"
+    ).sort("id").collect().rows() == [(1,), (2,)]
 
 
 def test_connector_without_storage_type_fails(delta_storage: DeltaStorage) -> None:

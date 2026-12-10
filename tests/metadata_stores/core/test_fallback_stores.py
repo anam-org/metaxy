@@ -850,21 +850,21 @@ def test_read_with_store_info(tmp_path: Path, graph: FeatureGraph) -> None:
         df, resolved_store = primary_store.read(TestFeature, with_store_info=True)
         assert resolved_store.name == "fallback"
         assert resolved_store is not primary_store
-        assert primary_store._count_materialization_rows(TestFeature, "fallback-run") == 3
+        # A materialization count covers only the rows of the primary store.
+        assert primary_store._count_materialization_rows(TestFeature, "fallback-run") == 0
         # Verify the data is correct
         collected = df.collect()
         assert len(collected) == 3
 
     # Now write to primary store too
     with primary_store.open(mode="w"):
-        primary_store.write(TestFeature, metadata, materialization_id="primary-run")
+        primary_store.write(TestFeature, metadata)
 
     # Read from primary with with_store_info=True - should resolve to primary
     with primary_store:
         df, resolved_store = primary_store.read(TestFeature, with_store_info=True)
         assert resolved_store.name == "primary"
         assert resolved_store is primary_store
-        assert primary_store._count_materialization_rows(TestFeature, "fallback-run") == 0
         collected = df.collect()
         assert len(collected) == 3
 

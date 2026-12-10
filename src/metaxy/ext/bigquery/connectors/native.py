@@ -28,11 +28,9 @@ class BigQueryTableConnector(IbisTableConnector):
     def _filter_candidate_groups(
         self, history: nw.LazyFrame[Any], predicate: nw.Expr, group_columns: list[str]
     ) -> nw.LazyFrame[Any]:
-        # BigQuery can GROUP BY arrays and structs, but IS NOT DISTINCT FROM cannot compare them.
-        # Matching the remaining keys includes every revision needed by the final aggregation.
-        schema = history.to_native().schema()
-        join_columns = [c for c in group_columns if not (schema[c].is_array() or schema[c].is_struct())]
-        return super()._filter_candidate_groups(history, predicate, join_columns) if join_columns else history
+        # The history is not narrowed: IS NOT DISTINCT FROM cannot compare BigQuery arrays and structs.
+        # The store aggregates the projected history directly.
+        return history
 
     def create_table(
         self,
