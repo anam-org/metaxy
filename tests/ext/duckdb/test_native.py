@@ -6,6 +6,7 @@ from typing import Any
 
 import narwhals as nw
 import polars as pl
+import pyarrow as pa
 import pytest
 from metaxy import BaseFeature, HashAlgorithm
 from metaxy.config import MetaxyConfig, StoreConfig
@@ -94,6 +95,35 @@ def test_materialization_count_honors_engine_read(
             "sample_uid"
         ).collect().rows() == [(1,)]
         assert store._count_materialization_rows(feature, "target") == 1
+
+
+def test_materialization_count_narrows_history_to_run_samples(
+    scoped_duckdb_store: MetadataStore,
+    test_features: dict[str, type[BaseFeature]],
+    partly_visible_samples: pl.DataFrame,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import ibis
+    import sqlglot
+
+    queries: list[sqlglot.exp.Expression] = []
+    to_pyarrow = ibis.Table.to_pyarrow
+
+    def collect(query: ibis.Table) -> pa.Table:
+        queries.append(sqlglot.parse_one(ibis.to_sql(query, dialect="duckdb"), read="duckdb"))
+        return to_pyarrow(query)
+
+    feature = test_features["UpstreamFeatureB"]
+    with MetaxyConfig(sync=False).use(), scoped_duckdb_store.open("w") as store:
+        store.write(feature, partly_visible_samples, materialization_id="target")
+        monkeypatch.setattr(ibis.Table, "to_pyarrow", collect)
+        store._count_materialization_rows(feature, "target")
+
+    [query] = queries
+    # The history is semi-joined on the sample keys before the latest row of each sample is found.
+    assert {
+        column.name for eq in query.find_all(sqlglot.exp.NullSafeEQ) for column in eq.find_all(sqlglot.exp.Column)
+    } == {"sample_uid"}
 
 
 @pytest.mark.ibis
