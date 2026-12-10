@@ -1,5 +1,6 @@
 """PostgreSQL metadata store tests."""
 
+import re
 from collections.abc import Iterator, Sequence
 from typing import Any
 
@@ -158,6 +159,53 @@ def decoded_keys_table(request: pytest.FixtureRequest, pg_conn: PostgresBackend)
 
 
 @pytest.fixture
+def mixed_nullability_keys_table(pg_conn: PostgresBackend) -> SQLTableRef:
+    """Table with scalar group keys `(kind, bucket)`, of which only `kind` is NOT NULL.
+
+    Rows 1 and 5 are touched. Rows 2 and 6 share their keys, the null `bucket` of row 1 included.
+    Row 3 differs from each touched key in `bucket`, and row 4 in `kind` or `bucket`.
+    """
+    pg_conn.raw_sql("CREATE TABLE mixed_nullability_keys (id int, kind text NOT NULL, bucket int, touched boolean)")
+    pg_conn.raw_sql("""
+        INSERT INTO mixed_nullability_keys VALUES
+            (1, 'a', NULL, true), (2, 'a', NULL, false), (3, 'a', 1, false),
+            (4, 'b', NULL, false), (5, 'b', 2, true), (6, 'b', 2, false)
+    """)
+    return SQLTableRef("mixed_nullability_keys")
+
+
+@pytest.fixture(
+    params=[pytest.param(("json", '{"a": 1}'), id="json"), pytest.param(("timetz", "13:00+00"), id="timetz")]
+)
+def decoded_payload_table(request: pytest.FixtureRequest, pg_conn: PostgresBackend) -> SQLTableRef:
+    """Table with a nullable scalar group key `kind` and a column `payload` that PostgreSQL equality does not cover.
+
+    Row 1 is touched. Row 2 shares its null key. The key of row 3 differs.
+    """
+    sql_type, payload = request.param
+    pg_conn.raw_sql(f"""
+        CREATE TABLE decoded_payload AS
+        SELECT id, kind, payload::{sql_type} AS payload, touched FROM (VALUES
+            (1, NULL, '{payload}', true), (2, NULL, '{payload}', false), (3, 'a', '{payload}', false)
+        ) AS samples(id, kind, payload, touched)
+    """)
+    return SQLTableRef("decoded_payload")
+
+
+@pytest.fixture
+def unnarrowed_pg_connector() -> PostgreSQLTableConnector:
+    """PostgreSQL connector subclass that keeps every row of the history."""
+
+    class UnnarrowedConnector(PostgreSQLTableConnector):
+        def _filter_candidate_groups(
+            self, history: nw.LazyFrame[Any], predicate: nw.Expr, group_columns: list[str]
+        ) -> nw.LazyFrame[Any]:
+            return history
+
+    return UnnarrowedConnector()
+
+
+@pytest.fixture
 def visible_rows_pg_store(postgresql_db: str) -> MetadataStore:
     """Unopened PostgreSQL store whose connector reads only the rows that have a true `visible` column."""
 
@@ -190,6 +238,12 @@ def partly_visible_samples() -> pl.DataFrame:
     )
 
 
+@pytest.fixture
+def other_materialization_sample() -> pl.DataFrame:
+    """One sample that `partly_visible_samples` does not contain."""
+    return pl.DataFrame({"sample_uid": [3], "visible": [True], METAXY_PROVENANCE_BY_FIELD: [{"default": "v1"}]})
+
+
 def test_postgresql_candidate_groups_hash_join_nullable_scalar_keys(
     pg_conn: PostgresBackend,
     pg_connector: PostgreSQLTableConnector,
@@ -214,6 +268,80 @@ def test_postgresql_candidate_groups_hash_join_nullable_scalar_keys(
     pg_conn.raw_sql("SET enable_mergejoin = off")
     plan = pg_conn.raw_sql(f"EXPLAIN {semi_join}").fetchall()
     assert any("Hash Cond:" in line and "kind" in line and "bucket" in line for (line,) in plan), plan
+
+
+def test_postgresql_candidate_groups_plain_equality_for_not_null_keys(
+    pg_conn: PostgresBackend,
+    pg_connector: PostgreSQLTableConnector,
+    mixed_nullability_keys_table: SQLTableRef,
+    executed_sql: list[str],
+) -> None:
+    """A NOT NULL key joins with plain equality, a nullable key matches nulls, and the join stays hashable."""
+    rows = pg_connector._read_candidate_groups(
+        pg_conn,
+        mixed_nullability_keys_table,
+        filters=[],
+        columns=["id", "kind", "bucket", "touched"],
+        predicate=nw.col("touched"),
+        group_columns=["kind", "bucket"],
+    )
+    assert rows is not None
+    assert rows.select("id").sort("id").collect().rows() == [(1,), (2,), (5,), (6,)]
+
+    (semi_join,) = [query for query in executed_sql if "EXISTS(" in query]
+    # Ibis generates the table aliases.
+    assert re.search(r'"t\d+"\."kind" = "t\d+"\."kind"', semi_join), semi_join
+    assert not re.search(r'ARRAY\["t\d+"\."kind"\]', semi_join), semi_join
+    assert re.search(r'ARRAY\["t\d+"\."bucket"\] = ARRAY\["t\d+"\."bucket"\]', semi_join), semi_join
+
+    # The planner settings make the plan independent of the size of the table.
+    pg_conn.raw_sql("SET enable_nestloop = off")
+    pg_conn.raw_sql("SET enable_mergejoin = off")
+    plan = pg_conn.raw_sql(f"EXPLAIN {semi_join}").fetchall()
+    assert any("Hash Cond:" in line and "kind" in line and "bucket" in line for (line,) in plan), plan
+
+
+def test_postgresql_candidate_groups_decode_first_for_uncovered_non_key_column(
+    pg_conn: PostgresBackend,
+    pg_connector: PostgreSQLTableConnector,
+    decoded_payload_table: SQLTableRef,
+    executed_sql: list[str],
+) -> None:
+    """A requested column that PostgreSQL equality does not cover moves the narrowing to Polars, even off the keys."""
+    rows = pg_connector._read_candidate_groups(
+        pg_conn,
+        decoded_payload_table,
+        filters=[],
+        columns=["id", "kind", "payload", "touched"],
+        predicate=nw.col("touched"),
+        group_columns=["kind"],
+    )
+    assert rows is not None
+    assert rows.select("id").sort("id").collect().rows() == [(1,), (2,)]
+
+    assert any(decoded_payload_table.table_name in query for query in executed_sql), executed_sql
+    assert not any("ARRAY[" in query or "EXISTS(" in query for query in executed_sql), executed_sql
+
+
+def test_postgresql_candidate_groups_honor_subclass_hooks(
+    pg_conn: PostgresBackend,
+    unnarrowed_pg_connector: PostgreSQLTableConnector,
+    nullable_keys_table: SQLTableRef,
+    executed_sql: list[str],
+) -> None:
+    """A connector subclass narrows with its own hooks, also when the keys are scalar."""
+    rows = unnarrowed_pg_connector._read_candidate_groups(
+        pg_conn,
+        nullable_keys_table,
+        filters=[],
+        columns=["id", "kind", "bucket", "touched"],
+        predicate=nw.col("touched"),
+        group_columns=["kind", "bucket"],
+    )
+    assert rows is not None
+    assert rows.select(nw.len()).collect().item() == 8
+
+    assert not any("EXISTS(" in query for query in executed_sql), executed_sql
 
 
 def test_postgresql_candidate_groups_compare_keys_after_decoding(
@@ -241,14 +369,24 @@ def test_postgresql_candidate_groups_compare_keys_after_decoding(
 def test_materialization_count_narrows_history_in_sql(
     pg_store: MetadataStore,
     partly_visible_samples: pl.DataFrame,
+    other_materialization_sample: pl.DataFrame,
     test_features: dict[str, type[BaseFeature]],
     executed_sql: list[str],
 ) -> None:
-    """The store's count reaches the SQL semi-join, so only the run's samples are decoded."""
+    """The store's count reaches the SQL semi-join, which returns only the rows of the run's samples."""
+    feature = test_features["UpstreamFeatureB"]
     with MetaxyConfig(sync=False).use(), pg_store.open("w") as store:
-        store.write(test_features["UpstreamFeatureB"], partly_visible_samples, materialization_id="target")
-        assert store._count_materialization_rows(test_features["UpstreamFeatureB"], "target") == 2
-    assert any("ARRAY[" in query for query in executed_sql)
+        store.write(feature, partly_visible_samples, materialization_id="target")
+        store.write(feature, other_materialization_sample, materialization_id="other")
+        assert store._count_materialization_rows(feature, "target") == len(partly_visible_samples)
+
+        (semi_join,) = [query for query in executed_sql if "ARRAY[" in query]
+        assert store.engine.connection.raw_sql(
+            f"SELECT sample_uid FROM ({semi_join}) AS narrowed ORDER BY sample_uid"
+        ).fetchall() == [(sample_uid,) for sample_uid in partly_visible_samples["sample_uid"].sort()]
+        assert collect_to_polars(store.read(feature)).height == len(partly_visible_samples) + len(
+            other_materialization_sample
+        )
 
 
 def test_materialization_count_honors_postgresql_connector_read(

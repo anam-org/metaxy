@@ -95,8 +95,8 @@ class PostgreSQLTableConnector(IbisTableConnector):
     ) -> nw.LazyFrame[Any] | None:
         import ibis
 
-        if type(self).read is not PostgreSQLTableConnector.read:
-            # A subclass with its own `read` decides which rows are visible.
+        if type(self) is not PostgreSQLTableConnector:
+            # A subclass can change which rows are visible and how they decode.
             return super()._read_candidate_groups(
                 conn, table_ref, filters=filters, columns=columns, predicate=predicate, group_columns=group_columns
             )
@@ -104,7 +104,8 @@ class PostgreSQLTableConnector(IbisTableConnector):
         if rows is None:
             return None
         schema = conn.table(table_ref.table_name, database=table_ref.database).schema()
-        if not all(_sql_equality_covers_decoded(schema[col]) for col in group_columns):
+        # `predicate` and the join run before decoding, so each column they can use must compare the same there.
+        if not all(_sql_equality_covers_decoded(schema[col]) for col in columns):
             return self._filter_candidate_groups(
                 self._decode_rows(table_ref.table_name, schema, rows, columns), predicate, group_columns
             )
@@ -112,12 +113,19 @@ class PostgreSQLTableConnector(IbisTableConnector):
         keys = rows.filter(predicate).select(group_columns).to_native()
         # Array equality matches nulls and lets PostgreSQL use a hash join.
         # `IS NOT DISTINCT FROM` gives a nested loop.
+        # Plain equality is enough for a NOT NULL column, and PostgreSQL can serve it from an index.
         return self._decode_rows(
             table_ref.table_name,
             schema,
             nw.from_native(
                 history.semi_join(
-                    keys, [ibis.array([history[col]]) == ibis.array([keys[col]]) for col in group_columns]
+                    keys,
+                    [
+                        ibis.array([history[col]]) == ibis.array([keys[col]])
+                        if schema[col].nullable
+                        else history[col] == keys[col]
+                        for col in group_columns
+                    ],
                 )
             ),
             columns,
