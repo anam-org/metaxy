@@ -4,6 +4,7 @@ These tests run against all persistent store implementations
 (Delta Lake, DuckDB, etc.) using pytest-cases parametrization.
 """
 
+from collections.abc import Iterator
 from typing import Any
 
 import narwhals as nw
@@ -15,9 +16,10 @@ from metaxy.metadata_store import (
     MetadataStore,
     StoreNotOpenError,
 )
-from metaxy.metadata_store.system import SystemTableStorage
+from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY, SystemTableStorage
 from metaxy.models.feature import FeatureGraph
 from metaxy.utils import collect_to_polars
+from polars.testing import assert_frame_equal
 
 # Context Manager Tests
 
@@ -240,7 +242,6 @@ def test_system_tables(persistent_store: MetadataStore, test_features: dict[str,
         persistent_store: Store fixture (unopened)
         test_graph: Registry with test features
     """
-    from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY
 
     with persistent_store.open("w") as store:
         # Write data and record version
@@ -265,28 +266,36 @@ def test_system_tables(persistent_store: MetadataStore, test_features: dict[str,
         assert "recorded_at" in version_history.columns
 
 
-def test_read_system_table_with_default_arguments(persistent_store: MetadataStore, test_graph: FeatureGraph) -> None:
-    """A system table read with default arguments returns every row of the table."""
-    from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY
-    from polars.testing import assert_frame_equal
-
+@pytest.fixture
+def system_table_store(persistent_store: MetadataStore, test_graph: FeatureGraph) -> Iterator[MetadataStore]:
+    """Open persistent store whose system tables hold the snapshot of the test graph."""
     with persistent_store.open("w") as store:
         SystemTableStorage(store).push_graph_snapshot()
+        yield store
 
-        default_read = collect_to_polars(store.read(FEATURE_VERSIONS_KEY))
 
-        assert set(default_read["feature_key"]) == {key.to_string() for key in test_graph.feature_definitions_by_key}
-        assert_frame_equal(
-            default_read,
-            collect_to_polars(store.read(FEATURE_VERSIONS_KEY, with_feature_history=True)),
-            check_row_order=False,
-        )
+@pytest.fixture
+def test_graph_feature_keys(test_graph: FeatureGraph) -> set[str]:
+    """Feature keys of the test graph, as stored in the system tables."""
+    return {key.to_string() for key in test_graph.feature_definitions_by_key}
+
+
+def test_read_system_table_with_default_arguments(
+    system_table_store: MetadataStore, test_graph_feature_keys: set[str]
+) -> None:
+    """A system table read with default arguments returns every row of the table."""
+    default_read = collect_to_polars(system_table_store.read(FEATURE_VERSIONS_KEY))
+
+    assert set(default_read["feature_key"]) == test_graph_feature_keys
+    assert_frame_equal(
+        default_read,
+        collect_to_polars(system_table_store.read(FEATURE_VERSIONS_KEY, with_feature_history=True)),
+        check_row_order=False,
+    )
 
 
 def test_read_system_table_rejects_feature_version_without_feature_history(persistent_store: MetadataStore) -> None:
     """A system table read without feature history does not accept a feature version."""
-    from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY
-
     with (
         persistent_store.open("w") as store,
         pytest.raises(ValueError, match="Cannot specify feature_version when reading system table"),
@@ -294,55 +303,40 @@ def test_read_system_table_rejects_feature_version_without_feature_history(persi
         store.read(FEATURE_VERSIONS_KEY, feature_version="abc")
 
 
-def test_read_system_table_warns_on_feature_version(persistent_store: MetadataStore, test_graph: FeatureGraph) -> None:
-    """A feature version has no effect on a system table read and is deprecated."""
-    from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY
+def test_read_system_table_warns_on_feature_version(
+    system_table_store: MetadataStore, test_graph_feature_keys: set[str]
+) -> None:
+    """A feature version does not select rows of a system table and is deprecated."""
+    with pytest.warns(DeprecationWarning, match="will raise an error in Metaxy 0.3.0"):
+        lazy = system_table_store.read(FEATURE_VERSIONS_KEY, feature_version="abc", with_feature_history=True)
 
-    with persistent_store.open("w") as store:
-        SystemTableStorage(store).push_graph_snapshot()
-
-        with pytest.warns(DeprecationWarning, match="will raise an error in Metaxy 0.3.0"):
-            lazy = store.read(FEATURE_VERSIONS_KEY, feature_version="abc", with_feature_history=True)
-
-        assert set(collect_to_polars(lazy)["feature_key"]) == {
-            key.to_string() for key in test_graph.feature_definitions_by_key
-        }
+    assert set(collect_to_polars(lazy)["feature_key"]) == test_graph_feature_keys
 
 
 @pytest.mark.parametrize("with_feature_history", [False, True])
 def test_soft_delete_rejects_system_table(
-    persistent_store: MetadataStore, test_graph: FeatureGraph, with_feature_history: bool
+    system_table_store: MetadataStore, test_graph_feature_keys: set[str], with_feature_history: bool
 ) -> None:
     """A soft delete of a system table raises and leaves the table unchanged."""
-    from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY
-    from polars.testing import assert_frame_equal
+    before = collect_to_polars(system_table_store.read(FEATURE_VERSIONS_KEY))
 
-    with persistent_store.open("w") as store:
-        SystemTableStorage(store).push_graph_snapshot()
-        before = collect_to_polars(store.read(FEATURE_VERSIONS_KEY))
+    with pytest.raises(NotImplementedError, match="does not support soft deletes for system tables"):
+        system_table_store.delete(FEATURE_VERSIONS_KEY, filters=None, with_feature_history=with_feature_history)
 
-        with pytest.raises(NotImplementedError, match="does not support soft deletes for system tables"):
-            store.delete(FEATURE_VERSIONS_KEY, filters=None, with_feature_history=with_feature_history)
-
-        assert len(before) == len(test_graph.feature_definitions_by_key)
-        assert_frame_equal(before, collect_to_polars(store.read(FEATURE_VERSIONS_KEY)), check_row_order=False)
+    assert set(before["feature_key"]) == test_graph_feature_keys
+    assert_frame_equal(before, collect_to_polars(system_table_store.read(FEATURE_VERSIONS_KEY)), check_row_order=False)
 
 
-def test_read_system_table_applies_filters(persistent_store: MetadataStore, test_graph: FeatureGraph) -> None:
+def test_read_system_table_applies_filters(system_table_store: MetadataStore, test_graph: FeatureGraph) -> None:
     """The `filters` parameter selects rows of a system table."""
-    from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY
-
     selected_key = next(iter(test_graph.feature_definitions_by_key))
 
-    with persistent_store.open("w") as store:
-        SystemTableStorage(store).push_graph_snapshot()
-
-        assert collect_to_polars(
-            store.read(
-                FEATURE_VERSIONS_KEY,
-                filters=[nw.col("metaxy_feature_version") == test_graph.get_feature_version(selected_key)],
-            )
-        )["feature_key"].to_list() == [selected_key.to_string()]
+    assert collect_to_polars(
+        system_table_store.read(
+            FEATURE_VERSIONS_KEY,
+            filters=[nw.col("metaxy_feature_version") == test_graph.get_feature_version(selected_key)],
+        )
+    )["feature_key"].to_list() == [selected_key.to_string()]
 
 
 # Display/Repr Tests

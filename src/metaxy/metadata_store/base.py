@@ -750,12 +750,12 @@ class MetadataStore:
            - soft-deleted with `metaxy_deleted_at` set to a non-null value (configured via `include_soft_deleted=False`)
 
         Metaxy system tables are read from this store only. `with_feature_history`, `with_sample_history` and
-        `include_soft_deleted` have no effect on them. Use `filters` to select their rows.
+        `include_soft_deleted` do not change the rows returned for them. Use `filters` to select their rows.
 
         Args:
             feature: Feature to read metadata for
             feature_version: Explicit feature_version to filter by (mutually exclusive with with_feature_history=False).
-                Deprecated for system tables, where it has no effect.
+                Deprecated for system tables, where it does not select rows.
             filters: Sequence of Narwhals filter expressions to apply to this feature.
                 Example: `[nw.col("x") > 10, nw.col("y") < 5]`
             columns: Subset of columns to return. When set, the result contains only these columns. Name each
@@ -776,7 +776,8 @@ class MetadataStore:
         Raises:
             FeatureNotFoundError: If feature not found in any store
             SystemDataNotFoundError: When attempting to read non-existent Metaxy system data
-            ValueError: If both feature_version and with_feature_history=False are provided
+            ValueError: If both feature_version and with_feature_history=False are provided, for features and
+                for system tables
 
         !!! info
             When this method is called with default arguments for a feature, it will return the latest (by
@@ -1764,6 +1765,9 @@ class MetadataStore:
             soft: Whether to perform a soft delete.
             with_feature_history: If True, delete across all historical feature versions. If False (default), only current version.
             with_sample_history: If True, include all historical materializations. If False (default), deduplicate to latest rows.
+
+        Raises:
+            NotImplementedError: If a soft delete targets a Metaxy system table
 
         !!! critical
             By default, deletions target historical records. Even when `with_feature_history` is `False`,
