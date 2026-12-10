@@ -201,9 +201,12 @@ class MetaxyIOManager(dg.ConfigurableIOManager):
                 )
                 context.add_output_metadata(runtime_metadata)
 
-                materialized_in_run = self.metadata_store._count_materialization_rows(
-                    key, context.run_id, distinct_samples=True
+                context.add_output_metadata(
+                    {
+                        "metaxy/materialized_in_run": self.metadata_store._count_materialization_rows(
+                            key, context.run_id, distinct_samples=True
+                        )
+                    }
                 )
-                context.add_output_metadata({"metaxy/materialized_in_run": materialized_in_run})
             except FeatureNotFoundError:
                 pass
