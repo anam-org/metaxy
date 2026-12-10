@@ -31,6 +31,19 @@ StorageT = TypeVar("StorageT", bound=Storage, contravariant=True)
 TableRefT = TypeVar("TableRefT", bound=TableRef)
 
 
+def _filter_to_matching_groups(
+    history: nw.LazyFrame[Any], predicate: nw.Expr, group_columns: list[str]
+) -> nw.LazyFrame[Any]:
+    if history.implementation not in (nw.Implementation.POLARS, nw.Implementation.IBIS):
+        return history.filter(predicate.any().over(group_columns))
+    # Match GROUP BY semantics for nullable keys.
+    keys = history.filter(predicate).select(group_columns).to_native()
+    rows = history.to_native()
+    if history.implementation == nw.Implementation.POLARS:
+        return nw.from_native(rows.join(keys, on=group_columns, how="semi", nulls_equal=True))
+    return nw.from_native(rows.semi_join(keys, [rows[col].identical_to(keys[col]) for col in group_columns]))
+
+
 @public
 class ReadOnlyConnector(ABC, Generic[ConnectionT, StorageT, TableRefT]):
     """Reads a specific storage format via a specific query engine.
@@ -105,7 +118,7 @@ class ReadOnlyConnector(ABC, Generic[ConnectionT, StorageT, TableRefT]):
         """Whether `table_ref` exists."""
         ...
 
-    def read_matching_groups(
+    def _read_matching_groups(
         self,
         conn: ConnectionT,
         table_ref: TableRefT,
@@ -120,16 +133,7 @@ class ReadOnlyConnector(ABC, Generic[ConnectionT, StorageT, TableRefT]):
         `columns` must include the group columns and any columns referenced by `predicate`.
         """
         history = self.read(conn, table_ref, filters=filters, columns=columns)
-        if history is None:
-            return None
-        keys = history.filter(predicate).select(group_columns).to_native()
-        rows = history.to_native()
-        # Match GROUP BY semantics for nullable keys.
-        if history.implementation == nw.Implementation.POLARS:
-            return nw.from_native(rows.join(keys, on=group_columns, how="semi", nulls_equal=True))
-        if history.implementation == nw.Implementation.IBIS:
-            return nw.from_native(rows.semi_join(keys, [rows[col].identical_to(keys[col]) for col in group_columns]))
-        return history.filter(predicate.any().over(group_columns))
+        return _filter_to_matching_groups(history, predicate, group_columns) if history is not None else None
 
     def get_store_metadata(
         self,

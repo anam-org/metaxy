@@ -15,7 +15,8 @@ from sqlglot import exp
 
 class _Compiler(DataFusionCompiler):
     def visit_IdenticalTo(self, op: ops.IdenticalTo, *, left: exp.Expression, right: exp.Expression) -> exp.Paren:
-        # DataFusion parses an unparenthesized "a IS NOT DISTINCT FROM b AND ..." as "a IS NOT DISTINCT FROM (b AND ...)".
+        # Until all supported DataFusion versions include apache/datafusion-sqlparser-rs#2436,
+        # parentheses keep a following AND or OR out of the comparison's right operand.
         return exp.Paren(this=super().visit_IdenticalTo(op, left=left, right=right))
 
 

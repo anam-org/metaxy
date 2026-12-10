@@ -13,6 +13,7 @@ from narwhals.typing import Frame
 
 from metaxy._decorators import public
 from metaxy.ext.ibis.connectors.native import IbisTableConnector
+from metaxy.metadata_store.connector import _filter_to_matching_groups
 from metaxy.metadata_store.exceptions import TableNotFoundError
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
 from metaxy.metadata_store.table_ref import SQLTableRef
@@ -27,24 +28,37 @@ from metaxy.utils import collect_to_polars
 if TYPE_CHECKING:
     import ibis
     from ibis.backends.sql import SQLBackend
+    from ibis.expr.datatypes import DataType
     from ibis.expr.schema import Schema as IbisSchema
 
 _METAXY_STRUCT_COLUMNS = frozenset({METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD})
 
 
-def _group_key_equalities(left: ibis.Value, right: ibis.Value) -> list[ibis.Value]:
-    """Use equality joins while treating null group keys as equal on PostgreSQL."""
+def _can_match_key_in_sql(dtype: DataType) -> bool:
+    """Whether PostgreSQL equality can identify every match in the decoded column."""
+    import ibis.expr.datatypes as dt
+
+    if isinstance(dtype, dt.Array):
+        dtype = dtype.value_type
+    # Ibis represents both TIME and TIMETZ as Time. Decoding the latter drops its UTC offset.
+    return isinstance(dtype, (dt.Boolean, dt.Numeric, dt.String, dt.Binary, dt.Date, dt.Timestamp, dt.UUID))
+
+
+def _group_key_equality(left: ibis.Value, right: ibis.Value) -> ibis.Value:
+    """Compare keys as Polars will see them, with a hash-joinable equality."""
     import ibis
 
     dtype = left.type()
-    if not dtype.nullable:
-        return [left == right]
     if dtype.is_array():
-        # Preserve the distinction between an empty array and a null array.
-        empty = ibis.literal([]).cast(dtype)
-        return [left.isnull() == right.isnull(), ibis.coalesce(left, empty) == ibis.coalesce(right, empty)]
-    # PostgreSQL array equality matches null elements and supports hash joins.
-    return [ibis.array([left]) == ibis.array([right])]
+        # JSON arrays preserve shape and null elements, and drop PostgreSQL's custom lower bounds.
+        @ibis.udf.scalar.builtin(signature=((dtype,), "jsonb"))
+        def to_jsonb(value): ...  # noqa: ANN001, ANN202
+
+        left, right = to_jsonb(left), to_jsonb(right)
+    if dtype.nullable:
+        # PostgreSQL array equality matches null elements.
+        return ibis.array([left]) == ibis.array([right])
+    return left == right
 
 
 @public
@@ -79,9 +93,10 @@ class PostgreSQLTableConnector(IbisTableConnector):
         nw_lazy = super().read(conn, table_ref, filters=filters, columns=columns)
         if nw_lazy is None:
             return None
-        return self._decode_rows(conn, table_ref, nw_lazy, columns)
+        schema = conn.table(table_ref.table_name, database=table_ref.database).schema()
+        return self._decode_rows(table_ref.table_name, schema, nw_lazy, columns)
 
-    def read_matching_groups(
+    def _read_matching_groups(
         self,
         conn: SQLBackend,
         table_ref: SQLTableRef,
@@ -95,17 +110,20 @@ class PostgreSQLTableConnector(IbisTableConnector):
         rows = super().read(conn, table_ref, filters=filters, columns=columns)
         if rows is None:
             return None
+        schema = conn.table(table_ref.table_name, database=table_ref.database).schema()
+        if any(col in _METAXY_STRUCT_COLUMNS or not _can_match_key_in_sql(schema[col]) for col in group_columns):
+            # For example, JSON objects with different fields can decode to the same struct.
+            decoded = self._decode_rows(table_ref.table_name, schema, rows, columns)
+            return _filter_to_matching_groups(decoded, predicate, group_columns)
         history = rows.to_native()
         keys = rows.filter(predicate).select(group_columns).to_native()
-        predicates = [expr for col in group_columns for expr in _group_key_equalities(history[col], keys[col])]
+        predicates = [_group_key_equality(history[col], keys[col]) for col in group_columns]
         matching = nw.from_native(history.semi_join(keys, predicates))
-        return self._decode_rows(conn, table_ref, matching, columns)
+        return self._decode_rows(table_ref.table_name, schema, matching, columns)
 
     def _decode_rows(
-        self, conn: SQLBackend, table_ref: SQLTableRef, nw_lazy: nw.LazyFrame[Any], columns: Sequence[str] | None
+        self, table_name: str, original_schema: IbisSchema, nw_lazy: nw.LazyFrame[Any], columns: Sequence[str] | None
     ) -> nw.LazyFrame[Any]:
-        table_name = table_ref.table_name
-        original_schema = conn.table(table_name, database=table_ref.database).schema()
         json_columns_to_parse = self._get_json_columns_for_struct(original_schema)
 
         pl_df = collect_to_polars(nw_lazy)

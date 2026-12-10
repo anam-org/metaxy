@@ -146,9 +146,8 @@ class DeletionTests:
             }
         )
 
-    # ---- tests from test_deletion.py ----
-
-    def test_count_materialization_rows(self, store: MetadataStore) -> None:
+    @pytest.fixture
+    def materialization_feature(self) -> type[BaseFeature]:
         class Sample(
             BaseFeature,
             spec=FeatureSpec(key="materialization_count", id_columns=["sample_id", "kind"], partitions=["bucket"]),
@@ -157,7 +156,11 @@ class DeletionTests:
             kind: str | None
             bucket: str
 
-        samples = pl.DataFrame(
+        return Sample
+
+    @pytest.fixture
+    def materialization_samples(self) -> pl.DataFrame:
+        return pl.DataFrame(
             {
                 "sample_id": [1, 1, 2, 2],
                 "kind": ["a", "b", "a", None],
@@ -165,29 +168,45 @@ class DeletionTests:
                 METAXY_PROVENANCE_BY_FIELD: [{"default": "v1"}] * 4,
             }
         )
+
+    # ---- tests from test_deletion.py ----
+
+    def test_count_materialization_rows(
+        self,
+        store: MetadataStore,
+        materialization_feature: type[BaseFeature],
+        materialization_samples: pl.DataFrame,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        feature, samples = materialization_feature, materialization_samples
         with store.open("w"):
-            store.write(Sample, samples.head(1), materialization_id="earlier")
-            store.write(Sample, samples, materialization_id="target")
-            store.write(Sample, samples.head(1), materialization_id="target")
-            store.delete(Sample, nw.col("kind") == "b")
-            store.write(Sample, samples.slice(2, 1), materialization_id="later")
+            store.write(feature, samples.head(1), materialization_id="earlier")
+            store.write(feature, samples, materialization_id="target")
+            store.write(feature, samples.head(1), materialization_id="target")
+            store.delete(feature, nw.col("kind") == "b")
+            store.write(feature, samples.slice(2, 1), materialization_id="later")
 
             historical = samples.head(1).with_columns(
                 pl.col("sample_id") + 10,
                 pl.lit("old").alias(METAXY_FEATURE_VERSION),
                 pl.lit("old").alias(METAXY_PROJECT_VERSION),
             )
-            store.write(Sample, historical, materialization_id="target", preserve_feature_version=True)
+            store.write(feature, historical, materialization_id="target", preserve_feature_version=True)
 
             for run_id, expected in [("target", 2), ("earlier", 0), ("later", 1), ("empty", 0)]:
-                latest = store.read(Sample, filters=[nw.col(METAXY_MATERIALIZATION_ID) == run_id])
+                latest = store.read(feature, filters=[nw.col(METAXY_MATERIALIZATION_ID) == run_id])
                 assert latest.select(nw.len()).collect().item() == expected
-                assert store.count_materialization_rows(Sample, run_id) == expected
+                assert store._count_materialization_rows(feature, run_id) == expected
 
             # A change in partition values leaves two live rows with the same sample ID.
-            store.write(Sample, samples.head(1).with_columns(bucket=pl.lit("moved")), materialization_id="target")
-            assert store.count_materialization_rows(Sample, "target") == 3
-            assert store.count_materialization_rows(Sample, "target", distinct_samples=True) == 2
+            store.write(feature, samples.head(1).with_columns(bucket=pl.lit("moved")), materialization_id="target")
+            assert store._count_materialization_rows(feature, "target") == 3
+            assert store._count_materialization_rows(feature, "target", distinct_samples=True) == 2
+
+            # A tombstone written by the target run still has its run ID.
+            monkeypatch.setattr(store, "_materialization_id", "target")
+            store.delete(feature, nw.col("kind").is_null())
+            assert store._count_materialization_rows(feature, "target") == 2
 
     def test_soft_deleted_rows_filtered_by_default(
         self,

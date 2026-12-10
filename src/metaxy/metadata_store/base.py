@@ -82,7 +82,8 @@ _SYSTEM_COLUMN_DTYPES = {
 
 
 def _sample_group_columns(spec: FeatureSpec) -> list[str]:
-    # Partition values are constant within a sample. Grouping by them also lets engines push down partition filters.
+    # Reads group by ID and partition so engines can push down partition filters.
+    # If a writer changes a sample's partition, each partition retains its own latest row.
     return list(dict.fromkeys([*spec.id_columns, *(partition.column for partition in spec.partitions)]))
 
 
@@ -929,7 +930,7 @@ class MetadataStore:
             f"Feature {feature_key.to_string()} not found in store" + (" or fallback stores" if allow_fallback else "")
         )
 
-    def count_materialization_rows(
+    def _count_materialization_rows(
         self, feature: CoercibleToFeatureKey, materialization_id: str, *, distinct_samples: bool = False
     ) -> int:
         """Count current, non-deleted rows last written by this materialization.
@@ -947,7 +948,7 @@ class MetadataStore:
         in_materialization = nw.col(METAXY_MATERIALIZATION_ID) == materialization_id
         for storage in self._read_storages():
             # Keep every revision of a candidate sample so a later write or deletion can still supersede it.
-            candidates = self.engine.get_connector(storage).read_matching_groups(
+            candidates = self.engine.get_connector(storage)._read_matching_groups(
                 self.engine.connection,
                 storage.resolve(key),
                 filters=[nw.col(METAXY_FEATURE_VERSION) == current_graph().get_feature_version(key)],
@@ -967,14 +968,15 @@ class MetadataStore:
             if count.implementation == nw.Implementation.POLARS:
                 import polars as pl
 
-                # Sharing the two scans buffers history while the semi-join builds its run-specific keys.
+                # Stream even when Polars is configured for in-memory execution. Disable scan sharing
+                # with Polars' unstable optimizer flags so building the run keys does not buffer history.
                 return count.collect(engine="streaming", optimizations=pl.QueryOptFlags(comm_subplan_elim=False)).item()
             return count.collect().item()
 
         for store in self.fallback_stores:
             with store:
                 try:
-                    return store.count_materialization_rows(key, materialization_id, distinct_samples=distinct_samples)
+                    return store._count_materialization_rows(key, materialization_id, distinct_samples=distinct_samples)
                 except FeatureNotFoundError:
                     continue
         raise FeatureNotFoundError(f"Feature {key.to_string()} not found in store or fallback stores")

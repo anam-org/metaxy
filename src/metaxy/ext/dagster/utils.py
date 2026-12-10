@@ -520,7 +520,9 @@ def generate_materialize_results(
 
             # Get materialized-in-run count if materialization_id is set
             if store.materialization_id is not None:
-                metadata["metaxy/materialized_in_run"] = store.count_materialization_rows(key, store.materialization_id)
+                metadata["metaxy/materialized_in_run"] = store._count_materialization_rows(
+                    key, store.materialization_id
+                )
 
         yield dg.MaterializeResult(
             value=None,

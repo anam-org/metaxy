@@ -304,7 +304,8 @@ def test_materialization_count_pushes_run_filter_into_delta_scan(
         delta_store.write(partitioned_feature, partitioned_rows, materialization_id="previous")
         delta_store.write(partitioned_feature, partitioned_rows.head(1), materialization_id="target")
         monkeypatch.setattr(pl.LazyFrame, "collect", collect_with_plan)
-        assert delta_store.count_materialization_rows(partitioned_feature, "target") == 1
+        with pl.Config(engine_affinity="in-memory"):
+            assert delta_store._count_materialization_rows(partitioned_feature, "target") == 1
 
     assert any(
         "scan[" in line and METAXY_MATERIALIZATION_ID in line.partition("filter:")[2]
