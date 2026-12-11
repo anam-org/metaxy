@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import json
-from typing import TYPE_CHECKING, Annotated, Any
+import sys
+from typing import TYPE_CHECKING, Annotated, Any, Literal, TypeAlias
 
 import cyclopts
 import narwhals as nw
@@ -13,7 +14,11 @@ from rich.table import Table
 from metaxy.cli.console import console, data_console, error_console
 from metaxy.cli.utils import FeatureSelector, FilterArgs, GlobalFilterArgs, OutputFormat, StalenessPredicateArgs
 
+WriteFormat: TypeAlias = Literal["csv", "json", "parquet", "markdown"]
+
 if TYPE_CHECKING:
+    import polars as pl
+
     from metaxy import FeatureDefinition
     from metaxy.graph.status import FeatureMetadataStatusWithIncrement
     from metaxy.metadata_store.base import MetadataStore
@@ -716,7 +721,7 @@ def copy(
     dest_store = context.get_store(to_store)
 
     # Resolve feature keys
-    selector.resolve("plain")
+    selector.resolve("plain", error_missing=False)
 
     # Handle no valid features
     if not selector:
@@ -743,3 +748,160 @@ def copy(
     data_console.print(
         f"[green]✓[/green] Copy complete: {stats['features_copied']} feature(s), {stats['rows_copied']} row(s) copied"
     )
+
+
+@app.command()
+def read(
+    selector: FeatureSelector = FeatureSelector(),
+    *,
+    store: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name=["--store"],
+            help="Metadata store name (defaults to configured default store).",
+        ),
+    ] = None,
+    filters: FilterArgs | None = None,
+    select: Annotated[
+        list[str] | None,
+        cyclopts.Parameter(
+            name=["--select"],
+            help="Columns to select. Can be repeated.",
+        ),
+    ] = None,
+    query: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name=["--query"],
+            help=(
+                "Arbitrary SQL query to execute against the metadata. "
+                "The table is available as both its specific table name (e.g., 'files_root') "
+                "and under the generic alias 'metadata'."
+            ),
+        ),
+    ] = None,
+    output: Annotated[
+        str | None,
+        cyclopts.Parameter(
+            name=["--output", "-o"],
+            help="Output file path (default: print to stdout).",
+        ),
+    ] = None,
+    format: Annotated[
+        WriteFormat,
+        cyclopts.Parameter(
+            name=["--format", "-f"],
+        ),
+    ] = "markdown",
+) -> None:
+    """Read feature metadata and optionally execute arbitrary SQL against it.
+
+    Examples:
+        ```console
+        $ metaxy metadata read my/feature
+        ```
+
+        ```console
+        $ metaxy metadata read my/feature --select id --select status
+        ```
+
+        ```console
+        $ metaxy metadata read my/feature --query "SELECT * FROM my__feature WHERE status = 'active'" -f csv
+        ```
+    """
+    import polars as pl
+
+    from metaxy.cli.context import AppContext
+    from metaxy.cli.utils import CLIError, CLIErrorCode, exit_with_error, load_graph_for_command
+    from metaxy.ext.ibis.engine import IbisEngine
+    from metaxy.utils import collect_to_polars
+
+    filters = filters or []
+    context = AppContext.get()
+    metadata_store = context.get_store(store)
+
+    graph = load_graph_for_command(context, None, metadata_store, "plain")
+    selector.resolve("plain", graph=graph)
+
+    if not selector:
+        exit_with_error(
+            CLIError(
+                code=CLIErrorCode.NO_FEATURES,
+                message="No valid features selected for reading.",
+            ),
+            "plain",
+        )
+
+    for feature_key in selector:
+        try:
+            table_name = feature_key.table_name
+
+            with metadata_store:
+                df = metadata_store.read(feature_key, filters=filters, allow_fallback=True)
+
+                if select:
+                    df = df.select(*select)
+
+                if query and isinstance(metadata_store.engine, IbisEngine):
+                    import ibis
+
+                    base_sql = ibis.to_sql(df.to_native())
+                    wrapped_query = (
+                        f"WITH {table_name} AS ({base_sql}), metadata AS (SELECT * FROM {table_name}) {query}"
+                    )
+                    result = collect_to_polars(
+                        nw.from_native(metadata_store.engine.connection.sql(wrapped_query), eager_only=False)
+                    )
+                else:
+                    result = collect_to_polars(df)
+
+            if query and not isinstance(metadata_store.engine, IbisEngine):
+                result = pl.SQLContext(frames={table_name: result, "metadata": result}).execute(query, eager=True)
+
+            _write_output(result, format, output)
+
+            if output:
+                console.print(f"[green]✓[/green] Wrote to {output}")
+
+        except Exception as e:
+            error_msg = str(e)
+            error_console.print(f"[red]Error reading {feature_key.to_string()}:[/red] {error_msg}")
+            raise SystemExit(1)
+
+
+def _write_output(df: pl.DataFrame, fmt: WriteFormat, output: str | None) -> None:
+    """Write a Polars DataFrame in the given format, to a file or to stdout."""
+    if fmt == "csv":
+        import polars as pl
+
+        # CSV has no nested types, so Map, Struct and List columns are written as JSON text.
+        df = df.with_columns(
+            pl.struct(pl.col(name).alias("_")).struct.json_encode().str.extract(r'\{"_":(.*)\}', 1).alias(name)
+            for name, dtype in df.schema.items()
+            if dtype.is_nested()
+        )
+        if output:
+            df.write_csv(output)
+        else:
+            sys.stdout.write(df.write_csv())
+    elif fmt == "parquet":
+        df.write_parquet(output or sys.stdout.buffer)
+    elif fmt == "json":
+        if output:
+            df.write_json(output)
+        else:
+            sys.stdout.write(df.write_json())
+    elif fmt == "markdown":
+        lines = [
+            "| " + " | ".join(df.columns) + " |",
+            "| " + " | ".join("---" for _ in df.columns) + " |",
+            *("| " + " | ".join("" if v is None else str(v) for v in row) + " |" for row in df.iter_rows()),
+        ]
+        md = "\n".join(lines)
+        if output:
+            with open(output, "w", encoding="utf-8") as f:
+                f.write(md)
+        else:
+            sys.stdout.write(md)
+    else:
+        raise NotImplementedError(f"Unsupported format: {fmt}")
