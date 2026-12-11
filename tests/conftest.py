@@ -260,6 +260,11 @@ def pytest_addoption(parser):
         type=int,
         help="Only run random selected subset of N tests.",
     )
+    parser.addoption(
+        "--skip-services",
+        action="store_true",
+        help="Skip tests that need container services, for hosts that cannot run the Dagger engine.",
+    )
 
 
 def pytest_collection_modifyitems(session, config, items):
@@ -273,7 +278,7 @@ def pytest_collection_modifyitems(session, config, items):
 def clickhouse_server(pytestconfig: pytest.Config) -> Generator[dict[str, Any]]:
     """A ClickHouse server for the test session, run as a Dagger service."""
     image = service_image("clickhouse", pytestconfig.rootpath / "tests.toml")
-    with dagger_service(image, [8123], env={"CLICKHOUSE_SKIP_USER_SETUP": "1"}) as ports:
+    with dagger_service(pytestconfig, image, [8123], env={"CLICKHOUSE_SKIP_USER_SETUP": "1"}) as ports:
         yield {"host": "127.0.0.1", "port": ports[8123]}
 
 

@@ -6,7 +6,6 @@ work on a developer machine and inside `dagger check`.
 """
 
 import os
-import shutil
 import socket
 from collections.abc import AsyncGenerator, Callable, Generator, Mapping, Sequence
 from contextlib import asynccontextmanager, contextmanager
@@ -57,6 +56,7 @@ class ServiceSpec:
 
 @contextmanager
 def dagger_service(
+    config: pytest.Config,
     image: str,
     ports: Sequence[int],
     *,
@@ -66,22 +66,22 @@ def dagger_service(
     """Run `image` as a Dagger service and yield a map from each of its `ports` to a forwarded localhost port.
 
     `args` replaces the image's command; the entrypoint still runs.
-    Skips the test when the Dagger CLI is not installed.
+    Skips the test when pytest runs with `--skip-services`.
     """
-    with dagger_services({"service": ServiceSpec(image, ports, env=env or {}, args=args)}) as forwarded:
+    with dagger_services(config, {"service": ServiceSpec(image, ports, env=env or {}, args=args)}) as forwarded:
         yield forwarded["service"]
 
 
 @contextmanager
-def dagger_services(services: Mapping[str, ServiceSpec]) -> Generator[dict[str, dict[int, int]]]:
+def dagger_services(config: pytest.Config, services: Mapping[str, ServiceSpec]) -> Generator[dict[str, dict[int, int]]]:
     """Run `services` in one Dagger session and yield, for each name, a map from its ports to localhost ports.
 
     Each spec is one service in the session: a service that another one binds is the instance that the test process
     reaches through its forwarded ports.
-    Skips the test when the Dagger CLI is not installed.
+    Skips the test when pytest runs with `--skip-services`.
     """
-    if shutil.which("dagger") is None:
-        pytest.skip("Dagger CLI not found in PATH")
+    if config.getoption("--skip-services"):
+        pytest.skip("Service tests are disabled with --skip-services")
     with start_blocking_portal() as portal, portal.wrap_async_context_manager(_tunnels(services)) as forwarded:
         yield forwarded
 

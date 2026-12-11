@@ -59,7 +59,7 @@ def delta_services(pytestconfig: pytest.Config) -> Generator[DeltaServices]:
         env={"CLICKHOUSE_SKIP_USER_SETUP": "1"},
         bindings={RUSTFS_HOST: rustfs},
     )
-    with dagger_services({"clickhouse": clickhouse, RUSTFS_HOST: rustfs}) as ports:
+    with dagger_services(pytestconfig, {"clickhouse": clickhouse, RUSTFS_HOST: rustfs}) as ports:
         services = DeltaServices(clickhouse_port=ports["clickhouse"][8123], rustfs_port=ports[RUSTFS_HOST][9000])
         version = clickhouse_connect.get_client(host="127.0.0.1", port=services.clickhouse_port).server_version
         if tuple(int(part) for part in version.split(".")[:2]) < (26, 7):
