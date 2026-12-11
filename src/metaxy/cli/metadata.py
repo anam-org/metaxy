@@ -17,7 +17,7 @@ from metaxy.cli.utils import FeatureSelector, FilterArgs, GlobalFilterArgs, Outp
 WriteFormat: TypeAlias = Literal["csv", "json", "parquet", "markdown"]
 
 if TYPE_CHECKING:
-    import pyarrow as pa
+    import polars as pl
 
     from metaxy import FeatureDefinition
     from metaxy.graph.status import FeatureMetadataStatusWithIncrement
@@ -809,12 +809,12 @@ def read(
         $ metaxy metadata read my/feature --query "SELECT * FROM my__feature WHERE status = 'active'" -f csv
         ```
     """
-    import duckdb
+    import polars as pl
 
     from metaxy.cli.context import AppContext
     from metaxy.cli.utils import CLIError, CLIErrorCode, exit_with_error, load_graph_for_command
     from metaxy.ext.ibis.engine import IbisEngine
-    from metaxy.utils import collect_to_arrow
+    from metaxy.utils import collect_to_polars
 
     filters = filters or []
     context = AppContext.get()
@@ -845,24 +845,20 @@ def read(
                 if query and isinstance(metadata_store.engine, IbisEngine):
                     import ibis
 
-                    ibis_expr = df.to_native()
-                    base_sql = ibis.to_sql(ibis_expr)
+                    base_sql = ibis.to_sql(df.to_native())
                     wrapped_query = (
                         f"WITH {table_name} AS ({base_sql}), metadata AS (SELECT * FROM {table_name}) {query}"
                     )
-                    res = metadata_store.engine.connection.sql(wrapped_query)
-                    arrow_table = collect_to_arrow(nw.from_native(res, eager_only=False))
+                    result = collect_to_polars(
+                        nw.from_native(metadata_store.engine.connection.sql(wrapped_query), eager_only=False)
+                    )
                 else:
-                    arrow_table = collect_to_arrow(df)
+                    result = collect_to_polars(df)
 
             if query and not isinstance(metadata_store.engine, IbisEngine):
-                con = duckdb.connect()
-                con.register(table_name, arrow_table)
-                con.register("metadata", arrow_table)
-                arrow_table = con.query(query).fetch_arrow_table()
+                result = pl.SQLContext(frames={table_name: result, "metadata": result}).execute(query, eager=True)
 
-            # --- Output ---
-            _write_output(arrow_table, format, output)
+            _write_output(result, format, output)
 
             if output:
                 console.print(f"[green]✓[/green] Wrote to {output}")
@@ -873,46 +869,33 @@ def read(
             raise SystemExit(1)
 
 
-def _write_output(table: pa.Table, fmt: WriteFormat, output: str | None) -> None:  # noqa: F821
-    """Write a PyArrow Table in the given format."""
-    import duckdb
-
-    con = duckdb.connect()
-    con.register("_output", table)
-
+def _write_output(df: pl.DataFrame, fmt: WriteFormat, output: str | None) -> None:
+    """Write a Polars DataFrame in the given format, to a file or to stdout."""
     if fmt == "csv":
-        if output:
-            con.execute(f"COPY _output TO '{output}' (FORMAT CSV, HEADER)")
-        else:
-            sys.stdout.write(con.query("SELECT * FROM _output").df().to_csv(index=False))
-    elif fmt == "parquet":
-        if output:
-            con.execute(f"COPY _output TO '{output}' (FORMAT PARQUET)")
-        else:
-            import pyarrow.parquet as pq
+        import polars as pl
 
-            pq.write_table(table, sys.stdout.buffer)
-    elif fmt == "json":
-        result = con.query("SELECT * FROM _output").fetch_arrow_table()
-        rows = result.to_pydict()
-        # Convert to list of dicts
-        keys = list(rows.keys())
-        records = [{k: rows[k][i] for k in keys} for i in range(result.num_rows)]
-        content = json.dumps(records, default=str)
+        # CSV has no nested types, so Map, Struct and List columns are written as JSON text.
+        df = df.with_columns(
+            pl.struct(pl.col(name).alias("_")).struct.json_encode().str.extract(r'\{"_":(.*)\}', 1).alias(name)
+            for name, dtype in df.schema.items()
+            if dtype.is_nested()
+        )
         if output:
-            with open(output, "w", encoding="utf-8") as f:
-                f.write(content)
+            df.write_csv(output)
         else:
-            sys.stdout.write(content)
+            sys.stdout.write(df.write_csv())
+    elif fmt == "parquet":
+        df.write_parquet(output or sys.stdout.buffer)
+    elif fmt == "json":
+        if output:
+            df.write_json(output)
+        else:
+            sys.stdout.write(df.write_json())
     elif fmt == "markdown":
-        result = con.query("SELECT * FROM _output").fetch_arrow_table()
-        columns = result.column_names
-        data = result.to_pydict()
-        rows = (["" if data[col][i] is None else str(data[col][i]) for col in columns] for i in range(result.num_rows))
         lines = [
-            "| " + " | ".join(columns) + " |",
-            "| " + " | ".join("---" for _ in columns) + " |",
-            *("| " + " | ".join(row) + " |" for row in rows),
+            "| " + " | ".join(df.columns) + " |",
+            "| " + " | ".join("---" for _ in df.columns) + " |",
+            *("| " + " | ".join("" if v is None else str(v) for v in row) + " |" for row in df.iter_rows()),
         ]
         md = "\n".join(lines)
         if output:

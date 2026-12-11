@@ -1,6 +1,8 @@
 """Refactored tests for the metadata read CLI command."""
 
 import json
+from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
@@ -179,3 +181,68 @@ def test_metadata_read_output_file_csv(project_with_data, tmp_path, capsys):
     assert "sample_uid" in content
     assert "value" in content
     assert "category" in content
+    assert '"{""default"":""hash1""}"' in content
+
+
+@pytest.fixture
+def polars_project_with_data(tmp_path: Path) -> Iterator[TempMetaxyProject]:
+    """A project whose default store runs on the Polars engine with Delta storage."""
+    config_content = f'''project = "test"
+store = "dev"
+
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{(tmp_path / "dev").as_posix()}"
+'''
+    project = TempMetaxyProject(tmp_path, config_content=config_content)
+    with project.with_features(_define_features):
+        import polars as pl
+        from metaxy.models.types import FeatureKey
+
+        data = pl.DataFrame(
+            {
+                "sample_uid": [1, 2, 3],
+                "value": ["val_1", "val_2", "val_3"],
+                "category": ["A", "B", "A"],
+                "metaxy_provenance_by_field": [{"default": "hash1"}, {"default": "hash2"}, {"default": "hash3"}],
+            }
+        )
+        with project.graph.use(), project.stores["dev"].open("w"):
+            project.stores["dev"].write(FeatureKey(["files_root"]), data)
+
+        yield project
+
+
+@pytest.mark.parametrize("table", ["files_root", "metadata"])
+def test_metadata_read_query_uses_polars_sql(
+    polars_project_with_data: TempMetaxyProject,
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+    table: str,
+) -> None:
+    """The --query path on a non-Ibis store runs through Polars SQL under both table names."""
+    from unittest import mock
+
+    import polars as pl
+
+    spy = mock.Mock(wraps=pl.SQLContext)
+    monkeypatch.setattr(pl, "SQLContext", spy)
+
+    result = polars_project_with_data.run_cli(
+        [
+            "metadata",
+            "read",
+            "files_root",
+            "-f",
+            "json",
+            "--query",
+            f"SELECT count(*) AS cnt FROM {table} WHERE category = 'A'",
+        ],
+        capsys=capsys,
+    )
+    assert result.returncode == 0
+    assert json.loads(result.stdout) == [{"cnt": 2}]
+    spy.assert_called_once()
