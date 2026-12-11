@@ -2,12 +2,13 @@
 
 from typing import Annotated
 
-from dagger import Doc, check, function, generate, object_type
-from dagger_clients.core import Changeset, Container, Directory, Secret, Workspace
+from dagger import Doc, check, function, object_type
+from dagger_clients.core import Container, Secret, Workspace
 
-from metaxy_ci import docs, plugin
+from metaxy_ci import plugin
 from metaxy_ci.args import AptPackages, Extras, Groups, Overrides, PythonVersion
 from metaxy_ci.containers import dev_container, image
+from metaxy_ci.docs import Docs
 from metaxy_ci.tests import ExtraTestSuites, TestSuites, suite_names
 
 
@@ -89,57 +90,12 @@ class MetaxyCi:
         )
 
     @function
-    async def docs_container(self) -> Container:
-        """The container that builds the documentation, with the source tree."""
-        return await docs.docs_container(self.ws)
-
-    @generate
-    @function
-    async def docs_content(self) -> Changeset:
-        """Generate the documentation content that pages include with snippets, in docs/.generated."""
-        return await docs.generate(self.ws)
-
-    @function
-    async def docs_site(self) -> Directory:
-        """The built documentation site, with the slides and the paper."""
-        return await docs.site(self.ws)
-
-    @check
-    @function
-    async def docs(self) -> None:
-        """Build the documentation with `zensical build --strict`."""
-        await (await self.docs_site()).sync()
-
-    @check
-    @function
-    async def docs_snippets(self) -> None:
-        """Test the code blocks in the documentation."""
-        await (await docs.docs_container(self.ws)).with_exec(["python", "-m", "pytest", "./docs"]).sync()
+    def docs(self) -> Docs:
+        """The documentation: its content, the site build, the code block tests and the deployments."""
+        return Docs(ws=self.ws)
 
     @check
     @function
     async def claude_plugin(self) -> None:
         """Validate the Claude Code plugin manifest and the files it references."""
         await plugin.validate(self.ws)
-
-    @function(cache="never")
-    async def deploy_docs(
-        self,
-        version: Annotated[str, Doc("Documentation version, e.g. v1.0.0 or main.")],
-        github_token: Annotated[Secret, Doc("GitHub token that can push to the gh-pages branch.")],
-        alias: Annotated[str, Doc("Alias to point at this version, e.g. latest.")] = "",
-        default: Annotated[str, Doc("Version or alias that the docs root redirects to, e.g. stable.")] = "",
-        prerelease: Annotated[bool, Doc("Show the unstable version banner.")] = False,
-        hidden: Annotated[bool, Doc("Leave this version out of the version selector, e.g. for previews.")] = False,
-    ) -> None:
-        """Build the documentation and push it to the gh-pages branch with mike."""
-        await docs.deploy(self.ws, version, github_token, alias, default, prerelease, hidden)
-
-    @function(cache="never")
-    async def delete_docs(
-        self,
-        version: Annotated[str, Doc("Documentation version to remove, e.g. pr-123.")],
-        github_token: Annotated[Secret, Doc("GitHub token that can push to the gh-pages branch.")],
-    ) -> None:
-        """Remove a documentation version from the gh-pages branch with mike."""
-        await docs.delete(self.ws, version, github_token)

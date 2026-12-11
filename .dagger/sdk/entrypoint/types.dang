@@ -3,6 +3,48 @@
 type ModuleTypes {
   pub all: [TypeDef!]! {
     [
+      typeDef.withObject("Docs", description: "The documentation: its content, the site build, the code block tests and the deployments.")
+        .withFunction(
+          function("build", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
+            .withDescription("Build the documentation with `zensical build --strict`.")
+            .withCheck
+        )
+        .withFunction(
+          function("container", typeDef.withObject("Container"))
+            .withDescription("The container that builds the documentation, with the source tree.")
+        )
+        .withFunction(
+          function("content", typeDef.withObject("Changeset"))
+            .withDescription("Generate the documentation content that pages include with snippets, in docs/.generated.")
+            .withGenerator
+        )
+        .withFunction(
+          function("delete", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
+            .withDescription("Remove a documentation version from the gh-pages branch with mike.")
+            .withCachePolicy(FunctionCachePolicy.NEVER)
+            .withArg("version", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Documentation version to remove, e.g. pr-123.")
+            .withArg("github_token", typeDef.withObject("Secret"), description: "GitHub token that can push to the gh-pages branch.")
+        )
+        .withFunction(
+          function("deploy", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
+            .withDescription("Build the documentation and push it to the gh-pages branch with mike.")
+            .withCachePolicy(FunctionCachePolicy.NEVER)
+            .withArg("version", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Documentation version, e.g. v1.0.0 or main.")
+            .withArg("github_token", typeDef.withObject("Secret"), description: "GitHub token that can push to the gh-pages branch.")
+            .withArg("alias", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Alias to point at this version, e.g. latest.", defaultValue: ("\"\"" :: Dagger.JSON!))
+            .withArg("default", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Version or alias that the docs root redirects to, e.g. stable.", defaultValue: ("\"\"" :: Dagger.JSON!))
+            .withArg("prerelease", typeDef.withKind(TypeDefKind.BOOLEAN_KIND), description: "Show the unstable version banner.", defaultValue: ("false" :: Dagger.JSON!))
+            .withArg("hidden", typeDef.withKind(TypeDefKind.BOOLEAN_KIND), description: "Leave this version out of the version selector, e.g. for previews.", defaultValue: ("false" :: Dagger.JSON!))
+        )
+        .withFunction(
+          function("site", typeDef.withObject("Directory"))
+            .withDescription("The built documentation site, with the slides and the paper.")
+        )
+        .withFunction(
+          function("snippets", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
+            .withDescription("Test the code blocks in the documentation.")
+            .withCheck
+        ),
       typeDef.withObject("ServiceImage", description: "The image of a service that the test fixtures start.")
         .withField("name", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Service name in tests.toml, e.g. clickhouse.")
         .withField("image", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Image reference."),
@@ -67,45 +109,8 @@ type ModuleTypes {
             .withCheck
         )
         .withFunction(
-          function("delete_docs", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
-            .withDescription("Remove a documentation version from the gh-pages branch with mike.")
-            .withCachePolicy(FunctionCachePolicy.NEVER)
-            .withArg("version", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Documentation version to remove, e.g. pr-123.")
-            .withArg("github_token", typeDef.withObject("Secret"), description: "GitHub token that can push to the gh-pages branch.")
-        )
-        .withFunction(
-          function("deploy_docs", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
-            .withDescription("Build the documentation and push it to the gh-pages branch with mike.")
-            .withCachePolicy(FunctionCachePolicy.NEVER)
-            .withArg("version", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Documentation version, e.g. v1.0.0 or main.")
-            .withArg("github_token", typeDef.withObject("Secret"), description: "GitHub token that can push to the gh-pages branch.")
-            .withArg("alias", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Alias to point at this version, e.g. latest.", defaultValue: ("\"\"" :: Dagger.JSON!))
-            .withArg("default", typeDef.withKind(TypeDefKind.STRING_KIND), description: "Version or alias that the docs root redirects to, e.g. stable.", defaultValue: ("\"\"" :: Dagger.JSON!))
-            .withArg("prerelease", typeDef.withKind(TypeDefKind.BOOLEAN_KIND), description: "Show the unstable version banner.", defaultValue: ("false" :: Dagger.JSON!))
-            .withArg("hidden", typeDef.withKind(TypeDefKind.BOOLEAN_KIND), description: "Leave this version out of the version selector, e.g. for previews.", defaultValue: ("false" :: Dagger.JSON!))
-        )
-        .withFunction(
-          function("docs", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
-            .withDescription("Build the documentation with `zensical build --strict`.")
-            .withCheck
-        )
-        .withFunction(
-          function("docs_container", typeDef.withObject("Container"))
-            .withDescription("The container that builds the documentation, with the source tree.")
-        )
-        .withFunction(
-          function("docs_content", typeDef.withObject("Changeset"))
-            .withDescription("Generate the documentation content that pages include with snippets, in docs/.generated.")
-            .withGenerator
-        )
-        .withFunction(
-          function("docs_site", typeDef.withObject("Directory"))
-            .withDescription("The built documentation site, with the slides and the paper.")
-        )
-        .withFunction(
-          function("docs_snippets", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))
-            .withDescription("Test the code blocks in the documentation.")
-            .withCheck
+          function("docs", typeDef.withObject("Docs"))
+            .withDescription("The documentation: its content, the site build, the code block tests and the deployments.")
         )
         .withFunction(
           function("dprint", typeDef.withOptional(true).withKind(TypeDefKind.VOID_KIND))

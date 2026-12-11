@@ -34,6 +34,6 @@ jobs:
           version: 1.0.0-beta.32
           cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
           call: >-
-            --engine=cloud delete-docs
+            --engine=cloud docs delete
             --version pr-${{ github.event.pull_request.number }}
             --github-token env://GITHUB_TOKEN
