@@ -55,7 +55,7 @@ claude-resolve-conflicts prompt="":
 docs-generate:
     uv run --group docs metaxy-docs-generate
 
-# Place the paper and the slides page below docs/. `dagger api call docs-site` also builds the slide deck.
+# Place the paper and the slides page below docs/. `dagger api call docs site` also builds the slide deck.
 docs-mounts:
     rm -rf docs/slides docs/publications
     mkdir -p docs/slides/2026-introducing-metaxy docs/publications

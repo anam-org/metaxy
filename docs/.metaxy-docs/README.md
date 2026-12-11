@@ -24,7 +24,7 @@ The generator renders each block to `docs/.generated/<page path>/<name>.md`.
 The output is committed, so the site builds without running the generator.
 
 Run it with `just docs-generate`, or with `dagger generate`.
-The `docs-content/stale` Dagger check fails when the committed output is out of date.
+The `docs/content/stale` Dagger check fails when the committed output is out of date.
 
 ## Block kinds
 

@@ -74,7 +74,7 @@ jobs:
           DOCS_PRERELEASE: ${{ inputs.docs-prerelease }}
           DOCS_HIDDEN: ${{ inputs.docs-hidden }}
         run: >
-          dagger call --engine=cloud deploy-docs
+          dagger call --engine=cloud docs deploy
           --version "$DOCS_VERSION"
           --alias "$DOCS_ALIAS"
           --default "$DOCS_DEFAULT"
