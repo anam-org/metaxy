@@ -186,6 +186,11 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
         super().open(mode)
         self._load_extensions()
 
+    @property
+    def is_read_only(self) -> bool:
+        """DuckDB fixes `read_only` when the connection opens."""
+        return bool(self.connection_params.get("read_only", False))
+
     def _create_default_connectors(self) -> list[ReadOnlyConnector[DuckDBBackend, Any, Any]]:
         from metaxy.ext.duckdb.connectors.delta import DuckDBDeltaReadOnlyConnector
         from metaxy.ext.duckdb.connectors.ducklake import DuckDBDuckLakeConnector
