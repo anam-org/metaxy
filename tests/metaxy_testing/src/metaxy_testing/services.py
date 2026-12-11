@@ -8,6 +8,7 @@ fixtures work on a developer machine and inside `dagger check`.
 import os
 import shlex
 import shutil
+import signal
 import socket
 import subprocess
 import tempfile
@@ -146,7 +147,9 @@ def _up(pipeline: str, ports: Sequence[int], timeout: float) -> Generator[dict[i
                     _wait_for_port(process, local_port, deadline, log_path)
                 yield local_ports
             finally:
-                process.terminate()
+                # SIGTERM kills the CLI before it ends its spans, which then stay open until the
+                # outer Dagger session ends. SIGINT stops it cleanly.
+                process.send_signal(signal.SIGINT)
                 try:
                     process.wait(timeout=30)
                 except subprocess.TimeoutExpired:
