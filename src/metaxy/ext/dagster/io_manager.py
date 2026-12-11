@@ -63,6 +63,13 @@ class MetaxyIOManager(dg.ConfigurableIOManager):
 
         This key is commonly used to configure partitioning behavior by various Dagster IO managers.
 
+    !!! note "Inputs are lazy frames"
+
+        An input is a lazy frame that the asset collects after the IO manager has closed the store. The frames of
+        most stores collect at any time. An Ibis engine that closes its connection with the store cannot collect them:
+        set [`keep_connection_open`][metaxy.ext.ibis.engine.IbisEngine] on the engine. A `DuckDBEngine` on a local
+        database file closes its connection by default, so that other processes can open the file.
+
     """
 
     store: dg.ResourceDependency[MetaxyStoreFromConfigResource] = pydantic.Field(

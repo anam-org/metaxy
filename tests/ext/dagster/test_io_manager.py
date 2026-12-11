@@ -436,6 +436,35 @@ class TestMetaxyIOManagerLoadInput:
         assert "data" in captured_input
         assert len(captured_input["data"]) == 2
 
+    def test_load_input_collects_from_a_kept_duckdb_connection(
+        self,
+        upstream_feature: type[mx.BaseFeature],
+        downstream_feature: type[mx.BaseFeature],
+        kept_duckdb_resources: dict[str, Any],
+        instance: dg.DagsterInstance,
+    ):
+        """An input from a DuckDB store with a kept connection collects in the asset body, after the store closes."""
+        collected: dict[str, list[str]] = {}
+
+        @dg.asset(
+            metadata={"metaxy/feature": "features/upstream"},
+            io_manager_key="metaxy_io_manager",
+        )
+        def upstream():
+            return pl.DataFrame({"id": ["a", "b"], "metaxy_provenance_by_field": [{"value": "h1"}, {"value": "h2"}]})
+
+        @dg.asset(
+            metadata={"metaxy/feature": "features/downstream"},
+            io_manager_key="metaxy_io_manager",
+        )
+        def downstream(upstream: nw.LazyFrame) -> None:
+            collected["ids"] = sorted(upstream.collect()["id"].to_list())
+
+        result = dg.materialize([upstream, downstream], resources=kept_duckdb_resources, instance=instance)
+
+        assert result.success
+        assert collected["ids"] == ["a", "b"]
+
 
 class TestMetaxyIOManagerMetadata:
     """Test metadata attachment functionality."""

@@ -73,6 +73,20 @@ def duckdb_in_memory_resources() -> Iterator[dict[str, Any]]:
         }
 
 
+@pytest.fixture(params=["in_memory", "kept_local_file"])
+def kept_duckdb_resources(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[dict[str, Any]]:
+    """Dagster resources with a DuckDB store whose connection stays open after the store closes."""
+    engine: dict[str, Any] = {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"}
+    if request.param == "kept_local_file":
+        engine |= {"database": str(tmp_path / "store.duckdb"), "keep_connection_open": True}
+    with mx.MetaxyConfig(stores={"dev": mx.StoreConfig(engine=engine, auto_create_tables=True)}).use():
+        store = mxd.MetaxyStoreFromConfigResource(name="dev")
+        yield {
+            "store": store,
+            "metaxy_io_manager": mxd.MetaxyIOManager(store=store),
+        }
+
+
 @pytest.fixture
 def instance() -> Iterator[dg.DagsterInstance]:
     """Ephemeral Dagster instance for testing."""
