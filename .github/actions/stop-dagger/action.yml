@@ -1,0 +1,21 @@
+name: Stop Dagger
+description: >
+  Stop the engine that setup-dagger started on the runner and save its state to the Actions cache.
+  It does nothing when the job runs on Dagger Cloud.
+
+runs:
+  using: composite
+  steps:
+    - name: Stop the engine and pack its state
+      if: ${{ !cancelled() && env.DAGGER_ENGINE == 'container://dagger-engine' }}
+      shell: bash
+      run: |
+        docker stop --time 120 dagger-engine
+        sudo tar --xattrs --xattrs-include='*' -cf "$RUNNER_TEMP/dagger-engine.tar" -C "$RUNNER_TEMP/dagger-engine" .
+
+    - name: Save the engine state
+      if: ${{ !cancelled() && env.DAGGER_ENGINE == 'container://dagger-engine' }}
+      uses: actions/cache/save@v6.1.0
+      with:
+        path: ${{ runner.temp }}/dagger-engine.tar
+        key: ${{ env.DAGGER_ENGINE_CACHE_KEY }}
