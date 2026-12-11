@@ -159,6 +159,10 @@ dev = [
   "metaxy-docs",
   "tach>=0.34.0",
   "dagger-pytest-otel>=0.3.1",
+  # Pinned to the Dagger CLI version in devenv.nix and the CI workflows.
+  "dagger-clients-core==1.0.0b32",
+  "dagger-io==1.0.0b32",
+  "anyio>=4.12.0",
 ]
 
 examples = [

@@ -14,7 +14,7 @@ from metaxy.ext.clickhouse import ClickHouseDeltaConnector
 from metaxy.ext.clickhouse.engine import ClickHouseEngine
 from metaxy.ext.delta import DeltaStorage, DeltaTableRef
 from metaxy.metadata_store import MetadataStore
-from metaxy_testing.services import dagger_services, service_image, service_pipeline
+from metaxy_testing.services import ServiceSpec, dagger_services, service_image
 
 from tests.metadata_stores.shared import (
     CRUDTests,
@@ -48,21 +48,18 @@ def delta_services(pytestconfig: pytest.Config) -> Generator[DeltaServices]:
     Skips when the server is older than ClickHouse 26.7, which cannot write Delta Lake tables.
     """
     config_path = pytestconfig.rootpath / "tests.toml"
-    rustfs = service_pipeline(
+    rustfs = ServiceSpec(
         service_image("rustfs", config_path),
         [9000],
         env={"RUSTFS_ACCESS_KEY": RUSTFS_ACCESS_KEY, "RUSTFS_SECRET_KEY": RUSTFS_SECRET_KEY},
     )
-    clickhouse = service_pipeline(
+    clickhouse = ServiceSpec(
         service_image("clickhouse", config_path),
         [8123],
         env={"CLICKHOUSE_SKIP_USER_SETUP": "1"},
         bindings={RUSTFS_HOST: rustfs},
     )
-    with dagger_services(
-        {"clickhouse": (clickhouse, [8123]), RUSTFS_HOST: (rustfs, [9000])},
-        forwarder_image=service_image("socat", config_path),
-    ) as ports:
+    with dagger_services({"clickhouse": clickhouse, RUSTFS_HOST: rustfs}) as ports:
         services = DeltaServices(clickhouse_port=ports["clickhouse"][8123], rustfs_port=ports[RUSTFS_HOST][9000])
         version = clickhouse_connect.get_client(host="127.0.0.1", port=services.clickhouse_port).server_version
         if tuple(int(part) for part in version.split(".")[:2]) < (26, 7):
