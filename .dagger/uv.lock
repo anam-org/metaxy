@@ -148,14 +148,14 @@ wheels = [
 
 [[package]]
 name = "dagger-clients-core"
-version = "1.0.0b31"
+version = "1.0.0b32"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "dagger-io" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cd/5a/aee31290188c83187d1bd63143e468c00147be41f553c8ad2041af3fb434/dagger_clients_core-1.0.0b31.tar.gz", hash = "sha256:ef81ee6103ec98c55c0219bc4dd5630540fa960ed4cd738fd347eaea17ee29f2", size = 117011, upload-time = "2026-12-01T15:44:49.035Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ee/b1/071cb580c7da08b778ee89149b8cdd2e71e9ecad223ee6455297af946492/dagger_clients_core-1.0.0b32.tar.gz", hash = "sha256:b120f7f40716c6dac4c90789fbee648c968b660abdd50688e13f5da2023fe551", size = 117011, upload-time = "2026-12-09T11:35:03.357Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b3/62/a9d2b089339bc3137af9e2b8267468d292ecfccbad17208f42fa72579bc8/dagger_clients_core-1.0.0b31-py3-none-any.whl", hash = "sha256:df6a75c6ac875d6268d0b20e32cf183b9112ff09b1d633eaae67a6ffbe12ae51", size = 118071, upload-time = "2026-12-01T15:44:47.926Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/e5/9e29dace1b9ca30b6bc9167baada28a0c839d9367461dbdd9f3d728afa87/dagger_clients_core-1.0.0b32-py3-none-any.whl", hash = "sha256:5200da8652876e5490f045047a9044fbc9af713820ae8efe2e6ecc47497b1d30", size = 118070, upload-time = "2026-12-09T11:35:01.84Z" },
 ]
 
 [[package]]
@@ -169,13 +169,13 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dagger-clients-core", specifier = "==1.0.0b31" },
-    { name = "dagger-io", specifier = "==1.0.0b31" },
+    { name = "dagger-clients-core", specifier = "==1.0.0b32" },
+    { name = "dagger-io", specifier = "==1.0.0b32" },
 ]
 
 [[package]]
 name = "dagger-io"
-version = "1.0.0b31"
+version = "1.0.0b32"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -189,9 +189,9 @@ dependencies = [
     { name = "rich" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f4/96/b50967ac74264a7863e1cde507d0a88de0d425b03f18e85144108da5eb65/dagger_io-1.0.0b31.tar.gz", hash = "sha256:e11786dddc6f52318b0e878467786519a9fc3d81d36c8a86931604cfa17f6fad", size = 75393, upload-time = "2026-12-01T15:44:47.069Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a4/fc/5b3897abf200d1b95677a72f69a841f4f5af86627694496813b591acac95/dagger_io-1.0.0b32.tar.gz", hash = "sha256:b9a1838fd34636d6ff8b7e3a7822e7a51ce72d06d1a3cc4a2afe473b702dbb1d", size = 75411, upload-time = "2026-12-09T11:35:01.039Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5b/62/6f6465c36c9fb9ad33ed5cde52b604e00160a5f98e51c4e55493d4a7d47f/dagger_io-1.0.0b31-py3-none-any.whl", hash = "sha256:29cad00b3be0b6caf614c774c8769d7c9cafe560c99604ee676953628ab2209e", size = 85323, upload-time = "2026-12-01T15:44:46.111Z" },
+    { url = "https://files.pythonhosted.org/packages/46/9e/de16ed77a5eaf86d0fd6c71a02b1033f4e3a7c2a798fdeb16888818b325e/dagger_io-1.0.0b32-py3-none-any.whl", hash = "sha256:922d2652c4f0d6beb7cfdfc8c3f3dd42f2a4f2ab7e1aaaa231a2dc86cd09a287", size = 85324, upload-time = "2026-12-09T11:34:59.899Z" },
 ]
 
 [[package]]
@@ -286,9 +286,9 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dagger-clients-core", specifier = "==1.0.0b31" },
+    { name = "dagger-clients-core", specifier = "==1.0.0b32" },
     { name = "dagger-clients-uv", editable = "clients/uv" },
-    { name = "dagger-io", specifier = "==1.0.0b31" },
+    { name = "dagger-io", specifier = "==1.0.0b32" },
     { name = "tomlkit", specifier = ">=0.13.2" },
 ]
 
