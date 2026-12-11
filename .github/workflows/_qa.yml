@@ -105,20 +105,27 @@ jobs:
         with:
           # The suites read the history since the merge base with main to skip unaffected tests.
           fetch-depth: 0
-      - name: Install Dagger
-        run: curl -fsSL https://dl.dagger.io/dagger/install.sh | DAGGER_VERSION=1.0.0-beta.32 BIN_DIR="$HOME/.local/bin" sh
+      # Pull requests from forks get no Dagger Cloud token, so their runs use an engine on the runner.
+      - name: Set up Dagger
+        uses: ./.github/actions/setup-dagger
+        with:
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+          cache-key: test-extra-${{ matrix.suite }}
       - name: Run ${{ matrix.suite }} tests
         env:
           DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
         # On main, the suites upload coverage to Codecov with the token.
         run: >
-          dagger call --engine=cloud
+          dagger call
           ${{ github.ref == 'refs/heads/main' && '--codecov-token env://CODECOV_TOKEN' || '' }}
           ${{ !inputs.use-tach && '--full' || '' }}
           extra-tests
           get --key ${{ matrix.suite }}
           run
+      - name: Stop Dagger
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/stop-dagger
 
   test-python-versions:
     needs: filter
@@ -139,17 +146,24 @@ jobs:
         with:
           # The suites read the history since the merge base with main to skip unaffected tests.
           fetch-depth: 0
-      - name: Install Dagger
-        run: curl -fsSL https://dl.dagger.io/dagger/install.sh | DAGGER_VERSION=1.0.0-beta.32 BIN_DIR="$HOME/.local/bin" sh
+      # Pull requests from forks get no Dagger Cloud token, so their runs use an engine on the runner.
+      - name: Set up Dagger
+        uses: ./.github/actions/setup-dagger
+        with:
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+          cache-key: python-${{ matrix.python-version }}
       - name: Run the test suites on Python ${{ matrix.python-version }}
         env:
           DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}
         # The python-<version> workspace environments in dagger.toml set the suites' Python version,
         # and the python-<version>-full ones also run every test.
         run: >
-          dagger check --engine=cloud
+          dagger check
           --env "python-${{ matrix.python-version }}${{ !inputs.use-tach && '-full' || '' }}"
           'dag+check://?check=run'
+      - name: Stop Dagger
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/stop-dagger
 
   test-windows:
     needs: filter

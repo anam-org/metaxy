@@ -1,0 +1,67 @@
+name: Set up Dagger
+description: >
+  Install the Dagger CLI and select its engine. With a Dagger Cloud token, the CLI runs on Dagger Cloud.
+  Without one, as on pull requests from forks, it runs on an engine on the runner, whose state the Actions
+  cache keeps between runs. Run the stop-dagger action at the end of the job to save that state.
+
+inputs:
+  cloud-token:
+    description: 'Dagger Cloud token. Leave it empty to run the engine on the runner.'
+    default: ''
+  cache-key:
+    description: 'Name of the job in the cache key of the engine state'
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install Dagger
+      uses: dagger/dagger-for-github@v8.4.1
+      with:
+        version: 1.0.0-beta.32
+
+    - name: Use Dagger Cloud
+      if: inputs.cloud-token != ''
+      shell: bash
+      run: echo "DAGGER_ENGINE=cloud" >> "$GITHUB_ENV"
+
+    # The CLI reports the engine image of its own version.
+    - name: Find the engine image
+      id: engine
+      if: inputs.cloud-token == ''
+      shell: bash
+      run: |
+        image=$(dagger version | awk '$1 == "runner-host:" { sub("^image://", "", $2); print $2 }')
+        echo "image=$image" >> "$GITHUB_OUTPUT"
+        echo "tag=${image##*:}" >> "$GITHUB_OUTPUT"
+
+    # Each run saves a new entry, so the most recent state of the same job wins, then of any job.
+    - name: Restore the engine state
+      id: restore
+      if: inputs.cloud-token == ''
+      uses: actions/cache/restore@v6.1.0
+      with:
+        path: ${{ runner.temp }}/dagger-engine.tar
+        key: dagger-engine-${{ steps.engine.outputs.tag }}-${{ runner.arch }}-${{ inputs.cache-key }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          dagger-engine-${{ steps.engine.outputs.tag }}-${{ runner.arch }}-${{ inputs.cache-key }}-
+          dagger-engine-${{ steps.engine.outputs.tag }}-${{ runner.arch }}-
+
+    # The engine state holds root-owned files and overlay xattrs, so root packs and unpacks it as a tarball.
+    - name: Start the engine on the runner
+      if: inputs.cloud-token == ''
+      shell: bash
+      env:
+        IMAGE: ${{ steps.engine.outputs.image }}
+        CACHE_KEY: ${{ steps.restore.outputs.cache-primary-key }}
+      run: |
+        sudo mkdir -p "$RUNNER_TEMP/dagger-engine"
+        if [ -f "$RUNNER_TEMP/dagger-engine.tar" ]; then
+          sudo tar --xattrs --xattrs-include='*' -xpf "$RUNNER_TEMP/dagger-engine.tar" -C "$RUNNER_TEMP/dagger-engine"
+          rm "$RUNNER_TEMP/dagger-engine.tar"
+        fi
+        docker run --detach --privileged --name dagger-engine \
+          --volume "$RUNNER_TEMP/dagger-engine:/var/lib/dagger" \
+          "$IMAGE"
+        echo "DAGGER_ENGINE=container://dagger-engine" >> "$GITHUB_ENV"
+        echo "DAGGER_ENGINE_CACHE_KEY=$CACHE_KEY" >> "$GITHUB_ENV"

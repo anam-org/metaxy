@@ -28,6 +28,7 @@
 ["","oci-sha",["docker.io/library/busybox:1.38.0"],"sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4"]
 ["","oci-sha",["docker.io/library/golang:1.25-alpine"],"sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59"]
 ["","oci-sha",["docker.io/library/node:24-slim"],"sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8"]
+["","oci-sha",["docker.io/library/node:25-slim"],"sha256:81db02c4b671288a03915da9534dbd54f96d0e7c24d80ccc54f5b36b2e684370"]
 ["","oci-sha",["docker.io/library/python:3.11-slim"],"sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34"]
 ["","oci-sha",["docker.io/library/python:3.12-slim"],"sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016"]
 ["","oci-sha",["docker.io/library/python:3.13-slim"],"sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7"]
