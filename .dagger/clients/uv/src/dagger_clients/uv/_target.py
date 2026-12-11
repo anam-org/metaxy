@@ -2,5 +2,5 @@
 
 NAME = "uv"
 REF = "github.com/typesafe-ai/daggerverse/uv@main"
-PIN = "489f4f95e8f5aab88c13a03b248dc872ccbea18e"
+PIN = "828ada4497081023a7b8b7d0a5039ba24d3881a9"
 CORE_DIGEST = "sha256:0a953d8da0b8854caba2820a8450a4d829101f614bb7cabc456063f423cecaeb"
