@@ -1362,13 +1362,18 @@ class MetadataStore:
         """Check if store is open in write mode.
 
         Raises:
-            StoreNotOpenError: If store is not open or not in write mode
+            StoreNotOpenError: If store is not open, not in write mode, or its connection is read-only
         """
         self._check_open()
         if self._access_mode != "w":
             raise StoreNotOpenError(
                 f"{self.__class__.__name__} is open in read mode. "
                 'Write operations require write mode: `with store.open(mode="w"): ...`'
+            )
+        if self._engine.is_read_only:
+            raise StoreNotOpenError(
+                f'{self!r} has a read-only connection, so a nested `store.open(mode="w")` cannot write. '
+                "Close the read session first."
             )
 
     # ========== Hash Algorithm Validation ==========

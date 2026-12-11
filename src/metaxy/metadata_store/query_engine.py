@@ -163,6 +163,11 @@ class QueryEngine(ABC, Generic[ConnT]):
         """The query engine's active connection."""
         ...
 
+    @property
+    def is_read_only(self) -> bool:
+        """Whether the open connection is read-only and refuses writes."""
+        return False
+
     # --- lifecycle -----------------------------------------------------------
 
     @abstractmethod

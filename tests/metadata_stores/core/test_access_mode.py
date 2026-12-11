@@ -411,6 +411,31 @@ def test_nested_write_mode_escalates(tmp_path: Path, test_graph: FeatureGraph, t
             store.write(test_features["UpstreamFeatureA"], metadata)
 
 
+def test_nested_write_mode_on_read_only_duckdb_raises(
+    tmp_path: Path, test_graph: FeatureGraph, test_features: dict[str, Any]
+) -> None:
+    """A nested open("w") on a read-only DuckDB connection raises a Metaxy error, not a DuckDB one."""
+    db_path = tmp_path / "test.duckdb"
+    with MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True).open("w"):
+        pass
+
+    store = MetadataStore(engine=DuckDBEngine(db_path), auto_create_tables=True)
+    metadata = pl.DataFrame(
+        {
+            "sample_uid": ["s1"],
+            "metaxy_provenance_by_field": [{"frames": "h1", "audio": "h1"}],
+        }
+    )
+    with store:
+        with store.open("w"):
+            with pytest.raises(StoreNotOpenError, match="Close the read session first") as exc_info:
+                store.write(test_features["UpstreamFeatureA"], metadata)
+    assert "DuckDBEngine" in str(exc_info.value)
+
+    with store.open("w"):
+        store.write(test_features["UpstreamFeatureA"], metadata)
+
+
 def test_nested_write_mode_restores(tmp_path: Path, test_graph: FeatureGraph, test_features: dict[str, Any]) -> None:
     """After nested open("w") exits, mode reverts to "r".
 
