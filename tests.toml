@@ -25,7 +25,8 @@ extras = ["duckdb", "delta", "clickhouse", "lance", "lancedb"]
 pytest-args = ["--ignore=tests/ext"]
 
 [suites.duckdb]
-extras = ["duckdb", "delta"]
+# `postgres` provides the client that sets up the PostgreSQL catalog of DuckLake.
+extras = ["duckdb", "delta", "postgres"]
 pytest-args = ["tests/ext/duckdb", "-m", "not motherduck"]
 
 # MotherDuck does not support DuckDB 2 yet.

@@ -54,6 +54,22 @@ store = mx.MetadataStore(engine=DuckDBEngine("metadata.db"), storage=IbisStorage
 
 DuckDB can also store features in a [DuckLake](../../../storage-formats/ducklake.md) catalog or in [Lance](https://lance.org/) datasets.
 
+### Connection lifetime
+
+The engine of an in-memory or remote database keeps its DuckDB connection open after the store closes. The store reuses the connection the next time it opens, so lazy frames read from the store can be collected after the store closes, and an in-memory database keeps its data between sessions.
+
+The engine of a local database file closes its connection with the store. This releases the file lock, so that other processes can open the file. Lazy frames read from such a store must be collected while the store is open.
+
+Set `keep_connection_open` to change the default:
+
+```py
+store = mx.MetadataStore(engine=DuckDBEngine("metadata.db", keep_connection_open=True))
+```
+
+!!! tip "DuckLake catalogs"
+
+    A DuckLake catalog in a DuckDB file is detached when the store closes, so that other connections can open the file. The connections to a PostgreSQL catalog close after they stay idle for [`pool_idle_timeout_millis`][metaxy.ext.ducklake.PostgresCatalogConfig.pool_idle_timeout_millis].
+
 --8<-- ".generated/integrations/metadata-stores/query-engines/embedded/duckdb/index/storages.md"
 
 ## API Reference

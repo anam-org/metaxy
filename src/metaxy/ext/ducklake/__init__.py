@@ -73,6 +73,12 @@ class PostgresCatalogConfig(_DuckLakeComponentConfig):
         description="Name of the DuckDB secret with the PostgreSQL connection. Without inline credentials, the secret must exist."
     )
     secret_parameters: dict[str, Any] | None = Field(default=None, description="Extra parameters of the DuckDB secret.")
+    pool_idle_timeout_millis: int = Field(
+        default=1000,
+        description="Milliseconds a PostgreSQL connection stays idle in DuckDB's connection pool before it closes. "
+        "The DuckDB connection of a store with a remote catalog can stay open after the store closes, "
+        "so a short timeout returns the connection slots to PostgreSQL soon after the last query.",
+    )
 
     @model_validator(mode="after")
     def _validate_credentials(self) -> Self:

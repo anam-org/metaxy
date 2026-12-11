@@ -389,12 +389,12 @@ def test_duckdb_in_memory_nested_write_from_read_mode(
         (None, False, False),
         ("", False, False),
         (":memory:", False, False),
-        ("md:test_db", False, True),
-        ("motherduck:test_db", False, True),
-        ("s3://bucket/test.duckdb", False, True),
-        ("gcs://bucket/test.duckdb", False, True),
-        ("azure://container/test.duckdb", False, True),
-        ("http://example.com/test.duckdb", False, True),
+        ("md:test_db", False, False),
+        ("motherduck:test_db", False, False),
+        ("s3://bucket/test.duckdb", False, False),
+        ("gcs://bucket/test.duckdb", False, False),
+        ("azure://container/test.duckdb", False, False),
+        ("http://example.com/test.duckdb", False, False),
         ("http_local.duckdb", True, True),
         ("http_local.duckdb", False, False),
         ("existing.duckdb", True, True),
@@ -408,7 +408,7 @@ def test_duckdb_read_mode_read_only_selection(
     create_local_file: bool,
     expected_read_only: bool,
 ) -> None:
-    """DuckDB READ mode sets read_only for remote and existing local DBs, but not :memory: or missing files."""
+    """DuckDB READ mode sets read_only only for existing local files: other databases keep a read-write connection."""
     # Avoid opening a real backend connection; this test only validates the read_only flag logic in DuckDBEngine.open.
     from metaxy.ext.ibis.engine import IbisEngine
 
@@ -654,3 +654,88 @@ def test_duckdb_pushes_partition_filters_into_the_scans(
         any(column in json.dumps(scan["extra_info"].get("Filters")) for column in partition_columns)
         for scan in table_scans
     ), json.dumps(plan)
+
+
+@pytest.fixture
+def upstream_a_samples() -> pl.DataFrame:
+    """Two samples of `UpstreamFeatureA`."""
+    return pl.DataFrame(
+        {
+            "sample_uid": [1, 2],
+            METAXY_PROVENANCE_BY_FIELD: [{"frames": "h1", "audio": "h1"}, {"frames": "h2", "audio": "h2"}],
+        }
+    )
+
+
+@pytest.fixture
+def kept_local_file_store(tmp_path: Path) -> MetadataStore:
+    """A store on a local database file whose connection is kept open, like a remote database."""
+    return MetadataStore(
+        engine=DuckDBEngine(tmp_path / "kept.duckdb", keep_connection_open=True), auto_create_tables=True
+    )
+
+
+@pytest.mark.parametrize("store_fixture", ["duckdb_store_memory", "kept_local_file_store"])
+def test_kept_connection_serves_frames_after_close(
+    store_fixture: str,
+    request: pytest.FixtureRequest,
+    test_graph: FeatureGraph,
+    test_features: dict[str, Any],
+    upstream_a_samples: pl.DataFrame,
+) -> None:
+    store: MetadataStore = request.getfixturevalue(store_fixture)
+    feature = test_features["UpstreamFeatureA"]
+    with store.open("w"):
+        store.write(feature, upstream_a_samples)
+
+    with store:
+        lazy = store.read(feature)
+
+    assert collect_to_polars(lazy)["sample_uid"].sort().to_list() == upstream_a_samples["sample_uid"].to_list()
+
+
+def test_in_memory_store_keeps_data_between_sessions(
+    duckdb_store_memory: MetadataStore,
+    test_graph: FeatureGraph,
+    test_features: dict[str, Any],
+    upstream_a_samples: pl.DataFrame,
+) -> None:
+    feature = test_features["UpstreamFeatureA"]
+    with duckdb_store_memory.open("w") as store:
+        store.write(feature, upstream_a_samples)
+
+    with duckdb_store_memory as store:
+        assert store.has_feature(feature)
+
+
+def test_local_file_store_releases_its_lock_on_close(
+    duckdb_store: MetadataStore,
+    test_graph: FeatureGraph,
+    test_features: dict[str, Any],
+    upstream_a_samples: pl.DataFrame,
+) -> None:
+    import duckdb
+
+    with duckdb_store.open("w") as store:
+        store.write(test_features["UpstreamFeatureA"], upstream_a_samples)
+
+    # A connection with another configuration fails while the store still holds the file.
+    duckdb.connect(duckdb_engine(duckdb_store).database, read_only=True).close()
+
+
+def test_store_with_kept_connection_is_pickleable(
+    duckdb_store_memory: MetadataStore,
+    test_graph: FeatureGraph,
+    test_features: dict[str, Any],
+    upstream_a_samples: pl.DataFrame,
+) -> None:
+    import pickle
+
+    with duckdb_store_memory.open("w") as store:
+        store.write(test_features["UpstreamFeatureA"], upstream_a_samples)
+
+    restored = pickle.loads(pickle.dumps(duckdb_store_memory))
+
+    # The copy opens its own connection: an in-memory database starts empty.
+    with restored as store:
+        assert not store.has_feature(test_features["UpstreamFeatureA"])

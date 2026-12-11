@@ -70,6 +70,13 @@ def load_extensions(conn: DuckDBPyConnection, extensions: Iterable[ExtensionSpec
             conn.execute(sql)
 
 
+def _is_local_file(database: str) -> bool:
+    if database in {"", ":memory:"}:
+        return False
+    scheme = urlsplit(database).scheme
+    return scheme == "" or (len(scheme) == 1 and bool(Path(database).drive))
+
+
 DuckDBStorageT = TypeVar("DuckDBStorageT", bound=Storage, contravariant=True)
 
 
@@ -127,6 +134,11 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
         extensions: DuckDB extensions to install and load on open. A string names an extension
             from the `core` repository.
         connectors: Extra connectors, tried before the default ones.
+        keep_connection_open: Whether the DuckDB connection stays open after the store closes.
+            A kept connection is opened read-write once and reused by every session of the store, so lazy frames
+            read from the store can still be collected after it closes, and an in-memory database keeps its data.
+            Defaults to `True` for in-memory and remote databases such as MotherDuck. A local database file is
+            closed with the store by default, which releases its file lock for other processes.
     """
 
     def __init__(
@@ -136,8 +148,12 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
         config: dict[str, str] | None = None,
         extensions: Sequence[str | ExtensionSpec] | None = None,
         connectors: Sequence[ReadOnlyConnector[DuckDBBackend, Any, Any]] | None = None,
+        keep_connection_open: bool | None = None,
     ) -> None:
         self.database = str(database)
+        self.keep_connection_open = (
+            not _is_local_file(self.database) if keep_connection_open is None else keep_connection_open
+        )
         self.extensions: list[ExtensionSpec] = _normalise_extensions(extensions or [])
 
         if "hashfuncs" not in {ext.name for ext in self.extensions}:
@@ -154,18 +170,16 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
         )
 
     def open(self, mode: AccessMode) -> None:
-        if mode == "r":
-            db = self.connection_params.get("database", "")
-            db = str(db) if db is not None else ""
-            is_in_memory = db in {"", ":memory:"}
-            scheme = urlsplit(db).scheme if db else ""
-            is_windows_drive_path = len(scheme) == 1 and bool(Path(db).drive)
-            is_local_file = bool(db) and not is_in_memory and (scheme == "" or is_windows_drive_path)
-            is_remote = not (is_in_memory or is_local_file)
-            if is_remote or (is_local_file and Path(db).exists()):
-                self.connection_params["read_only"] = True
-            else:
-                self.connection_params.pop("read_only", None)
+        if self.keep_connection_open and self._conn is not None:
+            return
+        # Concurrent readers of a local database file share its lock only through read-only connections.
+        if (
+            mode == "r"
+            and not self.keep_connection_open
+            and _is_local_file(self.database)
+            and Path(self.database).exists()
+        ):
+            self.connection_params["read_only"] = True
         else:
             self.connection_params.pop("read_only", None)
 
@@ -173,7 +187,12 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
         self._load_extensions()
 
     def close(self) -> None:
-        super().close()
+        if not self.keep_connection_open:
+            super().close()
+
+    def __getstate__(self) -> dict[str, Any]:
+        # A kept connection belongs to this process.
+        return {**self.__dict__, "_conn": None}
 
     def _create_default_connectors(self) -> list[ReadOnlyConnector[DuckDBBackend, Any, Any]]:
         from metaxy.ext.duckdb.connectors.delta import DuckDBDeltaReadOnlyConnector
