@@ -294,13 +294,10 @@ def test_read_system_table_with_default_arguments(
     )
 
 
-def test_read_system_table_rejects_feature_version_without_feature_history(persistent_store: MetadataStore) -> None:
+def test_read_system_table_rejects_feature_version_without_feature_history(system_table_store: MetadataStore) -> None:
     """A system table read without feature history does not accept a feature version."""
-    with (
-        persistent_store.open("w") as store,
-        pytest.raises(ValueError, match="Cannot specify feature_version when reading system table"),
-    ):
-        store.read(FEATURE_VERSIONS_KEY, feature_version="abc")
+    with pytest.raises(ValueError, match="Cannot specify feature_version when reading system table"):
+        system_table_store.read(FEATURE_VERSIONS_KEY, feature_version="abc")
 
 
 def test_read_system_table_warns_on_feature_version(
@@ -308,9 +305,14 @@ def test_read_system_table_warns_on_feature_version(
 ) -> None:
     """A feature version does not select rows of a system table and is deprecated."""
     with pytest.warns(DeprecationWarning, match="Passing `feature_version` when reading a system table is deprecated"):
-        lazy = system_table_store.read(FEATURE_VERSIONS_KEY, feature_version="abc", with_feature_history=True)
-
-    assert set(collect_to_polars(lazy)["feature_key"]) == test_graph_feature_keys
+        assert (
+            set(
+                collect_to_polars(
+                    system_table_store.read(FEATURE_VERSIONS_KEY, feature_version="abc", with_feature_history=True)
+                )["feature_key"]
+            )
+            == test_graph_feature_keys
+        )
 
 
 def test_soft_delete_rejects_system_table(system_table_store: MetadataStore) -> None:
@@ -334,6 +336,13 @@ def test_hard_delete_removes_matching_system_table_rows(
     assert set(
         collect_to_polars(system_table_store.read(FEATURE_VERSIONS_KEY))["feature_key"]
     ) == test_graph_feature_keys - {deleted_key}
+
+
+def test_hard_delete_without_filters_removes_all_system_table_rows(system_table_store: MetadataStore) -> None:
+    """A hard delete of a system table without filters removes every row of the table."""
+    system_table_store.delete(FEATURE_VERSIONS_KEY, filters=None, soft=False)
+
+    assert collect_to_polars(system_table_store.read(FEATURE_VERSIONS_KEY)).is_empty()
 
 
 def test_read_system_table_applies_filters(system_table_store: MetadataStore, test_graph: FeatureGraph) -> None:

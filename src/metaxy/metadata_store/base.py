@@ -1759,7 +1759,8 @@ class MetadataStore:
         Subsequent [[MetadataStore.read]] calls would ignore these records by default.
 
         Metaxy system tables support hard deletes only. A hard delete of a system table removes every row
-        that matches `filters`.
+        that matches `filters`, or every row of the table if `filters` is `None`. `with_feature_history` and
+        `with_sample_history` do not change the rows deleted from a system table.
 
         Args:
             feature: Feature to delete from.
