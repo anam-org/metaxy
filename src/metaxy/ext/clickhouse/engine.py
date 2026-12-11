@@ -82,6 +82,8 @@ class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
         connection_string: ClickHouse connection string, for example `clickhouse://localhost:8443/default`.
         connection_params: Ibis connection parameters, used if `connection_string` is not set.
         connectors: Extra connectors, tried before the default ones.
+        keep_connection_open: Whether the connection stays open after the store closes. See
+            [`IbisEngine`][metaxy.ext.ibis.engine.IbisEngine].
     """
 
     _versioning_engine_cls = ClickHouseVersioningEngine
@@ -92,6 +94,7 @@ class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
         *,
         connection_params: dict[str, Any] | None = None,
         connectors: Sequence[ReadOnlyConnector[ClickHouseBackend, Any, Any]] | None = None,
+        keep_connection_open: bool = False,
     ) -> None:
         if connection_string is None and connection_params is None:
             raise ValueError(
@@ -104,6 +107,7 @@ class ClickHouseEngine(IbisEngine["ClickHouseBackend"]):
             backend="clickhouse" if connection_string is None else None,
             connection_params=connection_params,
             connectors=connectors,
+            keep_connection_open=keep_connection_open,
         )
 
     def _create_default_connectors(self) -> list[ReadOnlyConnector[ClickHouseBackend, Any, Any]]:

@@ -78,6 +78,10 @@ class DuckLakeAttachmentManager:
         if storage_secret_sql:
             statements.append(storage_secret_sql)
 
+        if isinstance(catalog, PostgresCatalogConfig):
+            # The pool of a catalog takes this setting when the catalog is attached.
+            statements.append(f"SET pg_pool_idle_timeout_millis = {catalog.pool_idle_timeout_millis};")
+
         ducklake_secret = f"metaxy_generated_{self._secret_suffix}"
         statements.append(
             f"CREATE OR REPLACE SECRET {ducklake_secret} ("
@@ -108,13 +112,20 @@ class DuckLakeAttachmentManager:
 class DuckDBDuckLakeConnector(DuckDBConnector[DuckLakeStorage], IbisTableConnector[DuckLakeStorage]):
     """Storage connector for DuckLake tables accessed through a DuckDB connection.
 
-    The DuckLake catalog of each storage is attached when the engine opens it and stays attached for the lifetime of
-    the connection.
+    The DuckLake catalog of each storage is attached when the engine opens it. A DuckDB catalog file is detached when
+    the store closes, so that other connections can open it. Other catalogs stay attached for the lifetime of the
+    connection.
     """
 
     def on_open(self, conn: Any, mode: AccessMode, storage: DuckLakeStorage) -> None:
         super().on_open(conn, mode, storage)
         DuckLakeAttachmentManager(storage.ducklake).configure(conn.con)
+
+    def on_close(self, conn: Any, storage: DuckLakeStorage) -> None:
+        # DuckDB attaches a database file only once in a process, so the catalog file is released with the store
+        # even if the connection is kept.
+        if isinstance(storage.ducklake.catalog, DuckDBCatalogConfig):
+            conn.con.execute(f"DETACH DATABASE IF EXISTS {storage.ducklake.alias}")
 
     def create_table(
         self,

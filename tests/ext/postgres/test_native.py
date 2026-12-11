@@ -1614,3 +1614,25 @@ def test_postgresql_storage_database_keeps_tables_in_schema(
 
         store.drop_feature_metadata(feature)
         assert not store.has_feature(feature)
+
+
+@pytest.fixture
+def kept_pg_store(postgresql_db: str) -> MetadataStore:
+    """Unopened PostgreSQL store whose connection stays open after the store closes."""
+    return MetadataStore(engine=PostgreSQLEngine(postgresql_db, keep_connection_open=True))
+
+
+def test_postgresql_closes_its_connection_with_the_store(pg_store: MetadataStore) -> None:
+    with pg_store:
+        connection = pg_store.engine.connection
+
+    assert connection.con.closed
+
+
+def test_postgresql_kept_connection_is_reused_between_sessions(kept_pg_store: MetadataStore) -> None:
+    with kept_pg_store:
+        connection = kept_pg_store.engine.connection
+
+    assert not connection.con.closed
+    with kept_pg_store:
+        assert kept_pg_store.engine.connection is connection

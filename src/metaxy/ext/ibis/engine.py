@@ -47,6 +47,10 @@ class IbisEngine(QueryEngine[IbisConnT], ABC):
             if `connection_string` is not set.
         connection_params: Backend-specific connection parameters.
         connectors: Extra connectors, tried before the default ones.
+        keep_connection_open: Whether the connection stays open after the store closes.
+            A kept connection is opened once and reused by every session of the store, so lazy frames read from the
+            store can still be collected after it closes. For a database server, a kept connection holds a
+            connection slot for the life of the engine.
     """
 
     _versioning_engine_cls = IbisVersioningEngine
@@ -58,8 +62,10 @@ class IbisEngine(QueryEngine[IbisConnT], ABC):
         backend: str | None = None,
         connection_params: dict[str, Any] | None = None,
         connectors: Sequence[ReadOnlyConnector[IbisConnT, Any, Any]] | None = None,
+        keep_connection_open: bool = False,
     ) -> None:
         super().__init__(connectors=connectors)
+        self.keep_connection_open = keep_connection_open
         self.connection_string = connection_string
         self.backend = backend
         self.connection_params = connection_params or {}
@@ -82,6 +88,8 @@ class IbisEngine(QueryEngine[IbisConnT], ABC):
     def open(self, mode: AccessMode) -> None:  # noqa: ARG002
         import ibis
 
+        if self.keep_connection_open and self._conn is not None:
+            return
         if self.connection_string:
             self._conn = cast(IbisConnT, ibis.connect(self.connection_string))
         else:
@@ -90,9 +98,15 @@ class IbisEngine(QueryEngine[IbisConnT], ABC):
             self._conn = cast(IbisConnT, backend_module.connect(**self.connection_params))
 
     def close(self) -> None:
+        if self.keep_connection_open:
+            return
         if self._conn is not None:
             self._conn.disconnect()
         self._conn = None
+
+    def __getstate__(self) -> dict[str, Any]:
+        # A kept connection belongs to this process.
+        return {**self.__dict__, "_conn": None}
 
     # --- properties ----------------------------------------------------------
 
