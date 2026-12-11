@@ -813,7 +813,7 @@ def read(
 
     from metaxy.cli.context import AppContext
     from metaxy.cli.utils import CLIError, CLIErrorCode, exit_with_error, load_graph_for_command
-    from metaxy.ext.ibis.metadata_store import IbisMetadataStore
+    from metaxy.ext.ibis.engine import IbisEngine
     from metaxy.utils import collect_to_arrow
 
     filters = filters or []
@@ -842,7 +842,7 @@ def read(
                 if select:
                     df = df.select(*select)
 
-                if query and isinstance(metadata_store, IbisMetadataStore):
+                if query and isinstance(metadata_store.engine, IbisEngine):
                     import ibis
 
                     ibis_expr = df.to_native()
@@ -850,12 +850,12 @@ def read(
                     wrapped_query = (
                         f"WITH {table_name} AS ({base_sql}), metadata AS (SELECT * FROM {table_name}) {query}"
                     )
-                    res = metadata_store.conn.sql(wrapped_query)
+                    res = metadata_store.engine.connection.sql(wrapped_query)
                     arrow_table = collect_to_arrow(nw.from_native(res, eager_only=False))
                 else:
                     arrow_table = collect_to_arrow(df)
 
-            if query and not isinstance(metadata_store, IbisMetadataStore):
+            if query and not isinstance(metadata_store.engine, IbisEngine):
                 con = duckdb.connect()
                 con.register(table_name, arrow_table)
                 con.register("metadata", arrow_table)
@@ -908,10 +908,7 @@ def _write_output(table: pa.Table, fmt: WriteFormat, output: str | None) -> None
         result = con.query("SELECT * FROM _output").fetch_arrow_table()
         columns = result.column_names
         data = result.to_pydict()
-        rows = (
-            ["" if data[col][i] is None else str(data[col][i]) for col in columns]
-            for i in range(result.num_rows)
-        )
+        rows = (["" if data[col][i] is None else str(data[col][i]) for col in columns] for i in range(result.num_rows))
         lines = [
             "| " + " | ".join(columns) + " |",
             "| " + " | ".join("---" for _ in columns) + " |",

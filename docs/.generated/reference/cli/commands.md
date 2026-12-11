@@ -27,6 +27,7 @@ Supports loading environment variables from a `.env` file in the current directo
     - [`delete`](#metaxy-metadata-delete)
     - [`rebase`](#metaxy-metadata-rebase)
     - [`copy`](#metaxy-metadata-copy)
+    - [`read`](#metaxy-metadata-read)
 - [`mcp`](#metaxy-mcp)
 - [`push`](#metaxy-push)
 - [`lock`](#metaxy-lock)
@@ -347,6 +348,28 @@ keeping only the latest row per sample (--no-with-sample-history).
 * `--filter, --empty-filter`: SQL WHERE clause [filter](https://docs.metaxy.io/stable/guide/concepts/filters/) applied to the result of the status increment. Can be repeated.
 * `--with-feature-history, --no-with-feature-history`: Include rows from all historical feature versions (by default, only current version is copied).  *[default: True]*
 * `--with-sample-history, --no-with-sample-history`: Include all historical materializations per sample (by default, deduplicates by id_columns).  *[default: False]*
+
+**Feature Selection**:
+
+* `FEATURES, --features, --empty-features`: Feature keys (e.g., 'my_feature' or 'namespace/feature').  *[default: ()]*
+* `ALL-FEATURES, --all-features, --no-all-features`: Apply to all features in the project's feature graph.  *[default: False]*
+
+#### metaxy metadata read
+
+```console
+metaxy metadata read [OPTIONS] [ARGS]
+```
+
+Read feature metadata and optionally execute arbitrary SQL against it.
+
+**Parameters**:
+
+* `--store`: Metadata store name (defaults to configured default store).
+* `--filter, --empty-filter`: SQL WHERE clause [filter](https://docs.metaxy.io/stable/guide/concepts/filters/) applied to the result of the status increment. Can be repeated.
+* `--select, --empty-select`: Columns to select. Can be repeated.
+* `--query`: Arbitrary SQL query to execute against the metadata. The table is available as both its specific table name (e.g., 'files_root') and under the generic alias 'metadata'.
+* `--output, -o`: Output file path (default: print to stdout).
+* `--format, -f`:   *[choices: csv, json, parquet, markdown]*  *[default: markdown]*
 
 **Feature Selection**:
 
