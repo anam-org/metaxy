@@ -151,9 +151,6 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
         keep_connection_open: bool | None = None,
     ) -> None:
         self.database = str(database)
-        self.keep_connection_open = (
-            not _is_local_file(self.database) if keep_connection_open is None else keep_connection_open
-        )
         self.extensions: list[ExtensionSpec] = _normalise_extensions(extensions or [])
 
         if "hashfuncs" not in {ext.name for ext in self.extensions}:
@@ -167,6 +164,9 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
             backend="duckdb",
             connection_params=connection_params,
             connectors=connectors,
+            keep_connection_open=(
+                not _is_local_file(self.database) if keep_connection_open is None else keep_connection_open
+            ),
         )
 
     def open(self, mode: AccessMode) -> None:
@@ -185,14 +185,6 @@ class DuckDBEngine(IbisEngine["DuckDBBackend"]):
 
         super().open(mode)
         self._load_extensions()
-
-    def close(self) -> None:
-        if not self.keep_connection_open:
-            super().close()
-
-    def __getstate__(self) -> dict[str, Any]:
-        # A kept connection belongs to this process.
-        return {**self.__dict__, "_conn": None}
 
     def _create_default_connectors(self) -> list[ReadOnlyConnector[DuckDBBackend, Any, Any]]:
         from metaxy.ext.duckdb.connectors.delta import DuckDBDeltaReadOnlyConnector

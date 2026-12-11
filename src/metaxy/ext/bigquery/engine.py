@@ -33,6 +33,8 @@ class BigQueryEngine(IbisEngine["BigQueryBackend"]):
         credentials: Google Cloud credentials object.
         location: Default location of BigQuery resources, for example `US` or `EU`.
         connection_params: Ibis connection parameters. If set, the other connection arguments are ignored.
+        keep_connection_open: Whether the connection stays open after the store closes. See
+            [`IbisEngine`][metaxy.ext.ibis.engine.IbisEngine].
     """
 
     def __init__(
@@ -44,6 +46,7 @@ class BigQueryEngine(IbisEngine["BigQueryBackend"]):
         credentials: Any | None = None,
         location: str | None = None,
         connection_params: dict[str, Any] | None = None,
+        keep_connection_open: bool = False,
     ) -> None:
         if connection_params is None:
             connection_params = _build_bigquery_connection_params(
@@ -65,6 +68,7 @@ class BigQueryEngine(IbisEngine["BigQueryBackend"]):
         super().__init__(
             backend="bigquery",
             connection_params=connection_params,
+            keep_connection_open=keep_connection_open,
         )
 
     def _create_hash_functions(self) -> dict:

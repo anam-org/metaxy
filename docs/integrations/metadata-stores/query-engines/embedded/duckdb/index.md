@@ -60,7 +60,7 @@ The engine of an in-memory or remote database keeps its DuckDB connection open a
 
 The engine of a local database file closes its connection with the store. This releases the file lock, so that other processes can open the file. Lazy frames read from such a store must be collected while the store is open.
 
-Set `keep_connection_open` to change the default:
+Set [`keep_connection_open`](../../ibis/index.md#connection-lifetime) to change the default:
 
 ```py
 store = mx.MetadataStore(engine=DuckDBEngine("metadata.db", keep_connection_open=True))
