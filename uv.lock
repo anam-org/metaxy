@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -300,6 +300,19 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/62/e2/9f32db16441875afaa2a8a27d9734c2c8421f259163d7d814528160fa6c8/caio-0.12.10-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:8d1071f8cb5d23c8aeccffe36c50a17d32257cddbf913b7e9b6fb524ba42d7a8", size = 185740, upload-time = "2026-10-22T21:35:02.059Z" },
     { url = "https://files.pythonhosted.org/packages/0d/7d/17836b477a1e57a648b90f16a27ebd367d686a02e5b2a4e72b53ae5ad7fe/caio-0.12.10-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:2a54ddadb7db4eab50bfc8b34f36fcf6763e9007f86b92f7cd03f07b542e891e", size = 183396, upload-time = "2026-10-22T21:35:03.492Z" },
     { url = "https://files.pythonhosted.org/packages/5c/c3/1c44005ec4d4c3f7c51b707308efe7836ee16c466f4ff2e2a6f2089eceee/caio-0.12.10-py3-none-any.whl", hash = "sha256:b34a5483b987d207348ebbf86921bc42f08abcde833b91e0caa8760c7daa2f03", size = 26166, upload-time = "2026-10-22T21:35:04.842Z" },
+]
+
+[[package]]
+name = "cattrs"
+version = "26.2.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "attrs" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/23/75/e72b839c3dc869c990b4842f3dba730bdcdf5215f68fc7955edf849a1792/cattrs-26.2.1.tar.gz", hash = "sha256:679132bfdc225c5ee40c024fc42519954767c387f950dc6751946c586bccdc6d", size = 525617, upload-time = "2026-09-26T20:53:21.114Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e8/cf/22794a399d99480486120e26e879ef008e21f5e85274c2ed591d568bb326/cattrs-26.2.1-py3-none-any.whl", hash = "sha256:a12aaa3453dc8f633a815293179f08b7421ed18d2575c459c3c736f840beac24", size = 74843, upload-time = "2026-09-26T20:53:19.767Z" },
 ]
 
 [[package]]
@@ -842,6 +855,39 @@ wheels = [
 ]
 
 [[package]]
+name = "dagger-clients-core"
+version = "1.0.0b32"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dagger-io" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ee/b1/071cb580c7da08b778ee89149b8cdd2e71e9ecad223ee6455297af946492/dagger_clients_core-1.0.0b32.tar.gz", hash = "sha256:b120f7f40716c6dac4c90789fbee648c968b660abdd50688e13f5da2023fe551", size = 117011, upload-time = "2026-12-09T11:35:03.357Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3c/e5/9e29dace1b9ca30b6bc9167baada28a0c839d9367461dbdd9f3d728afa87/dagger_clients_core-1.0.0b32-py3-none-any.whl", hash = "sha256:5200da8652876e5490f045047a9044fbc9af713820ae8efe2e6ecc47497b1d30", size = 118070, upload-time = "2026-12-09T11:35:01.84Z" },
+]
+
+[[package]]
+name = "dagger-io"
+version = "1.0.0b32"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "cattrs" },
+    { name = "httpcore" },
+    { name = "httpx" },
+    { name = "opentelemetry-exporter-otlp-proto-http" },
+    { name = "opentelemetry-instrumentation-logging" },
+    { name = "opentelemetry-sdk" },
+    { name = "platformdirs" },
+    { name = "rich" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a4/fc/5b3897abf200d1b95677a72f69a841f4f5af86627694496813b591acac95/dagger_io-1.0.0b32.tar.gz", hash = "sha256:b9a1838fd34636d6ff8b7e3a7822e7a51ce72d06d1a3cc4a2afe473b702dbb1d", size = 75411, upload-time = "2026-12-09T11:35:01.039Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/46/9e/de16ed77a5eaf86d0fd6c71a02b1033f4e3a7c2a798fdeb16888818b325e/dagger_io-1.0.0b32-py3-none-any.whl", hash = "sha256:922d2652c4f0d6beb7cfdfc8c3f3dd42f2a4f2ab7e1aaaa231a2dc86cd09a287", size = 85324, upload-time = "2026-12-09T11:34:59.899Z" },
+]
+
+[[package]]
 name = "dagger-pytest-otel"
 version = "0.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -1290,9 +1336,6 @@ dependencies = [
     { name = "metaxy", extra = ["delta"] },
 ]
 
-[package.metadata]
-requires-dist = [{ name = "metaxy", extras = ["delta"], editable = "." }]
-
 [[package]]
 name = "example-basic"
 version = "0.1.0"
@@ -1300,9 +1343,6 @@ source = { editable = "examples/example-basic" }
 dependencies = [
     { name = "metaxy", extra = ["delta"] },
 ]
-
-[package.metadata]
-requires-dist = [{ name = "metaxy", extras = ["delta"], editable = "." }]
 
 [[package]]
 name = "example-dagster"
@@ -1315,14 +1355,6 @@ dependencies = [
     { name = "metaxy", extra = ["delta"] },
 ]
 
-[package.metadata]
-requires-dist = [
-    { name = "dagster", specifier = ">=1.12.9" },
-    { name = "dagster-dg-cli", specifier = ">=1.12.9" },
-    { name = "dagster-webserver", specifier = ">=1.12.9" },
-    { name = "metaxy", extras = ["delta"], editable = "." },
-]
-
 [[package]]
 name = "example-ducklake"
 version = "0.1.0"
@@ -1330,9 +1362,6 @@ source = { editable = "examples/example-ducklake" }
 dependencies = [
     { name = "metaxy", extra = ["duckdb"] },
 ]
-
-[package.metadata]
-requires-dist = [{ name = "metaxy", extras = ["duckdb"], editable = "." }]
 
 [[package]]
 name = "example-expansion"
@@ -1342,9 +1371,6 @@ dependencies = [
     { name = "metaxy", extra = ["delta"] },
 ]
 
-[package.metadata]
-requires-dist = [{ name = "metaxy", extras = ["delta"], editable = "." }]
-
 [[package]]
 name = "example-overview"
 version = "0.1.0"
@@ -1353,9 +1379,6 @@ dependencies = [
     { name = "metaxy", extra = ["delta"] },
 ]
 
-[package.metadata]
-requires-dist = [{ name = "metaxy", extras = ["delta"], editable = "." }]
-
 [[package]]
 name = "example-quickstart"
 version = "0.1.0"
@@ -1363,9 +1386,6 @@ source = { editable = "examples/example-quickstart" }
 dependencies = [
     { name = "metaxy", extra = ["delta"] },
 ]
-
-[package.metadata]
-requires-dist = [{ name = "metaxy", extras = ["delta"], editable = "." }]
 
 [[package]]
 name = "examples"
@@ -1378,16 +1398,6 @@ dependencies = [
     { name = "example-ducklake" },
     { name = "example-expansion" },
     { name = "example-overview" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "example-aggregation", editable = "examples/example-aggregation" },
-    { name = "example-basic", editable = "examples/example-basic" },
-    { name = "example-dagster", editable = "examples/example-dagster" },
-    { name = "example-ducklake", editable = "examples/example-ducklake" },
-    { name = "example-expansion", editable = "examples/example-expansion" },
-    { name = "example-overview", editable = "examples/example-overview" },
 ]
 
 [[package]]
@@ -1902,6 +1912,43 @@ version = "1.3.1.dev61+g9158543"
 source = { git = "https://github.com/danielgafni/griffe-pydantic.git?branch=feat%2Fconfigurable-bases#91585438222235cc8f872b38c90b8aed83a0a8b4" }
 dependencies = [
     { name = "griffe" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "griffe", specifier = ">=1.14" }]
+
+[package.metadata.requires-dev]
+ci = [
+    { name = "duty", specifier = ">=1.6" },
+    { name = "griffe", specifier = ">=1.10" },
+    { name = "pydantic", specifier = ">=2.10" },
+    { name = "pytest", specifier = ">=8.2" },
+    { name = "pytest-cov", specifier = ">=5" },
+    { name = "pytest-randomly", specifier = ">=3.15" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
+    { name = "ruff", specifier = ">=0.4" },
+    { name = "ty", specifier = ">=0.0.14" },
+    { name = "types-markdown", specifier = ">=3.6" },
+    { name = "types-pyyaml", specifier = ">=6" },
+]
+docs = [
+    { name = "markdown-callouts", specifier = ">=0.4" },
+    { name = "markdown-exec", specifier = ">=1.8" },
+    { name = "mkdocs", specifier = ">=1.6" },
+    { name = "mkdocs-coverage", specifier = ">=1" },
+    { name = "mkdocs-git-revision-date-localized-plugin", specifier = ">=1.2" },
+    { name = "mkdocs-llmstxt", specifier = ">=0.2" },
+    { name = "mkdocs-material", specifier = ">=9.5" },
+    { name = "mkdocs-minify-plugin", specifier = ">=0.8" },
+    { name = "mkdocs-section-index", specifier = ">=0.3" },
+    { name = "mkdocstrings", extras = ["python"], specifier = ">=0.29" },
+    { name = "tomli", marker = "python_full_version < '3.11'", specifier = ">=2" },
+]
+maintain = [
+    { name = "build", specifier = ">=1.2" },
+    { name = "git-changelog", specifier = ">=2.5" },
+    { name = "twine", specifier = ">=5.1" },
+    { name = "yore", specifier = ">=0.3.3" },
 ]
 
 [[package]]
@@ -2994,7 +3041,7 @@ postgres = [
     { name = "psycopg" },
 ]
 ray = [
-    { name = "ray", marker = "(python_full_version < '3.14' and sys_platform != 'win32') or (python_full_version < '3.13' and sys_platform == 'win32')" },
+    { name = "ray", marker = "python_full_version < '3.13' or (python_full_version == '3.13.*' and sys_platform != 'win32')" },
 ]
 sqlalchemy = [
     { name = "sqlalchemy" },
@@ -3006,7 +3053,10 @@ sqlmodel = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "anyio" },
     { name = "boto3" },
+    { name = "dagger-clients-core" },
+    { name = "dagger-io" },
     { name = "dagger-pytest-otel" },
     { name = "datafusion" },
     { name = "deadcode" },
@@ -3056,106 +3106,6 @@ examples = [
     { name = "examples" },
 ]
 
-[package.metadata]
-requires-dist = [
-    { name = "clickhouse-connect", marker = "extra == 'clickhouse'" },
-    { name = "cyclopts", specifier = ">=4.4.0" },
-    { name = "dagster", marker = "extra == 'dagster'", specifier = ">=1.12.9" },
-    { name = "dagster-shared", marker = "extra == 'dagster'", specifier = ">=1.12.9" },
-    { name = "datafusion", marker = "extra == 'datafusion'", specifier = ">=55.0.0" },
-    { name = "deltalake", marker = "extra == 'delta'", specifier = ">=1.2.1" },
-    { name = "duckdb", marker = "extra == 'duckdb'", specifier = ">=1.5.6,<2" },
-    { name = "fastmcp", marker = "extra == 'mcp'", specifier = ">=4.2.6" },
-    { name = "google-auth", marker = "extra == 'bigquery'", specifier = ">=2.0.0" },
-    { name = "ibis-framework", marker = "extra == 'delta'", specifier = ">=11.0.0" },
-    { name = "ibis-framework", marker = "extra == 'ibis'", specifier = ">=11.0.0" },
-    { name = "ibis-framework", marker = "extra == 'iceberg'", specifier = ">=11.0.0" },
-    { name = "ibis-framework", extras = ["bigquery"], marker = "extra == 'bigquery'", specifier = ">=11.0.0" },
-    { name = "ibis-framework", extras = ["clickhouse"], marker = "extra == 'clickhouse'", specifier = ">=11.0.0" },
-    { name = "ibis-framework", extras = ["datafusion"], marker = "extra == 'datafusion'", specifier = ">=11.0.0" },
-    { name = "ibis-framework", extras = ["duckdb"], marker = "extra == 'duckdb'", specifier = ">=11.0.0" },
-    { name = "ibis-framework", extras = ["postgres"], marker = "extra == 'postgres'", specifier = ">=11.0.0" },
-    { name = "lancedb", marker = "extra == 'lancedb'", specifier = ">=0.39.0" },
-    { name = "mermaid-py", marker = "extra == 'mermaid'", specifier = ">=0.8.0" },
-    { name = "narwhals", specifier = ">=2.29.0" },
-    { name = "packaging", specifier = ">=25.0" },
-    { name = "polars", specifier = ">=2.2.0" },
-    { name = "polars", marker = "extra == 'iceberg'", specifier = ">=2.2.0" },
-    { name = "polars", marker = "extra == 'lance'", specifier = ">=2.2.0" },
-    { name = "polars", marker = "extra == 'lancedb'", specifier = ">=2.2.0" },
-    { name = "polars-hash", specifier = ">=0.5.1" },
-    { name = "psycopg", marker = "extra == 'postgres'", specifier = ">=3.2.0" },
-    { name = "pyarrow", marker = "extra == 'ibis'", specifier = ">=18.0.0" },
-    { name = "pydantic", specifier = ">=2.11.9" },
-    { name = "pydantic-core", specifier = ">=2.0.0" },
-    { name = "pydantic-settings", specifier = ">=2.16.2" },
-    { name = "pyiceberg", extras = ["sql-sqlite", "pyiceberg-core"], marker = "extra == 'iceberg'", specifier = ">=0.9.0" },
-    { name = "pylance", marker = "extra == 'lance'", specifier = ">=15.0.0" },
-    { name = "python-dotenv", specifier = ">=1.0.0" },
-    { name = "pyyaml", specifier = ">=6.0.0" },
-    { name = "ray", marker = "(python_full_version < '3.14' and sys_platform != 'win32' and extra == 'ray') or (python_full_version < '3.13' and sys_platform == 'win32' and extra == 'ray')", specifier = ">=2.38.0" },
-    { name = "rich", specifier = ">=13.0.0" },
-    { name = "sqlalchemy", marker = "extra == 'clickhouse'", specifier = ">=2.0" },
-    { name = "sqlalchemy", marker = "extra == 'sqlalchemy'", specifier = ">=2.0" },
-    { name = "sqlalchemy", marker = "extra == 'sqlmodel'", specifier = ">=2.0" },
-    { name = "sqlglot", specifier = ">=28.1.0" },
-    { name = "sqlmodel", marker = "extra == 'sqlmodel'", specifier = ">=0.0.27" },
-    { name = "tomli", specifier = ">=2.3.0" },
-    { name = "tomli-w", specifier = ">=1.2.0" },
-    { name = "tomlkit", specifier = ">=0.13.2" },
-    { name = "typing-extensions", specifier = ">=4.15.0" },
-]
-provides-extras = ["ibis", "mermaid", "sqlalchemy", "sqlmodel", "bigquery", "clickhouse", "datafusion", "duckdb", "delta", "dagster", "iceberg", "lance", "lancedb", "postgres", "mcp", "ray"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "boto3", specifier = ">=1.35.0" },
-    { name = "dagger-pytest-otel", specifier = ">=0.3.1" },
-    { name = "datafusion", specifier = ">=55.0.0" },
-    { name = "deadcode", specifier = ">=2.4.1" },
-    { name = "deltalake", specifier = ">=1.4.2" },
-    { name = "deptry", specifier = ">=0.24.0" },
-    { name = "dprint-py", specifier = ">=0.50.2.0" },
-    { name = "duckdb", specifier = ">=1.5.6,<2" },
-    { name = "examples", editable = "examples" },
-    { name = "hypothesis", specifier = ">=6.142.4" },
-    { name = "ibis-framework", extras = ["duckdb"], specifier = ">=11.0.0" },
-    { name = "ipython", specifier = ">=8.37.0" },
-    { name = "matplotlib", specifier = ">=3.8.0" },
-    { name = "mermaid-py", specifier = ">=0.8.0" },
-    { name = "metaxy-docs", editable = "docs/.metaxy-docs" },
-    { name = "metaxy-testing", editable = "tests/metaxy_testing" },
-    { name = "mistune", specifier = ">=3.1.4" },
-    { name = "moto", extras = ["s3", "server"], specifier = ">=5.1.16" },
-    { name = "numpy", specifier = ">=2.2.6" },
-    { name = "pandas", specifier = ">=2.3.3" },
-    { name = "prek", specifier = ">=0.2.11" },
-    { name = "pytest", specifier = ">=8.4.2" },
-    { name = "pytest-asyncio", specifier = ">=0.26.0" },
-    { name = "pytest-benchmark", specifier = ">=5.0.0" },
-    { name = "pytest-cases", specifier = ">=3.9.1" },
-    { name = "pytest-cov", specifier = ">=7.0.0" },
-    { name = "pytest-env", specifier = ">=1.2.0" },
-    { name = "pytest-rerunfailures", specifier = ">=15.0" },
-    { name = "ruff", specifier = ">=0.14.4" },
-    { name = "sybil", specifier = ">=9.3.0" },
-    { name = "syrupy", specifier = ">=5.0.0" },
-    { name = "tach", specifier = ">=0.34.0" },
-    { name = "ty", specifier = "==1.0.0" },
-]
-docs = [
-    { name = "examples", editable = "examples" },
-    { name = "griffe", specifier = ">=1.14.0" },
-    { name = "griffe-inherited-docstrings", specifier = ">=1.1.2" },
-    { name = "griffe-pydantic", git = "https://github.com/danielgafni/griffe-pydantic.git?branch=feat%2Fconfigurable-bases" },
-    { name = "metaxy-docs", editable = "docs/.metaxy-docs" },
-    { name = "mike", git = "https://github.com/squidfunk/mike.git?tag=2.2.0%2Bzensical-0.1.0" },
-    { name = "mkdocstrings-python", specifier = ">=2.0.11" },
-    { name = "pymdown-extensions", specifier = ">=10.16.1" },
-    { name = "zensical", specifier = ">=0.1.4" },
-]
-examples = [{ name = "examples", editable = "examples" }]
-
 [[package]]
 name = "metaxy-docs"
 version = "0.1.0"
@@ -3168,28 +3118,12 @@ dependencies = [
     { name = "pyyaml" },
 ]
 
-[package.metadata]
-requires-dist = [
-    { name = "cyclopts" },
-    { name = "griffe", specifier = ">=1.14.0" },
-    { name = "metaxy", editable = "." },
-    { name = "pygments", specifier = ">=2.15.0" },
-    { name = "pyyaml", specifier = ">=6.0" },
-]
-
 [[package]]
 name = "metaxy-testing"
 version = "0.0.1"
 source = { editable = "tests/metaxy_testing" }
 dependencies = [
     { name = "metaxy" },
-    { name = "pydantic" },
-    { name = "tabulate" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "metaxy", editable = "." },
     { name = "pydantic" },
     { name = "tabulate" },
 ]
@@ -3204,6 +3138,17 @@ dependencies = [
     { name = "verspec" },
     { name = "zensical" },
 ]
+
+[package.metadata]
+requires-dist = [
+    { name = "jinja2", specifier = ">=2.7" },
+    { name = "pyparsing", specifier = ">=3" },
+    { name = "ruff", marker = "extra == 'dev'" },
+    { name = "shtab", marker = "extra == 'dev'" },
+    { name = "verspec" },
+    { name = "zensical", specifier = ">=0.0.30" },
+]
+provides-extras = ["dev"]
 
 [[package]]
 name = "mistune"
@@ -3840,6 +3785,35 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/db/07/b7b01ecb69d02f540e679a9e36f7413d081f225bbbed4469d212ada10bb7/opentelemetry_exporter_otlp_proto_http-1.45.2.tar.gz", hash = "sha256:5984a3fb46bc4628e4e2b85d4a6e72637e03962aae6cf372791137768a4ad939", size = 28843, upload-time = "2026-10-29T17:29:46.15Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/32/65/f64d7d2450217e2989714e1dee15e19bf79a77a313387abac0cac77bc10e/opentelemetry_exporter_otlp_proto_http-1.45.2-py3-none-any.whl", hash = "sha256:6e4d025138829d0ee57946930c2ccad6491ad4d92a958e9c7eea69278fe60cfc", size = 22180, upload-time = "2026-10-29T17:29:20.154Z" },
+]
+
+[[package]]
+name = "opentelemetry-instrumentation"
+version = "0.66b2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "opentelemetry-api" },
+    { name = "opentelemetry-semantic-conventions" },
+    { name = "packaging" },
+    { name = "wrapt" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/76/b9/46a136199fa6928eecefec8418867a460d94f01c608a85d22bd2ed4e8d48/opentelemetry_instrumentation-0.66b2.tar.gz", hash = "sha256:02b094150e53b76f5906d75e628dbb3833bbc6e62fa109b5c7ba0c081865e923", size = 43305, upload-time = "2026-10-29T17:38:11.618Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3b/41/014d40e2b08a5d9d9058ed4967ad992657c203ce0c292ded97364ee7b82a/opentelemetry_instrumentation-0.66b2-py3-none-any.whl", hash = "sha256:fa9ccfdab147a14af8107d19ef0a7b5015675273c5adced7a1fc38f28b42ec4c", size = 36902, upload-time = "2026-10-29T17:37:06.994Z" },
+]
+
+[[package]]
+name = "opentelemetry-instrumentation-logging"
+version = "0.66b2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "opentelemetry-api" },
+    { name = "opentelemetry-instrumentation" },
+    { name = "opentelemetry-semantic-conventions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/23/2f/900c10a10c780f06c0e90e885e5fdcb95f93a91efbd73d3b87d11c6ac72a/opentelemetry_instrumentation_logging-0.66b2.tar.gz", hash = "sha256:a94210291ae10395ad617c2b69bd7c2e10f77818b8beac11368460f47c370eb1", size = 20350, upload-time = "2026-10-29T17:38:34.161Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6d/52/1f18b14487fa599f96537b2550c7096f824216fedeeb03fdb7f0f67db847/opentelemetry_instrumentation_logging-0.66b2-py3-none-any.whl", hash = "sha256:6141bc09a7868235172748e8a2cd9806549d742b4f5019ce2a571e8c157e5e7d", size = 15926, upload-time = "2026-10-29T17:37:36.938Z" },
 ]
 
 [[package]]

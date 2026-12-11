@@ -18,7 +18,7 @@ apt-packages = ["git", "libpq5", "patch"]
 # Services that test fixtures start with Dagger. The image of each service is pinned in
 # .dagger/src/metaxy_ci/images/<service>/Dockerfile, which Dependabot bumps.
 # `METAXY_TEST_<NAME>_IMAGE` replaces one, e.g. for a local run.
-services = ["clickhouse", "postgres", "rustfs", "socat"]
+services = ["clickhouse", "postgres", "rustfs"]
 
 [suites.core]
 extras = ["duckdb", "delta", "clickhouse", "lance", "lancedb"]

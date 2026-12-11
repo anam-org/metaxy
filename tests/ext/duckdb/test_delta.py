@@ -149,7 +149,7 @@ def rustfs_port(pytestconfig: pytest.Config) -> Generator[int]:
     """The localhost port of a RustFS server, run as a Dagger service."""
     image = service_image("rustfs", pytestconfig.rootpath / "tests.toml")
     env = {"RUSTFS_ACCESS_KEY": RUSTFS_ACCESS_KEY, "RUSTFS_SECRET_KEY": RUSTFS_SECRET_KEY}
-    with dagger_service(image, [9000], env=env) as ports:
+    with dagger_service(pytestconfig, image, [9000], env=env) as ports:
         yield ports[9000]
 
 

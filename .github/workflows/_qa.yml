@@ -212,6 +212,7 @@ jobs:
           --ignore=tests/project
           --durations=15
           --snapshot-warn-unused
+          --skip-services
           ${{ inputs.use-tach && '--tach' || ' ' }}
 
   test-macos:
@@ -257,6 +258,7 @@ jobs:
           --ignore=tests/ext/clickhouse
           --durations=15
           --snapshot-warn-unused
+          --skip-services
           ${{ inputs.use-tach && '--tach' || ' ' }}
 
   check:

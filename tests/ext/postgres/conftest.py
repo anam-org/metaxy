@@ -11,6 +11,7 @@ from metaxy_testing.services import dagger_service, service_image
 def postgresql_server(pytestconfig: pytest.Config) -> Generator[str]:
     """Admin connection string of a PostgreSQL server for the test session, run as a Dagger service."""
     with dagger_service(
+        pytestconfig,
         service_image("postgres", pytestconfig.rootpath / "tests.toml"),
         [5432],
         env={"POSTGRES_HOST_AUTH_METHOD": "trust"},
