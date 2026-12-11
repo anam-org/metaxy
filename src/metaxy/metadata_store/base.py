@@ -748,6 +748,9 @@ class MetadataStore:
            - rows that have been overwritten by subsequent writes with the same feature version (configured via `with_sample_history=False`)
            - soft-deleted with `metaxy_deleted_at` set to a non-null value (configured via `include_soft_deleted=False`)
 
+        Metaxy system tables are read from this store only. `with_feature_history`, `with_sample_history` and
+        `include_soft_deleted` do not change the rows returned for them. Use `filters` to select their rows.
+
         Args:
             feature: Feature to read metadata for
             feature_version: Explicit feature_version to filter by (mutually exclusive with with_feature_history=False)
@@ -774,9 +777,9 @@ class MetadataStore:
             ValueError: If both feature_version and with_feature_history=False are provided
 
         !!! info
-            When this method is called with default arguments, it will return the latest (by `metaxy_created_at`)
-            metadata for the current feature version excluding soft-deleted rows. Therefore, it's perfectly suitable
-            for most use cases.
+            When this method is called with default arguments for a feature, it will return the latest (by
+            `metaxy_created_at`) metadata for the current feature version excluding soft-deleted rows. Therefore,
+            it's perfectly suitable for most use cases.
 
         !!! warning
             The order of rows is not guaranteed.
@@ -815,7 +818,7 @@ class MetadataStore:
         user_filters = list(filters) if filters else []
 
         # Add feature_version filter only when needed (this is a system filter)
-        if not with_feature_history or feature_version is not None and not is_system_table:
+        if (not with_feature_history or feature_version is not None) and not is_system_table:
             version_filter = nw.col(METAXY_FEATURE_VERSION) == (
                 current_graph().get_feature_version(feature_key) if not with_feature_history else feature_version
             )
@@ -1739,6 +1742,10 @@ class MetadataStore:
         Performs a soft delete by default. This is achieved by setting metaxy_deleted_at to the current timestamp.
         Subsequent [[MetadataStore.read]] calls would ignore these records by default.
 
+        Metaxy system tables support hard deletes only. A hard delete of a system table removes every row
+        that matches `filters`, or every row of the table if `filters` is `None`. `with_feature_history` and
+        `with_sample_history` do not change the rows deleted from a system table.
+
         Args:
             feature: Feature to delete from.
             filters: One or more Narwhals expressions or a sequence of expressions that determine which records to delete.
@@ -1747,6 +1754,9 @@ class MetadataStore:
             with_feature_history: If True, delete across all historical feature versions. If False (default), only current version.
             with_sample_history: If True, include all historical materializations. If False (default), deduplicate to latest rows.
 
+        Raises:
+            NotImplementedError: If a soft delete targets a Metaxy system table
+
         !!! critical
             By default, deletions target historical records. Even when `with_feature_history` is `False`,
             records with the same feature version but an older `metaxy_created_at` would be targeted as
@@ -1754,6 +1764,8 @@ class MetadataStore:
         """
         self._check_write_mode()
         feature_key = self._resolve_feature_key(feature)
+        if soft and self._is_system_table(feature_key):
+            raise NotImplementedError(f"{self.__class__.__name__} does not support soft deletes for system tables")
 
         # Normalize filters to list
         if filters is None:
