@@ -1,0 +1,57 @@
+---
+title: "PostgreSQL Metadata Store"
+description: "PostgreSQL as a metadata store backend."
+generated:
+  storages:
+    kind: engine-storages
+    engine: metaxy.ext.postgresql.engine.PostgreSQLEngine
+  engine-config:
+    kind: config
+    class: metaxy.ext.postgresql.engine.PostgreSQLEngine
+    path_prefix: stores.dev.engine
+    header_level: 3
+---
+
+# Metaxy + PostgreSQL
+
+!!! warning "Experimental"
+    This functionality is experimental.
+
+Metadata managed by Metaxy can be stored in [PostgreSQL](https://www.postgresql.org/) with a [`MetadataStore`][metaxy.MetadataStore] that uses the [`PostgreSQLEngine`][metaxy.ext.postgresql.engine.PostgreSQLEngine] query engine.
+This metadata store backend is limited in comparison to others, because PostgreSQL doesn't support map-like data types, and Metaxy's versioning engine can't run in the database.
+The local Polars versioning engine is used instead.
+This results in the following limitations for [`MetadataStore.resolve_update`][metaxy.MetadataStore.resolve_update]:
+
+- **Increased I/O**: entire upstream metadata has to be fetched to memory
+- **Increased Memory footprint**: expect high memory usage, especially when having many upstream features
+
+## Usage
+
+<!-- skip next -->
+```py
+from metaxy.ext.postgresql import PostgreSQLEngine
+
+store = mx.MetadataStore(engine=PostgreSQLEngine("postgresql://user:pass@localhost:5432/metaxy"))
+
+with store:
+    increment = store.resolve_update(MyFeature)
+```
+
+## Metaxy's Versioning Columns
+
+PostgreSQL doesn't have native map-like or struct types, so Metaxy's versioning columns are stored as `JSONB`.
+Metaxy's [`Map`](../../../../../guide/concepts/metadata-stores.md#map-datatype) versioning columns are decomposed into named `Struct` columns, JSON-encoded for storage, and reconstructed as `Map` on read, so callers always see `Map` columns.
+As a convenience feature, the default [`PostgreSQLTableConnector`][metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector] also automatically json-encodes user-defined `pl.Struct` columns when writing metadata and parses them back to `pl.Struct` when reading.
+This convenience for user columns can be disabled by passing a `PostgreSQLTableConnector` with `auto_cast_struct_for_jsonb=False` to the engine. Metaxy's versioning columns are always converted.
+
+--8<-- ".generated/integrations/metadata-stores/query-engines/databases/postgresql/index/storages.md"
+
+## API Reference
+
+::: metaxy.ext.postgresql
+    options:
+      members: false
+      show_root_heading: true
+      heading_level: 2
+
+--8<-- ".generated/integrations/metadata-stores/query-engines/databases/postgresql/index/engine-config.md"

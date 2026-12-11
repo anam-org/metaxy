@@ -1,5 +1,7 @@
 """Tests for graph CLI commands."""
 
+import json
+
 import pytest
 
 from metaxy_testing import TempMetaxyProject
@@ -1142,23 +1144,25 @@ def test_sync_flag_loads_external_features(metaxy_project: TempMetaxyProject, ca
         # Use --all-projects to see the external feature which has a different project
         # Disable auto-sync via METAXY_SYNC=false to test the explicit --sync flag
         result_no_sync = metaxy_project.run_cli(
-            ["--all-projects", "list", "features"],
+            ["--all-projects", "list", "features", "--format", "json"],
             env={"METAXY_SYNC": "false"},
             capsys=capsys,
         )
         assert result_no_sync.returncode == 0
-        assert "external/upstream" in result_no_sync.stdout
-        assert "local/downstream" in result_no_sync.stdout
+        sources_no_sync = {f["key"]: f["source"] for f in json.loads(result_no_sync.stdout)["features"]}
+        assert sources_no_sync.keys() == {"external/upstream", "local/downstream"}
         # External feature should not show store source (not synced yet)
-        assert "DuckDBMetadataStore" not in result_no_sync.stdout
+        assert "DuckDBEngine" not in str(sources_no_sync["external/upstream"])
 
         # WITH --sync: external feature should be loaded from store
-        result_sync = metaxy_project.run_cli(["--all-projects", "--sync", "list", "features"], capsys=capsys)
+        result_sync = metaxy_project.run_cli(
+            ["--all-projects", "--sync", "list", "features", "--format", "json"], capsys=capsys
+        )
         assert result_sync.returncode == 0
-        assert "external/upstream" in result_sync.stdout
-        assert "local/downstream" in result_sync.stdout
+        sources_sync = {f["key"]: f["source"] for f in json.loads(result_sync.stdout)["features"]}
+        assert sources_sync.keys() == {"external/upstream", "local/downstream"}
         # External feature should show metadata store source after sync
-        assert "DuckDBMetadataStore" in result_sync.stdout
+        assert "DuckDBEngine" in str(sources_sync["external/upstream"])
 
 
 def test_sync_flag_warns_on_version_mismatch(metaxy_project: TempMetaxyProject, capsys: pytest.CaptureFixture[str]):

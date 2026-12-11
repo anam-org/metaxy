@@ -88,7 +88,7 @@ The append-only design choice has a few significant benefits:
 
 ## DataFrame API
 
-In order to be versatile and support different compute engines, Metaxy uses [Narwhals](https://github.com/narwhals/narwhals) for DataFrame manipulations.
+In order to be versatile and support different query engines, Metaxy uses [Narwhals](https://github.com/narwhals/narwhals) for DataFrame manipulations.
 
 This allows metadata store implementations to reuse the same code. Currently only a [thin subset][metaxy.metadata_store.MetadataStore] requires storage-specific implementations (1).
 { .annotate }
@@ -97,7 +97,7 @@ This allows metadata store implementations to reuse the same code. Currently onl
 
 ## Compute
 
-Increment resolution in Metaxy involves running computations: every time the user requests an increment for a given [feature](../guide/concepts/definitions/features.md), Metaxy has to join upstream features, hash their versions, and filter out samples that have already been processed. This can be performed either **locally** (typically favored in development environments) or **remotely** (achieves better performance in production). Metaxy supports both options: [databases](../integrations/metadata-stores/databases/index.md) for remote compute and [storage-only](../integrations/metadata-stores/storage/index.md) metadata stores for embedded compute (1).
+Increment resolution in Metaxy involves running computations: every time the user requests an increment for a given [feature](../guide/concepts/definitions/features.md), Metaxy has to join upstream features, hash their versions, and filter out samples that have already been processed. This can be performed either **locally** (typically favored in development environments) or **remotely** (achieves better performance in production). Metaxy supports both options: database [query engines](../integrations/metadata-stores/query-engines/index.md) for remote compute, and embedded query engines with external [storage](../integrations/metadata-stores/storage-formats/index.md) for local compute (1).
 { .annotate }
 
 1. e.g. Polars or DuckDB
@@ -108,7 +108,7 @@ When resolving incremental updates for a [feature](../guide/concepts/definitions
 
     Metaxy's versioning engine runs on the **local Polars versioning engine** if:
 
-    1. The metadata store does not have a compute engine at all: for example, [DeltaLake](https://delta.io/) is just a storage format.
+    1. The metadata store does not have a query engine at all: for example, [DeltaLake](https://delta.io/) is just a storage format.
 
     2. The user explicitly requested to keep the computations **local** by setting `versioning_engine="polars"` when instantiating the metadata store.
 

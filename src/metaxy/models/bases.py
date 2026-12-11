@@ -1,7 +1,7 @@
 import pydantic
 
 
-class FrozenBaseModel(pydantic.BaseModel):
+class _FrozenBaseModel(pydantic.BaseModel):
     model_config = pydantic.ConfigDict(frozen=True, extra="forbid")
 
 

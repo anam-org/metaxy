@@ -10,20 +10,41 @@ import polars as pl
 import pyarrow as pa
 import pytest
 import ray
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
-from polars_map import Map
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.metadata_store import MetadataStore
+from metaxy.utils import collect_to_polars
 
 from metaxy_testing import RAY_FEATURES_MODULE
 
 from .conftest import DERIVED_FEATURE_KEY, FEATURE_KEY, make_test_data
 
-MAP_STR_STR = Map(pl.String(), pl.String())
+MAP_STR_STR = pl.Map(pl.String(), pl.String())
+
+
+def _map_row_value_to_dict(map_value: object) -> dict[str, str]:
+    """Decode a Ray row's Map column value into a plain ``dict``.
+
+    Under the always-on Map datatype, Ray materializes an Arrow map column as a
+    list of ``(key, value)`` entries. The ``{"key", "value"}`` dict form and a
+    plain ``dict`` are handled defensively.
+    """
+    if isinstance(map_value, dict):
+        return {str(key): str(value) for key, value in map_value.items()}
+    result: dict[str, str] = {}
+    for entry in map_value:  # ty: ignore[not-iterable]
+        if isinstance(entry, dict):
+            result[entry["key"]] = entry["value"]
+        else:
+            key, value = entry
+            result[key] = value
+    return result
 
 
 def test_datasource_reads_metadata(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
 ):
     """Test that MetaxyDatasource reads metadata from the store."""
@@ -61,7 +82,7 @@ def test_datasource_reads_metadata(
 def test_datasource_feature_key_formats(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
     feature_param,
 ):
@@ -90,7 +111,7 @@ def test_datasource_feature_key_formats(
 def test_datasource_single_row(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
 ):
     """Test that MetaxyDatasource handles single row datasets correctly."""
     from metaxy.ext.ray.datasource import MetaxyDatasource
@@ -119,7 +140,7 @@ def test_datasource_single_row(
 def test_datasource_feature_key_coercion(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
 ):
     """Test that the datasource correctly coerces feature keys during initialization."""
     from metaxy.ext.ray.datasource import MetaxyDatasource
@@ -153,7 +174,7 @@ def test_datasource_feature_key_coercion(
 
 def test_datasource_stores_config(
     ray_config: mx.MetaxyConfig,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
 ):
     """Test that datasource stores the provided configuration and store."""
     from metaxy.ext.ray.datasource import MetaxyDatasource
@@ -173,7 +194,7 @@ def test_datasource_stores_config(
 def test_datasource_with_filters(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
 ):
     """Test that MetaxyDatasource applies filters correctly."""
@@ -205,7 +226,7 @@ def test_datasource_with_filters(
 def test_datasource_with_columns(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
 ):
     """Test that MetaxyDatasource selects columns correctly."""
@@ -238,7 +259,7 @@ def test_datasource_with_columns(
 def test_datasource_with_filters_and_columns(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
 ):
     """Test that MetaxyDatasource applies both filters and column selection."""
@@ -279,7 +300,7 @@ def test_datasource_with_config_auto_discovery(
 
     # Create a fresh delta store for this test
     delta_root = tmp_path / "delta_auto"
-    delta_store = DeltaMetadataStore(root_path=delta_root)
+    delta_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(delta_root)))
 
     # Write config to a TOML file
     config_path = tmp_path / "metaxy.toml"
@@ -288,11 +309,12 @@ store = "dev"
 auto_create_tables = true
 entrypoints = ["{RAY_FEATURES_MODULE}"]
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{delta_root}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{delta_root.as_posix()}"
 '''
     config_path.write_text(config_content)
 
@@ -329,8 +351,8 @@ def test_datasource_and_datasink_end_to_end(
     mx.init(ray_config)
 
     # Create two separate stores for source and destination
-    source_store = DeltaMetadataStore(root_path=tmp_path / "source")
-    dest_store = DeltaMetadataStore(root_path=tmp_path / "dest")
+    source_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "source")))
+    dest_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "dest")))
 
     # Create initial test data
     initial_data = make_test_data(
@@ -362,7 +384,17 @@ def test_datasource_and_datasink_end_to_end(
         row["value"] = row["value"] * 2
         # Update provenance to reflect the transformation
         row["metaxy_provenance"] = f"transformed_{row['metaxy_provenance']}"
-        row["metaxy_provenance_by_field"] = {"value": f"transformed_{row['metaxy_provenance_by_field']['value']}"}
+        # With the always-on Map datatype, the by-field columns arrive as Arrow
+        # map row-values: a list of (key, value) entries. Decode the provenance
+        # map, apply the transformation, and write every by-field map back as a
+        # plain dict, which Ray infers as a Struct and the store converts to Map
+        # on write. The data-version map must be normalized too, otherwise it
+        # stays a raw list-of-entries and clashes with the Struct provenance
+        # inside the store's write path.
+        provenance_by_field = _map_row_value_to_dict(row["metaxy_provenance_by_field"])
+        row["metaxy_provenance_by_field"] = {"value": f"transformed_{provenance_by_field['value']}"}
+        if "metaxy_data_version_by_field" in row:
+            row["metaxy_data_version_by_field"] = _map_row_value_to_dict(row["metaxy_data_version_by_field"])
         return row
 
     transformed_ds = read_ds.map(transform_row)
@@ -377,19 +409,26 @@ def test_datasource_and_datasink_end_to_end(
 
     # Verify the result by reading from destination
     with dest_store:
-        result = dest_store.read(FEATURE_KEY)
-        df = result.collect()
+        df = collect_to_polars(dest_store.read(FEATURE_KEY)).sort("sample_uid")
 
-        assert len(df) == 3
-        assert set(df["sample_uid"].to_list()) == {"a", "b", "c"}
-        # Values should be doubled
-        assert set(df["value"].to_list()) == {20, 40, 60}
+    assert len(df) == 3
+    assert df["sample_uid"].to_list() == ["a", "b", "c"]
+    # Values should be doubled
+    assert df["value"].to_list() == [20, 40, 60]
+    # The transformed per-field provenance survives the round-trip as a Map,
+    # carrying the "transformed_" prefix applied to each original hash.
+    assert df.schema["metaxy_provenance_by_field"] == MAP_STR_STR
+    assert df["metaxy_provenance_by_field"].map.get("value").to_list() == [
+        "transformed_hash_10",
+        "transformed_hash_20",
+        "transformed_hash_30",
+    ]
 
 
 def test_datasource_incremental_all_new(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
 ):
     """Test incremental mode returns all samples as 'new' when derived feature has no data."""
@@ -420,7 +459,7 @@ def test_datasource_incremental_all_new(
 def test_datasource_incremental_up_to_date(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
 ):
     """Test incremental mode returns empty when derived data is up-to-date."""
@@ -464,7 +503,7 @@ def _ray_dataset_to_arrow(ds: ray.data.Dataset) -> pa.Table:
 def test_datasource_reads_map_columns(
     ray_map_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
 ):
     """With enable_map_datatype, datasource returns metaxy_provenance_by_field as Map."""
@@ -495,7 +534,7 @@ def test_datasource_reads_map_columns(
 def test_datasource_reads_user_map_columns(
     ray_map_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data_with_tags: pa.Table,
 ):
     """User-defined Map columns survive the datasource read path."""
@@ -524,7 +563,7 @@ def test_datasource_reads_user_map_columns(
 def test_datasource_incremental_with_map_columns(
     ray_map_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
 ):
     """Incremental datasource returns Map columns when enable_map_datatype is set."""

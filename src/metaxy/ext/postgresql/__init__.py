@@ -1,5 +1,6 @@
 """PostgreSQL metadata store extension."""
 
-from metaxy.ext.postgresql.metadata_store import PostgreSQLMetadataStore, PostgreSQLMetadataStoreConfig
+from metaxy.ext.postgresql.connectors.native import PostgreSQLTableConnector
+from metaxy.ext.postgresql.engine import PostgreSQLEngine
 
-__all__ = ["PostgreSQLMetadataStore", "PostgreSQLMetadataStoreConfig"]
+__all__ = ["PostgreSQLEngine", "PostgreSQLTableConnector"]

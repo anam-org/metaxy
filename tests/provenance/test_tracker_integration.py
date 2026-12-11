@@ -14,8 +14,11 @@ from metaxy.models.feature import FeatureGraph
 from metaxy.models.feature_spec import FeatureDep
 from metaxy.models.field import FieldDep, FieldSpec
 from metaxy.models.types import FeatureKey, FieldKey
+from metaxy.utils import collect_to_polars
 from metaxy.versioning.types import HashAlgorithm
 from metaxy_testing.models import SampleFeature, SampleFeatureSpec
+
+from metaxy_testing import by_field_maps_to_structs
 
 
 def test_feature_dep_renames(graph: FeatureGraph, snapshot) -> None:
@@ -58,7 +61,7 @@ def test_feature_dep_renames(graph: FeatureGraph, snapshot) -> None:
     ):
         pass
 
-    plan = graph.get_feature_plan(DownstreamFeature.spec().key)
+    plan = graph._get_feature_plan(DownstreamFeature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Create upstream metadata with original name
@@ -105,7 +108,7 @@ def test_feature_dep_renames(graph: FeatureGraph, snapshot) -> None:
         filters={},
     )
 
-    result_df = result.collect()
+    result_df = by_field_maps_to_structs(collect_to_polars(result))
 
     # Snapshot the provenance
     provenance_data = []
@@ -164,7 +167,7 @@ def test_feature_dep_column_selection(graph: FeatureGraph, snapshot) -> None:
     ):
         pass
 
-    plan = graph.get_feature_plan(DownstreamFeature.spec().key)
+    plan = graph._get_feature_plan(DownstreamFeature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Create upstream metadata with all fields
@@ -210,7 +213,7 @@ def test_feature_dep_column_selection(graph: FeatureGraph, snapshot) -> None:
         hash_algo=HashAlgorithm.XXHASH64,
         filters={},
     )
-    result_df = result.collect().to_polars()
+    result_df = by_field_maps_to_structs(collect_to_polars(result))
 
     provenance_data = sorted(
         [
@@ -262,7 +265,7 @@ def test_multi_upstream_join_on_common_id_columns(graph: FeatureGraph, snapshot)
     ):
         pass
 
-    plan = graph.get_feature_plan(DownstreamFeature.spec().key)
+    plan = graph._get_feature_plan(DownstreamFeature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Create upstream metadata with partial overlap on sample_uid
@@ -335,7 +338,7 @@ def test_multi_upstream_join_on_common_id_columns(graph: FeatureGraph, snapshot)
         hash_algo=HashAlgorithm.XXHASH64,
         filters={},
     )
-    result_df = result.collect().to_polars()
+    result_df = by_field_maps_to_structs(collect_to_polars(result))
 
     provenance_data = sorted(
         [
@@ -393,7 +396,7 @@ def test_filters_applied_before_join(graph: FeatureGraph, snapshot) -> None:
     ):
         pass
 
-    plan = graph.get_feature_plan(DownstreamFeature.spec().key)
+    plan = graph._get_feature_plan(DownstreamFeature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream_a_metadata = nw.from_native(
@@ -452,7 +455,7 @@ def test_filters_applied_before_join(graph: FeatureGraph, snapshot) -> None:
         hash_algo=HashAlgorithm.XXHASH64,
         filters=filters,
     )
-    result_df = result.collect().to_polars()
+    result_df = by_field_maps_to_structs(collect_to_polars(result))
 
     provenance_data = sorted(
         [
@@ -614,7 +617,7 @@ def test_complex_dependency_graph(graph: FeatureGraph, snapshot) -> None:
     )
 
     # Compute provenance for ProcessedA
-    processed_a_plan = graph.get_feature_plan(ProcessedA.spec().key)
+    processed_a_plan = graph._get_feature_plan(ProcessedA.spec().key)
     processed_a_engine = PolarsVersioningEngine(processed_a_plan)
     processed_a_result = processed_a_engine.load_upstream_with_provenance(
         upstream={FeatureKey(["raw_a"]): raw_a_metadata},
@@ -623,7 +626,7 @@ def test_complex_dependency_graph(graph: FeatureGraph, snapshot) -> None:
     )
 
     # Compute provenance for ProcessedB
-    processed_b_plan = graph.get_feature_plan(ProcessedB.spec().key)
+    processed_b_plan = graph._get_feature_plan(ProcessedB.spec().key)
     processed_b_engine = PolarsVersioningEngine(processed_b_plan)
     processed_b_result = processed_b_engine.load_upstream_with_provenance(
         upstream={FeatureKey(["raw_b"]): raw_b_metadata},
@@ -632,7 +635,7 @@ def test_complex_dependency_graph(graph: FeatureGraph, snapshot) -> None:
     )
 
     # Compute provenance for FinalAnalysis
-    final_analysis_plan = graph.get_feature_plan(FinalAnalysis.spec().key)
+    final_analysis_plan = graph._get_feature_plan(FinalAnalysis.spec().key)
     final_analysis_engine = PolarsVersioningEngine(final_analysis_plan)
     final_result = final_analysis_engine.load_upstream_with_provenance(
         upstream={
@@ -695,7 +698,7 @@ def test_validate_no_colliding_columns(graph: FeatureGraph) -> None:
     ):
         pass
 
-    plan = graph.get_feature_plan(BadDownstream.spec().key)
+    plan = graph._get_feature_plan(BadDownstream.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream_a_metadata = nw.from_native(

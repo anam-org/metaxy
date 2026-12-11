@@ -5,8 +5,9 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from metaxy.utils import collect_to_polars
 
-from metaxy_testing import TempMetaxyProject
+from metaxy_testing import TempMetaxyProject, by_field_maps_to_structs
 
 
 @pytest.mark.parametrize("output_format", ["plain", "json"])
@@ -56,7 +57,7 @@ def test_metadata_status_up_to_date(
             increment = store.resolve_update(feature_key, lazy=False)
 
             # Write the computed metadata to the store
-            store.write(feature_key, increment.new.to_polars())
+            store.write(feature_key, collect_to_polars(increment.new))
 
         # Check status for the non-root feature
         result = metaxy_project.run_cli(
@@ -411,7 +412,7 @@ def test_metadata_status_with_explicit_store(
             increment = store.resolve_update(feature_key, lazy=False)
 
             # Write the computed metadata to the store
-            store.write(feature_key, increment.new.to_polars())
+            store.write(feature_key, collect_to_polars(increment.new))
 
         # Check status with explicit store
         result = metaxy_project.run_cli(
@@ -737,7 +738,7 @@ def test_metadata_status_with_global_filter(
             # Resolve the full increment first
             increment = store.resolve_update(feature_key, lazy=False)
             # Filter to only category A samples and write
-            added_df = increment.new.to_polars().filter(pl.col("category") == "A")
+            added_df = collect_to_polars(increment.new).filter(pl.col("category") == "A")
             store.write(feature_key, added_df)
 
         # Check status with global-filter for category A - should be up-to-date
@@ -893,7 +894,7 @@ def test_metadata_status_with_multiple_global_filters(
             feature_key = FeatureKey(["video", "files"])
             # feature_cls removed - using feature_key directly
             increment = store.resolve_update(feature_key, lazy=False)
-            store.write(feature_key, increment.new.to_polars())
+            store.write(feature_key, collect_to_polars(increment.new))
 
         # Check status with multiple global-filters: category A AND status active
         # Should match sample_uids 1 and 5
@@ -1160,7 +1161,7 @@ def test_metadata_status_with_progress_flag(
             feature_key = FeatureKey(["video", "files"])
             # feature_cls removed - using feature_key directly
             increment = store.resolve_update(feature_key, lazy=False)
-            partial_data = increment.new.to_polars().head(2)
+            partial_data = collect_to_polars(increment.new).head(2)
             store.write(feature_key, partial_data)
 
         # Check status with --progress flag
@@ -1240,7 +1241,7 @@ def test_metadata_status_verbose_includes_progress(
             feature_key = FeatureKey(["video", "files"])
             # feature_cls removed - using feature_key directly
             increment = store.resolve_update(feature_key, lazy=False)
-            partial_data = increment.new.to_polars().head(1)
+            partial_data = collect_to_polars(increment.new).head(1)
             store.write(feature_key, partial_data)
 
         # Check status with --verbose (should also include progress)
@@ -1361,7 +1362,7 @@ def test_metadata_status_progress_100_percent(
             feature_key = FeatureKey(["video", "files"])
             # feature_cls removed - using feature_key directly
             increment = store.resolve_update(feature_key, lazy=False)
-            store.write(feature_key, increment.new.to_polars())
+            store.write(feature_key, collect_to_polars(increment.new))
 
         # Check status with --progress flag
         result = metaxy_project.run_cli(
@@ -2171,6 +2172,91 @@ def test_metadata_delete_dry_run_count_matches_actual_deletion(
             assert dry_run_count == 2, f"Expected 2 rows for with_feature_history=False, got {dry_run_count}"
 
 
+def test_metadata_delete_dry_run_multiple_features_counts_mapped_correctly(
+    metaxy_project: TempMetaxyProject, capsys: pytest.CaptureFixture[str]
+):
+    """Test that dry-run row counts are mapped to the correct features when deleting multiple features."""
+
+    def features():
+        from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
+        from metaxy_testing.models import SampleFeatureSpec
+
+        class Logs(
+            BaseFeature,
+            spec=SampleFeatureSpec(
+                key=FeatureKey(["logs"]),
+                fields=[FieldSpec(key=FieldKey(["level"]), code_version="1")],
+            ),
+        ):
+            level: str | None = None
+
+        class Metrics(
+            BaseFeature,
+            spec=SampleFeatureSpec(
+                key=FeatureKey(["metrics"]),
+                fields=[FieldSpec(key=FieldKey(["level"]), code_version="1")],
+            ),
+        ):
+            level: str | None = None
+
+    with metaxy_project.with_features(features):
+        from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
+        from metaxy.models.types import FeatureKey
+
+        graph = metaxy_project.graph
+        store = metaxy_project.stores["dev"]
+
+        logs_key = FeatureKey(["logs"])
+        metrics_key = FeatureKey(["metrics"])
+
+        logs_data = pl.DataFrame(
+            {
+                "sample_uid": ["s1", "s2"],
+                "level": ["debug", "info"],
+                METAXY_PROVENANCE_BY_FIELD: [{"level": "p1"}, {"level": "p2"}],
+            }
+        )
+        metrics_data = pl.DataFrame(
+            {
+                "sample_uid": ["s1", "s2", "s3", "s4", "s5"],
+                "level": ["debug", "debug", "debug", "debug", "info"],
+                METAXY_PROVENANCE_BY_FIELD: [
+                    {"level": "p1"},
+                    {"level": "p2"},
+                    {"level": "p3"},
+                    {"level": "p4"},
+                    {"level": "p5"},
+                ],
+            }
+        )
+
+        with graph.use(), store.open("w"):
+            store.write(logs_key, logs_data)
+            store.write(metrics_key, metrics_data)
+
+        # Run dry-run with filter matching 1 log row and 4 metrics rows
+        result = metaxy_project.run_cli(
+            [
+                "metadata",
+                "delete",
+                "logs",
+                "metrics",
+                "--filter",
+                "level = 'debug'",
+                "--dry-run",
+            ],
+            capsys=capsys,
+        )
+
+        assert result.returncode == 0
+        output = result.stdout + result.stderr
+        assert "Dry run" in output
+        # Verify counts are associated with the right features
+        assert "logs (1 rows)" in output
+        assert "metrics (4 rows)" in output
+        assert "Total rows to delete: 5" in output
+
+
 # ============================================================================
 
 
@@ -2267,7 +2353,7 @@ def test_metadata_status_with_fallback_stores(
     This was a bug where `--allow-fallback-stores` defaulted to False in CLI,
     causing status to report orphaned samples when upstream was only in fallback.
 
-    NOTE: We use DeltaMetadataStore for both stores since they both default to XXHASH64
+    NOTE: We use Delta Lake storage on the Polars engine for both stores since they share the same default hash algorithm
     and work well together without Ibis backend conflicts.
     """
     # Create config with dev store that has prod as fallback (both Delta)
@@ -2278,17 +2364,21 @@ def test_metadata_status_with_fallback_stores(
 store = "dev"
 
 [stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-
-[stores.dev.config]
-root_path = "{dev_path}"
 fallback_stores = ["prod"]
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
+
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.prod.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2399,17 +2489,21 @@ def test_metadata_status_fallback_disabled_shows_missing_row_count(
 store = "dev"
 
 [stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-
-[stores.dev.config]
-root_path = "{dev_path}"
 fallback_stores = ["prod"]
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
+
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.prod.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2577,17 +2671,19 @@ def test_metadata_copy_single_feature(tmp_path: Path, capsys: pytest.CaptureFixt
     config_content = f'''project = "test"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.prod.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2629,17 +2725,19 @@ def test_metadata_copy_multiple_features(tmp_path: Path, capsys: pytest.CaptureF
     config_content = f'''project = "test"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.prod.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2700,17 +2798,19 @@ def test_metadata_copy_with_filter(tmp_path: Path, capsys: pytest.CaptureFixture
     config_content = f'''project = "test"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.prod.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2762,17 +2862,19 @@ def test_metadata_copy_missing_feature_warning(tmp_path: Path):
     config_content = f'''project = "test"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.prod.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2827,17 +2929,19 @@ def test_metadata_copy_no_features_to_copy(tmp_path: Path, capsys: pytest.Captur
     config_content = f'''project = "test"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.prod.config]
-root_path = "{prod_path}"
+[stores.prod.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{prod_path}"
 '''
 
     project = TempMetaxyProject(tmp_path, config_content=config_content)
@@ -2929,7 +3033,7 @@ def test_metadata_status_stale_if_basic(
         with graph.use(), store.open("w"):
             feature_key = FeatureKey(["video", "files"])
             increment = store.resolve_update(feature_key, lazy=False)
-            downstream_df = increment.new.to_polars()
+            downstream_df = collect_to_polars(increment.new)
 
             extra_df = pl.DataFrame(
                 {
@@ -3026,7 +3130,7 @@ def test_metadata_status_stale_if_multiple_predicates(
         with graph.use(), store.open("w"):
             feature_key = FeatureKey(["video", "files"])
             increment = store.resolve_update(feature_key, lazy=False)
-            downstream_df = increment.new.to_polars()
+            downstream_df = collect_to_polars(increment.new)
 
             extra_df = pl.DataFrame(
                 {
@@ -3124,7 +3228,7 @@ def test_metadata_rebase_command(metaxy_project: TempMetaxyProject, capsys: pyte
         with graph.use(), store.open("w"):
             downstream_key = FeatureKey(["video", "downstream"])
             increment = store.resolve_update(downstream_key)
-            store.write(downstream_key, increment.new.to_polars())
+            store.write(downstream_key, collect_to_polars(increment.new))
             old_feature_version = graph.get_feature_version(downstream_key)
 
             # Push v1 graph snapshot so rebase can look up graphs
@@ -3196,21 +3300,22 @@ def test_metadata_rebase_command(metaxy_project: TempMetaxyProject, capsys: pyte
 
         # Read back and verify versioning columns
         with graph.use(), store.open("r"):
-            rebased = (
+            rebased = collect_to_polars(
                 store.read(
                     downstream_key,
                     with_feature_history=True,
                     filters=[nw.col("metaxy_feature_version") == new_feature_version],
                 )
-                .collect()
-                .to_polars()
             )
             assert rebased.height == 3
             assert rebased["metaxy_feature_version"].unique().to_list() == [new_feature_version]
 
-            # provenance_by_field should have entries for all downstream fields
+            # provenance_by_field should have entries for all downstream fields.
+            # The metaxy *_by_field columns are stored as Map, so convert them back to
+            # Struct to inspect field-keyed hashes as plain dicts.
             expected_version_by_field = graph.get_feature_version_by_field(downstream_key)
-            for row_pbf in rebased["metaxy_provenance_by_field"].to_list():
+            rebased_structs = by_field_maps_to_structs(rebased)
+            for row_pbf in rebased_structs["metaxy_provenance_by_field"].to_list():
                 for field_key in expected_version_by_field:
                     assert field_key in row_pbf
 
@@ -3220,14 +3325,12 @@ def test_metadata_rebase_command(metaxy_project: TempMetaxyProject, capsys: pyte
             assert rebased["metaxy_data_version"].to_list() == provenance_values
 
             # No rows should remain with the old feature version
-            old_rows = (
+            old_rows = collect_to_polars(
                 store.read(
                     downstream_key,
                     with_feature_history=True,
                     filters=[nw.col("metaxy_feature_version") == old_feature_version],
                 )
-                .collect()
-                .to_polars()
             )
             assert old_rows.height == 0
 
@@ -3278,7 +3381,7 @@ def test_metadata_rebase_defaults_to_current_version(
         with graph.use(), store.open("w"):
             downstream_key = FeatureKey(["video", "downstream"])
             increment = store.resolve_update(downstream_key)
-            store.write(downstream_key, increment.new.to_polars())
+            store.write(downstream_key, collect_to_polars(increment.new))
             old_feature_version = graph.get_feature_version(downstream_key)
 
     # Create v2 with new code_version
@@ -3338,21 +3441,22 @@ def test_metadata_rebase_defaults_to_current_version(
 
         # Verify rebased rows have the new feature version and correct provenance
         with graph.use(), store.open("r"):
-            rebased = (
+            rebased = collect_to_polars(
                 store.read(
                     downstream_key,
                     with_feature_history=True,
                     filters=[nw.col("metaxy_feature_version") == new_feature_version],
                 )
-                .collect()
-                .to_polars()
             )
             assert rebased.height == 3
             assert rebased["metaxy_feature_version"].unique().to_list() == [new_feature_version]
 
-            # provenance_by_field should have entries for all downstream fields
+            # provenance_by_field should have entries for all downstream fields.
+            # The metaxy *_by_field columns are stored as Map, so convert them back to
+            # Struct to inspect field-keyed hashes as plain dicts.
             expected_version_by_field = graph.get_feature_version_by_field(downstream_key)
-            for row_pbf in rebased["metaxy_provenance_by_field"].to_list():
+            rebased_structs = by_field_maps_to_structs(rebased)
+            for row_pbf in rebased_structs["metaxy_provenance_by_field"].to_list():
                 for field_key in expected_version_by_field:
                     assert field_key in row_pbf
 

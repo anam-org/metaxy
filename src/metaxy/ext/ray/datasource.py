@@ -86,14 +86,16 @@ class MetaxyDatasource(Datasource):
 
             - `"stale"`: samples that have been processed but have to be reprocessed
 
+            Incremental mode uses only `filters` and `staleness_predicates` from the parameters below.
+
         staleness_predicates: Passed to [`resolve_update`][metaxy.MetadataStore.resolve_update]
             in incremental mode.
         filters: Sequence of Narwhals filter expressions to apply.
-        columns: Subset of columns to include. Metaxy's system columns are always included.
+        columns: Subset of columns to return. Name each Metaxy system column that you need.
         allow_fallback: If `True`, check fallback stores on main store miss.
-        with_feature_history: If `True`, only return rows with current feature version.
+        with_feature_history: If `True`, include rows from all historical feature versions.
         feature_version: Explicit feature version to filter by (mutually exclusive with `with_feature_history=False`).
-        with_sample_history: Whether to deduplicate samples within `id_columns` groups ordered by `metaxy_created_at`.
+        with_sample_history: If `True`, include all historical materializations per sample.
         include_soft_deleted: If `True`, include soft-deleted rows in the result.
     """
 
@@ -167,9 +169,13 @@ class MetaxyDatasource(Datasource):
             return self._read_lazy().select(nw.len()).collect().item()
 
     def get_read_tasks(
-        self, parallelism: int, per_task_row_limit: int | None = None, **kwargs: object
+        self, parallelism: int, per_task_row_limit: int | None = None, *args: object, **kwargs: object
     ) -> list[ReadTask]:
         """Return read tasks for the feature metadata.
+
+        `*args` and `**kwargs` absorb the extra parameters Ray passes to this hook
+        (such as `data_context`), which vary across the `ray>2.36.0` range Metaxy
+        supports, so the override stays callable on any of them.
 
         Args:
             parallelism: Requested parallelism level (currently ignored, returns single task).

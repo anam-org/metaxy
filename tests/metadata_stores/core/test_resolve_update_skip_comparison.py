@@ -11,8 +11,6 @@ When skip_comparison=True:
 
 from __future__ import annotations
 
-from typing import Any
-
 import narwhals as nw
 import polars as pl
 from metaxy import FeatureDep, FeatureGraph
@@ -29,7 +27,7 @@ from metaxy_testing.models import SampleFeature, SampleFeatureSpec
 from pytest_cases import parametrize_with_cases
 from syrupy.assertion import SnapshotAssertion
 
-from metaxy_testing import add_metaxy_provenance_column
+from metaxy_testing import add_metaxy_provenance_column, by_field_maps_to_structs
 from tests.metadata_stores.conftest import (
     BasicStoreCases,
 )
@@ -38,10 +36,10 @@ from tests.metadata_stores.conftest import (
 class TestResolveUpdateSkipComparisonRootFeatures:
     """Test skip_comparison parameter with root features (no upstream dependencies)."""
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_skip_comparison_root_feature(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
         snapshot: SnapshotAssertion,
     ):
         """Test skip_comparison=True with root feature.
@@ -49,8 +47,6 @@ class TestResolveUpdateSkipComparisonRootFeatures:
         Root features with samples should return all samples in added,
         with changed and removed empty.
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
 
@@ -110,8 +106,8 @@ class TestResolveUpdateSkipComparisonRootFeatures:
             assert METAXY_DATA_VERSION in result.new.columns
             assert METAXY_DATA_VERSION_BY_FIELD in result.new.columns
 
-            # Verify provenance_by_field matches input
-            added_df = result.new.to_polars().sort("sample_uid")
+            # Verify provenance_by_field matches input (Map columns rendered as Structs for comparison)
+            added_df = by_field_maps_to_structs(result.new.to_polars().sort("sample_uid"))
             assert added_df[METAXY_PROVENANCE_BY_FIELD].to_list() == [
                 {"embedding": "hash1"},
                 {"embedding": "hash2"},
@@ -123,18 +119,16 @@ class TestResolveUpdateSkipComparisonRootFeatures:
                 assert row[METAXY_DATA_VERSION] == row[METAXY_PROVENANCE]
                 assert row[METAXY_DATA_VERSION_BY_FIELD] == row[METAXY_PROVENANCE_BY_FIELD]
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_skip_comparison_ignores_existing_metadata_root(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test skip_comparison=True ignores existing metadata for root features.
 
         Even if metadata already exists in the store, skip_comparison should return
         ALL upstream samples in added (not filtered by what already exists).
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
 
@@ -200,18 +194,16 @@ class TestResolveUpdateSkipComparisonRootFeatures:
 class TestResolveUpdateSkipComparisonDownstreamFeatures:
     """Test skip_comparison parameter with downstream features (with upstream dependencies)."""
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_skip_comparison_downstream_feature(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test skip_comparison=True with downstream feature.
 
         Non-root features should load all upstream metadata and return it all in added,
         with changed and removed empty.
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
 
@@ -275,18 +267,16 @@ class TestResolveUpdateSkipComparisonDownstreamFeatures:
             assert METAXY_DATA_VERSION in result.new.columns
             assert METAXY_DATA_VERSION_BY_FIELD in result.new.columns
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_skip_comparison_ignores_existing_metadata_downstream(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test skip_comparison=True ignores existing downstream metadata.
 
         Even if downstream metadata already exists, skip_comparison should return
         ALL upstream samples in added.
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
 
@@ -362,17 +352,15 @@ class TestResolveUpdateSkipComparisonDownstreamFeatures:
 class TestResolveUpdateSkipComparisonLazy:
     """Test skip_comparison parameter with lazy execution."""
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_skip_comparison_lazy(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test skip_comparison=True with lazy=True returns LazyIncrement.
 
         Verify the lazy result can be collected and has the correct structure.
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
 
@@ -441,17 +429,15 @@ class TestResolveUpdateSkipComparisonLazy:
 class TestResolveUpdateSkipComparisonDefaultBehavior:
     """Test that skip_comparison=False (default) still works correctly."""
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_skip_comparison_false_default(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test that skip_comparison=False (default) still performs normal increment detection.
 
         This verifies that the default behavior hasn't been broken by adding skip_comparison.
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
 
@@ -514,14 +500,12 @@ class TestResolveUpdateSkipComparisonDefaultBehavior:
             assert len(result.stale) <= 2
             assert len(result.orphaned) == 0
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_skip_comparison_explicit_false(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test explicit skip_comparison=False performs normal increment detection."""
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
 
@@ -586,17 +570,15 @@ class TestResolveUpdateSkipComparisonDefaultBehavior:
 class TestResolveUpdateSkipComparisonComplexScenarios:
     """Test skip_comparison with more complex graph scenarios."""
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_skip_comparison_multi_level_graph(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test skip_comparison with multi-level feature graph.
 
         Root -> Intermediate -> Leaf
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
 
@@ -680,17 +662,15 @@ class TestResolveUpdateSkipComparisonComplexScenarios:
             assert len(result.stale) == 0
             assert len(result.orphaned) == 0
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_skip_comparison_diamond_graph(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test skip_comparison with diamond dependency graph.
 
         Root -> BranchA, BranchB -> Leaf
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
 

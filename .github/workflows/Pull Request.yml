@@ -18,7 +18,7 @@ on:
       python-versions:
         description: 'Python versions (JSON array)'
         type: string
-        default: '["3.10", "3.11", "3.12", "3.13", "3.14"]'
+        default: '["3.11", "3.12", "3.13", "3.14"]'
       run-windows:
         description: 'Run Windows tests'
         type: boolean
@@ -36,10 +36,59 @@ jobs:
   qa:
     uses: ./.github/workflows/_qa.yml
     with:
-      python-versions: ${{ (github.event_name == 'workflow_dispatch' && inputs.python-versions) || (contains(github.event.pull_request.labels.*.name, 'tests:full') && '["3.10", "3.11", "3.12", "3.13", "3.14"]') || '["3.10"]' }}
-      run-windows: ${{ (github.event_name == 'workflow_dispatch' && inputs.run-windows) || contains(github.event.pull_request.labels.*.name, 'tests:full') }}
-      run-macos: ${{ (github.event_name == 'workflow_dispatch' && inputs.run-macos) || contains(github.event.pull_request.labels.*.name, 'tests:full') }}
+      python-versions: ${{ (github.event_name == 'workflow_dispatch' && inputs.python-versions) || (contains(github.event.pull_request.labels.*.name, 'tests:full') && '["3.11", "3.12", "3.13", "3.14"]') || '["3.11"]' }}
+      run-windows: ${{ (github.event_name == 'workflow_dispatch' && inputs.run-windows) || contains(github.event.pull_request.labels.*.name, 'tests:full') || contains(github.event.pull_request.labels.*.name, 'tests:windows') }}
+      run-macos: ${{ (github.event_name == 'workflow_dispatch' && inputs.run-macos) || contains(github.event.pull_request.labels.*.name, 'tests:full') || contains(github.event.pull_request.labels.*.name, 'tests:macos') }}
       dependency-matrix: ${{ (github.event_name == 'workflow_dispatch' && inputs.dependency-matrix) || contains(github.event.pull_request.labels.*.name, 'tests:full') }}
+      run-all-checks: ${{ contains(github.event.pull_request.labels.*.name, 'tests:full') }}
+      use-tach: ${{ !contains(github.event.pull_request.labels.*.name, 'tests:full') }}
     secrets:
-      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-      MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
+      DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+
+  # Deploys the docs to https://docs.metaxy.io/pr-<number>/. Pull requests from forks get
+  # a read-only token, which cannot push to gh-pages.
+  docs-preview:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    uses: ./.github/workflows/_docs.yml
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    with:
+      environment: docs-preview
+      environment-url: https://docs.metaxy.io/pr-${{ github.event.pull_request.number }}/
+      docs-version: pr-${{ github.event.pull_request.number }}
+      docs-prerelease: true
+      docs-hidden: true
+    secrets:
+      DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+
+  docs-preview-comment:
+    needs: docs-preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pages: read
+      pull-requests: write
+    steps:
+      # The push to gh-pages starts a GitHub Pages build, which takes a few minutes to go live.
+      # Any build created after the current gh-pages head was committed includes this preview.
+      - name: Wait for GitHub Pages to publish the preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          pushed_at=$(gh api "repos/$REPO/commits/gh-pages" --jq .commit.committer.date)
+          until [ "$(gh api "repos/$REPO/pages/builds/latest" --jq "select(.status == \"built\" and .created_at >= \"$pushed_at\") | .status")" = built ]; do
+            sleep 10
+          done
+
+      - name: Link the docs preview
+        uses: marocchino/sticky-pull-request-comment@v3.0.5
+        with:
+          header: docs-preview
+          message: |
+            📖 Docs preview: https://docs.metaxy.io/pr-${{ github.event.pull_request.number }}/
+
+            Built from ${{ github.event.pull_request.head.sha }}.

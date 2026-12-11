@@ -1,6 +1,6 @@
 """Test script to verify package-based project detection."""
 
-from test_metaxy_project.features import (  # ty: ignore[unresolved-import]
+from test_metaxy_project.features import (  # ty: ignore[import-not-found]
     TestFeature,
 )
 

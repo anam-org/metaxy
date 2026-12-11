@@ -4,6 +4,7 @@ CRITICAL: This implementation NEVER materializes lazy expressions.
 All operations stay in the lazy Ibis world for SQL execution.
 """
 
+from datetime import datetime
 from typing import TYPE_CHECKING, Protocol, cast
 
 import narwhals as nw
@@ -15,11 +16,11 @@ from metaxy.versioning.engine import VersioningEngine
 from metaxy.versioning.types import HashAlgorithm
 
 if TYPE_CHECKING:
-    from ibis import Expr as IbisExpr
+    import ibis.expr.types as ir
 
 
 class IbisHashFn(Protocol):
-    def __call__(self, expr: "IbisExpr") -> "IbisExpr": ...
+    def __call__(self, expr: "ir.Value") -> "ir.StringValue": ...
 
 
 class IbisVersioningEngine(VersioningEngine):
@@ -159,9 +160,8 @@ class IbisVersioningEngine(VersioningEngine):
     ) -> FrameT:
         """Keep only the latest row per group based on timestamp columns.
 
-        Uses argmax aggregation to get the value from each column where the
-        timestamp is maximum. This is simpler and more semantically clear than
-        window functions.
+        Keeps one whole row with each group's latest timestamp. Filters on the result's
+        group columns can be pushed into the table scan. All operations remain lazy Ibis expressions.
 
         Args:
             df: Narwhals DataFrame/LazyFrame backed by Ibis
@@ -180,21 +180,20 @@ class IbisVersioningEngine(VersioningEngine):
 
         ibis_table: ibis.expr.types.Table = cast(ibis.expr.types.Table, df.to_native())
 
-        # Create a temporary column for ordering using coalesce
-        ordering_expr = ibis.coalesce(*[ibis_table[col] for col in timestamp_columns])
-        ibis_table = ibis_table.mutate(**{TEMP_TABLE_NAME: ordering_expr})
-
-        # Use argmax aggregation: for each column, get the value where timestamp is maximum
-        # This directly expresses "get the row with the latest timestamp per group"
-        all_columns = set(ibis_table.columns)
-        non_group_columns = all_columns - set(group_columns) - {TEMP_TABLE_NAME}
-
-        # Build aggregation dict: for each non-group column, use argmax(timestamp)
-        agg_exprs = {col: ibis_table[col].argmax(ibis_table[TEMP_TABLE_NAME]) for col in non_group_columns}
-
-        # Perform groupby and aggregate
-        result_table = ibis_table.group_by(group_columns).aggregate(**agg_exprs)
-        # Note: TEMP_TABLE_NAME is not in result_table because we excluded it from aggregation
+        timestamps = [ibis_table[col] for col in timestamp_columns]
+        # `argmax` skips null orderings, so rows without timestamps get the earliest timestamp every backend supports.
+        earliest = ibis.literal(datetime(1970, 1, 1), type=timestamps[0].type())
+        ordering_expr = cast(ibis.expr.types.Column, ibis.coalesce(*timestamps, earliest))
+        # One aggregation keeps a whole row per group; per-column aggregates can mix tied rows and skip nulls.
+        # The group columns stay plain aggregation keys, so engines can push filters on them into the table scan.
+        other_columns = [col for col in ibis_table.columns if col not in group_columns]
+        row = cast(ibis.expr.types.StructColumn, ibis.struct({col: ibis_table[col] for col in other_columns}))
+        result_table = (
+            ibis_table.group_by(group_columns)
+            .aggregate(**{TEMP_TABLE_NAME: row.argmax(ordering_expr)})
+            .unpack(TEMP_TABLE_NAME)
+            .select(*ibis_table.columns)
+        )
 
         # Convert back to Narwhals
         return cast(FrameT, nw.from_native(result_table))

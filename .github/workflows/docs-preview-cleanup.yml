@@ -1,0 +1,39 @@
+name: Docs preview cleanup
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+jobs:
+  delete:
+    # Only pull requests from this repository get a preview.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: depot-ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6.0.2
+        with:
+          # The merge ref of a closed pull request can be gone.
+          ref: ${{ github.event.repository.default_branch }}
+          # The Dagger module copies .git, which needs the full history.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Delete the docs preview
+        uses: dagger/dagger-for-github@v8.4.1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          version: 1.0.0-beta.31
+          cloud-token: ${{ secrets.DAGGER_CLOUD_TOKEN }}
+          call: >-
+            --engine=cloud delete-docs
+            --version pr-${{ github.event.pull_request.number }}
+            --github-token env://GITHUB_TOKEN

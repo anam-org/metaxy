@@ -292,7 +292,7 @@ def get_feature_metadata_status(
     target_version = graph.get_feature_version(key)
 
     # Check if this is a root feature (no upstream dependencies)
-    plan = graph.get_feature_plan(key)
+    plan = graph._get_feature_plan(key)
     is_root_feature = not plan.deps
 
     # Get row count for this feature version

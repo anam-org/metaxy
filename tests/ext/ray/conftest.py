@@ -9,7 +9,8 @@ import pyarrow as pa
 import pytest
 import ray  # noqa: F401
 from metaxy.config import StoreConfig
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
 
 from metaxy_testing import RAY_FEATURES_MODULE
 
@@ -61,37 +62,42 @@ def ray_context():
 
 
 @pytest.fixture
-def delta_store(tmp_path: Path) -> DeltaMetadataStore:
-    """Create a Delta Lake metadata store for testing."""
-    return DeltaMetadataStore(root_path=tmp_path / "delta")
+def delta_storage(tmp_path: Path) -> DeltaStorage:
+    """Delta Lake storage for testing."""
+    return DeltaStorage(location=str(tmp_path / "delta"))
 
 
 @pytest.fixture
-def ray_config(tmp_path: Path, delta_store: DeltaMetadataStore) -> mx.MetaxyConfig:
+def delta_store(delta_storage: DeltaStorage) -> mx.MetadataStore:
+    """Create a Delta Lake metadata store for testing."""
+    return mx.MetadataStore(engine=PolarsEngine(), storage=delta_storage)
+
+
+@pytest.fixture
+def ray_config(delta_storage: DeltaStorage) -> mx.MetaxyConfig:
     """Create a MetaxyConfig with entrypoints pointing to Ray test features."""
     return mx.MetaxyConfig(
         project="test",
         entrypoints=[RAY_FEATURES_MODULE],
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(delta_store._root_uri)},
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": delta_storage.location},
             )
         },
     )
 
 
 @pytest.fixture
-def ray_map_config(tmp_path: Path, delta_store: DeltaMetadataStore) -> mx.MetaxyConfig:
-    """Create a MetaxyConfig with enable_map_datatype=True."""
+def ray_map_config(delta_storage: DeltaStorage) -> mx.MetaxyConfig:
+    """Create a MetaxyConfig for the Map datatype tests."""
     return mx.MetaxyConfig(
         project="test",
         entrypoints=[RAY_FEATURES_MODULE],
-        enable_map_datatype=True,
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(delta_store._root_uri)},
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": delta_storage.location},
             )
         },
     )
@@ -135,8 +141,7 @@ def make_test_data_with_tags(
     """Create test data as a native Arrow table with a user-defined Map column.
 
     Uses native Arrow ``pa.map_`` for the ``tags`` and ``metaxy_provenance_by_field``
-    columns so that Map types survive Ray's Arrow serialization boundary
-    (Ray strips Polars extension types like ``polars_map.Map``).
+    columns so that Map types survive Ray's Arrow serialization boundary.
     """
     return pa.table(
         {

@@ -1,19 +1,22 @@
 ---
 title: "Hello, Metaxy!"
 description: "Get started with using Metaxy."
+generated:
+  source-link:
+    kind: example-source-link
+    example: quickstart
 ---
 
 # Quickstart
 
-::: metaxy-example source-link
-    example: quickstart
+--8<-- ".generated/guide/quickstart/quickstart/source-link.md"
 
 ## First Metaxy Application
 
 ### 1. Install Metaxy
 
 Let's choose a backend for our first [`MetadataStore`](/guide/concepts/metadata-stores.md).
-A good option for local development is [DeltaLake](/integrations/metadata-stores/storage/delta.md).
+A good option for local development is [DeltaLake](/integrations/metadata-stores/storage-formats/delta.md).
 Let's install it:
 
 ```shell
@@ -23,9 +26,10 @@ pip install 'metaxy[delta]'
 Now the metadata store can be created as:
 
 ```py
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.ext.delta import DeltaStorage
 
-store = DeltaMetadataStore("/tmp/quickstart.delta")
+store = mx.MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location="/tmp/quickstart.delta"))
 ```
 
 ### 2. Define your first Feature

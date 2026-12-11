@@ -1197,7 +1197,7 @@ class TestExternalDefinitions:
 
         graph.add_feature_definition(external_def)
         # Pass project explicitly since graph only has external features
-        snapshot = graph.to_snapshot(project="snapshot-proj")
+        snapshot = graph._to_snapshot(project="snapshot-proj")
 
         # External features should NOT be in the snapshot
         assert "snap/external" not in snapshot
@@ -1359,7 +1359,7 @@ class TestExternalDefinitions:
         assert len(graph.feature_definitions_by_key) == 2
 
         # Only the normal feature should be in the snapshot
-        snapshot = graph.to_snapshot()
+        snapshot = graph._to_snapshot()
         assert "test/normal" in snapshot
         assert "test/external_snap" not in snapshot
         assert len(snapshot) == 1
@@ -1390,7 +1390,7 @@ class TestExternalDefinitions:
 
         # Trying to get the feature plan should raise an error
         with pytest.raises(MetaxyMissingFeatureDependency) as exc_info:
-            graph.get_feature_plan(["external", "child"])
+            graph._get_feature_plan(["external", "child"])
 
         assert "external/parent" in str(exc_info.value)
         assert "external/child" in str(exc_info.value)
@@ -1401,7 +1401,6 @@ class TestExternalProvenanceOverride:
 
     def test_get_field_version_returns_override_for_external(self, graph: FeatureGraph):
         """get_field_version returns provenance override instead of computing."""
-        from metaxy.models.plan import FQFieldKey
 
         external_spec = FeatureSpec(
             key=FeatureKey(["ext", "upstream"]),
@@ -1420,12 +1419,8 @@ class TestExternalProvenanceOverride:
         graph.add_feature_definition(external_def)
 
         # get_field_version should return the override directly
-        value_version = graph.get_field_version(
-            FQFieldKey(feature=FeatureKey(["ext", "upstream"]), field=FieldKey(["value"]))
-        )
-        other_version = graph.get_field_version(
-            FQFieldKey(feature=FeatureKey(["ext", "upstream"]), field=FieldKey(["other"]))
-        )
+        value_version = graph.get_field_version(FeatureKey(["ext", "upstream"]), FieldKey(["value"]))
+        other_version = graph.get_field_version(FeatureKey(["ext", "upstream"]), FieldKey(["other"]))
 
         assert value_version == "override_abc"
         assert other_version == "override_def"
@@ -1524,7 +1519,7 @@ class TestExternalProvenanceOverride:
             pass
 
         # Snapshot should succeed (external has override)
-        snapshot = graph.to_snapshot()
+        snapshot = graph._to_snapshot()
 
         # Downstream feature is in snapshot
         assert "test/snapshotable" in snapshot
@@ -1564,7 +1559,7 @@ class TestExternalProvenanceOverride:
             pass
 
         # Snapshot should succeed - external features are excluded
-        snapshot = graph.to_snapshot()
+        snapshot = graph._to_snapshot()
 
         # Only the non-external feature should be in snapshot
         assert "test/snap_feature" in snapshot
@@ -1631,7 +1626,6 @@ class TestExternalProvenanceOverride:
 
     def test_partial_override_falls_back_to_computation(self, graph: FeatureGraph):
         """Fields not in override fall back to normal computation."""
-        from metaxy.models.plan import FQFieldKey
 
         # Add a root feature that the external depends on
         class RootFeature(
@@ -1662,14 +1656,10 @@ class TestExternalProvenanceOverride:
         graph.add_feature_definition(external_def)
 
         # Overridden field returns override
-        overridden_version = graph.get_field_version(
-            FQFieldKey(feature=FeatureKey(["ext", "partial"]), field=FieldKey(["overridden"]))
-        )
+        overridden_version = graph.get_field_version(FeatureKey(["ext", "partial"]), FieldKey(["overridden"]))
         assert overridden_version == "manual_hash"
 
         # Non-overridden field is computed normally (has normal hash format)
-        computed_version = graph.get_field_version(
-            FQFieldKey(feature=FeatureKey(["ext", "partial"]), field=FieldKey(["computed"]))
-        )
+        computed_version = graph.get_field_version(FeatureKey(["ext", "partial"]), FieldKey(["computed"]))
         assert computed_version != "manual_hash"
         assert len(computed_version) > 0  # Has a computed hash

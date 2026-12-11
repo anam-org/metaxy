@@ -35,13 +35,21 @@ For example:
 
 ```toml title="metaxy.toml"
 [stores.branch]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-root_path = "s3://branch-bucket/${PULL_REQUEST_ID}"
 fallback_stores = ["prod"]
 
-[stores.prod] title="metaxy.toml"
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-root_path = "s3://my-prod-bucket/metaxy"
+[stores.branch.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.branch.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "s3://branch-bucket/${PULL_REQUEST_ID}"
+
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.prod.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "s3://my-prod-bucket/metaxy"
 ```
 
 It is beneficial to have it fallback to `prod` store to avoid having to materialize all upstream features to a given one of interest (that's being tested).

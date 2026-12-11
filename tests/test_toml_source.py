@@ -11,7 +11,7 @@ class _DummySettings(BaseSettings):
     pass
 
 
-STORE_TYPE = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+ENGINE_TYPE = "metaxy.ext.polars.engine.PolarsEngine"
 
 
 # --- Basic loading ---
@@ -42,12 +42,12 @@ def test_load_pyproject_toml(tmp_path: Path) -> None:
 def test_env_var_expansion(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("TEST_DB_HOST", "prod.db.example.com")
     config_file = tmp_path / "metaxy.toml"
-    config_file.write_text('[stores.prod.config]\nhost = "${TEST_DB_HOST}"\n')
+    config_file.write_text('[stores.prod.engine]\nhost = "${TEST_DB_HOST}"\n')
 
     source = MetaxyTomlSource(_DummySettings, config_file=config_file)
     data = source()
 
-    assert data["stores"]["prod"]["config"]["host"] == "prod.db.example.com"
+    assert data["stores"]["prod"]["engine"]["host"] == "prod.db.example.com"
 
 
 def test_no_config_file_returns_empty() -> None:
@@ -76,18 +76,18 @@ def test_extend_child_overrides_parent(tmp_path: Path) -> None:
 def test_extend_stores_merged(tmp_path: Path) -> None:
     parent = tmp_path / "parent.toml"
     parent.write_text(
-        f'[stores.prod]\ntype = "{STORE_TYPE}"\n[stores.prod.config]\nroot_path = "/prod"\n'
-        f'[stores.parent_only]\ntype = "{STORE_TYPE}"\n'
+        f'[stores.prod.engine]\ntype = "{ENGINE_TYPE}"\n[stores.prod.storage]\nlocation = "/prod"\n'
+        f'[stores.parent_only.engine]\ntype = "{ENGINE_TYPE}"\n'
     )
     child = tmp_path / "child.toml"
     child.write_text(
-        f'extend = "parent.toml"\n[stores.prod]\ntype = "{STORE_TYPE}"\n[stores.prod.config]\nroot_path = "/override"\n'
+        f'extend = "parent.toml"\n[stores.prod.engine]\ntype = "{ENGINE_TYPE}"\n[stores.prod.storage]\nlocation = "/override"\n'
     )
 
     source = MetaxyTomlSource(_DummySettings, config_file=child)
     data = source()
 
-    assert data["stores"]["prod"]["config"]["root_path"] == "/override"
+    assert data["stores"]["prod"]["storage"]["location"] == "/override"
     assert "parent_only" in data["stores"]
 
 

@@ -4,7 +4,7 @@ import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
 from functools import cached_property
-from typing import TYPE_CHECKING, Literal, cast
+from typing import TYPE_CHECKING, Literal
 
 import narwhals as nw
 from narwhals.typing import FrameT
@@ -101,10 +101,7 @@ class VersioningEngine(ABC):
             for next_key, renamed_df in upstream.items():
                 if key == next_key:
                     continue
-                df = cast(
-                    FrameT,
-                    df.join(renamed_df.df, on=self.shared_id_columns, how="inner"),  # ty: ignore[invalid-argument-type]
-                )
+                df = df.join(renamed_df.df, on=self.shared_id_columns, how="inner")
             return df
 
         # Use cached properties for required and optional dependencies
@@ -126,10 +123,7 @@ class VersioningEngine(ABC):
             if df is None:
                 df = renamed_df.df
             else:
-                df = cast(
-                    FrameT,
-                    df.join(renamed_df.df, on=self.shared_id_columns, how="inner"),  # ty: ignore[invalid-argument-type]
-                )
+                df = df.join(renamed_df.df, on=self.shared_id_columns, how="inner")
 
         # Then, join all optional dependencies
         # Use outer join if all deps are optional, left join otherwise
@@ -145,13 +139,10 @@ class VersioningEngine(ABC):
                 # First dependency when all are optional - becomes the base
                 df = renamed_df.df
             else:
-                df = cast(
-                    FrameT,
-                    df.join(  # ty: ignore[invalid-argument-type]
-                        renamed_df.df,  # ty: ignore[invalid-argument-type]
-                        on=self.shared_id_columns,
-                        how=optional_join_type,
-                    ),
+                df = df.join(
+                    renamed_df.df,
+                    on=self.shared_id_columns,
+                    how=optional_join_type,
                 )
 
                 # For full outer join, coalesce the ID columns
@@ -159,13 +150,10 @@ class VersioningEngine(ABC):
                     for id_col in self.shared_id_columns:
                         right_col = f"{id_col}_right"
                         # Check if the right column exists (ty ignore for generic type)
-                        col_names = df.collect_schema().names()  # ty: ignore[invalid-argument-type]
+                        col_names = df.collect_schema().names()
                         if right_col in col_names:
-                            df = cast(
-                                FrameT,
-                                df.with_columns(  # ty: ignore[invalid-argument-type]
-                                    nw.coalesce(nw.col(id_col), nw.col(right_col)).alias(id_col)
-                                ).drop(right_col),
+                            df = df.with_columns(nw.coalesce(nw.col(id_col), nw.col(right_col)).alias(id_col)).drop(
+                                right_col
                             )
 
         assert df is not None, "No dataframes were joined"
@@ -217,35 +205,6 @@ class VersioningEngine(ABC):
             DataFrame with the new hashed column added.
         """
         raise NotImplementedError()
-
-    def build_struct_column(
-        self,
-        df: FrameT,
-        struct_name: str,
-        field_columns: dict[str, str],
-    ) -> FrameT:
-        """Build a metadata column from existing columns.
-
-        Args:
-            df: Input DataFrame.
-            struct_name: Name for the new metadata column.
-            field_columns: Mapping of struct field names to source column names.
-
-        Returns:
-            DataFrame with a new Struct column, or a Map column when
-            ``enable_map_datatype`` is set.
-        """
-        if MetaxyConfig.get().enable_map_datatype:
-            return self.build_map_column(df, struct_name, field_columns)
-
-        return cast(
-            FrameT,
-            df.with_columns(  # ty: ignore[invalid-argument-type]
-                nw.struct([nw.col(src_col).alias(field_name) for field_name, src_col in field_columns.items()]).alias(
-                    struct_name
-                )
-            ),
-        )
 
     @staticmethod
     @abstractmethod
@@ -319,16 +278,13 @@ class VersioningEngine(ABC):
                 nw.col(col_name).struct.field(field_name).cast(nw.String).alias(out_col)
                 for field_name, out_col in field_mapping.items()
             ]
-            return df.with_columns(*exprs)  # ty: ignore[invalid-argument-type]
-
-        # Map path: use narwhals-map expressions (works across Polars, Arrow, Ibis)
-        import narwhals_map  # noqa: F401  # registers .map namespace on nw.Expr
+            return df.with_columns(*exprs)
 
         exprs = [
-            nw.col(col_name).map.get(field_name).cast(nw.String).alias(out_col)  # ty: ignore[unresolved-attribute]
+            nw.col(col_name).map.get(field_name).cast(nw.String).alias(out_col)
             for field_name, out_col in field_mapping.items()
         ]
-        return df.with_columns(*exprs)  # ty: ignore[invalid-argument-type]
+        return df.with_columns(*exprs)
 
     def aggregate_metadata_columns(
         self,
@@ -374,7 +330,7 @@ class VersioningEngine(ABC):
             aggregated_cols[field_name] = aggregated_col
 
             df = self.concat_strings_over_groups(
-                df,  # ty: ignore[invalid-argument-type]
+                df,
                 source_column=extracted_col,
                 target_column=aggregated_col,
                 group_by_columns=group_columns,
@@ -391,7 +347,7 @@ class VersioningEngine(ABC):
             hashed_field_cols[field_name] = hash_col
 
             df = self.hash_string_column(
-                df,  # ty: ignore[invalid-argument-type]
+                df,
                 aggregated_col,
                 hash_col,
                 hash_algorithm,
@@ -399,7 +355,7 @@ class VersioningEngine(ABC):
             )
 
         # Drop the original struct columns and temp columns, then rebuild structs
-        df = df.drop(  # ty: ignore[invalid-argument-type]
+        df = df.drop(
             renamed_data_version_by_field_col,
             renamed_prov_by_field_col,
             renamed_data_version_col,
@@ -408,11 +364,9 @@ class VersioningEngine(ABC):
             *aggregated_cols.values(),
         )
 
-        # Build new struct columns from hashed fields
-        df = self.build_struct_column(  # ty: ignore[invalid-assignment]
-            df, renamed_data_version_by_field_col, hashed_field_cols
-        )
-        df = self.build_struct_column(
+        # Build new Map columns from hashed fields
+        df = self.build_map_column(df, renamed_data_version_by_field_col, hashed_field_cols)
+        df = self.build_map_column(
             df,
             renamed_prov_by_field_col,
             hashed_field_cols,
@@ -424,16 +378,16 @@ class VersioningEngine(ABC):
         temp_field_cols = {fn: f"__field_{fn}" for fn in sorted_fields}
         df = self._extract_metadata_fields(df, renamed_data_version_by_field_col, temp_field_cols)
         sample_concat = nw.concat_str([nw.col(c) for c in temp_field_cols.values()], separator="|")
-        df = df.with_columns(sample_concat.alias("__sample_concat"))  # ty: ignore[invalid-argument-type]
+        df = df.with_columns(sample_concat.alias("__sample_concat"))
 
-        df = self.hash_string_column(  # ty: ignore[invalid-assignment]
+        df = self.hash_string_column(
             df,
             "__sample_concat",
             renamed_data_version_col,
             hash_algorithm,
             truncate_length=hash_length,
         )
-        df = df.with_columns(  # ty: ignore[invalid-argument-type]
+        df = df.with_columns(
             nw.col(renamed_data_version_col).alias(renamed_prov_col),
         )
 
@@ -473,7 +427,7 @@ class VersioningEngine(ABC):
                 parent_field_col_map[fq_key] = temp_col
                 pre_extracted_temp_cols.append(temp_col)
 
-                df = self._extract_metadata_fields(df, col_name, {struct_key: temp_col})  # ty: ignore[invalid-argument-type]
+                df = self._extract_metadata_fields(df, col_name, {struct_key: temp_col})
 
         for field_spec in self.plan.feature.fields:
             field_key_str = field_spec.key.to_struct_key()
@@ -499,7 +453,7 @@ class VersioningEngine(ABC):
 
             # Concatenate all components
             concat_expr = nw.concat_str(components, separator="|")
-            df = df.with_columns(concat_expr.alias(temp_col_name))  # ty: ignore[invalid-argument-type]
+            df = df.with_columns(concat_expr.alias(temp_col_name))
 
         # Hash each concatenation column
         temp_hash_cols: dict[str, str] = {}  # field_key_str -> hash_col_name
@@ -509,22 +463,22 @@ class VersioningEngine(ABC):
 
             # Hash the concatenated string column into a new column
             df = self.hash_string_column(
-                df,  # ty: ignore[invalid-argument-type]
+                df,
                 concat_col,
                 hash_col_name,
                 hash_algo,
                 truncate_length=hash_length,
             )
 
-        # Build provenance_by_field struct
-        df = self.build_struct_column(df, METAXY_PROVENANCE_BY_FIELD, temp_hash_cols)  # ty: ignore[invalid-argument-type]
+        # Build provenance_by_field Map column
+        df = self.build_map_column(df, METAXY_PROVENANCE_BY_FIELD, temp_hash_cols)
 
         # Compute sample-level provenance hash
-        df = self.hash_struct_version_column(df, hash_algorithm=hash_algo)  # ty: ignore[invalid-assignment]
+        df = self.hash_struct_version_column(df, hash_algorithm=hash_algo)
 
         # Drop all temporary columns
         temp_columns_to_drop = list(temp_concat_cols.values()) + list(temp_hash_cols.values()) + pre_extracted_temp_cols
-        df = df.drop(*temp_columns_to_drop)  # ty: ignore[invalid-argument-type]
+        df = df.drop(*temp_columns_to_drop)
 
         # Drop renamed upstream system columns
         current_columns = df.collect_schema().names()
@@ -587,11 +541,11 @@ class VersioningEngine(ABC):
 
         # Drop version columns if present (they come from upstream and shouldn't be in the result)
         version_columns = ["metaxy_feature_version", "metaxy_project_version"]
-        current_columns = df.collect_schema().names()  # ty: ignore[invalid-argument-type]
+        current_columns = df.collect_schema().names()
         columns_to_drop = [col for col in version_columns if col in current_columns]
 
         if columns_to_drop:
-            df = df.drop(*columns_to_drop)  # ty: ignore[invalid-argument-type]
+            df = df.drop(*columns_to_drop)
 
         return df
 
@@ -650,10 +604,10 @@ class VersioningEngine(ABC):
         temp_cols = {fn: f"__hsvf_{fn}" for fn in sorted_names}
         df = self._extract_metadata_fields(df, struct_column, temp_cols)
         sample_concat = nw.concat_str([nw.col(c) for c in temp_cols.values()], separator="|")
-        df = df.with_columns(sample_concat.alias("__sample_concat"))  # ty: ignore[invalid-argument-type]
+        df = df.with_columns(sample_concat.alias("__sample_concat"))
 
         # Hash the concatenation to produce final provenance hash
-        return self.hash_string_column(  # ty: ignore[invalid-return-type]
+        return self.hash_string_column(
             df,
             "__sample_concat",
             hash_column,
@@ -732,7 +686,7 @@ class VersioningEngine(ABC):
             input_df: FrameT | None = None
 
             # Auto-compute metaxy_provenance if missing but metaxy_provenance_by_field exists
-            cols = expected.collect_schema().names()  # ty: ignore[invalid-argument-type]
+            cols = expected.collect_schema().names()
             if METAXY_PROVENANCE not in cols and METAXY_PROVENANCE_BY_FIELD in cols:
                 warnings.warn(
                     f"Auto-computing {METAXY_PROVENANCE} from {METAXY_PROVENANCE_BY_FIELD} because it is missing in samples DataFrame"
@@ -760,7 +714,7 @@ class VersioningEngine(ABC):
         return expected, input_df
 
     def _check_required_provenance_columns(self, df: FrameT, message: str):
-        cols = df.collect_schema().names()  # ty: ignore[invalid-argument-type]
+        cols = df.collect_schema().names()
 
         if METAXY_PROVENANCE_BY_FIELD not in cols:
             raise ValueError(

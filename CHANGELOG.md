@@ -10,7 +10,7 @@ While Metaxy's core functionality and versioning engine are **_stable_** and qui
 
 !!! abstract
 
-    **_stable_** features are guaranteed to follow SemVer and won't receive breaking changes in between minor releases. Such changes will be announced with a deprecation warning.
+    **_stable_** features are guaranteed to follow SemVer and won't receive breaking changes in between patch releases. Such changes will be announced with a deprecation warning.
     A feature is considered *stable* if it's documented and doesn't have an `"Experimental"` badge.
 
     **_experimental_** features may be changed or removed at any time without deprecation warnings. They may be documented and in this case must display an `"Experimental"` warning badge:
@@ -21,7 +21,261 @@ While Metaxy's core functionality and versioning engine are **_stable_** and qui
 <!-- --8<-- [end:header] -->
 <!-- --8<-- [start:releases] -->
 
-## v0.1.10 (09-04-2026)
+## v0.2.0 (04-12-2026)
+
+This release brings lots of long-awaited features that have been previously blocked by lack of `Map` datatype support in Polars and Narwhals.
+
+P.S. Note that "compute engines" are now referred to as "query engines" in the docs.
+
+### :star2: Highlights
+
+#### 1. Composable metadata stores
+
+Metadata stores are now constructed from independent `engine` and `storage` components:
+
+```py
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.ext.delta import DeltaStorage
+
+store = mx.MetadataStore(
+    engine=PolarsEngine(),
+    storage=DeltaStorage(location="/path/to/directory"),
+)
+```
+
+or, via `metaxy.toml`:
+
+```toml
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "/path/to/directory"
+```
+
+This enables using the same query engine with [external storage systems and formats](https://docs.metaxy.io/main/guide/concepts/external-storage/).
+
+The docs now have an [example](https://docs.metaxy.io/main/examples/custom-metadata-store/) for building custom metadata store components.
+
+#### 2. First class partitioning support
+
+Metaxy feature definitions now may describe desired [table partitioning](https://docs.metaxy.io/main/guide/concepts/metadata-stores/?h=partition#partitioning) in storage. Example:
+
+```py
+import metaxy as mx
+
+class Recording(
+    mx.BaseFeature,
+    spec=mx.FeatureSpec(
+        key="recording",
+        id_columns=["recording_id"],
+        partitions=["dataset", mx.Partition(name="day", column="recorded_at", transform="day")],
+    ),
+):
+    recording_id: str
+    dataset: str
+    recorded_at: datetime
+```
+
+Increment resolutions and metadata reads now take advantage of partition pruning when operating on a subset of partitions. This means way better performance and memory usage.
+
+The Dagster integration [automatically translates](https://docs.metaxy.io/main/integrations/orchestration/dagster/#partitions) between Metaxy and Dagster partitions.
+
+#### 3. `Map` hell solved
+
+The long-suffering `Map` datatype issue is now solved: Polars and Narwhals now support it out of the box, it's enabled in Metaxy by default, and `narwhals-map` and `polars-map` plugins are no longer needed. This unlocked support for Polars 2.1 and Narwhals 2.29.0.
+
+#### 4. MCP server provides the Metaxy skill
+
+The MCP server now automatically provides the Metaxy skill via [Skills Over MCP](https://modelcontextprotocol.io/extensions/skills/overview).
+
+---
+
+### :bomb: Breaking
+
+- drop the `table_prefix` metadata store option ([#1340](https://github.com/anam-org/metaxy/pull/1340) by [@danielgafni](https://github.com/danielgafni))
+- build every metadata store from an engine and a storage. `MetadataStore` is no longer a base class, and the old child classes such as `DeltaMetadataStore` and `DuckDBMetadataStore` are removed ([#1336](https://github.com/anam-org/metaxy/pull/1336) by [@danielgafni](https://github.com/danielgafni))
+- `Map` datatype is now enabled by default for Metaxy's versioning columns. The top-level `enable_map_datatype` setting still exists but may no longer be set to `False`.
+- the Lance metadata store now utilizes `Map` datatype instead of `Struct` ([#1240](https://github.com/anam-org/metaxy/pull/1240) by [@danielgafni](https://github.com/danielgafni))
+
+### :sparkles: Features
+
+- add experimental support for [Apache DataFusion](https://datafusion.apache.org/index.html) query engine ([#1329](https://github.com/anam-org/metaxy/pull/1329) by [@geoHeil](https://github.com/geoHeil))
+- feature definitions may specify table partitioning ([#1320](https://github.com/anam-org/metaxy/pull/1320) by [@danielgafni](https://github.com/danielgafni))
+- configure composed metadata stores from engine and storage components ([#1304](https://github.com/anam-org/metaxy/pull/1304) by [@danielgafni](https://github.com/danielgafni))
+
+#### Clickhouse
+
+- add DeltaLake connector ([#1348](https://github.com/anam-org/metaxy/pull/1348) by [@danielgafni](https://github.com/danielgafni))
+
+#### Dagster
+
+- integrate with Metaxy partitions ([#1323](https://github.com/anam-org/metaxy/pull/1323) by [@danielgafni](https://github.com/danielgafni))
+
+#### Duckdb
+
+- add read-only Delta Lake connector ([#1356](https://github.com/anam-org/metaxy/pull/1356) by [@danielgafni](https://github.com/danielgafni))
+
+#### Mcp
+
+- upgrade to FastMCP 4.2 and serve the Metaxy skill over MCP ([#1343](https://github.com/anam-org/metaxy/pull/1343) by [@danielgafni](https://github.com/danielgafni))
+
+### :bug: Bug Fixes
+
+- keep internal types out of public signatures ([#1334](https://github.com/anam-org/metaxy/pull/1334) by [@danielgafni](https://github.com/danielgafni))
+- Fix `MetaxyIOManager.load_input` and `MetadataStore.get_store_info` for features read from an Ibis fallback store. ([#1322](https://github.com/anam-org/metaxy/pull/1322) by [@danielgafni](https://github.com/danielgafni))
+
+#### Cli
+
+- escape the store in the status of `metaxy lock` ([#1363](https://github.com/anam-org/metaxy/pull/1363) by [@danielgafni](https://github.com/danielgafni))
+
+#### Config
+
+- ignore unknown store settings with a warning ([#1362](https://github.com/anam-org/metaxy/pull/1362) by [@danielgafni](https://github.com/danielgafni))
+
+### :book: Docs
+
+- document available storage connectors for each query engine ([#1361](https://github.com/anam-org/metaxy/pull/1361) by [@danielgafni](https://github.com/danielgafni))
+- move headings to the left side of ToC while keeping API reference entries on the right side ([#1357](https://github.com/anam-org/metaxy/pull/1357) by [@danielgafni](https://github.com/danielgafni))
+- split metadata store docs into query engines and storage ([#1341](https://github.com/anam-org/metaxy/pull/1341) by [@danielgafni](https://github.com/danielgafni))
+- migrate from MkDocs to Zensical ([#1318](https://github.com/anam-org/metaxy/pull/1318) by [@danielgafni](https://github.com/danielgafni))
+
+### :zap: Performance
+
+#### Core
+
+- `FeatureGraph` now caches the field and feature versions that it computes. Version lookups on deep graphs are much faster. ([#1282](https://github.com/anam-org/metaxy/pull/1282) by [@geoHeil](https://github.com/geoHeil))
+- metadata reads and increment computations take advantage of partition pruning, improving performance and memory usage ([#1321](https://github.com/anam-org/metaxy/pull/1321) by [@danielgafni](https://github.com/danielgafni))
+
+### :hammer_and_wrench: Other Improvements
+
+- rename ComputeEngine to QueryEngine ([#1369](https://github.com/anam-org/metaxy/pull/1369) by [@danielgafni](https://github.com/danielgafni))
+- deploy docs previews for pull requests ([#1360](https://github.com/anam-org/metaxy/pull/1360) by [@danielgafni](https://github.com/danielgafni))
+- split ReadOnlyConnector from Connector for read-only storages ([#1355](https://github.com/anam-org/metaxy/pull/1355) by [@danielgafni](https://github.com/danielgafni))
+- bump narwhals, polars, duckdb, ray and Dagger; run one main CI at a time ([#1316](https://github.com/anam-org/metaxy/pull/1316) by [@danielgafni](https://github.com/danielgafni))
+- normalize by-field columns to Map before connectors write ([#1302](https://github.com/anam-org/metaxy/pull/1302) by [@danielgafni](https://github.com/danielgafni))
+- port LanceDB store to the Polars engine and a LanceDB connector ([#1301](https://github.com/anam-org/metaxy/pull/1301) by [@danielgafni](https://github.com/danielgafni))
+- port Iceberg store to the Polars engine and an Iceberg connector ([#1300](https://github.com/anam-org/metaxy/pull/1300) by [@danielgafni](https://github.com/danielgafni))
+- port Delta store to the Polars engine and a Delta connector ([#1299](https://github.com/anam-org/metaxy/pull/1299) by [@danielgafni](https://github.com/danielgafni))
+- resolve table names through storage table refs ([#1298](https://github.com/anam-org/metaxy/pull/1298) by [@danielgafni](https://github.com/danielgafni))
+- add engine-scoped connector lifecycle hooks ([#1297](https://github.com/anam-org/metaxy/pull/1297) by [@danielgafni](https://github.com/danielgafni))
+- bump duckdb to 1.5 ([#1296](https://github.com/anam-org/metaxy/pull/1296) by [@danielgafni](https://github.com/danielgafni))
+- use Dagger to provide services ([#1285](https://github.com/anam-org/metaxy/pull/1285) by [@danielgafni](https://github.com/danielgafni))
+
+#### Ci
+
+- switch to Dagger ([#1286](https://github.com/anam-org/metaxy/pull/1286) by [@danielgafni](https://github.com/danielgafni))
+
+## v0.1.12 (29-10-2026)
+
+### :bug: Bug Fixes
+
+#### Core
+
+- support expansion and aggregation lineage ([#1276](https://github.com/anam-org/metaxy/pull/1276) by [@danielgafni](https://github.com/danielgafni))
+- order aggregation group members by all upstream ID columns ([#1275](https://github.com/anam-org/metaxy/pull/1275) by [@danielgafni](https://github.com/danielgafni))
+
+#### Cli
+
+- ensure features are pushed when upstream features from another project have been updated in the lock file ([#1277](https://github.com/anam-org/metaxy/pull/1277) by [@danielgafni](https://github.com/danielgafni))
+- map dry-run delete row counts by feature key instead of concat position (by [@Voyagerroc-Pro](https://github.com/Voyagerroc-Pro))
+- resolve relative `--output` paths ([#1274](https://github.com/anam-org/metaxy/pull/1274) by [@danielgafni](https://github.com/danielgafni))
+- keep external features synced from the store in the lock file ([#1273](https://github.com/anam-org/metaxy/pull/1273) by [@danielgafni](https://github.com/danielgafni))
+- detect feature version changes when the definition is unchanged ([#1272](https://github.com/anam-org/metaxy/pull/1272) by [@danielgafni](https://github.com/danielgafni))
+
+#### Clickhouse
+- set `join_use_nulls=1` to enforce joining missing ([#1252](https://github.com/anam-org/metaxy/pull/1252) by [@geoHeil](https://github.com/geoHeil))
+- optional feature dependencies as nulls
+
+### :book: Docs
+
+- document how external consumers read Metaxy metadata ([#1265](https://github.com/anam-org/metaxy/pull/1265) by [@geoHeil](https://github.com/geoHeil))
+- require ASD-STE100 Simplified Technical English in agent communication ([#1264](https://github.com/anam-org/metaxy/pull/1264) by [@geoHeil](https://github.com/geoHeil))
+
+### :zap: Performance
+
+#### Ibis
+
+- Latest-row reads on Ibis stores aggregate only keys and timestamps and
+- preserve whole rows when timestamps tie. ([#1258](https://github.com/anam-org/metaxy/pull/1258) by [@geoHeil](https://github.com/geoHeil))
+
+### :hammer_and_wrench: Other Improvements
+
+- pin pydantic-settings to >= 2.16.2 ([#1267](https://github.com/anam-org/metaxy/pull/1267) by [@danielgafni](https://github.com/danielgafni))
+- drop support for Python 3.10 ([#1266](https://github.com/anam-org/metaxy/pull/1266) by [@danielgafni](https://github.com/danielgafni))
+- start coverage before pytest imports Metaxy ([#1262](https://github.com/anam-org/metaxy/pull/1262) by [@peterroelants](https://github.com/peterroelants))
+- add `just` to devenv ([#1236](https://github.com/anam-org/metaxy/pull/1236) by [@superstealthysheep](https://github.com/superstealthysheep))
+- update ty to 0.0.63 ([#1233](https://github.com/anam-org/metaxy/pull/1233) by [@danielgafni](https://github.com/danielgafni))
+
+#### Clickhouse
+
+- update clickhouse ([#1224](https://github.com/anam-org/metaxy/pull/1224) by [@geoHeil](https://github.com/geoHeil))
+
+#### Dependencies
+
+- do not leak pytest-cases to runtime deps ([#1234](https://github.com/anam-org/metaxy/pull/1234) by [@geoHeil](https://github.com/geoHeil))
+
+#### Publications
+
+- add doi ([#1223](https://github.com/anam-org/metaxy/pull/1223) by [@geoHeil](https://github.com/geoHeil))
+- fix references ([#1222](https://github.com/anam-org/metaxy/pull/1222) by [@geoHeil](https://github.com/geoHeil))
+
+#### Sqlmodel
+
+- stabilize DuckDB integration snapshot ([#1260](https://github.com/anam-org/metaxy/pull/1260) by [@peterroelants](https://github.com/peterroelants))
+
+### :heart: New Contributors
+
+- [@peterroelants](https://github.com/peterroelants) made their first contribution in [#1262](https://github.com/anam-org/metaxy/pull/1262)
+- [@Voyagerroc-Pro](https://github.com/Voyagerroc-Pro) made their first contribution in [#](https://github.com/anam-org/metaxy/pull/)
+- [@superstealthysheep](https://github.com/superstealthysheep) made their first contribution in [#1236](https://github.com/anam-org/metaxy/pull/1236)
+
+## v0.1.11 (09-06-2026)
+
+### :sparkles: Features
+
+- add `xxh3_64` hash support ([#1220](https://github.com/anam-org/metaxy/pull/1220) by [@geoHeil](https://github.com/geoHeil))
+
+
+### :bug: Bug Fixes
+
+- ci for latex build ([#1195](https://github.com/anam-org/metaxy/pull/1195) by [@geoHeil](https://github.com/geoHeil))
+
+#### Clickhouse
+
+- make Arrow struct fields non-nullable before writing (for ClickHouse 26.4) ([#1217](https://github.com/anam-org/metaxy/pull/1217) by [@danielgafni](https://github.com/danielgafni))
+
+
+### :book: Docs
+
+- improve QA page ([#1189](https://github.com/anam-org/metaxy/pull/1189) by [@danielgafni](https://github.com/danielgafni))
+
+
+### :hammer_and_wrench: Other Improvements
+
+- release v0.1.11
+- ensure `uv audit` passes ([#1213](https://github.com/anam-org/metaxy/pull/1213) by [@danielgafni](https://github.com/danielgafni))
+- upgrade `ty` to 0.0.43 ([#1215](https://github.com/anam-org/metaxy/pull/1215) by [@danielgafni](https://github.com/danielgafni))
+- add security policy ([#1214](https://github.com/anam-org/metaxy/pull/1214) by [@danielgafni](https://github.com/danielgafni))
+- fix `uv audit` errors ([#1212](https://github.com/anam-org/metaxy/pull/1212) by [@danielgafni](https://github.com/danielgafni))
+- use native `narwhals.struct` expression in the versioning engine ([#1209](https://github.com/anam-org/metaxy/pull/1209) by [@geoHeil](https://github.com/geoHeil))
+- address joss feedback ([#1194](https://github.com/anam-org/metaxy/pull/1194) by [@geoHeil](https://github.com/geoHeil))
+- devenv 2.0.7 ([#1183](https://github.com/anam-org/metaxy/pull/1183) by [@geoHeil](https://github.com/geoHeil))
+
+#### Publications
+
+- address reviewers comments ([#1216](https://github.com/anam-org/metaxy/pull/1216) by [@geoHeil](https://github.com/geoHeil))
+- add VDSG metaxy-applications ([#1208](https://github.com/anam-org/metaxy/pull/1208) by [@geoHeil](https://github.com/geoHeil))
+- address reviewer feedback for SAO ([#1207](https://github.com/anam-org/metaxy/pull/1207) by [@geoHeil](https://github.com/geoHeil))
+- refine benchmarking ([#1204](https://github.com/anam-org/metaxy/pull/1204) by [@geoHeil](https://github.com/geoHeil))
+- address reviewer comments ([#1203](https://github.com/anam-org/metaxy/pull/1203) by [@geoHeil](https://github.com/geoHeil))
+- add benchmark ([#1199](https://github.com/anam-org/metaxy/pull/1199) by [@geoHeil](https://github.com/geoHeil))
+- fix slides build ([#1197](https://github.com/anam-org/metaxy/pull/1197) by [@geoHeil](https://github.com/geoHeil))
+- revise slides for pycon virtual poster session ([#1190](https://github.com/anam-org/metaxy/pull/1190) by [@geoHeil](https://github.com/geoHeil))
+
+
+## v0.1.10 (10-04-2026)
 
 ### :sparkles: Features
 
@@ -42,6 +296,7 @@ While Metaxy's core functionality and versioning engine are **_stable_** and qui
 
 ### :hammer_and_wrench: Other Improvements
 
+- release v0.1.10 ([#1184](https://github.com/anam-org/metaxy/pull/1184) by [@danielgafni](https://github.com/danielgafni))
 - move Ruff config to `ruff.toml` ([#1177](https://github.com/anam-org/metaxy/pull/1177) by [@danielgafni](https://github.com/danielgafni))
 - pin write-read Arrow schema for `MapDtype` tests ([#1176](https://github.com/anam-org/metaxy/pull/1176) by [@danielgafni](https://github.com/danielgafni))
 - fix changelog for #1173 ([#1179](https://github.com/anam-org/metaxy/pull/1179) by [@danielgafni](https://github.com/danielgafni))
@@ -340,7 +595,7 @@ This release adds experimental support for the `Map` datatype and a new Apache I
 ### :sparkles: Features
 
 - A new top-level [`extra_features`](/reference/configuration.md#metaxy.config.MetaxyConfig.extra_features) configuration option has been added. It can be used to register additional external feature definitions from the metadata store on the feature graph. Learn more [here](/guide/concepts/definitions/external-features.md/#loading-extra-features).
-- [DuckLake](/integrations/metadata-stores/storage/ducklake.md) integration has been revamped, tested, and documented. Thanks [@geoHeil](https://github.com/geoHeil)!
+- [DuckLake](/integrations/metadata-stores/storage-formats/ducklake.md) integration has been revamped, tested, and documented. Thanks [@geoHeil](https://github.com/geoHeil)!
 
 ### :bug: Bug Fixes
 
@@ -360,12 +615,12 @@ This release should be considered an *alpha* release: it is ready for production
 - [Feature Definitions](/guide/concepts/definitions/features.md) and related models
 - Metaxy [versioning engine](/guide/concepts/versioning.md) and [storage layout](/reference/system-columns.md)
 - [MetadataStore API](/guide/concepts/metadata-stores.md)
-- Integrations: [DeltaLake](/integrations/metadata-stores/storage/delta.md), [Dagster](/integrations/orchestration/dagster/index.md), [Ray](/integrations/compute/ray.md), [ClickHouse](/integrations/metadata-stores/databases/clickhouse.md), [MCP](/integrations/ai/mcp.md), [Claude](/integrations/ai/claude.md)
+- Integrations: [DeltaLake](/integrations/metadata-stores/storage-formats/delta.md), [Dagster](/integrations/orchestration/dagster/index.md), [Ray](/integrations/compute/ray.md), [ClickHouse](/integrations/metadata-stores/query-engines/databases/clickhouse/index.md), [MCP](/integrations/ai/mcp.md), [Claude](/integrations/ai/claude.md)
 
 ### :alembic: Experimental
 
 - [CLI](/reference/cli.md)
 - [`metaxy.lock`-based workflow](/guide/concepts/definitions/external-features.md/#metaxylock-file) for multi-environment setups
-- Integrations: [DuckDB](/integrations/metadata-stores/databases/duckdb.md), [BigQuery](/integrations/metadata-stores/databases/bigquery.md), [LanceDB](/integrations/metadata-stores/databases/lancedb.md), [SQLAlchemy](/integrations/plugins/sqlalchemy.md), [SQLModel](/integrations/plugins/sqlmodel.md)
+- Integrations: [DuckDB](/integrations/metadata-stores/query-engines/embedded/duckdb/index.md), [BigQuery](/integrations/metadata-stores/query-engines/databases/bigquery/index.md), [LanceDB](/integrations/metadata-stores/storage-formats/lancedb.md), [SQLAlchemy](/integrations/plugins/sqlalchemy.md), [SQLModel](/integrations/plugins/sqlmodel.md)
 
 <!-- --8<-- [end:releases] -->

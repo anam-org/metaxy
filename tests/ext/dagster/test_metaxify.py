@@ -120,7 +120,7 @@ class TestMetaxifyBasic:
             pass
 
         # Should have metaxy kind injected
-        asset_spec = list(my_asset.specs)[0]  # ty: ignore[unresolved-attribute]
+        asset_spec = list(my_asset.specs)[0]
         assert DAGSTER_METAXY_KIND in asset_spec.kinds
 
     def test_metaxify_injects_metaxy_kind(self, upstream_feature: type[mx.BaseFeature]):
@@ -520,9 +520,80 @@ class TestMetaxifyDeps:
             pass
 
         # Downstream asset should have upstream feature key as a dependency
-        downstream_spec = list(downstream_asset.specs)[0]  # ty: ignore[unresolved-attribute]
+        downstream_spec = list(downstream_asset.specs)[0]
         dep_keys = {dep.asset_key for dep in downstream_spec.deps}
         assert dg.AssetKey(["test", "upstream"]) in dep_keys
+
+    def test_metaxify_injected_dep_orders_materialization(
+        self,
+        downstream_feature: type[mx.BaseFeature],
+    ) -> None:
+        ran: list[str] = []
+
+        @metaxify
+        @dg.asset(metadata={"metaxy/feature": "test/downstream"})
+        def a_downstream() -> None:
+            ran.append("downstream")
+
+        @metaxify
+        @dg.asset(metadata={"metaxy/feature": "test/upstream"})
+        def b_upstream() -> None:
+            ran.append("upstream")
+
+        assert dg.materialize([a_downstream, b_upstream]).success
+        assert ran == ["upstream", "downstream"]
+
+    def test_metaxify_injected_dep_preserves_conflicting_input_name(
+        self,
+        downstream_feature: type[mx.BaseFeature],
+    ) -> None:
+        @dg.asset
+        def source() -> int:
+            return 42
+
+        @metaxify
+        @dg.asset(metadata={"metaxy/feature": "test/upstream"})
+        def upstream() -> None:
+            pass
+
+        @metaxify
+        @dg.asset(
+            metadata={"metaxy/feature": "test/downstream"},
+            ins={"metaxy_dep_0": dg.AssetIn(key=source.key)},
+        )
+        def downstream(metaxy_dep_0: int) -> None:
+            assert metaxy_dep_0 == 42
+
+        assert set(downstream.keys_by_input_name.values()) == {source.key, upstream.key}
+        assert dg.materialize([downstream, source, upstream]).success
+
+    @pytest.mark.parametrize("asset_key", ["input", "warehouse feed"])
+    def test_metaxify_injected_dep_accepts_non_identifier_asset_key(self, asset_key: str) -> None:
+        class InputFeature(
+            mx.BaseFeature,
+            spec=mx.FeatureSpec(
+                key="input",
+                id_columns=["id"],
+                fields=["value"],
+                metadata={METAXY_DAGSTER_METADATA_KEY: {"asset_key": [asset_key]}},
+            ),
+        ):
+            id: str
+
+        class OutputFeature(
+            mx.BaseFeature,
+            spec=mx.FeatureSpec(
+                key="output", id_columns=["id"], fields=["value"], deps=[mx.FeatureDep(feature=InputFeature)]
+            ),
+        ):
+            id: str
+
+        @metaxify
+        @dg.asset(metadata={"metaxy/feature": "output"})
+        def downstream() -> None:
+            pass
+
+        assert list(downstream.keys_by_input_name.values()) == [dg.AssetKey(asset_key)]
 
 
 class TestMetaxifyMixedDeps:
@@ -1158,7 +1229,7 @@ class TestMetaxifyDescription:
         def my_asset():
             pass
 
-        asset_spec = list(my_asset.specs)[0]  # ty: ignore[unresolved-attribute]
+        asset_spec = list(my_asset.specs)[0]
         assert asset_spec.description is not None
         assert "feature documentation" in asset_spec.description
         assert asset_spec.description == snapshot
@@ -1177,7 +1248,7 @@ class TestMetaxifyDescription:
         def my_asset():
             pass
 
-        asset_spec = list(my_asset.specs)[0]  # ty: ignore[unresolved-attribute]
+        asset_spec = list(my_asset.specs)[0]
         assert asset_spec.description == "My custom description"
 
     def test_metaxify_no_description_without_docstring(
@@ -1443,7 +1514,7 @@ class TestMetaxifyWithInputDefinitions:
             pass
 
         # Should work even with key replacement
-        assert dg.AssetKey(["custom", "asset", "key"]) in original_key_asset.keys  # ty: ignore[unresolved-attribute]
+        assert dg.AssetKey(["custom", "asset", "key"]) in original_key_asset.keys
 
     def test_metaxify_with_asset_in_materializes(
         self,

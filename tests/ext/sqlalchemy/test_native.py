@@ -9,9 +9,10 @@ This module tests the SQLAlchemy integration functionality including:
 from unittest.mock import MagicMock
 
 import pytest
-from metaxy import BaseFeature, FeatureKey, FeatureSpec, FieldKey, FieldSpec
+from metaxy import BaseFeature, FeatureKey, FeatureSpec, FieldKey, FieldSpec, MetadataStore
 from metaxy.config import MetaxyConfig
-from metaxy.ext.ibis.metadata_store import IbisMetadataStore
+from metaxy.ext.duckdb.engine import DuckDBEngine
+from metaxy.ext.ibis import IbisStorage
 from metaxy.ext.sqlalchemy import (
     filter_feature_sqla_metadata,
     get_system_slqa_metadata,
@@ -28,12 +29,7 @@ def config_with_features():
     config = MetaxyConfig(
         project="project_a",
         store="test_store",
-        stores={  # ty: ignore[invalid-argument-type]
-            "test_store": {
-                "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                "config": {"database": ":memory:"},
-            }
-        },
+        stores={"test_store": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"}}},
     )
     with config.use():
 
@@ -67,7 +63,7 @@ def config_with_features():
 @pytest.fixture
 def sqla_metadata(config_with_features: MetaxyConfig) -> MetaData:
     """Plain SQLAlchemy MetaData with tables matching the feature table names."""
-    store = config_with_features.get_store(expected_type=IbisMetadataStore)
+    store = config_with_features.get_store()
     metadata = MetaData()
     for feature_key in [FeatureKey(["project_a", "feature"]), FeatureKey(["project_b", "feature"])]:
         Table(
@@ -87,20 +83,25 @@ def test_get_metaxy_system_metadata():
     config = MetaxyConfig(
         project="test",
         store="test_store",
-        stores={  # ty: ignore[invalid-argument-type]
-            "test_store": {
-                "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                "config": {"database": ":memory:"},
-            }
-        },
+        stores={"test_store": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"}}},
     )
 
     with config.use():
-        store = config.get_store(expected_type=IbisMetadataStore)
+        store = config.get_store()
         url, metadata = get_system_slqa_metadata(store)
 
         assert "metaxy_system__feature_versions" in metadata.tables
         assert "metaxy_system__events" in metadata.tables
+
+
+def test_system_metadata_is_qualified_with_storage_database():
+    store = MetadataStore(engine=DuckDBEngine(database=":memory:"), storage=IbisStorage(database="analytics"))
+
+    _, metadata = get_system_slqa_metadata(store)
+
+    table = metadata.tables["analytics.metaxy_system__feature_versions"]
+    assert (table.schema, table.name) == ("analytics", "metaxy_system__feature_versions")
+    assert "analytics.metaxy_system__events" in metadata.tables
 
 
 def test_feature_versions_table_columns_match_polars_schema():
@@ -110,16 +111,11 @@ def test_feature_versions_table_columns_match_polars_schema():
     config = MetaxyConfig(
         project="test",
         store="test_store",
-        stores={  # ty: ignore[invalid-argument-type]
-            "test_store": {
-                "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                "config": {"database": ":memory:"},
-            }
-        },
+        stores={"test_store": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"}}},
     )
 
     with config.use():
-        store = config.get_store(expected_type=IbisMetadataStore)
+        store = config.get_store()
         _, metadata = get_system_slqa_metadata(store)
 
         feature_versions_table = metadata.tables["metaxy_system__feature_versions"]
@@ -138,7 +134,7 @@ def test_filter_feature_sqla_metadata_filtered_by_project(
     sqla_metadata: MetaData,
 ):
     """Test that user features are filtered by project."""
-    store = config_with_features.get_store(expected_type=IbisMetadataStore)
+    store = config_with_features.get_store()
     _, metadata = filter_feature_sqla_metadata(store, sqla_metadata)
 
     assert "project_a__feature" in metadata.tables
@@ -150,7 +146,7 @@ def test_filter_feature_sqla_metadata_explicit_project(
     sqla_metadata: MetaData,
 ):
     """Test explicit project parameter."""
-    store = config_with_features.get_store(expected_type=IbisMetadataStore)
+    store = config_with_features.get_store()
     _, metadata = filter_feature_sqla_metadata(store, sqla_metadata, project="project_b")
 
     assert "project_b__feature" in metadata.tables
@@ -162,7 +158,7 @@ def test_filter_feature_sqla_metadata_no_filter(
     sqla_metadata: MetaData,
 ):
     """Test that filtering can be disabled."""
-    store = config_with_features.get_store(expected_type=IbisMetadataStore)
+    store = config_with_features.get_store()
     _, metadata = filter_feature_sqla_metadata(store, sqla_metadata, filter_by_project=False)
 
     assert "project_a__feature" in metadata.tables
@@ -174,16 +170,11 @@ def test_get_store_sqlalchemy_url_default_store():
     config = MetaxyConfig(
         project="test",
         store="test_store",
-        stores={  # ty: ignore[invalid-argument-type]
-            "test_store": {
-                "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                "config": {"database": "test.db"},
-            }
-        },
+        stores={"test_store": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": "test.db"}}},
     )
 
     with config.use():
-        store = config.get_store(expected_type=IbisMetadataStore)
+        store = config.get_store()
         url, _ = get_system_slqa_metadata(store)
         assert url == "duckdb:///test.db"
 
@@ -192,21 +183,15 @@ def test_get_store_sqlalchemy_url_named_store():
     """Test getting sqlalchemy_url from named store."""
     config = MetaxyConfig(
         project="test",
-        stores={  # ty: ignore[invalid-argument-type]
-            "store1": {
-                "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                "config": {"database": "store1.db"},
-            },
-            "store2": {
-                "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                "config": {"database": "store2.db"},
-            },
+        stores={
+            "store1": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": "store1.db"}},
+            "store2": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": "store2.db"}},
         },
     )
 
     with config.use():
-        store1 = config.get_store("store1", expected_type=IbisMetadataStore)
-        store2 = config.get_store("store2", expected_type=IbisMetadataStore)
+        store1 = config.get_store("store1")
+        store2 = config.get_store("store2")
         url1, _ = get_system_slqa_metadata(store1)
         url2, _ = get_system_slqa_metadata(store2)
         assert url1 == "duckdb:///store1.db"
@@ -221,16 +206,11 @@ class TestProtocolParameter:
         config = MetaxyConfig(
             project="test",
             store="test_store",
-            stores={  # ty: ignore[invalid-argument-type]
-                "test_store": {
-                    "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                    "config": {"database": "test.db"},
-                }
-            },
+            stores={"test_store": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": "test.db"}}},
         )
 
         with config.use():
-            store = config.get_store(expected_type=IbisMetadataStore)
+            store = config.get_store()
 
             url_default, _ = get_system_slqa_metadata(store)
             assert url_default == "duckdb:///test.db"
@@ -243,16 +223,11 @@ class TestProtocolParameter:
         config = MetaxyConfig(
             project="test",
             store="test_store",
-            stores={  # ty: ignore[invalid-argument-type]
-                "test_store": {
-                    "type": "metaxy.ext.duckdb.DuckDBMetadataStore",
-                    "config": {"database": "mydb.db"},
-                }
-            },
+            stores={"test_store": {"engine": {"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": "mydb.db"}}},
         )
 
         with config.use():
-            store = config.get_store(expected_type=IbisMetadataStore)
+            store = config.get_store()
             url, _ = get_system_slqa_metadata(store, protocol=None)
             assert url == "duckdb:///mydb.db"
 
@@ -262,7 +237,7 @@ class TestProtocolParameter:
         sqla_metadata: MetaData,
     ):
         """Test that protocol parameter works in filter_feature_sqla_metadata."""
-        store = config_with_features.get_store(expected_type=IbisMetadataStore)
+        store = config_with_features.get_store()
 
         url_default, _ = filter_feature_sqla_metadata(store, sqla_metadata)
         assert url_default.startswith("duckdb://")
@@ -273,7 +248,7 @@ class TestProtocolParameter:
 
     def test_protocol_override_preserves_url_components(self):
         """Test that protocol override preserves host, port, database, etc."""
-        mock_store = MagicMock(spec=IbisMetadataStore)
+        mock_store = MagicMock(spec=MetadataStore)
         mock_store.sqlalchemy_url = "clickhouse://user:pass@localhost:9000/mydb?secure=true"
 
         url = _get_store_sqlalchemy_url(mock_store, protocol="clickhouse+native")
@@ -281,7 +256,7 @@ class TestProtocolParameter:
 
     def test_protocol_override_various_protocols(self):
         """Test protocol override with various protocol names."""
-        mock_store = MagicMock(spec=IbisMetadataStore)
+        mock_store = MagicMock(spec=MetadataStore)
         mock_store.sqlalchemy_url = "original://host:1234/db"
 
         test_cases = [
@@ -296,7 +271,7 @@ class TestProtocolParameter:
 
     def test_protocol_override_empty_store_url_raises(self):
         """Test that empty sqlalchemy_url raises ValueError regardless of protocol."""
-        mock_store = MagicMock(spec=IbisMetadataStore)
+        mock_store = MagicMock(spec=MetadataStore)
         mock_store.sqlalchemy_url = ""
 
         with pytest.raises(ValueError, match="empty"):
@@ -304,14 +279,14 @@ class TestProtocolParameter:
 
     def test_port_override(self):
         """Test that port parameter replaces the URL port."""
-        mock_store = MagicMock(spec=IbisMetadataStore)
+        mock_store = MagicMock(spec=MetadataStore)
         mock_store.sqlalchemy_url = "clickhouse://localhost:8443/default"
 
         assert _get_store_sqlalchemy_url(mock_store, port=9000) == "clickhouse://localhost:9000/default"
 
     def test_protocol_and_port_override_together(self):
         """Test that both protocol and port can be overridden together."""
-        mock_store = MagicMock(spec=IbisMetadataStore)
+        mock_store = MagicMock(spec=MetadataStore)
         mock_store.sqlalchemy_url = "clickhouse://user:pass@localhost:8443/mydb"
 
         url = _get_store_sqlalchemy_url(mock_store, protocol="clickhouse+native", port=9000)
@@ -319,7 +294,7 @@ class TestProtocolParameter:
 
     def test_port_override_preserves_other_components(self):
         """Test that port override preserves all other URL components."""
-        mock_store = MagicMock(spec=IbisMetadataStore)
+        mock_store = MagicMock(spec=MetadataStore)
         mock_store.sqlalchemy_url = "clickhouse://user:pass@localhost:8443/mydb?secure=true"
 
         assert (

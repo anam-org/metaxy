@@ -2,29 +2,30 @@ project = "example_ducklake"
 entrypoints = ["example_ducklake.definitions"]
 auto_create_tables = true # Enable for development/examples
 
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.dev.config]
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "${DUCKLAKE_DEMO_DB:-:memory:}"
 
-[stores.dev.config.ducklake]
+[stores.dev.storage]
+type = "metaxy.ext.ducklake.DuckLakeStorage"
+
+[stores.dev.storage.ducklake]
 alias = "ducklake"
 
-[stores.dev.config.ducklake.attach_options]
+[stores.dev.storage.ducklake.attach_options]
 override_data_path = true
 
 # Local workflow used by this example:
-[stores.dev.config.ducklake.catalog]
+[stores.dev.storage.ducklake.catalog]
 type = "sqlite"
 uri = "${DUCKLAKE_META_DB:-/tmp/example_ducklake_meta.db}"
 
-[stores.dev.config.ducklake.storage]
+[stores.dev.storage.ducklake.storage]
 type = "local"
 path = "${DUCKLAKE_STORAGE_PATH:-/tmp/example_ducklake_storage}"
 
 # Example for real deployments (Postgres catalog + S3 storage):
-# [stores.dev.config.ducklake.catalog]
+# [stores.dev.storage.ducklake.catalog]
 # type = "postgres"
 # secret_name = "ducklake_pg"
 # host = "${DUCKLAKE_PG_HOST}"
@@ -33,7 +34,7 @@ path = "${DUCKLAKE_STORAGE_PATH:-/tmp/example_ducklake_storage}"
 # user = "${DUCKLAKE_PG_USER}"
 # password = "${DUCKLAKE_PG_PASSWORD}"
 #
-# [stores.dev.config.ducklake.storage]
+# [stores.dev.storage.ducklake.storage]
 # type = "s3"
 # secret_name = "ducklake_s3"
 # bucket = "${DUCKLAKE_S3_BUCKET}"

@@ -8,7 +8,7 @@ from metaxy._warnings import (
     ExternalFeatureVersionMismatchWarning,
     UnresolvedExternalFeatureWarning,
 )
-from metaxy.config import MetaxyConfig, StoreConfig
+from metaxy.config import ComponentConfig, MetaxyConfig, StoreConfig
 from metaxy.entrypoints import (
     load_features,
     load_module_entrypoint,
@@ -30,6 +30,8 @@ from metaxy.models.feature_spec import (
     FeatureSpec,
     FeatureSpecWithIDColumns,
     IDColumns,
+    Partition,
+    PartitionTransform,
 )
 from metaxy.models.field import (
     FieldDep,
@@ -158,6 +160,8 @@ __all__ = [
     "FeatureDepMetadata",
     "FeatureSpec",
     "FeatureSpecWithIDColumns",
+    "Partition",
+    "PartitionTransform",
     "AllFieldsMapping",
     "DefaultFieldsMapping",
     "FieldsMapping",
@@ -182,6 +186,7 @@ __all__ = [
     "SystemTableStorage",
     "MetaxyConfig",
     "StoreConfig",
+    "ComponentConfig",
     "init",
     "sync_external_features",
     "UnresolvedExternalFeatureWarning",

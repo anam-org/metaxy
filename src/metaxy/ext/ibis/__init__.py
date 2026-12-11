@@ -1,0 +1,30 @@
+"""SQL table storage in the database of an Ibis query engine."""
+
+from __future__ import annotations
+
+from pydantic import Field
+
+from metaxy._decorators import public
+from metaxy.metadata_store.storage import Storage
+from metaxy.metadata_store.table_ref import SQLTableRef
+from metaxy.models.types import FeatureKey
+
+
+@public
+class IbisStorage(Storage):
+    """Storage for SQL tables in the database of an Ibis query engine."""
+
+    database: str | None = Field(
+        default=None,
+        description="Dotted `catalog.schema` path (or only a schema) that holds the tables. "
+        "If not set, the default of the connection is used.",
+    )
+
+    def resolve(self, key: FeatureKey) -> SQLTableRef:
+        return SQLTableRef(table_name=key.table_name, database=self.database)
+
+    def display(self) -> str:
+        return f"{self.database or 'default'}.*"
+
+
+__all__ = ["IbisStorage"]

@@ -7,9 +7,12 @@ coverage:
       default:
         target: auto
         threshold: 1%
-    patch:
-      default:
-        target: 80%
+
+# Every test suite uploads under its own flag, only when it runs and passes on main.
+# A suite that is cached, failed or still running keeps its last report.
+flag_management:
+  default_rules:
+    carryforward: true
 
 comment:
   layout: "condensed_header, condensed_files, condensed_footer"
@@ -51,12 +54,12 @@ component_management:
     - component_id: delta
       name: Delta Lake
       paths:
-        - src/metaxy/ext/polars/handlers/delta.py
+        - src/metaxy/ext/polars/connectors/delta.py
 
     - component_id: iceberg
       name: Iceberg
       paths:
-        - src/metaxy/ext/polars/handlers/iceberg.py
+        - src/metaxy/ext/polars/connectors/iceberg.py
 
     - component_id: lancedb
       name: LanceDB

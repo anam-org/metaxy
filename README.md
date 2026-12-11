@@ -10,6 +10,7 @@
   <a href="https://pypi.org/project/metaxy/"><img src="https://img.shields.io/pypi/dm/metaxy.svg?color=4644ad" alt="PyPI downloads"></a>
   <a href="https://github.com/anam-org/metaxy/actions/workflows/main.yml"><img src="https://github.com/anam-org/metaxy/actions/workflows/main.yml/badge.svg" alt="CI"></a>
   <a href="https://codecov.io/gh/anam-org/metaxy"><img src="https://codecov.io/gh/anam-org/metaxy/graph/badge.svg" alt="codecov"></a>
+  <a href="https://joss.theoj.org/papers/10.21105/joss.10449"><img src="https://joss.theoj.org/papers/10.21105/joss.10449/status.svg" alt="JOSS paper"></a>
   <a href="https://docs.astral.sh/ruff/"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"></a>
   <a href="https://docs.astral.sh/ty/"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json" alt="Ty"></a>
   <a href="https://prek.j178.dev"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/j178/prek/master/docs/assets/badge-v0.json" alt="prek"></a>
@@ -40,6 +41,8 @@ Metaxy is very reliable and is fanatically tested across all supported Python ve
 
 Read the [docs](https://docs.metaxy.io) to learn more.
 
+Metaxy is published in the [Journal of Open Source Software](https://joss.theoj.org/papers/10.21105/joss.10449).
+
 ## Installation
 
 Install Metaxy from [PyPI](https://pypi.org/project/metaxy/):
@@ -50,9 +53,9 @@ uv add metaxy
 
 ## Using Metaxy
 
-Metaxy is highly pluggable and generally can be used with any kind of incremental pipelines, storage, metadata storage, and dataframe libraries.
+Metaxy is highly pluggable and generally can be used with any pipeline orchestrator, query engine, storage, and dataframe libraries.
 
-Metaxy provides integrations with popular tools such as [Dagster](https://docs.metaxy.io/stable/integrations/orchestration/dagster), [Ray](https://docs.metaxy.io/stable/integrations/compute/ray), [ClickHouse](https://docs.metaxy.io/stable/integrations/metadata-stores/databases/clickhouse), [DeltaLake](https://docs.metaxy.io/stable/integrations/metadata-stores/storage/delta/), [SQLModel](https://docs.metaxy.io/stable/integrations/plugins/sqlmodel/).
+Metaxy provides integrations with popular tools such as [Dagster](https://docs.metaxy.io/stable/integrations/orchestration/dagster), [Ray](https://docs.metaxy.io/stable/integrations/compute/ray), [ClickHouse](https://docs.metaxy.io/stable/integrations/metadata-stores/query-engines/databases/clickhouse/), [DeltaLake](https://docs.metaxy.io/stable/integrations/metadata-stores/storage-formats/delta/), [SQLModel](https://docs.metaxy.io/stable/integrations/plugins/sqlmodel/).
 
 The full list can be found [here](https://docs.metaxy.io/stable/integrations).
 

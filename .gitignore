@@ -1,4 +1,3 @@
-.dagger/sdk
 .coverage
 .test-timing
 .tach
@@ -20,6 +19,8 @@ wheels/
 # Virtual environments
 .venv
 .direnv
+.nox
+.node_modules
 
 # clickhouse
 preprocessed_configs
@@ -27,19 +28,15 @@ preprocessed_configs
 # Metaxy
 .metaxy
 site/
-examples/.generated/  # mkdocs plugin generates patched files here
 
-docs/reference/configuration.md  # this is generated with `mkdocs build`
 .hypothesis/
 .claude/settings.local.json
-examples/.generated
 
 # Claude stuff
 PLAN.md
 .claude/plans
 plans/*.md
 .cache/
-docs/slides/.node_modules/
 docs/slides/
 docs/publications/
 .pg-wrappers/initdb
@@ -377,3 +374,6 @@ TSWLatexianTemp*
 *.glstex
 
 # End of https://www.toptal.com/developers/gitignore/api/latex
+
+# ClickHouse local access storage
+access/

@@ -73,7 +73,17 @@ depends_on = ["metaxy.ext.ibis", "metaxy._decorators"]
 [[modules]]
 path = "metaxy.ext.clickhouse"
 layer = "ext"
-depends_on = ["metaxy._decorators", "metaxy.ext.ibis"]
+depends_on = ["metaxy._decorators", "metaxy.ext.delta", "metaxy.ext.ibis"]
+
+[[modules]]
+path = "metaxy.ext.delta"
+layer = "ext"
+depends_on = ["metaxy._decorators"]
+
+[[modules]]
+path = "metaxy.ext.ducklake"
+layer = "ext"
+depends_on = ["metaxy._decorators"]
 
 [[modules]]
 path = "metaxy.ext.dagster"
@@ -83,10 +93,25 @@ depends_on = ["metaxy._version", "metaxy._decorators", "metaxy"]
 [[modules]]
 path = "metaxy.ext.duckdb"
 layer = "ext"
+depends_on = ["metaxy.ext.ibis", "metaxy._decorators", "metaxy.ext.delta", "metaxy.ext.lance", "metaxy.ext.ducklake"]
+
+[[modules]]
+path = "metaxy.ext.datafusion"
+layer = "ext"
 depends_on = ["metaxy.ext.ibis", "metaxy._decorators"]
 
 [[modules]]
 path = "metaxy.ext.ibis"
+layer = "ext"
+depends_on = ["metaxy._decorators"]
+
+[[modules]]
+path = "metaxy.ext.iceberg"
+layer = "ext"
+depends_on = ["metaxy._decorators"]
+
+[[modules]]
+path = "metaxy.ext.lance"
 layer = "ext"
 depends_on = ["metaxy._decorators"]
 
@@ -96,19 +121,6 @@ layer = "ext"
 depends_on = ["metaxy._decorators"]
 
 [[modules]]
-path = "metaxy.ext.metadata_stores"
-layer = "ext"
-depends_on = [
-  "metaxy.ext.lancedb",
-  "metaxy.ext.polars",
-  "metaxy.ext.postgresql",
-  "metaxy.ext.duckdb",
-  "metaxy._warnings",
-  "metaxy.ext.bigquery",
-  "metaxy.ext.clickhouse",
-]
-
-[[modules]]
 path = "metaxy.ext.mcp"
 layer = "ext"
 depends_on = ["metaxy"]
@@ -116,7 +128,7 @@ depends_on = ["metaxy"]
 [[modules]]
 path = "metaxy.ext.polars"
 layer = "ext"
-depends_on = ["metaxy._warnings", "metaxy._decorators"]
+depends_on = ["metaxy._decorators", "metaxy.ext.lance", "metaxy.ext.lancedb", "metaxy.ext.delta", "metaxy.ext.iceberg"]
 
 [[modules]]
 path = "metaxy.ext.postgresql"
@@ -143,7 +155,7 @@ depends_on = ["metaxy", "metaxy.ext.sqlalchemy", "metaxy._decorators"]
 [[modules]]
 path = "metaxy.config"
 layer = "core"
-depends_on = ["metaxy._decorators", "metaxy.models", "metaxy._hashing"]
+depends_on = ["metaxy._decorators", "metaxy.models", "metaxy._hashing", "metaxy.metadata_store.base"]
 
 [[modules]]
 path = "metaxy.entrypoints"
@@ -166,7 +178,9 @@ depends_on = [
 path = "metaxy.metadata_store"
 layer = "core"
 depends_on = [
+  "metaxy._decorators",
   "metaxy.metadata_store.base",
+  "metaxy.versioning",
   "metaxy.config",
   "metaxy._version",
   "metaxy.models",
@@ -276,4 +290,4 @@ depends_on = [
 # TODO: get this one of core!
 path = "metaxy.ext.polars.versioning"
 layer = "core"
-depends_on = ["metaxy.utils", "metaxy.config", "metaxy.versioning"]
+depends_on = ["metaxy.utils", "metaxy.versioning"]

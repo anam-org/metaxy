@@ -1,0 +1,161 @@
+"""Apache Iceberg storage implemented with PyIceberg."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from pyiceberg.catalog import Catalog
+    from pyiceberg.table import Table
+
+import narwhals as nw
+import polars as pl
+from narwhals.typing import Frame
+
+from metaxy._decorators import public
+from metaxy.ext.iceberg import IcebergStorage, IcebergTableRef, TableIdentifier
+from metaxy.metadata_store.connector import Connector
+from metaxy.metadata_store.storage import Storage
+from metaxy.models.feature_spec import Partition
+from metaxy.utils import collect_to_polars
+
+
+def _strip_casts() -> Callable[[Any], Any]:
+    """Unwrap ``CAST(x AS type)`` → ``x`` to match PyIceberg's
+    `row filter syntax <https://py.iceberg.apache.org/row-filter-syntax/>`_
+    which accepts bare literals but not SQL casts.
+    """
+    from sqlglot import exp
+
+    def _transform(node: exp.Expression) -> exp.Expression:
+        if isinstance(node, exp.Cast):
+            return node.this
+        return node
+
+    return _transform
+
+
+@public
+class PolarsIcebergConnector(Connector[None, IcebergStorage, IcebergTableRef]):
+    """Reads and writes Apache Iceberg tables with PyIceberg and Polars.
+
+    Catalogs are loaded on first use and closed when the engine closes.
+    """
+
+    def __init__(self) -> None:
+        self._catalogs: dict[str, Catalog] = {}
+
+    def catalog(self, storage: IcebergStorage) -> Catalog:
+        """Return the catalog of `storage`, loading it on first use."""
+        key = storage.model_dump_json()
+        if key not in self._catalogs:
+            self._catalogs[key] = storage.load_catalog()
+        return self._catalogs[key]
+
+    def on_close(self, conn: None, storage: Storage) -> None:  # noqa: ARG002
+        for catalog in self._catalogs.values():
+            catalog.close()
+        self._catalogs.clear()
+
+    def read(
+        self,
+        conn: None,
+        table_ref: IcebergTableRef,
+        *,
+        filters: Sequence[nw.Expr] | None = None,
+        columns: Sequence[str] | None = None,
+    ) -> nw.LazyFrame[Any] | None:
+        if not self.has_table(conn, table_ref):
+            return None
+        lazy = nw.from_native(pl.scan_iceberg(self.catalog(table_ref.storage).load_table(table_ref.identifier)))
+        if filters:
+            lazy = lazy.filter(*filters)
+        if columns is not None:
+            lazy = lazy.select(columns)
+        return lazy
+
+    def write(
+        self,
+        conn: None,  # noqa: ARG002
+        table_ref: IcebergTableRef,
+        df: Frame,
+        *,
+        auto_create_tables: bool,  # noqa: ARG002
+        partitions: Sequence[Partition] | None = None,
+    ) -> None:
+        catalog = self.catalog(table_ref.storage)
+        if table_ref.storage.auto_create_namespace:
+            catalog.create_namespace_if_not_exists(table_ref.storage.namespace)
+
+        # Arrow `Utf8View` columns from Polars Enums are not supported
+        frame = collect_to_polars(df).with_columns(pl.selectors.by_dtype(pl.Enum).cast(pl.Utf8))
+        arrow_table = frame.to_arrow()
+        _ensure_table(catalog, table_ref.identifier, arrow_table.schema, partitions).append(arrow_table)
+
+    def has_table(
+        self,
+        conn: None,  # noqa: ARG002
+        table_ref: IcebergTableRef,
+    ) -> bool:
+        return self.catalog(table_ref.storage).table_exists(table_ref.identifier)
+
+    def drop(
+        self,
+        conn: None,
+        table_ref: IcebergTableRef,
+    ) -> None:
+        if self.has_table(conn, table_ref):
+            self.catalog(table_ref.storage).drop_table(table_ref.identifier)
+
+    def delete(
+        self,
+        conn: None,
+        table_ref: IcebergTableRef,
+        filters: Sequence[nw.Expr] | None,
+    ) -> None:
+        """Delete rows with PyIceberg's `row filter syntax <https://py.iceberg.apache.org/row-filter-syntax/>`_."""
+        lazy = self.read(conn, table_ref)
+        if lazy is None:
+            return
+        iceberg_table = self.catalog(table_ref.storage).load_table(table_ref.identifier)
+        if not filters:
+            iceberg_table.delete()
+            return
+
+        from metaxy.metadata_store.utils import narwhals_expr_to_sql_predicate
+
+        predicate = narwhals_expr_to_sql_predicate(
+            filters, lazy.collect_schema(), dialect="postgres", extra_transforms=_strip_casts()
+        )
+        iceberg_table.delete(delete_filter=predicate)
+
+    def get_store_metadata(self, table_ref: IcebergTableRef) -> dict[str, Any]:
+        return {"identifier": ".".join(table_ref.identifier)}
+
+
+def _ensure_table(
+    catalog: Catalog, identifier: TableIdentifier, arrow_schema: Any, partitions: Sequence[Partition] | None
+) -> Table:
+    """Create or evolve an Iceberg table to match the given Arrow schema.
+
+    Unpartitioned tables are partitioned by `partitions`.
+    """
+    from pyiceberg.transforms import DayTransform, HourTransform, IdentityTransform, MonthTransform, YearTransform
+
+    transforms = {
+        "identity": IdentityTransform,
+        "year": YearTransform,
+        "month": MonthTransform,
+        "day": DayTransform,
+        "hour": HourTransform,
+    }
+    table = catalog.create_table_if_not_exists(identifier, schema=arrow_schema)
+    if table.schema().as_arrow() != arrow_schema:
+        with table.update_schema() as update:
+            update.union_by_name(arrow_schema)
+    if partitions and table.spec().is_unpartitioned():
+        with table.update_spec() as update:
+            for partition in partitions:
+                update.add_field(partition.column, transforms[partition.transform]())
+    return table

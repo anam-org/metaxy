@@ -9,11 +9,9 @@
   pythonVersionEnv = builtins.getEnv "DEVENV_PYTHON_VERSION";
   pythonVersion =
     if pythonVersionEnv == ""
-    then "3.10"
+    then "3.11"
     else pythonVersionEnv;
   pythonPackages = {
-    # 3.10 is sourced from nixpkgs-python since nixpkgs-unstable dropped it after EOL
-    "3.10" = inputs.nixpkgs-python.packages.${pkgs.system}."3.10";
     "3.11" = pkgs.python311;
     "3.12" = pkgs.python312;
     "3.13" = pkgs.python313;
@@ -26,6 +24,7 @@
     stdenv.cc
     git
     uv
+    just
   ];
 
   # System packages per integration (only those needing native deps)
@@ -33,27 +32,13 @@
     duckdb = [duckdb];
     clickhouse = [clickhouse];
     postgres = [postgresql];
-    docs = [
-      nodejs_22
-      cairo
-      pango
-      gdk-pixbuf
-      gobject-introspection
-      freetype
-      libffi
-      libjpeg
-      libpng
-      zlib
-      harfbuzz
-      pngquant
-    ];
+    docs = [nodejs_22];
   };
 
   # LD_LIBRARY_PATH entries per integration
   integrationLibPaths = with pkgs; {
     duckdb = [stdenv.cc.cc.lib duckdb.lib];
     clickhouse = [clickhouse];
-    docs = [cairo pango gdk-pixbuf harfbuzz];
   };
 
   # Build LD_LIBRARY_PATH from a list of integration names
@@ -64,6 +49,35 @@
 
   # All integration names
   allIntegrations = builtins.attrNames integrationPackages;
+
+  # dagger/nix only packages stable releases; track the 1.0 betas until 1.0.0 lands there.
+  dagger = inputs.dagger.packages.${pkgs.stdenv.hostPlatform.system}.dagger.overrideAttrs (_: let
+    # make sure to run `dagger generate -y` after updating
+    version = "1.0.0-beta.31";
+    platform =
+      {
+        x86_64-linux = "linux_amd64";
+        aarch64-linux = "linux_arm64";
+        x86_64-darwin = "darwin_amd64";
+        aarch64-darwin = "darwin_arm64";
+      }.${
+        pkgs.stdenv.hostPlatform.system
+      };
+  in {
+    inherit version;
+    src = pkgs.fetchurl {
+      url = "https://dl.dagger.io/dagger/releases/${version}/dagger_v${version}_${platform}.tar.gz";
+      sha256 =
+        {
+          linux_amd64 = "c5befd46d137224dead9419c346927026d5dceb7707e7a5f26d867432015d2d0";
+          linux_arm64 = "f4ab111e9e0715068c64a8754fd83829d7d5c28d47c20a0e7e254608cb985ba8";
+          darwin_amd64 = "25e54053a909ca2d13756c34094bf7f9b9e8fd64d8fe8fbac7e14e46c7579a08";
+          darwin_arm64 = "36bca560333ba784964800556ed957b7b1027fd77460674d6f8528a4e682963b";
+        }.${
+          platform
+        };
+    };
+  });
 in {
   # https://devenv.sh/languages/
   languages.python = {
@@ -76,7 +90,7 @@ in {
   # Main shell: all system packages for local development
   packages =
     corePackages
-    ++ [pkgs.graphviz pkgs.git-cliff]
+    ++ [pkgs.graphviz pkgs.git-cliff dagger]
     ++ lib.concatMap (name: integrationPackages.${name}) allIntegrations;
 
   # Environment variables
@@ -85,20 +99,10 @@ in {
     UV_PREVIEW = "1";
     PG_BIN = "${pkgs.postgresql}/bin";
 
-    LD_LIBRARY_PATH = makeLinuxLibPath allIntegrations;
+    # Silence the Material for MkDocs "MkDocs 2.0" upgrade notice.
+    NO_MKDOCS_2_WARNING = "1";
 
-    DYLD_FALLBACK_LIBRARY_PATH = lib.optionalString pkgs.stdenv.isDarwin (lib.makeLibraryPath [
-      pkgs.cairo
-      pkgs.pango
-      pkgs.gdk-pixbuf
-      pkgs.gobject-introspection
-      pkgs.freetype
-      pkgs.libffi
-      pkgs.libjpeg
-      pkgs.libpng
-      pkgs.zlib
-      pkgs.harfbuzz
-    ]);
+    LD_LIBRARY_PATH = makeLinuxLibPath allIntegrations;
   };
 
   enterShell = ''

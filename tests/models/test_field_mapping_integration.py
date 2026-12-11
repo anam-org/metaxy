@@ -56,7 +56,7 @@ def test_field_mapping_on_feature_dep(graph: FeatureGraph):
         pass
 
     # Get the feature plan
-    plan_default = graph.get_feature_plan(FeatureKey(["downstream_default"]))
+    plan_default = graph._get_feature_plan(FeatureKey(["downstream_default"]))
 
     # Check field dependencies
     field_deps = plan_default.field_dependencies
@@ -122,7 +122,7 @@ def test_field_mapping_with_suffix_matching(graph: FeatureGraph):
     ):
         pass
 
-    plan = graph.get_feature_plan(FeatureKey(["downstream_suffix"]))
+    plan = graph._get_feature_plan(FeatureKey(["downstream_suffix"]))
     field_deps = plan.field_dependencies
 
     # "french" should map to audio/french
@@ -168,7 +168,7 @@ def test_field_mapping_with_explicit_all(graph: FeatureGraph):
     ):
         pass
 
-    plan = graph.get_feature_plan(FeatureKey(["downstream_all"]))
+    plan = graph._get_feature_plan(FeatureKey(["downstream_all"]))
     field_deps = plan.field_dependencies
 
     # "combined" should depend on all fields from upstream
@@ -227,7 +227,7 @@ def test_explicit_deps_override_field_mapping(graph: FeatureGraph):
     ):
         pass
 
-    plan = graph.get_feature_plan(FeatureKey(["downstream_explicit"]))
+    plan = graph._get_feature_plan(FeatureKey(["downstream_explicit"]))
     field_deps = plan.field_dependencies
 
     # "data" field should use explicit deps, not automatic mapping
@@ -292,7 +292,7 @@ def test_field_mapping_with_exclusions(graph: FeatureGraph):
     ):
         pass
 
-    plan = graph.get_feature_plan(FeatureKey(["downstream_exclusions"]))
+    plan = graph._get_feature_plan(FeatureKey(["downstream_exclusions"]))
     field_deps = plan.field_dependencies
 
     # "data" should only map to upstream_multi (upstream_excluded is excluded)
@@ -340,7 +340,7 @@ def test_no_field_mapping_specified(graph: FeatureGraph):
     ):
         pass
 
-    plan = graph.get_feature_plan(FeatureKey(["simple_downstream"]))
+    plan = graph._get_feature_plan(FeatureKey(["simple_downstream"]))
     field_deps = plan.field_dependencies
 
     # Should still work with default mapping

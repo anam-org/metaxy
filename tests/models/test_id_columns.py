@@ -6,8 +6,10 @@ from typing import Any
 import narwhals as nw
 import polars as pl
 import pytest
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.models.constants import (
     METAXY_PROVENANCE_BY_FIELD,
 )
@@ -79,7 +81,7 @@ class TestJoiner:
             provenance_col_name = f"{METAXY_PROVENANCE_BY_FIELD}{upstream_key.to_column_suffix()}"
             mapping[upstream_key_str] = provenance_col_name
 
-        return joined, mapping  # ty: ignore[invalid-return-type]
+        return joined, mapping
 
 
 def test_feature_spec_id_columns_default():
@@ -150,7 +152,7 @@ def test_narwhals_joiner_default_id_columns(graph: FeatureGraph):
         ).lazy()
     )
 
-    plan = graph.get_feature_plan(TargetFeature.spec().key)
+    plan = graph._get_feature_plan(TargetFeature.spec().key)
 
     joined, mapping = joiner.join_upstream(
         upstream_refs={"upstream": upstream_metadata},
@@ -210,7 +212,7 @@ def test_narwhals_joiner_custom_single_id_column(graph: FeatureGraph):
         ).lazy()
     )
 
-    plan = graph.get_feature_plan(TargetFeature.spec().key)
+    plan = graph._get_feature_plan(TargetFeature.spec().key)
 
     joined, mapping = joiner.join_upstream(
         upstream_refs={"upstream": upstream_metadata},
@@ -308,7 +310,7 @@ def test_narwhals_joiner_composite_key(graph: FeatureGraph):
         ).lazy()
     )
 
-    plan = graph.get_feature_plan(TargetFeature.spec().key)
+    plan = graph._get_feature_plan(TargetFeature.spec().key)
 
     joined, mapping = joiner.join_upstream(
         upstream_refs={
@@ -349,7 +351,7 @@ def test_narwhals_joiner_empty_upstream_custom_id(graph: FeatureGraph):
     ):
         pass
 
-    plan = graph.get_feature_plan(SourceFeature.spec().key)
+    plan = graph._get_feature_plan(SourceFeature.spec().key)
 
     # No upstream refs for source feature
     joined, mapping = joiner.join_upstream(
@@ -423,7 +425,9 @@ def test_metadata_store_integration_with_custom_id_columns(graph: FeatureGraph, 
     ):
         pass
 
-    with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+        "w"
+    ) as store:
         # Write user feature metadata with user_id
         user_df = nw.from_native(
             pl.DataFrame(
@@ -565,7 +569,7 @@ def test_joiner_preserves_all_id_columns_in_result(graph: FeatureGraph):
         pass
 
     # Create empty upstream (source feature)
-    plan = graph.get_feature_plan(TripleKeyFeature.spec().key)
+    plan = graph._get_feature_plan(TripleKeyFeature.spec().key)
 
     joined, mapping = joiner.join_upstream(
         upstream_refs={},
@@ -603,7 +607,9 @@ def test_backwards_compatibility_default_id_columns(graph: FeatureGraph, tmp_pat
     assert LegacyFeature.spec().id_columns == ["sample_uid"]
 
     # Test with metadata store
-    with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+        "w"
+    ) as store:
         df = nw.from_native(
             pl.DataFrame(
                 {

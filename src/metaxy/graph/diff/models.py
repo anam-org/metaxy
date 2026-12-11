@@ -1,12 +1,11 @@
 """Core data models for graph rendering."""
 
 from enum import Enum
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Self
 
 from pydantic import Field
-from typing_extensions import Self
 
-from metaxy.models.bases import FrozenBaseModel
+from metaxy.models.bases import _FrozenBaseModel
 from metaxy.models.types import FeatureKey, FieldKey
 from metaxy.utils.constants import DEFAULT_CODE_VERSION
 from metaxy.utils.exceptions import MetaxyEmptyCodeVersionError
@@ -25,7 +24,7 @@ class NodeStatus(str, Enum):
     CHANGED = "changed"  # Changed in diff
 
 
-class FieldNode(FrozenBaseModel):
+class FieldNode(_FrozenBaseModel):
     """Represents a field within a feature node.
 
     Attributes:
@@ -43,7 +42,7 @@ class FieldNode(FrozenBaseModel):
     status: NodeStatus = NodeStatus.NORMAL
 
 
-class GraphNode(FrozenBaseModel):
+class GraphNode(_FrozenBaseModel):
     """Represents a feature node in the graph.
 
     Attributes:
@@ -69,7 +68,7 @@ class GraphNode(FrozenBaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
-class EdgeData(FrozenBaseModel):
+class EdgeData(_FrozenBaseModel):
     """Represents an edge between two nodes.
 
     Attributes:
@@ -81,7 +80,7 @@ class EdgeData(FrozenBaseModel):
     to_key: FeatureKey
 
 
-class GraphData(FrozenBaseModel):
+class GraphData(_FrozenBaseModel):
     """Container for complete graph structure.
 
     This is the unified data model used by all renderers.
@@ -263,7 +262,6 @@ class GraphData(FrozenBaseModel):
         Returns:
             GraphData with all nodes and edges
         """
-        from metaxy.models.plan import FQFieldKey
 
         nodes: dict[str, GraphNode] = {}
         edges: list[EdgeData] = []
@@ -281,8 +279,7 @@ class GraphData(FrozenBaseModel):
             if spec.fields:
                 for field_spec in spec.fields:
                     # Compute field version
-                    fq_field_key = FQFieldKey(feature=feature_key, field=field_spec.key)
-                    field_version = graph.get_field_version(fq_field_key)
+                    field_version = graph.get_field_version(feature_key, field_spec.key)
 
                     field_node = FieldNode(
                         key=field_spec.key,
@@ -423,9 +420,8 @@ class GraphData(FrozenBaseModel):
                 if isinstance(fc, FieldChange):
                     field_change_map[fc.field_key.to_string()] = fc
 
-            # Get all field keys (from both current fields and removed fields in changes)
-            all_field_keys = set(fields_dict.keys())
-            all_field_keys.update(field_change_map.keys())
+            # All field keys in a deterministic order: current fields in snapshot order, then removed fields
+            all_field_keys = list(fields_dict) + [key for key in field_change_map if key not in fields_dict]
 
             field_nodes: list[FieldNode] = []
             for field_key_str in all_field_keys:

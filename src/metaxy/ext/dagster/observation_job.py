@@ -13,11 +13,10 @@ from metaxy.ext.dagster.constants import (
     DAGSTER_METAXY_PARTITION_KEY,
     DAGSTER_METAXY_PARTITION_METADATA_KEY,
 )
-from metaxy.ext.dagster.resources import MetaxyStoreFromConfigResource
 from metaxy.ext.dagster.utils import (
+    _partition_filters,
     build_feature_event_tags,
     build_metaxy_partition_filter,
-    build_partition_filter,
     compute_row_count,
 )
 from metaxy.metadata_store.exceptions import FeatureNotFoundError
@@ -411,20 +410,24 @@ def _build_observation_op_for_specs(
         partition_col = spec.metadata.get(DAGSTER_METAXY_PARTITION_KEY)
         metaxy_partition = spec.metadata.get(DAGSTER_METAXY_PARTITION_METADATA_KEY)
 
-        store: mx.MetadataStore | MetaxyStoreFromConfigResource = getattr(context.resources, store_resource_key)
+        store: mx.MetadataStore = getattr(context.resources, store_resource_key)
 
-        # Build partition filters:
-        # 1. Dagster partition filter (for time/date partitions)
         partition_key = context.partition_key if context.has_partition_key else None
-        dagster_partition_filters = build_partition_filter(partition_col, partition_key)
-        # 2. Metaxy partition filter (for multi-asset logical partitions)
-        metaxy_partition_filters = build_metaxy_partition_filter(metaxy_partition)
-        # Combine both filter types
-        all_filters = dagster_partition_filters + metaxy_partition_filters
 
         with store:
             try:
-                lazy_df = store.read(feature_key, filters=all_filters)
+                # Build partition filters:
+                # 1. Dagster partition filter (for time/date partitions)
+                dagster_partition_filters = _partition_filters(
+                    feature_key,
+                    spec.partitions_def,
+                    [] if partition_key is None else [partition_key],
+                    partition_col,
+                    store,
+                )
+                # 2. Metaxy partition filter (for multi-asset logical partitions)
+                metaxy_partition_filters = build_metaxy_partition_filter(metaxy_partition)
+                lazy_df = store.read(feature_key, filters=dagster_partition_filters + metaxy_partition_filters)
             except FeatureNotFoundError:
                 context.log.warning(
                     f"Feature {feature_key.to_string()} not found in store, returning empty observation"

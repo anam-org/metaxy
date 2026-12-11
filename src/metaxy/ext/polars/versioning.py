@@ -12,9 +12,6 @@ from metaxy.utils.constants import TEMP_TABLE_NAME
 from metaxy.versioning.engine import VersioningEngine
 from metaxy.versioning.types import HashAlgorithm
 
-# narwhals DataFrame backed by either a lazy or an eager frame
-# PolarsFrame = TypeVar("PolarsFrame", pl.DataFrame, pl.LazyFrame)
-
 
 class PolarsVersioningEngine(VersioningEngine):
     """Provenance engine using Polars and polars_hash plugin.
@@ -25,11 +22,12 @@ class PolarsVersioningEngine(VersioningEngine):
 
     # Map HashAlgorithm enum to polars-hash functions
     _HASH_FUNCTION_MAP: dict[HashAlgorithm, Callable[[pl.Expr], pl.Expr]] = {
-        HashAlgorithm.XXHASH64: lambda expr: expr.nchash.xxhash64(),
-        HashAlgorithm.XXHASH32: lambda expr: expr.nchash.xxhash32(),
-        HashAlgorithm.WYHASH: lambda expr: expr.nchash.wyhash(),
-        HashAlgorithm.SHA256: lambda expr: expr.chash.sha2_256(),
-        HashAlgorithm.MD5: lambda expr: expr.nchash.md5(),
+        HashAlgorithm.XXH3_64: lambda expr: expr.nchash.xxh3_64(),  # ty: ignore[missing-attribute]
+        HashAlgorithm.XXHASH64: lambda expr: expr.nchash.xxhash64(),  # ty: ignore[missing-attribute]
+        HashAlgorithm.XXHASH32: lambda expr: expr.nchash.xxhash32(),  # ty: ignore[missing-attribute]
+        HashAlgorithm.WYHASH: lambda expr: expr.nchash.wyhash(),  # ty: ignore[missing-attribute]
+        HashAlgorithm.SHA256: lambda expr: expr.chash.sha2_256(),  # ty: ignore[missing-attribute]
+        HashAlgorithm.MD5: lambda expr: expr.nchash.md5(),  # ty: ignore[missing-attribute]
     }
 
     @classmethod
@@ -68,7 +66,7 @@ class PolarsVersioningEngine(VersioningEngine):
             )
 
         assert df.implementation == nw.Implementation.POLARS, "Only Polars DataFrames are accepted"
-        df_pl = cast(pl.DataFrame | pl.LazyFrame, df.to_native())  # ty: ignore[invalid-argument-type]
+        df_pl = cast(pl.DataFrame | pl.LazyFrame, df.to_native())
 
         # Apply hash
         hash_fn = self._HASH_FUNCTION_MAP[hash_algo]
@@ -90,19 +88,23 @@ class PolarsVersioningEngine(VersioningEngine):
         col_name: str,
         field_columns: dict[str, str],
     ) -> FrameT:
-        """Build a polars_map.Map(String, String) column from existing columns."""
-        import polars_map  # noqa: F401  # registers .map accessor
+        """Build a `Map(String, String)` column from existing columns."""
 
         assert df.implementation == nw.Implementation.POLARS, "Only Polars DataFrames are accepted"
-        df_pl = cast(pl.DataFrame | pl.LazyFrame, df.to_native())  # ty: ignore[invalid-argument-type]
+        df_pl = cast(pl.DataFrame | pl.LazyFrame, df.to_native())
+        # Skip entries whose value is null (e.g. an absent optional dependency).
         kv_pairs = [
-            pl.struct(
-                pl.lit(field_name).alias("key"),
-                pl.col(src_col).cast(pl.String).alias("value"),
+            pl.when(pl.col(src_col).is_not_null())
+            .then(
+                pl.struct(
+                    pl.lit(field_name).alias("key"),
+                    pl.col(src_col).cast(pl.String).alias("value"),
+                )
             )
+            .otherwise(None)
             for field_name, src_col in field_columns.items()
         ]
-        map_expr = pl.concat_list(kv_pairs).map.from_entries().alias(col_name)  # ty: ignore[unresolved-attribute]
+        map_expr = pl.concat_list(kv_pairs).list.drop_nulls().cast(pl.Map(pl.String, pl.String)).alias(col_name)
         return cast(FrameT, nw.from_native(df_pl.with_columns(map_expr)))
 
     def concat_strings_over_groups(
@@ -120,7 +122,7 @@ class PolarsVersioningEngine(VersioningEngine):
         All rows in the same group receive identical concatenated values.
         """
         assert df.implementation == nw.Implementation.POLARS, "Only Polars DataFrames are accepted"
-        df_pl = cast(pl.DataFrame | pl.LazyFrame, df.to_native())  # ty: ignore[invalid-argument-type]
+        df_pl = cast(pl.DataFrame | pl.LazyFrame, df.to_native())
 
         # Use sort_by within the window to ensure deterministic ordering
         # then join all values with the separator
@@ -149,7 +151,7 @@ class PolarsVersioningEngine(VersioningEngine):
         """
         assert df.implementation == nw.Implementation.POLARS, "Only Polars DataFrames are accepted"
 
-        df_pl = cast(pl.DataFrame | pl.LazyFrame, df.to_native())  # ty: ignore[invalid-argument-type]
+        df_pl = cast(pl.DataFrame | pl.LazyFrame, df.to_native())
 
         # Create a temporary column for ordering using coalesce
         ordering_expr = pl.coalesce([pl.col(col) for col in timestamp_columns])

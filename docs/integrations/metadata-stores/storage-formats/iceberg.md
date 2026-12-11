@@ -1,0 +1,55 @@
+---
+title: "Metaxy + Apache Iceberg"
+description: "Learn how to use Apache Iceberg to store Metaxy metadata."
+generated:
+  engines:
+    kind: storage-engines
+    storage: metaxy.ext.iceberg.IcebergStorage
+  iceberg-storage-config:
+    kind: config
+    class: metaxy.ext.iceberg.IcebergStorage
+    path_prefix: stores.dev.storage
+    header_level: 3
+    show_root_heading: true
+---
+
+# Metaxy + Apache Iceberg
+
+[Apache Iceberg](https://iceberg.apache.org/) is an open table format for large analytic datasets supporting ACID transactions and schema evolution. To read and write Metaxy metadata from and to Iceberg tables, create a [`MetadataStore`][metaxy.MetadataStore] with an [`IcebergStorage`][metaxy.ext.iceberg.IcebergStorage]. The storage is built on top of [PyIceberg](https://py.iceberg.apache.org/). With the [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine], versioning computations run in memory with Polars.
+
+!!! note
+    By default, the storage uses a SQLite-backed SQL catalog for local development. You can configure any PyIceberg-supported catalog (REST, Glue, Hive) with [`catalog_properties`](#metaxy.ext.iceberg.IcebergStorage.catalog_properties).
+
+## Installation
+
+```shell
+pip install 'metaxy[iceberg]'
+```
+
+## Usage
+
+```py
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.ext.iceberg import IcebergStorage
+
+store = mx.MetadataStore(
+    engine=PolarsEngine(),
+    storage=IcebergStorage(
+        location="s3://my-bucket/warehouse", namespace="ml_features", catalog_properties={"type": "glue"}
+    ),
+)
+```
+
+--8<-- ".generated/integrations/metadata-stores/storage-formats/iceberg/engines.md"
+
+## API Reference
+
+<!-- dprint-ignore-start -->
+::: metaxy.ext.iceberg
+    options:
+      members: false
+      show_root_heading: true
+      heading_level: 2
+
+--8<-- ".generated/integrations/metadata-stores/storage-formats/iceberg/iceberg-storage-config.md"
+<!-- dprint-ignore-end -->

@@ -6,7 +6,10 @@ import narwhals as nw
 import polars as pl
 import pytest
 from metaxy import BaseFeature, FeatureDep, FeatureGraph, FeatureKey
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy.models.plan import FeaturePlan
 from metaxy.versioning.validation import validate_column_configuration
@@ -56,7 +59,7 @@ class TestJoiner:
             provenance_col_name = f"{METAXY_PROVENANCE_BY_FIELD}{upstream_key.to_column_suffix()}"
             mapping[upstream_key_str] = provenance_col_name
 
-        return joined, mapping  # ty: ignore[invalid-return-type]
+        return joined, mapping
 
 
 class TestColumnSelection:
@@ -512,7 +515,7 @@ class TestColumnSelection:
         }
 
         joined, _ = DownstreamFeature.load_input(joiner, upstream_refs)
-        joined_df = joined.collect().to_polars()
+        joined_df = joined.collect().to_polars().sort("sample_uid")
 
         # Verify both renamed columns are present
         assert "upstream1_col" in joined_df.columns
@@ -614,7 +617,7 @@ class TestColumnSelection:
             ValueError,
             match="Cannot rename column.*to system column name.*provenance_by_field",
         ):
-            validate_column_configuration(graph.get_feature_plan(FeatureKey(["test", "bad1"])))
+            validate_column_configuration(graph._get_feature_plan(FeatureKey(["test", "bad1"])))
 
         # Renaming to feature_version should raise an error
         class BadFeature2(
@@ -635,7 +638,7 @@ class TestColumnSelection:
             ValueError,
             match="Cannot rename column.*to system column name.*feature_version",
         ):
-            validate_column_configuration(graph.get_feature_plan(FeatureKey(["test", "bad2"])))
+            validate_column_configuration(graph._get_feature_plan(FeatureKey(["test", "bad2"])))
 
         # Renaming to sample_uid should raise an error because upstream has sample_uid as its ID column
         class BadFeature3(
@@ -656,7 +659,7 @@ class TestColumnSelection:
             ValueError,
             match="Cannot rename column.*to ID column.*sample_uid",
         ):
-            validate_column_configuration(graph.get_feature_plan(FeatureKey(["test", "bad3"])))
+            validate_column_configuration(graph._get_feature_plan(FeatureKey(["test", "bad3"])))
 
     def test_rename_to_sample_uid_allowed_when_not_id_column(self):
         """Test that renaming to sample_uid is allowed when it's not an upstream ID column."""
@@ -1031,7 +1034,6 @@ class TestColumnSelection:
         """Test that columns and rename fields are properly serialized when pushing graph snapshot."""
         import json
 
-        from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
         from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY
 
         # Create features with columns and rename specified
@@ -1059,7 +1061,9 @@ class TestColumnSelection:
             pass
 
         # Create store and push snapshot
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             _ = SystemTableStorage(store).push_graph_snapshot()
 
             # Read the snapshot from feature_versions table
@@ -1088,7 +1092,7 @@ class TestColumnSelection:
             assert dep["rename"] == {"col1": "renamed_col1"}
 
             # Verify round-trip through to_snapshot/from Pydantic
-            snapshot_dict = graph.to_snapshot()
+            snapshot_dict = graph._to_snapshot()
             downstream_snapshot = snapshot_dict["test/downstream"]
 
             # Verify feature_spec dict has the fields
@@ -1138,7 +1142,7 @@ class TestColumnSelection:
             pass
 
         with pytest.raises(ValueError, match="Duplicate column names after renaming"):
-            validate_column_configuration(graph.get_feature_plan(FeatureKey(["test", "bad"])))
+            validate_column_configuration(graph._get_feature_plan(FeatureKey(["test", "bad"])))
 
     def test_duplicate_columns_across_dependencies_validation(self, graph: FeatureGraph):
         """Test that duplicate columns across dependencies are detected at plan creation time."""
@@ -1183,7 +1187,7 @@ class TestColumnSelection:
             pass
 
         with pytest.raises(ValueError, match="would have duplicate column names"):
-            validate_column_configuration(graph.get_feature_plan(FeatureKey(["test", "bad_downstream"])))
+            validate_column_configuration(graph._get_feature_plan(FeatureKey(["test", "bad_downstream"])))
 
     def test_duplicate_columns_with_selected_columns(self, graph: FeatureGraph):
         """Test that duplicate detection works with column selection at plan creation time."""
@@ -1229,7 +1233,7 @@ class TestColumnSelection:
             pass
 
         with pytest.raises(ValueError, match="would have duplicate column names"):
-            validate_column_configuration(graph.get_feature_plan(FeatureKey(["test", "bad_downstream"])))
+            validate_column_configuration(graph._get_feature_plan(FeatureKey(["test", "bad_downstream"])))
 
     def test_renaming_to_upstream_id_columns_forbidden(self, graph: FeatureGraph):
         """Test that renaming to upstream's ID columns is forbidden at plan creation time."""
@@ -1263,7 +1267,7 @@ class TestColumnSelection:
             pass
 
         with pytest.raises(ValueError, match="Cannot rename column.*to ID column.*user_id"):
-            validate_column_configuration(graph.get_feature_plan(FeatureKey(["test", "bad1"])))
+            validate_column_configuration(graph._get_feature_plan(FeatureKey(["test", "bad1"])))
 
         # Renaming to another upstream ID column should also raise an error
         class BadFeature2(
@@ -1284,7 +1288,7 @@ class TestColumnSelection:
             pass
 
         with pytest.raises(ValueError, match="Cannot rename column.*to ID column.*session_id"):
-            validate_column_configuration(graph.get_feature_plan(FeatureKey(["test", "bad2"])))
+            validate_column_configuration(graph._get_feature_plan(FeatureKey(["test", "bad2"])))
 
     def test_renaming_to_system_columns_forbidden(self, graph: FeatureGraph):
         """Test that renaming to system columns and ID columns is forbidden at plan creation time."""
@@ -1319,7 +1323,7 @@ class TestColumnSelection:
             ValueError,
             match="Cannot rename column.*to system column name.*provenance_by_field",
         ):
-            validate_column_configuration(graph.get_feature_plan(FeatureKey(["test", "downstream1"])))
+            validate_column_configuration(graph._get_feature_plan(FeatureKey(["test", "downstream1"])))
 
         # Renaming to ID column sample_uid should raise an error
         class DownstreamFeature2(
@@ -1339,7 +1343,7 @@ class TestColumnSelection:
             pass
 
         with pytest.raises(ValueError, match="Cannot rename column.*to ID column.*sample_uid"):
-            validate_column_configuration(graph.get_feature_plan(FeatureKey(["test", "downstream2"])))
+            validate_column_configuration(graph._get_feature_plan(FeatureKey(["test", "downstream2"])))
 
     def test_aggregation_lineage_column_selection_drops_non_join_id_columns(self):
         """Test that aggregation lineage drops upstream ID columns not in the aggregation key.

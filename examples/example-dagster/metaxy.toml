@@ -2,8 +2,9 @@ project = "example_dagster"
 entrypoints = ["example_dagster.definitions"]
 auto_create_tables = true # Enable for development/examples
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "/tmp/example_dagster"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "/tmp/example_dagster"

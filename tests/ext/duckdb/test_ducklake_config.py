@@ -2,15 +2,18 @@
 
 import tempfile
 from pathlib import Path
+from typing import Any
 
 import polars as pl
 import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
-from metaxy.ext.duckdb import (
-    DuckDBMetadataStore,
-    DuckLakeAttachmentManager,
+from metaxy.ext.duckdb import DuckLakeAttachmentManager
+from metaxy.ext.duckdb.connectors.ducklake import DuckDBDuckLakeConnector
+from metaxy.ext.duckdb.engine import DuckDBEngine
+from metaxy.ext.ducklake import (
     DuckLakeConfig,
+    DuckLakeStorage,
     GCSStorageConfig,
     MotherDuckCatalogConfig,
     PostgresCatalogConfig,
@@ -18,11 +21,15 @@ from metaxy.ext.duckdb import (
     S3StorageConfig,
     format_attach_options,
 )
+from metaxy.metadata_store import MetadataStore
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.models.feature import FeatureGraph
 from metaxy.models.feature_definition import FeatureDefinition
+from metaxy.models.types import FeatureKey
 from metaxy.utils import collect_to_polars
-from polars.testing import assert_frame_equal
 from polars.testing.parametric import column, dataframes
+
+from metaxy_testing import assert_metadata_frame_equal
 
 
 # Hypothesis strategies for generating metadata dataframes using Polars parametric testing
@@ -88,8 +95,7 @@ def test_ducklake_attachment_sequence() -> None:
     manager = DuckLakeAttachmentManager(attachment)
     commands = manager.preview_sql()
 
-    assert commands[-2].startswith("ATTACH IF NOT EXISTS 'ducklake:metaxy_generated_lake'")
-    assert commands[-1] == "USE lake;"
+    assert commands[-1].startswith("ATTACH IF NOT EXISTS 'ducklake:metaxy_generated_lake'")
 
     options_clause = format_attach_options(attachment.attach_options)
     assert options_clause == " (API_VERSION '0.2', OVERRIDE_DATA_PATH true)"
@@ -141,7 +147,7 @@ def test_format_attach_options_handles_types() -> None:
 
 
 def test_motherduck_attachment_sequence() -> None:
-    """Fully managed MotherDuck DuckLake should USE the database directly."""
+    """Fully managed MotherDuck DuckLake needs no statements, its tables are qualified with the database."""
     config = DuckLakeConfig.model_validate(
         {
             "catalog": {"type": "motherduck", "database": "my_lake"},
@@ -149,13 +155,12 @@ def test_motherduck_attachment_sequence() -> None:
         }
     )
 
-    commands = DuckLakeAttachmentManager(config).preview_sql()
-
-    assert commands == ["USE my_lake;"]
+    assert DuckLakeAttachmentManager(config).preview_sql() == []
+    assert config.database_name == "my_lake"
 
 
 def test_motherduck_attachment_with_region() -> None:
-    """MotherDuck DuckLake with explicit region should SET s3_region before USE."""
+    """MotherDuck DuckLake with explicit region should SET s3_region."""
     config = DuckLakeConfig.model_validate(
         {
             "catalog": {"type": "motherduck", "database": "my_lake", "region": "eu-central-1"},
@@ -165,7 +170,7 @@ def test_motherduck_attachment_with_region() -> None:
 
     commands = DuckLakeAttachmentManager(config).preview_sql()
 
-    assert commands == ["SET s3_region='eu-central-1';", "USE my_lake;"]
+    assert commands == ["SET s3_region='eu-central-1';"]
 
 
 def test_motherduck_does_not_require_storage() -> None:
@@ -192,18 +197,24 @@ def test_non_motherduck_requires_storage() -> None:
 
 
 def test_duckdb_store_accepts_motherduck_ducklake_config() -> None:
-    """DuckDBMetadataStore should accept MotherDuck DuckLake config and include ducklake extension."""
-    store = DuckDBMetadataStore(
-        database=":memory:",
-        ducklake=DuckLakeConfig.model_validate(
-            {"catalog": {"type": "motherduck", "database": "my_lake"}, "alias": "lake"}
+    """MetadataStore should accept MotherDuck DuckLake config and include ducklake extension."""
+    store = MetadataStore(
+        engine=DuckDBEngine(":memory:"),
+        storage=DuckLakeStorage(
+            ducklake=DuckLakeConfig.model_validate(
+                {"catalog": {"type": "motherduck", "database": "my_lake"}, "alias": "lake"}
+            )
         ),
     )
 
-    assert "ducklake" in [ext.name for ext in store.extensions]
-    assert "motherduck" in [ext.name for ext in store.extensions]
-    commands = store.preview_ducklake_sql()
-    assert commands == ["USE my_lake;"]
+    assert isinstance(store.storage, DuckLakeStorage)
+    connector = store.engine.get_connector(store.storage)
+    assert isinstance(connector, DuckDBDuckLakeConnector)
+    extension_names = [ext.name for ext in connector.required_extensions(store.storage)]
+    assert "ducklake" in extension_names
+    assert "motherduck" in extension_names
+    assert DuckLakeAttachmentManager(store.storage.ducklake).preview_sql() == []
+    assert store.storage.resolve(FeatureKey(["a", "b"])) == SQLTableRef("a__b", database="my_lake.main")
 
 
 def _ducklake_config_payload() -> dict[str, object]:
@@ -229,28 +240,18 @@ def _ducklake_config_payload() -> dict[str, object]:
 
 
 def test_duckdb_store_accepts_ducklake_config() -> None:
-    """DuckDBMetadataStore should accept ducklake configuration inline."""
-    store = DuckDBMetadataStore(
-        database=":memory:",
-        extensions=["json"],
-        ducklake=DuckLakeConfig.model_validate(_ducklake_config_payload()),
+    """MetadataStore should accept ducklake configuration inline."""
+    store = MetadataStore(
+        engine=DuckDBEngine(":memory:", extensions=["json"]),
+        storage=DuckLakeStorage(ducklake=DuckLakeConfig.model_validate(_ducklake_config_payload())),
     )
 
-    assert "ducklake" in [ext.name for ext in store.extensions]
-    commands = store.preview_ducklake_sql()
-    assert commands[-1] == "USE ducklake;"
-
-
-def test_duckdb_store_preview_via_config_manager() -> None:
-    """DuckDBMetadataStore exposes attachment manager helpers when configured."""
-    store = DuckDBMetadataStore(
-        database=":memory:",
-        ducklake=DuckLakeConfig.model_validate(_ducklake_config_payload()),
-    )
-
-    manager = store.ducklake_attachment
-    preview = manager.preview_sql()
-    assert preview[-1] == "USE ducklake;"
+    assert isinstance(store.storage, DuckLakeStorage)
+    connector = store.engine.get_connector(store.storage)
+    assert isinstance(connector, DuckDBDuckLakeConnector)
+    assert "ducklake" in [ext.name for ext in connector.required_extensions(store.storage)]
+    assert DuckLakeAttachmentManager(store.storage.ducklake).preview_sql()[-1].startswith("ATTACH IF NOT EXISTS")
+    assert store.storage.resolve(FeatureKey(["a", "b"])) == SQLTableRef("a__b", database="ducklake.main")
 
 
 # Module-level state for tracking recorded commands in tests
@@ -276,12 +277,13 @@ def test_ducklake_store_read_write_roundtrip(
 
     # Set up monkeypatch once per test function
     if not _test_recorded_commands:
-        original_preview = DuckLakeAttachmentManager.preview_sql
+        original_configure = DuckLakeAttachmentManager.configure
 
-        def fake_configure(self, conn):
-            _test_recorded_commands.extend(original_preview(self))
+        def recording_configure(self: DuckLakeAttachmentManager, conn: Any) -> None:
+            _test_recorded_commands.extend(self.preview_sql())
+            original_configure(self, conn)
 
-        monkeypatch.setattr(DuckLakeAttachmentManager, "configure", fake_configure)
+        monkeypatch.setattr(DuckLakeAttachmentManager, "configure", recording_configure)
 
     # Clear commands from previous hypothesis example
     _test_recorded_commands.clear()
@@ -314,10 +316,8 @@ def test_ducklake_store_read_write_roundtrip(
             }
         )
 
-        store = DuckDBMetadataStore(
-            database=db_path,
-            extensions=["json"],
-            ducklake=ducklake_config,
+        store = MetadataStore(
+            engine=DuckDBEngine(db_path, extensions=["json"]), storage=DuckLakeStorage(ducklake=ducklake_config)
         )
 
         # Explicit write mode for clarity (bare `with store:` defaults to auto_create_tables env var)
@@ -326,10 +326,9 @@ def test_ducklake_store_read_write_roundtrip(
             result = collect_to_polars(store.read(feature))
             actual = result.sort("sample_uid").select(["sample_uid", "metaxy_provenance_by_field"])
             expected = payload.sort("sample_uid")
-            assert_frame_equal(actual, expected)
+            assert_metadata_frame_equal(actual, expected)
 
-        assert any(cmd.startswith("ATTACH IF NOT EXISTS 'ducklake:") for cmd in _test_recorded_commands)
-        assert _test_recorded_commands[-1] == "USE lake;"
+        assert _test_recorded_commands[-1].startswith("ATTACH IF NOT EXISTS 'ducklake:")
 
 
 @settings(
@@ -375,14 +374,14 @@ def test_ducklake_e2e_with_dependencies(
                     "catalog": {"type": "duckdb", "uri": str(metadata_path)},
                     "storage": {"type": "local", "path": str(storage_dir)},
                     "attach_options": {"override_data_path": True},
+                    "data_inlining_row_limit": 0,
                 }
             )
 
             # Create store - this will actually attach DuckLake (no mocking)
-            store = DuckDBMetadataStore(
-                database=db_path,
-                extensions=["json"],
-                ducklake=ducklake_config,
+            store = MetadataStore(
+                engine=DuckDBEngine(db_path, extensions=["json"]),
+                storage=DuckLakeStorage(ducklake=ducklake_config),
             )
 
             # Test 1: Write upstream feature metadata
@@ -418,11 +417,11 @@ def test_ducklake_e2e_with_dependencies(
                 result_a = collect_to_polars(store.read(upstream_a))
                 result_b = collect_to_polars(store.read(upstream_b))
 
-                assert_frame_equal(
+                assert_metadata_frame_equal(
                     result_a.sort("sample_uid").select(["sample_uid", "metaxy_provenance_by_field"]),
                     upstream_a_data.sort("sample_uid"),
                 )
-                assert_frame_equal(
+                assert_metadata_frame_equal(
                     result_b.sort("sample_uid").select(["sample_uid", "metaxy_provenance_by_field"]),
                     upstream_b_data.sort("sample_uid"),
                 )
@@ -439,13 +438,13 @@ def test_ducklake_e2e_with_dependencies(
 
                 # Verify downstream feature can be read back
                 result_d = collect_to_polars(store.read(downstream))
-                assert_frame_equal(
+                assert_metadata_frame_equal(
                     result_d.sort("sample_uid").select(["sample_uid", "metaxy_provenance_by_field"]),
                     downstream_data.sort("sample_uid"),
                 )
 
                 # Verify DuckLake tracks data files (not plain DuckDB)
-                raw_conn = store._duckdb_raw_connection()
+                raw_conn = store.engine.connection.con
                 for feat in (upstream_a, upstream_b, downstream):
                     tbl = store.get_table_name(feat.spec.key)
                     files = raw_conn.execute(f"FROM ducklake_list_files('e2e_lake', '{tbl}')").fetchall()
@@ -483,10 +482,9 @@ def test_ducklake_e2e_with_dependencies(
 
             # Test 5: Verify persistence by reopening the store
             # Reopen store and verify data persisted through DuckLake
-            store2 = DuckDBMetadataStore(
-                database=db_path,
-                extensions=["json"],
-                ducklake=ducklake_config,
+            store2 = MetadataStore(
+                engine=DuckDBEngine(db_path, extensions=["json"]),
+                storage=DuckLakeStorage(ducklake=ducklake_config),
             )
 
             with store2.open("w"):
@@ -580,6 +578,7 @@ def test_ducklake_s3_storage_roundtrip(
                     "use_ssl": False,
                 },
                 "attach_options": {"override_data_path": True},
+                "data_inlining_row_limit": 0,
             }
         )
 
@@ -595,21 +594,19 @@ def test_ducklake_s3_storage_roundtrip(
             }
         )
 
-        store = DuckDBMetadataStore(
-            database=db_path,
-            extensions=["json"],
-            ducklake=ducklake_config,
+        store = MetadataStore(
+            engine=DuckDBEngine(db_path, extensions=["json"]), storage=DuckLakeStorage(ducklake=ducklake_config)
         )
 
         with store.open("w"):
             store.write(feature, payload)
             result = collect_to_polars(store.read(feature))
             actual = result.sort("sample_uid").select(["sample_uid", "metaxy_provenance_by_field"])
-            assert_frame_equal(actual, payload.sort("sample_uid"))
+            assert_metadata_frame_equal(actual, payload.sort("sample_uid"))
 
             # Verify DuckLake tracks data files for the written table
             table_name = store.get_table_name(feature.spec.key)
-            raw_conn = store._duckdb_raw_connection()
+            raw_conn = store.engine.connection.con
             files = raw_conn.execute(f"FROM ducklake_list_files('s3_lake', '{table_name}')").fetchall()
             assert files, f"ducklake_list_files should return data files for {table_name}"
             assert all(f[0].endswith(".parquet") for f in files), "DuckLake data files should be parquet"
@@ -693,7 +690,7 @@ def test_gcs_storage_credential_chain() -> None:
 
 def test_non_motherduck_accepts_r2_and_gcs_storage() -> None:
     """R2 and GCS storage backends should produce valid DUCKLAKE secret SQL."""
-    for storage_config in [
+    for storage in [
         {
             "type": "r2",
             "secret_name": "r2_store",
@@ -713,7 +710,7 @@ def test_non_motherduck_accepts_r2_and_gcs_storage() -> None:
         config = DuckLakeConfig.model_validate(
             {
                 "catalog": {"type": "duckdb", "uri": "/tmp/meta.duckdb"},
-                "storage": storage_config,
+                "storage": storage,
                 "alias": "lake",
             }
         )
@@ -815,8 +812,7 @@ def test_full_attachment_with_secret_names() -> None:
     assert "TYPE DUCKLAKE" in create_secret_cmds[0]
 
     assert any("pg_catalog" in c for c in commands)
-    assert any("ATTACH IF NOT EXISTS" in c for c in commands)
-    assert commands[-1] == "USE lake;"
+    assert commands[-1].startswith("ATTACH IF NOT EXISTS")
 
 
 # ---------------------------------------------------------------------------
@@ -880,7 +876,7 @@ def test_motherduck_byob_with_inline_credentials() -> None:
     assert "IN MOTHERDUCK" in commands[2]
     assert commands[2].startswith("CREATE OR REPLACE SECRET my_s3_secret IN MOTHERDUCK")
     assert "TYPE S3" in commands[2]
-    assert commands[-1] == "USE my_ducklake;"
+    assert len(commands) == 3
 
 
 def test_motherduck_byob_use_existing_secret() -> None:
@@ -899,4 +895,4 @@ def test_motherduck_byob_use_existing_secret() -> None:
 
     assert any("CREATE DATABASE IF NOT EXISTS my_ducklake" in c for c in commands)
     assert not any("CREATE OR REPLACE SECRET" in c for c in commands)
-    assert commands[-1] == "USE my_ducklake;"
+    assert commands[-1].startswith("CREATE DATABASE IF NOT EXISTS my_ducklake")

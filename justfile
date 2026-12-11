@@ -8,9 +8,6 @@ ruff:
 typecheck:
     uv run ty check
 
-nox *args:
-    uv run nox {{args}}
-
 sync:
     uv sync --all-extras --all-groups
 
@@ -23,7 +20,6 @@ new-worktree branch:
     eval "$(direnv export bash)"
     git checkout -b {{branch}}
     gt track {{branch}}
-
 
 claude:
     claude --dangerously-skip-permissions --verbose
@@ -40,7 +36,6 @@ claude-resolve number prompt="":
     gt track gt-{{number}}
     claude --dangerously-skip-permissions "Resolve GitHub issue #{{number}} (do not create commits). {{prompt}}"
 
-
 # Create a GitHub issue with Claude and start working on it in an independent git worktree
 claude-draft-solution branch prompt:
     #!/usr/bin/env bash
@@ -56,19 +51,27 @@ claude-draft-solution branch prompt:
 claude-resolve-conflicts prompt="":
     claude --dangerously-skip-permissions -p "resolve git conflicts. If really in doubt, ask the user for help. {{prompt}}"
 
-docs-build:
-    uv run --group docs mkdocs build --clean --strict
+# Regenerate docs/.generated, which pages include with snippets. `dagger generate` runs the same generator.
+docs-generate:
+    uv run --group docs metaxy-docs-generate
 
-docs-build-full:
-    METAXY_BUILD_PUBLICATIONS=1 METAXY_SYNC_DOCS_MOUNTS=1 uv run --group docs mkdocs build --clean --strict
+# Place the paper and the slides page below docs/. `dagger api call docs-site` also builds the slide deck.
+docs-mounts:
+    rm -rf docs/slides docs/publications
+    mkdir -p docs/slides/2026-introducing-metaxy docs/publications
+    cp slides/2026-introducing-metaxy/intro.md docs/slides/2026-introducing-metaxy/
+    cp -r publications/2026-introducing-metaxy docs/publications/
 
-docs-serve:
-    METAXY_SYNC_DOCS_MOUNTS=1 uv run --group docs mkdocs serve --clean --livereload
+docs-build: docs-generate docs-mounts
+    uv run --group docs zensical build --clean --strict
 
-docs-publish version:
+docs-serve: docs-generate docs-mounts
+    uv run --group docs zensical serve
+
+docs-publish version: docs-generate docs-mounts
     git branch -D gh-pages
     git fetch origin gh-pages
-    METAXY_SYNC_DOCS_MOUNTS=1 uv run --group docs --all-extras mike deploy --push --update-aliases {{version}}
+    uv run --group docs --all-extras mike deploy --push --update-aliases {{version}}
 
 test-and-submit:
     just ruff
@@ -93,9 +96,9 @@ changelog tag="":
     #!/usr/bin/env bash
     set -euo pipefail
     if [ -n "{{tag}}" ]; then
-        git cliff --tag "{{tag}}" -o CHANGELOG.md
+        git cliff --unreleased --tag "{{tag}}" --prepend CHANGELOG.md
     else
-        git cliff -o CHANGELOG.md
+        git cliff --unreleased --prepend CHANGELOG.md
     fi
 
 # Create a release (version auto-detected from commits, or manually specified)
@@ -110,9 +113,9 @@ release bump="" message="":
     version="v$(uv version --short)"
     echo "__version__ = \"$(uv version --short)\"" > src/metaxy/_version.py
     if [ -n "{{message}}" ]; then
-        git cliff --tag "$version" --with-tag-message "{{message}}" -o CHANGELOG.md
+        git cliff --unreleased --tag "$version" --with-tag-message "{{message}}" --prepend CHANGELOG.md
     else
-        git cliff --tag "$version" -o CHANGELOG.md
+        git cliff --unreleased --tag "$version" --prepend CHANGELOG.md
     fi
 
 # Create an annotated tag for the current version, opening the editor for the message

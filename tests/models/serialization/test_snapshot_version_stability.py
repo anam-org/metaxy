@@ -53,7 +53,7 @@ def test_project_version_stability_with_module(temp_module: TempFeatureModule):
     print(f"\nOriginal project_version: {original_project_version}")
 
     # Serialize to snapshot dict
-    snapshot_dict = graph1.to_snapshot()
+    snapshot_dict = graph1._to_snapshot()
 
     # Reconstruct from snapshot
     graph2 = FeatureGraph.from_snapshot(snapshot_dict)

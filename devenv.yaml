@@ -2,9 +2,9 @@
 inputs:
   nixpkgs:
     url: github:NixOS/nixpkgs/nixpkgs-unstable
-  # Provides Python versions dropped from nixpkgs-unstable (e.g. 3.10 after EOL)
-  nixpkgs-python:
-    url: github:cachix/nixpkgs-python
+  dagger:
+    url: github:dagger/nix
+    flake: true
     inputs:
       nixpkgs:
         follows: nixpkgs

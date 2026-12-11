@@ -6,8 +6,10 @@ from typing import Any
 import narwhals as nw
 import polars as pl
 import pytest
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.ext.polars.versioning import PolarsVersioningEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.models.constants import (
     METAXY_PROVENANCE_BY_FIELD,
 )
@@ -59,7 +61,7 @@ class TestJoiner:
             provenance_col_name = f"{METAXY_PROVENANCE_BY_FIELD}{upstream_key.to_column_suffix()}"
             mapping[upstream_key_str] = provenance_col_name
 
-        return joined, mapping  # ty: ignore[invalid-return-type]
+        return joined, mapping
 
 
 def test_feature_spec_id_columns_list_only():
@@ -113,7 +115,7 @@ def test_narwhals_joiner_empty_upstream(graph: FeatureGraph):
     ):
         pass
 
-    plan = graph.get_feature_plan(SourceFeature.spec().key)
+    plan = graph._get_feature_plan(SourceFeature.spec().key)
 
     # No upstream refs for source feature
     joined, mapping = joiner.join_upstream(
@@ -175,7 +177,7 @@ def test_composite_key(graph: FeatureGraph):
     ):
         pass
 
-    plan = graph.get_feature_plan(CompositeKeyFeature.spec().key)
+    plan = graph._get_feature_plan(CompositeKeyFeature.spec().key)
 
     # Create empty frame
     joined, _ = joiner.join_upstream(
@@ -238,7 +240,7 @@ def test_joining_with_custom_id_columns(graph: FeatureGraph):
         ).lazy()
     )
 
-    plan = graph.get_feature_plan(TargetFeature.spec().key)
+    plan = graph._get_feature_plan(TargetFeature.spec().key)
 
     # Join should work with custom ID column
     joined, mapping = joiner.join_upstream(
@@ -276,7 +278,9 @@ def test_metadata_store_with_custom_id_columns(graph: FeatureGraph, tmp_path: Pa
     ):
         pass
 
-    with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+    with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+        "w"
+    ) as store:
         # Write metadata with string ID
         df = nw.from_native(
             pl.DataFrame(

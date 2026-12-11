@@ -18,7 +18,6 @@ from metaxy.ext.dagster.utils import (
     build_runtime_feature_metadata,
 )
 from metaxy.metadata_store.exceptions import FeatureNotFoundError
-from metaxy.models.constants import METAXY_MATERIALIZATION_ID
 from metaxy.models.types import ValidatedFeatureKey
 
 #: Type alias for MetaxyIOManager output - any narwhals-compatible dataframe or None
@@ -74,7 +73,7 @@ class MetaxyIOManager(dg.ConfigurableIOManager):
     def metadata_store(
         self,
     ) -> mx.MetadataStore:  # this property mostly exists to fix the type annotation
-        return self.store  # ty: ignore[invalid-return-type]
+        return self.store  # ty: ignore[invalid-explicit-return]
 
     def _feature_key_from_context(self, context: dg.InputContext | dg.OutputContext) -> ValidatedFeatureKey:
         if isinstance(context, dg.InputContext):
@@ -107,7 +106,7 @@ class MetaxyIOManager(dg.ConfigurableIOManager):
             feature_key = self._feature_key_from_context(context)
 
             # Build partition filters from context (handles partition_by and metaxy/partition)
-            filters = build_partition_filter_from_input_context(context)
+            filters = build_partition_filter_from_input_context(context, self.metadata_store)
 
             # Read metadata with store info in a single call (avoids extra network round-trip)
             lazy_frame, resolved_store = self.metadata_store.read(
@@ -185,8 +184,6 @@ class MetaxyIOManager(dg.ConfigurableIOManager):
             key = self._feature_key_from_context(context)
 
             try:
-                feature = mx.get_feature_by_key(key)
-
                 # Get partition column from metadata (for Dagster partitions)
                 partition_col = context.definition_metadata.get(DAGSTER_METAXY_PARTITION_KEY)
 
@@ -198,16 +195,11 @@ class MetaxyIOManager(dg.ConfigurableIOManager):
                     key,
                     self.metadata_store,
                     context,
+                    partitions_def=context.asset_partitions_def if context.has_asset_partitions else None,
                     partition_col=partition_col,
                     metaxy_partition=metaxy_partition,
+                    materialization_id=context.run_id,
                 )
                 context.add_output_metadata(runtime_metadata)
-
-                mat_lazy_df = self.metadata_store.read(
-                    feature,
-                    filters=[nw.col(METAXY_MATERIALIZATION_ID) == context.run_id],
-                )
-                materialized_in_run = mat_lazy_df.select(feature.id_columns).unique().collect().to_native()
-                context.add_output_metadata({"metaxy/materialized_in_run": len(materialized_in_run)})
             except FeatureNotFoundError:
                 pass

@@ -6,10 +6,12 @@ Exposes Metaxy's feature graph and metadata store operations to AI assistants.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from textwrap import dedent
 from typing import TYPE_CHECKING, Any
 
 from fastmcp import FastMCP
+from fastmcp.skills.provider import SkillsDirectoryProvider
 
 import metaxy as mx
 from metaxy import FeatureGraph, MetaxyConfig, coerce_to_feature_key, init
@@ -55,6 +57,7 @@ def create_server() -> FastMCP:
             Use `list_features(verbose=True)` for field-level dependency lineage."""),
         version=mx.__version__,
         website_url="https://docs.metaxy.io/",
+        providers=[SkillsDirectoryProvider(Path(__file__).parent / "skills")],
     )
     _register_tools(server)
     return server
@@ -117,7 +120,6 @@ def _register_tools(server: FastMCP) -> None:
             - features: List of feature dictionaries with key, version, is_root,
               project, import_path, field_count, fields, and optionally deps
         """
-        from metaxy.models.plan import FQFieldKey
 
         metaxy_ctx = _get_metaxy_context()
         graph = metaxy_ctx.graph
@@ -135,12 +137,12 @@ def _register_tools(server: FastMCP) -> None:
             import_path = definition.feature_class_path
 
             # Get the feature plan for resolved field dependencies
-            feature_plan = graph.get_feature_plan(feature_key) if verbose else None
+            feature_plan = graph._get_feature_plan(feature_key) if verbose else None
 
             # Build field info
             fields_info: list[dict[str, Any]] = []
             for field_key, field_spec in feature_spec.fields_by_key.items():
-                field_version = graph.get_field_version(FQFieldKey(feature=feature_key, field=field_key))
+                field_version = graph.get_field_version(feature_key, field_key)
                 field_data: dict[str, Any] = {
                     "key": field_spec.key.to_string(),
                     "code_version": field_spec.code_version,
@@ -204,11 +206,12 @@ def _register_tools(server: FastMCP) -> None:
         return definition.spec.model_dump(mode="json")
 
     @server.tool()
-    def list_stores() -> list[dict[str, str]]:
+    def list_stores() -> list[dict[str, str | None]]:
         """List all configured metadata stores.
 
         Returns:
-            List of dictionaries with 'name' and 'type' for each store
+            List of dictionaries with the 'name' of each store and the import paths of its
+            'engine' and primary 'storage' ('storage' is None when the engine's native storage is used)
         """
         metaxy_ctx = _get_metaxy_context()
         config = metaxy_ctx.config
@@ -216,9 +219,8 @@ def _register_tools(server: FastMCP) -> None:
         return [
             {
                 "name": name,
-                "type": store_config.type
-                if isinstance(store_config.type, str)
-                else f"{store_config.type.__module__}.{store_config.type.__qualname__}",
+                "engine": store_config.engine.type,
+                "storage": store_config.storage.type if store_config.storage is not None else None,
             }
             for name, store_config in config.stores.items()
         ]
@@ -232,7 +234,7 @@ def _register_tools(server: FastMCP) -> None:
 
         Returns:
             Human-readable display string for the store
-            (e.g., "DuckDBMetadataStore(database=/tmp/db.duckdb)")
+            (e.g., "[dev] MetadataStore(engine=DuckDBEngine(...), storage=[...])")
         """
         metaxy_ctx = _get_metaxy_context()
         config = metaxy_ctx.config
@@ -261,8 +263,8 @@ def _register_tools(server: FastMCP) -> None:
             store_name: Name of the metadata store to read from
             columns: List of columns to select (None for all)
             filters: List of SQL-like filter expressions (e.g., "column > 5", "name == 'foo'")
-            with_feature_history: Only return current (non-superseded) rows (default: True)
-            with_sample_history: Only return latest version of each row (default: True)
+            with_feature_history: Include rows from all historical feature versions (default: False)
+            with_sample_history: Include all historical materializations of each row (default: False)
             include_soft_deleted: Include soft-deleted rows (default: False)
             allow_fallback: If True, check fallback stores when feature is not found
                 in the primary store (default: True)

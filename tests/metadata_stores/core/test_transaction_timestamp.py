@@ -2,20 +2,21 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-from metaxy.ext.duckdb import DuckDBMetadataStore
+from metaxy.ext.duckdb.engine import DuckDBEngine
+from metaxy.metadata_store import MetadataStore
 
 
 @pytest.fixture
-def store(tmp_path: Path) -> DuckDBMetadataStore:
+def store(tmp_path: Path) -> MetadataStore:
     """Create a DuckDB store for testing."""
-    return DuckDBMetadataStore(database=str(tmp_path / "test.db"))
+    return MetadataStore(engine=DuckDBEngine(str(tmp_path / "test.db")))
 
 
-def test_transaction_sets_and_clears_timestamp(store: DuckDBMetadataStore):
+def test_transaction_sets_and_clears_timestamp(store: MetadataStore):
     """The context manager sets timestamp on entry and clears on exit."""
     assert store._transaction_timestamp is None
 
@@ -23,12 +24,12 @@ def test_transaction_sets_and_clears_timestamp(store: DuckDBMetadataStore):
         assert store._transaction_timestamp is not None
         assert store._transaction_timestamp == ts
         assert isinstance(ts, datetime)
-        assert ts.tzinfo == timezone.utc
+        assert ts.tzinfo == UTC
 
     assert store._transaction_timestamp is None
 
 
-def test_transaction_clears_timestamp_on_exception(store: DuckDBMetadataStore):
+def test_transaction_clears_timestamp_on_exception(store: MetadataStore):
     """The context manager clears timestamp even when an exception is raised."""
     assert store._transaction_timestamp is None
 
@@ -41,7 +42,7 @@ def test_transaction_clears_timestamp_on_exception(store: DuckDBMetadataStore):
     assert store._transaction_timestamp is None
 
 
-def test_transaction_is_reentrant(store: DuckDBMetadataStore):
+def test_transaction_is_reentrant(store: MetadataStore):
     """Nested context manager calls reuse the outer timestamp."""
     assert store._transaction_timestamp is None
 
@@ -60,7 +61,7 @@ def test_transaction_is_reentrant(store: DuckDBMetadataStore):
     assert store._transaction_timestamp is None
 
 
-def test_transaction_reentrant_with_inner_exception(store: DuckDBMetadataStore):
+def test_transaction_reentrant_with_inner_exception(store: MetadataStore):
     """Nested transaction handles exception in inner context correctly."""
     assert store._transaction_timestamp is None
 
@@ -79,7 +80,7 @@ def test_transaction_reentrant_with_inner_exception(store: DuckDBMetadataStore):
     assert store._transaction_timestamp is None
 
 
-def test_transaction_reentrant_with_outer_exception(store: DuckDBMetadataStore):
+def test_transaction_reentrant_with_outer_exception(store: MetadataStore):
     """Exception in outer transaction still clears timestamp."""
     assert store._transaction_timestamp is None
 
@@ -94,7 +95,7 @@ def test_transaction_reentrant_with_outer_exception(store: DuckDBMetadataStore):
     assert store._transaction_timestamp is None
 
 
-def test_multiple_context_entries_return_same_timestamp(store: DuckDBMetadataStore):
+def test_multiple_context_entries_return_same_timestamp(store: MetadataStore):
     """Multiple nested context manager entries return the same timestamp."""
     with store._shared_transaction_timestamp() as ts1:
         with store._shared_transaction_timestamp() as ts2:
@@ -102,7 +103,7 @@ def test_multiple_context_entries_return_same_timestamp(store: DuckDBMetadataSto
                 assert ts1 == ts2 == ts3
 
 
-def test_sequential_transactions_get_different_timestamps(store: DuckDBMetadataStore):
+def test_sequential_transactions_get_different_timestamps(store: MetadataStore):
     """Sequential transactions get different timestamps."""
     with store._shared_transaction_timestamp() as ts1:
         pass

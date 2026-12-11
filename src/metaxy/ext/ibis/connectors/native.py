@@ -1,0 +1,336 @@
+"""Table connector for the native SQL tables of Ibis query engines."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Any
+
+import narwhals as nw
+from narwhals.typing import Frame
+from typing_extensions import TypeVar
+
+from metaxy._decorators import public
+from metaxy.ext.ibis import IbisStorage
+from metaxy.metadata_store.connector import Connector
+from metaxy.metadata_store.exceptions import (
+    FeatureNotFoundError,
+    TableNotFoundError,
+)
+from metaxy.metadata_store.storage import Storage
+from metaxy.metadata_store.table_ref import SQLTableRef
+from metaxy.models.feature_spec import Partition
+
+# Subclasses that read and write SQL tables of another storage, such as DuckLake, set the storage type.
+IbisStorageT = TypeVar("IbisStorageT", bound=Storage, default=IbisStorage, contravariant=True)
+
+if TYPE_CHECKING:
+    import ibis
+    import ibis.expr.types
+    from ibis.backends.sql import SQLBackend
+
+
+@public
+class IbisTableConnector(Connector["SQLBackend", IbisStorageT, SQLTableRef]):
+    """Reads and writes native SQL tables via an Ibis connection."""
+
+    # --- capability ----------------------------------------------------------
+
+    @staticmethod
+    def is_table_not_found_error(e: Exception) -> bool:
+        """Whether `e`, raised by an insert, indicates a missing table. Override for backend-specific errors."""
+        import ibis.common.exceptions
+
+        return isinstance(e, ibis.common.exceptions.TableNotFound)
+
+    # --- helpers -------------------------------------------------------------
+
+    def _get_filtered_ibis_lazy(
+        self,
+        conn: SQLBackend,
+        table_ref: SQLTableRef,
+        *,
+        filters: Sequence[nw.Expr] | None = None,
+    ) -> nw.LazyFrame[Any] | None:
+        import ibis.common.exceptions
+
+        try:
+            ibis_table = conn.table(table_ref.table_name, database=table_ref.database)
+        except ibis.common.exceptions.TableNotFound:
+            return None
+
+        ibis_table = self.transform_after_read(conn, ibis_table, table_ref)
+
+        nw_frame = nw.from_native(ibis_table, eager_only=False)
+        if not isinstance(nw_frame, nw.LazyFrame):
+            raise TypeError(f"Expected narwhals LazyFrame from Ibis table, got {type(nw_frame)}")
+        nw_lazy: nw.LazyFrame[Any] = nw_frame
+
+        if filters:
+            nw_lazy = nw_lazy.filter(*filters)
+
+        return nw_lazy
+
+    # --- CRUD ----------------------------------------------------------------
+
+    def read(
+        self,
+        conn: SQLBackend,
+        table_ref: SQLTableRef,
+        *,
+        filters: Sequence[nw.Expr] | None = None,
+        columns: Sequence[str] | None = None,
+    ) -> nw.LazyFrame[Any] | None:
+        nw_lazy = self._get_filtered_ibis_lazy(conn, table_ref, filters=filters)
+        if nw_lazy is None:
+            return None
+        if columns is not None:
+            nw_lazy = nw_lazy.select(columns)
+        return nw_lazy
+
+    def write(
+        self,
+        conn: SQLBackend,
+        table_ref: SQLTableRef,
+        df: Frame,
+        *,
+        auto_create_tables: bool,
+        partitions: Sequence[Partition] | None = None,
+    ) -> None:
+        table_name, database = table_ref.table_name, table_ref.database
+        df = self.transform_before_write(conn, df, table_ref)
+        df = self._handle_map_columns(conn, df, table_ref)
+
+        if df.implementation == nw.Implementation.IBIS:
+            df_to_insert = df.to_native()
+        else:
+            df_to_insert = (df.collect() if isinstance(df, nw.LazyFrame) else df).to_arrow()
+
+        try:
+            conn.insert(table_name, obj=df_to_insert, database=database)
+        except Exception as e:
+            if not self.is_table_not_found_error(e):
+                raise
+            if auto_create_tables:
+                import warnings
+
+                warnings.warn(
+                    f"AUTO_CREATE_TABLES is enabled - automatically creating table '{table_ref.qualified_name}'. "
+                    "Do not use in production! "
+                    "Use proper database migration tools like Alembic for production deployments.",
+                    UserWarning,
+                    stacklevel=4,
+                )
+                self.create_table(conn, table_ref, df_to_insert, partitions=partitions)
+            else:
+                raise TableNotFoundError(
+                    f"Table '{table_ref.qualified_name}' does not exist. "
+                    f"Enable auto_create_tables=True to automatically create tables, "
+                    f"or use proper database migration tools like Alembic to create the table first."
+                ) from e
+
+    def create_table(
+        self,
+        conn: SQLBackend,
+        table_ref: SQLTableRef,
+        obj: Any,
+        *,
+        partitions: Sequence[Partition] | None = None,  # noqa: ARG002
+    ) -> None:
+        """Create `table_ref` with the rows of `obj`.
+
+        Override to partition the table by `partitions`.
+        """
+        conn.create_table(table_ref.table_name, obj=obj, database=table_ref.database)
+
+    def has_table(
+        self,
+        conn: SQLBackend,
+        table_ref: SQLTableRef,
+    ) -> bool:
+        return table_ref.table_name in conn.list_tables(database=table_ref.database)
+
+    def drop(
+        self,
+        conn: SQLBackend,
+        table_ref: SQLTableRef,
+    ) -> None:
+        if self.has_table(conn, table_ref):
+            conn.drop_table(table_ref.table_name, database=table_ref.database)
+
+    def delete(
+        self,
+        conn: SQLBackend,
+        table_ref: SQLTableRef,
+        filters: Sequence[nw.Expr] | None,
+    ) -> None:
+        from sqlglot import exp
+
+        table_name, database = table_ref.table_name, table_ref.database
+        filter_list = list(filters or [])
+
+        if not filter_list:
+            if not self.has_table(conn, table_ref):
+                raise TableNotFoundError(f"Table '{table_ref.qualified_name}' does not exist.")
+            conn.truncate_table(table_name, database=database)
+            return
+
+        where_clause = self.filters_to_sql_predicate(conn, table_ref, filter_list)
+        *database_parts, _ = table_ref.table_parts()
+        schema = database_parts[-1] if database_parts else None
+        catalog = database_parts[-2] if len(database_parts) > 1 else None
+        qualified_name = exp.table_(table_name, db=schema, catalog=catalog).sql(dialect=conn.name)
+        conn.raw_sql(f"DELETE FROM {qualified_name} WHERE {where_clause}")  # ty: ignore[missing-attribute]
+
+    def filters_to_sql_predicate(self, conn: SQLBackend, table_ref: SQLTableRef, filters: Sequence[nw.Expr]) -> str:
+        """Compile `filters` on the table `table_ref` into a SQL predicate with unqualified column names."""
+        from metaxy.metadata_store.utils import (
+            _extract_where_expression,
+            _strip_table_qualifiers,
+        )
+
+        nw_lazy = self._get_filtered_ibis_lazy(conn, table_ref, filters=filters)
+        if nw_lazy is None:
+            raise FeatureNotFoundError(f"Table '{table_ref.qualified_name}' not found in store")
+
+        import ibis
+
+        ibis_filtered = nw_lazy.to_native()
+        if not isinstance(ibis_filtered, ibis.expr.types.Table):
+            raise TypeError(f"Expected nw_lazy.to_native() to return an Ibis Table, got {type(ibis_filtered)!r}")
+        select_sql = str(ibis_filtered.compile())
+
+        dialect = conn.name
+        predicate = _extract_where_expression(select_sql, dialect=dialect)
+        if predicate is None:
+            raise ValueError(f"Cannot extract WHERE clause for DELETE on {self.__class__.__name__}")
+
+        predicate = predicate.transform(_strip_table_qualifiers())
+        return predicate.sql(dialect=dialect) if dialect else predicate.sql()
+
+    def get_store_metadata(
+        self,
+        table_ref: SQLTableRef,
+    ) -> dict[str, Any]:
+        return {"table_name": table_ref.table_name, **({"database": table_ref.database} if table_ref.database else {})}
+
+    # --- Map column handling -------------------------------------------------
+
+    def _handle_map_columns(self, conn: SQLBackend, df: Frame, table_ref: SQLTableRef) -> Frame:
+        """Convert metaxy system Struct columns to native Map format.
+
+        Runs after ``transform_before_write``: backends that JSON-encode these
+        columns first (e.g. PostgreSQL) leave no Struct columns here, so this is
+        a no-op for them; native-Map backends convert them to Map storage.
+        """
+        import ibis.expr.datatypes as dt
+
+        from metaxy.models.constants import METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
+
+        map_columns: set[str] = {METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD}
+
+        # Also convert any user-defined Map columns if table already exists with Map schema
+        table_schema: dict[str, dt.DataType] = {}
+        if self.has_table(conn, table_ref):
+            schema = conn.table(table_ref.table_name, database=table_ref.database).schema()
+            table_schema = {name: dtype for name, dtype in schema.items() if isinstance(dtype, dt.Map)}
+            map_columns |= set(table_schema)
+
+        if df.implementation == nw.Implementation.IBIS:
+            return self._handle_ibis_map_columns(df, map_columns, table_schema)
+
+        return self._handle_polars_frame_map_columns(df, map_columns)
+
+    @staticmethod
+    def _handle_ibis_map_columns(df: Frame, map_columns: set[str], table_schema: dict[str, Any]) -> Frame:
+        """Convert Ibis Struct columns to Map(String, value_type) expressions (stays lazy)."""
+        from typing import cast as typing_cast
+
+        import ibis
+        import ibis.expr.datatypes as dt
+
+        ibis_table = typing_cast("ibis.Table", df.to_native())
+        schema = ibis_table.schema()
+
+        mutations: dict[str, ibis.Expr] = {}
+        for col_name in map_columns:
+            if col_name not in schema:
+                continue
+            col_dtype = schema[col_name]
+            if not isinstance(col_dtype, dt.Struct):
+                continue
+
+            field_names = list(col_dtype.names)  # ty: ignore[invalid-argument-type]
+
+            if col_name in table_schema:
+                value_type = table_schema[col_name].value_type
+            else:
+                value_type = col_dtype.types[0] if col_dtype.types else dt.String()  # ty: ignore[not-subscriptable]
+
+            if not field_names:
+                mutations[col_name] = ibis.literal(
+                    {},
+                    type=dt.Map(dt.String(), value_type),  # ty: ignore[invalid-argument-type, missing-argument]
+                )
+                continue
+
+            keys = ibis.array([ibis.literal(name) for name in field_names])
+            values = ibis.array([ibis_table[col_name][name].cast(value_type) for name in field_names])
+            mutations[col_name] = ibis.map(keys, values)
+
+        if not mutations:
+            return df
+
+        return nw.from_native(ibis_table.mutate(**mutations), eager_only=False)  # ty: ignore[invalid-argument-type]
+
+    @staticmethod
+    def _handle_polars_frame_map_columns(df: Frame, map_columns: set[str]) -> Frame:
+        """Convert Polars Struct columns to native Arrow Map columns."""
+        from metaxy.utils import collect_to_polars
+        from metaxy.utils._arrow_map import convert_structs_to_maps
+
+        polars_df = collect_to_polars(df)
+        polars_df = convert_structs_to_maps(polars_df, columns=list(map_columns))
+        return nw.from_native(polars_df.to_arrow(), eager_only=False)
+
+    # --- transform hooks (override in subclasses) ----------------------------
+
+    def transform_after_read(
+        self,
+        conn: SQLBackend,
+        table: ibis.Table,
+        table_ref: SQLTableRef,
+    ) -> ibis.Table:
+        """Transform the Ibis table of `table_ref` after it is read, e.g. to cast unsupported column types."""
+        return table
+
+    def transform_before_write(
+        self,
+        conn: SQLBackend,
+        df: Frame,
+        table_ref: SQLTableRef,
+    ) -> Frame:
+        """Transform `df` before it is written to `table_ref`, e.g. to encode unsupported column types."""
+        return df
+
+    def ibis_type_to_polars(self, ibis_type: Any) -> Any:
+        """Convert an Ibis data type to the corresponding Polars data type."""
+        import ibis.expr.datatypes as dt
+        import polars as pl
+
+        try:
+            return ibis_type.to_polars()
+        except NotImplementedError:
+            if isinstance(ibis_type, dt.Float16):
+                return pl.Float32
+            elif isinstance(ibis_type, dt.UUID):
+                return pl.String
+            elif isinstance(ibis_type, dt.JSON):
+                return pl.String
+            elif isinstance(ibis_type, dt.MACADDR):
+                return pl.String
+            elif isinstance(ibis_type, dt.INET):
+                return pl.String
+            elif isinstance(ibis_type, dt.GeoSpatial):
+                return pl.Binary
+            else:
+                raise

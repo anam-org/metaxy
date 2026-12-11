@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 
 from metaxy import FeatureDep, FeatureKey, FieldKey, FieldSpec
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy_testing.models import SampleFeatureSpec
 from syrupy.assertion import SnapshotAssertion
@@ -288,7 +290,7 @@ def test_feature_spec_version_stored_in_snapshot(snapshot: SnapshotAssertion) ->
             pass
 
         # Get snapshot dict
-        snapshot_dict = graph.to_snapshot()
+        snapshot_dict = graph._to_snapshot()
 
         # Should have the feature
         feature_key_str = "snapshot/test"
@@ -323,7 +325,7 @@ def test_feature_definition_version_recorded_in_metadata_store(snapshot: Snapsho
         ):
             pass
 
-        store = DeltaMetadataStore(root_path=tmp_path / "delta_store")
+        store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store")))
 
         with store.open("w"):
             # Record the feature graph snapshot
@@ -377,7 +379,7 @@ def test_feature_definition_version_idempotent_snapshot_recording(tmp_path: Path
         ):
             pass
 
-        store = DeltaMetadataStore(root_path=tmp_path / "delta_store")
+        store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store")))
 
         with store.open("w"):
             # First push

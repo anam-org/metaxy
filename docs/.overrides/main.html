@@ -17,3 +17,21 @@
     </a>
   {%- endif -%}
 {% endblock %}
+
+{#- With `toc.integrate`, keep API reference entries in a right sidebar. -#}
+{% block site_nav %}
+  {{ super() }}
+  {% if "toc.integrate" in features %}
+    {% set toc_api = true %}
+    {% set api_toc %}{% include "partials/toc.html" %}{% endset %}
+    {% if "md-nav__list" in api_toc %}
+      <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+        <div class="md-sidebar__scrollwrap">
+          <div class="md-sidebar__inner">
+            {{ api_toc }}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  {% endif %}
+{% endblock %}

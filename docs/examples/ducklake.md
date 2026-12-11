@@ -1,14 +1,22 @@
 ---
 title: "DuckLake Example"
 description: "Example of configuring DuckLake as an open lakehouse format for the DuckDB metadata store."
+generated:
+  source-link:
+    kind: example-source-link
+    example: ducklake
+  run-demo:
+    kind: example-output
+    example: ducklake
+    scenario: DuckLake pipeline run
+    step: run_demo
 ---
 
 # DuckLake
 
 ## Overview
 
-::: metaxy-example source-link
-    example: ducklake
+--8<-- ".generated/examples/ducklake/source-link.md"
 
 This example demonstrates how to run a small Metaxy pipeline against a [DuckLake](https://ducklake.select/) attachment on the DuckDB metadata store.
 DuckLake is an open lakehouse format that separates the metadata catalog (table definitions, schema evolution, and transaction history) from data file storage.
@@ -29,10 +37,6 @@ Available backend combinations:
 
     MotherDuck supports a "Bring Your Own Bucket" (BYOB) mode where MotherDuck manages the DuckLake catalog while you provide your own S3-compatible storage. Storage secrets are created `IN MOTHERDUCK` so that MotherDuck compute can access your bucket.
 
-!!! tip "Recommended: enable [`Map` datatype](../guide/concepts/metadata-stores.md#map-datatype)"
-
-    DuckLake has native `Map` type support. Enabling [`enable_map_datatype`](../reference/configuration.md#metaxy.config.MetaxyConfig.enable_map_datatype) preserves `Map` columns across read and write operations.
-
 ## Getting Started
 
 Install the example's dependencies:
@@ -41,7 +45,7 @@ Install the example's dependencies:
 uv sync
 ```
 
-For the full list of backend combinations and advanced options, see the [DuckLake integration reference](../integrations/metadata-stores/storage/ducklake.md).
+For the full list of backend combinations and advanced options, see the [DuckLake integration reference](../integrations/metadata-stores/storage-formats/ducklake.md).
 
 ## Step 1: Configure DuckLake
 
@@ -66,10 +70,7 @@ Let's prepare a small Metaxy pipeline using the configured DuckLake metadata sto
 
 ## Step 3: Inspect Recorded Metadata
 
-::: metaxy-example output
-    example: ducklake
-    scenario: "DuckLake pipeline run"
-    step: "run_demo"
+--8<-- ".generated/examples/ducklake/run-demo.md"
 
 You should see:
 
@@ -79,5 +80,5 @@ You should see:
 
 ## Related Materials
 
-- [DuckLake integration docs](../integrations/metadata-stores/storage/ducklake.md)
-- [DuckDB integration docs](../integrations/metadata-stores/databases/duckdb.md)
+- [DuckLake integration docs](../integrations/metadata-stores/storage-formats/ducklake.md)
+- [DuckDB integration docs](../integrations/metadata-stores/query-engines/embedded/duckdb/index.md)

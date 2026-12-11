@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from metaxy_testing.config import SamplePluginConfig
-from mkdocs_metaxy.config_generator import (
+from metaxy_docs.config_generator import (
     extract_field_info,
     format_toml_value,
     generate_config_tabs,
     get_env_var_name,
     get_toml_path,
 )
+from metaxy_testing.config import SamplePluginConfig
 
 
 def test_extract_field_info_metaxy_config() -> None:
@@ -50,7 +50,7 @@ def test_extract_field_info_required_detection() -> None:
 
 def test_extract_field_info_discriminator_detection() -> None:
     """Test that single-value Literal discriminator fields are detected."""
-    from metaxy.ext.duckdb import PostgresCatalogConfig
+    from metaxy.ext.ducklake import PostgresCatalogConfig
 
     fields = extract_field_info(PostgresCatalogConfig)
 
@@ -60,9 +60,9 @@ def test_extract_field_info_discriminator_detection() -> None:
 
 def test_extract_field_info_nested_model_detection() -> None:
     """Test that nested pydantic model fields are detected."""
-    from metaxy.ext.duckdb import DuckDBMetadataStoreConfig
+    from metaxy.ext.ducklake import DuckLakeStorage
 
-    fields = extract_field_info(DuckDBMetadataStoreConfig)
+    fields = extract_field_info(DuckLakeStorage)
 
     ducklake_fields = [f for f in fields if f["name"] == "ducklake"]
     assert len(ducklake_fields) == 1
@@ -163,28 +163,62 @@ def test_generate_config_tabs_no_commented_values() -> None:
     assert '# store = "dev"' not in tabs
 
 
-def test_plugin_directive_pattern() -> None:
-    """Test that the directive regex matches correctly."""
-    from mkdocs_metaxy.config.plugin import DIRECTIVE_PATTERN
+def test_render_config() -> None:
+    """The class docstring block comes first, followed by an attribute block with example tabs per field."""
+    from metaxy_docs.config import render_config
 
-    markdown = """::: metaxy-config
-    class: metaxy.config.MetaxyConfig
-    header_level: 3
-    exclude_fields: stores,ext
+    markdown = render_config({"class": "metaxy.config.MetaxyConfig", "header_level": 3, "exclude_fields": "theme"})
 
-Some text after.
-"""
-    match = DIRECTIVE_PATTERN.search(markdown)
-    assert match is not None
-
-    content = match.group(1)
-    assert "class: metaxy.config.MetaxyConfig" in content
-    assert "header_level: 3" in content
+    assert markdown.startswith("::: metaxy.config.MetaxyConfig\n")
+    assert "::: metaxy.config.MetaxyConfig.store\n" in markdown
+    assert "::: metaxy.config.MetaxyConfig.theme\n" not in markdown
+    assert 'store = "dev"' in markdown
 
 
-def test_plugin_directive_pattern_no_match() -> None:
-    """Test that non-directive content is not matched."""
-    from mkdocs_metaxy.config.plugin import DIRECTIVE_PATTERN
+def test_render_config_documents_engine_constructor_arguments() -> None:
+    from metaxy_docs.config import render_config
 
-    assert DIRECTIVE_PATTERN.search("::: metaxy.SomeClass\n") is None
-    assert DIRECTIVE_PATTERN.search("regular text\n") is None
+    rendered = render_config(
+        {"class": "metaxy.ext.duckdb.engine.DuckDBEngine", "path_prefix": "stores.dev.engine", "header_level": 3}
+    )
+
+    assert rendered.startswith("::: metaxy.ext.duckdb.engine.DuckDBEngine\n")
+    assert "show_docstring_parameters: false" in rendered
+    assert "::: metaxy.ext.duckdb.engine.DuckDBEngine.database\n    options:\n        heading_level: 4" in rendered
+    assert "[stores.dev.engine]\n    database = " in rendered
+    assert "export METAXY_STORES__DEV__ENGINE__DATABASE=" in rendered
+    assert "DuckDBEngine.connectors" not in rendered
+
+
+def test_render_config_documents_connector_constructor_arguments() -> None:
+    from metaxy_docs.config import render_config
+
+    rendered = render_config(
+        {
+            "class": "metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector",
+            "path_prefix": "stores.dev.connectors",
+        }
+    )
+
+    assert "::: metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector.auto_cast_struct_for_jsonb" in rendered
+    assert (
+        "[[stores.dev.connectors]]\n"
+        '    type = "metaxy.ext.postgresql.connectors.native.PostgreSQLTableConnector"\n'
+        "    auto_cast_struct_for_jsonb = true"
+    ) in rendered
+    assert "Environment Variable" not in rendered
+
+
+def test_constructor_arguments_extension_adds_documented_arguments() -> None:
+    import griffe
+    from metaxy_docs.griffe_constructor import ConstructorArgumentsExtension
+
+    package = griffe.load("metaxy", extensions=griffe.load_extensions(ConstructorArgumentsExtension))
+    engine = package["ext.duckdb.engine.DuckDBEngine"]
+
+    database = engine.members["database"]
+    assert isinstance(database, griffe.Attribute)
+    assert str(database.annotation) == "str | Path"
+    assert database.docstring is not None
+    assert database.docstring.value.startswith("Database path:")
+    assert str(engine.members["config"].value) == "None"

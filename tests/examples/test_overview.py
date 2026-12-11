@@ -12,7 +12,7 @@ def test_overview_runbook(tmp_path):
 
     with RunbookRunner.runner_for_project(
         example_dir=example_dir,
-        env_overrides={"METAXY_STORES__DEV__CONFIG__ROOT_PATH": str(test_storage)},
+        env_overrides={"METAXY_STORES__DEV__STORAGE__LOCATION": str(test_storage)},
     ) as runner:
         runner.run()
 

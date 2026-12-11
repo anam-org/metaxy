@@ -18,18 +18,23 @@ class DagsterStoreConfigCases:
 
     @pytest.mark.delta
     def case_delta(self, tmp_path: Path) -> mx.StoreConfig:
-        """DeltaMetadataStore configuration."""
+        """Delta Lake store configuration."""
         return mx.StoreConfig(
-            type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-            config={"root_path": tmp_path / "delta_store"},
+            engine={"type": "metaxy.ext.polars.engine.PolarsEngine"},
+            storage={
+                "type": "metaxy.ext.delta.DeltaStorage",
+                "location": str(tmp_path / "delta_store"),
+            },
         )
 
     @pytest.mark.clickhouse
     def case_clickhouse(self, request) -> mx.StoreConfig:
-        """ClickHouseMetadataStore configuration."""
+        """ClickHouse store configuration."""
         return mx.StoreConfig(
-            type="metaxy.ext.clickhouse.ClickHouseMetadataStore",
-            config={"connection_string": require_fixture(request, "clickhouse_db")},
+            engine={
+                "type": "metaxy.ext.clickhouse.engine.ClickHouseEngine",
+                "connection_string": require_fixture(request, "clickhouse_db"),
+            },
         )
 
 
@@ -39,8 +44,8 @@ def metaxy_config(store_config: mx.StoreConfig) -> Iterator[mx.MetaxyConfig]:
     """Parametrized metaxy config fixture.
 
     This fixture is parametrized to run tests with both:
-    - DeltaMetadataStore (file-based)
-    - ClickHouseMetadataStore (SQL-based, requires clickhouse binary)
+    - Polars engine with Delta Lake storage (file-based)
+    - ClickHouse engine (SQL-based, requires clickhouse binary)
     """
     with mx.MetaxyConfig(project="test", stores={"dev": store_config}).use() as config:
         yield config
@@ -59,10 +64,7 @@ def resources(metaxy_config: mx.MetaxyConfig) -> dict[str, Any]:
 @pytest.fixture
 def duckdb_in_memory_resources() -> Iterator[dict[str, Any]]:
     """Dagster resources configured with an in-memory DuckDB metadata store."""
-    store_config = mx.StoreConfig(
-        type="metaxy.ext.duckdb.DuckDBMetadataStore",
-        config={"database": ":memory:"},
-    )
+    store_config = mx.StoreConfig(engine={"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"})
     with mx.MetaxyConfig(stores={"dev": store_config}).use():
         store = mxd.MetaxyStoreFromConfigResource(name="dev")
         yield {

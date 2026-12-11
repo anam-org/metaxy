@@ -6,11 +6,14 @@ through the MCP protocol rather than calling implementation functions directly.
 
 from __future__ import annotations
 
+from importlib.resources import files
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import polars as pl
 import pytest
 from fastmcp import Client
+from fastmcp.skills import SkillsClientExtension
 from metaxy import FeatureKey, FieldKey, FieldSpec, MetaxyConfig
 from metaxy.ext.mcp.server import create_server
 from metaxy.models.feature import BaseFeature
@@ -31,7 +34,7 @@ async def mcp_client(config: MetaxyConfig) -> AsyncIterator[Client]:
     _ = config
     server = create_server()
 
-    async with Client(server) as client:
+    async with Client(server, extensions=[SkillsClientExtension()]) as client:
         yield client
 
 
@@ -104,9 +107,7 @@ class TestGetConfig:
         result = await _call_tool(mcp_client, "get_config")
 
         assert "dev" in result["stores"]
-        # Full config serialization uses type as the field name
-        assert "type" in result["stores"]["dev"]
-        assert "DuckDBMetadataStore" in result["stores"]["dev"]["type"]
+        assert result["stores"]["dev"]["engine"]["type"] == "metaxy.ext.duckdb.engine.DuckDBEngine"
 
 
 class TestListFeatures:
@@ -196,26 +197,24 @@ class TestListStores:
         names = [s["name"] for s in result]
         assert "dev" in names
 
-    async def test_stores_have_type(self, mcp_client: Client) -> None:
+    async def test_stores_have_engine_and_storage(self, mcp_client: Client) -> None:
         _create_test_features()
 
         result = await _call_tool(mcp_client, "list_stores")
 
-        for store in result:
-            assert "type" in store
-            assert isinstance(store["type"], str)
+        assert {"name": "dev", "engine": "metaxy.ext.duckdb.engine.DuckDBEngine", "storage": None} in result
 
 
 class TestGetStore:
     """Tests for get_store tool."""
 
-    async def test_returns_display_string(self, mcp_client: Client) -> None:
+    async def test_returns_display_string(self, mcp_client: Client, config: MetaxyConfig) -> None:
         _create_test_features()
 
         result = await _call_tool(mcp_client, "get_store", store_name="dev")
+        store = config.get_store("dev")
 
-        assert isinstance(result, str)
-        assert "DuckDBMetadataStore" in result
+        assert result == str(store)
 
     async def test_raises_for_unknown_store(self, mcp_client: Client) -> None:
         _create_test_features()
@@ -373,3 +372,20 @@ class TestGetMetadata:
 
         uids = [row["sample_uid"] for row in result["rows"]]
         assert uids == ["c", "b", "a"]
+
+
+class TestSkills:
+    async def test_lists_metaxy_skill(self, mcp_client: Client) -> None:
+        skills = await mcp_client.list_skills()
+
+        assert [skill.frontmatter.name for skill in skills] == ["metaxy"]
+        assert skills[0].uri == "skill://metaxy/SKILL.md"
+
+    async def test_reads_skill_files(self, mcp_client: Client) -> None:
+        skill = await mcp_client.read_skill("skill://metaxy/SKILL.md")
+
+        skill_dir = Path(str(files("metaxy.ext.mcp") / "skills" / "metaxy"))
+        assert set(skill.files) == {
+            path.relative_to(skill_dir).as_posix() for path in skill_dir.rglob("*") if path.is_file()
+        }
+        assert skill.files["SKILL.md"] == (skill_dir / "SKILL.md").read_bytes()

@@ -3,7 +3,8 @@
 from typing import Any
 
 import pytest
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.graph.diff.diff_models import (
     AddedNode,
     FieldChange,
@@ -12,6 +13,7 @@ from metaxy.graph.diff.diff_models import (
     RemovedNode,
 )
 from metaxy.graph.diff.differ import GraphDiffer, SnapshotResolver
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy.models.field import FieldSpec
 from metaxy.models.types import FeatureKey, FieldKey
@@ -137,7 +139,9 @@ class TestSnapshotResolver:
     def test_resolve_latest_empty_store(self, tmp_path):
         """Test resolving 'latest' with empty store fails."""
         resolver = SnapshotResolver()
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store") as store:
+        with MetadataStore(
+            engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))
+        ) as store:
             with pytest.raises(ValueError, match="No snapshots found"):
                 resolver.resolve_snapshot("latest", store, None)
 
@@ -154,7 +158,9 @@ class TestSnapshotResolver:
         ):
             pass
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # Record a snapshot
             result = SystemTableStorage(store).push_graph_snapshot()
 
@@ -367,7 +373,9 @@ class TestGraphDiffer:
         ):
             pass
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # Record snapshot
             result = SystemTableStorage(store).push_graph_snapshot()
 
@@ -387,7 +395,9 @@ class TestGraphDiffer:
         """Test loading non-existent snapshot fails."""
         differ = GraphDiffer()
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store") as store:
+        with MetadataStore(
+            engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))
+        ) as store:
             with pytest.raises(ValueError, match="No features recorded for snapshot"):
                 differ.load_snapshot_data(store, "nonexistent", project="default")
 
@@ -829,6 +839,36 @@ class TestMergedGraphData:
         assert merged["nodes"]["feature/changed"]["status"] == "changed"
         assert merged["nodes"]["feature/removed"]["status"] == "removed"
         assert merged["nodes"]["feature/added"]["status"] == "added"
+
+    def test_graph_data_keeps_field_order(self):
+        """Fields keep their snapshot order, followed by removed fields, independent of string hashing."""
+        from metaxy.graph.diff.models import GraphData
+
+        merged_data = {
+            "nodes": {
+                "feature/changed": {
+                    "status": "changed",
+                    "old_version": "old",
+                    "new_version": "new",
+                    "fields": {"frames": "f1", "audio": "a2", "video": "v1"},
+                    "field_changes": [
+                        FieldChange(field_key=FieldKey(["audio"]), old_version="a1", new_version="a2"),
+                        FieldChange(field_key=FieldKey(["subtitles"]), old_version="s1", new_version=None),
+                    ],
+                    "dependencies": [],
+                },
+            },
+            "edges": [],
+        }
+
+        graph_data = GraphData.from_merged_diff(merged_data)
+
+        assert [field.key.to_string() for field in graph_data.nodes["feature/changed"].fields] == [
+            "frames",
+            "audio",
+            "video",
+            "subtitles",
+        ]
 
 
 class TestMergedFormatters:

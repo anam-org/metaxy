@@ -30,8 +30,7 @@ def test_config_print_toml(metaxy_project: TempMetaxyProject, capsys: pytest.Cap
 
         # Check that configured stores are present
         assert "dev" in config["stores"]
-        assert "type" in config["stores"]["dev"]
-        assert "DuckDBMetadataStore" in config["stores"]["dev"]["type"]
+        assert config["stores"]["dev"]["engine"]["type"] == "metaxy.ext.duckdb.engine.DuckDBEngine"
 
 
 def test_config_print_json(metaxy_project: TempMetaxyProject, capsys: pytest.CaptureFixture[str]):
@@ -54,8 +53,7 @@ def test_config_print_json(metaxy_project: TempMetaxyProject, capsys: pytest.Cap
 
         # Check that configured stores are present
         assert "dev" in config["stores"]
-        assert "type" in config["stores"]["dev"]
-        assert "DuckDBMetadataStore" in config["stores"]["dev"]["type"]
+        assert config["stores"]["dev"]["engine"]["type"] == "metaxy.ext.duckdb.engine.DuckDBEngine"
 
         # JSON output should include None values (unlike TOML)
         # Just verify it's valid JSON with the expected structure

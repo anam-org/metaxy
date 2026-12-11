@@ -1,6 +1,17 @@
 ---
 title: "Configuration Reference"
 description: "Configuration options for Metaxy."
+generated:
+  metaxy-config:
+    kind: config
+    class: metaxy.config.MetaxyConfig
+    header_level: 3
+    exclude_fields: theme
+  store-config:
+    kind: config
+    class: metaxy.StoreConfig
+    header_level: 3
+    path_prefix: stores.dev
 ---
 
 # Configuration
@@ -16,10 +27,12 @@ Either TOML-based or environment-based configuration is **required** to use the 
     ```toml title="metaxy.toml"
     project = "my_package"
 
-    [stores.dev]
-    type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-    [stores.dev.config]
-    root_path = "${HOME}/.metaxy/metadata"
+    [stores.dev.engine]
+    type = "metaxy.ext.polars.engine.PolarsEngine"
+
+    [stores.dev.storage]
+    type = "metaxy.ext.delta.DeltaStorage"
+    location = "${HOME}/.metaxy/metadata"
     ```
 
 ### Configuration Priority
@@ -41,8 +54,9 @@ Metaxy supports templating environment variables in configuration files using th
 !!! example
 
     ```toml {title="metaxy.toml"}
-    [stores.branch.config]
-    root_path = "s3://my-bucket/${BRANCH_NAME}"
+    [stores.branch.storage]
+    type = "metaxy.ext.delta.DeltaStorage"
+    location = "s3://my-bucket/${BRANCH_NAME}"
     ```
 
 ### Configuration Inheritance
@@ -60,16 +74,12 @@ When a child config extends a parent, scalar fields are replaced, dictionary fie
 
 ## Configuration Options
 
-::: metaxy-config
-    class: metaxy.config.MetaxyConfig
-    header_level: 3
-    exclude_fields: theme
+--8<-- ".generated/reference/configuration/metaxy-config.md"
 
 ---
 
 The [`stores`](#metaxy.config.MetaxyConfig.stores) field configures metadata store backends. This is a mapping of store names to their configurations. The [default store](#metaxy.config.MetaxyConfig.store) is named `"dev"`.
 
-::: metaxy-config
-    class: metaxy.StoreConfig
-    header_level: 3
-    path_prefix: stores.dev
+Each store has a query engine and, optionally, connectors and storages. Each of them is a [`ComponentConfig`][metaxy.ComponentConfig]: its `type` is the import path of the class, and the other keys are passed to the class constructor. Environment variables can set these keys too, for example `METAXY_STORES__DEV__STORAGE__LOCATION`.
+
+--8<-- ".generated/reference/configuration/store-config.md"

@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC
 from pathlib import Path
 
 import polars as pl
 from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY, SystemTableStorage
 from metaxy.models.feature import FeatureGraph
 from metaxy_testing.models import SampleFeatureSpec
@@ -32,7 +35,9 @@ def test_push_graph_snapshot_stores_feature_schema(tmp_path: Path):
             custom_field: str = Field(description="A custom field")
             another_field: int = Field(default=42, description="An integer field")
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # Push snapshot
             SystemTableStorage(store).push_graph_snapshot()
 
@@ -100,7 +105,9 @@ def test_feature_schema_differs_between_features(tmp_path: Path):
             field_b: int
             field_c: bool = Field(default=True)
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # Push snapshot
             SystemTableStorage(store).push_graph_snapshot()
 
@@ -140,7 +147,7 @@ def test_feature_schema_differs_between_features(tmp_path: Path):
 
 
 def test_feature_schema_included_in_snapshot():
-    """Test that to_snapshot() includes feature_schema."""
+    """Test that _to_snapshot() includes feature_schema."""
     graph = FeatureGraph()
 
     with graph.use():
@@ -156,7 +163,7 @@ def test_feature_schema_included_in_snapshot():
 
             test_field: str = Field(description="Test field")
 
-        snapshot = graph.to_snapshot()
+        snapshot = graph._to_snapshot()
 
         # Verify snapshot structure (using correct key format with slashes)
         assert "test/feature" in snapshot
@@ -186,7 +193,7 @@ def test_feature_schema_field_in_polars_schema():
 
 def test_feature_versions_model_has_feature_schema():
     """Test that FeatureVersionsModel Pydantic model has feature_schema field."""
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from metaxy.metadata_store.system.models import FeatureVersionsModel
 
@@ -196,7 +203,7 @@ def test_feature_versions_model_has_feature_schema():
         feature_key="test/feature",
         metaxy_feature_version="abc123",
         metaxy_definition_version="ghi789",
-        recorded_at=datetime.now(timezone.utc),
+        recorded_at=datetime.now(UTC),
         feature_spec='{"key": "value"}',
         feature_schema='{"type": "object", "properties": {}}',
         feature_class_path="test.module.TestClass",
@@ -231,7 +238,9 @@ def test_feature_schema_for_feature_without_custom_fields(tmp_path: Path):
 
             pass  # No custom fields, just inherits from Feature
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # Push snapshot
             SystemTableStorage(store).push_graph_snapshot()
 

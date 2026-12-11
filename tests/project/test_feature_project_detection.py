@@ -46,7 +46,7 @@ class TestDetectProjectFromPackage:
     def test_raises_for_non_string_metaxy_project(self, fake_package_factory: FakePackageFactory) -> None:
         """Raises TypeError if __metaxy_project__ is not a string."""
         fake_package = fake_package_factory.create("fake_test_package")
-        fake_package.__metaxy_project__ = 123  # ty: ignore[unresolved-attribute]
+        fake_package.__metaxy_project__ = 123  # ty: ignore[missing-attribute]
         with pytest.raises(TypeError, match="must be a string"):
             detect_project_from_package("fake_test_package.features")
 
@@ -154,11 +154,12 @@ class TestConfigProjectLoading:
             f"""
 project = "my_metaxy_project"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{delta_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{delta_path}"
 """
         )
 
@@ -178,11 +179,12 @@ name = "test"
 [tool.metaxy]
 project = "pyproject_metaxy"
 
-[tool.metaxy.stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[tool.metaxy.stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[tool.metaxy.stores.dev.config]
-root_path = "{delta_path}"
+[tool.metaxy.stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{delta_path}"
 """
         )
 
@@ -198,11 +200,12 @@ root_path = "{delta_path}"
             f"""
 project = "file_project"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{delta_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{delta_path}"
 """
         )
 
@@ -260,7 +263,7 @@ class TestFeatureGraphOperations:
         expected_project = SnapshotTestFeature.__module__.split(".")[0]
         assert SnapshotTestFeature.metaxy_project() == expected_project
 
-        snapshot_data = graph.to_snapshot()
+        snapshot_data = graph._to_snapshot()
         feature_key_str = "snapshot/test/feature"
 
         assert feature_key_str in snapshot_data

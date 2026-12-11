@@ -3,7 +3,7 @@ from functools import cached_property
 
 import pydantic
 
-from metaxy.models.bases import FrozenBaseModel
+from metaxy.models.bases import _FrozenBaseModel
 from metaxy.models.feature_spec import FeatureDep, FeatureKey, FeatureSpec
 from metaxy.models.field import (
     FieldDep,
@@ -23,7 +23,7 @@ from metaxy.models.types import CoercibleToFieldKey, ValidatedFieldKeyAdapter
 FieldsMappingResolutionContext.model_rebuild()
 
 
-class FQFieldKey(FrozenBaseModel):
+class FQFieldKey(_FrozenBaseModel):
     field: FieldKey
     feature: FeatureKey
 
@@ -50,7 +50,7 @@ class FQFieldKey(FrozenBaseModel):
         return self.to_string() >= other.to_string()
 
 
-class FeaturePlan(FrozenBaseModel):
+class FeaturePlan(_FrozenBaseModel):
     """Slice of the feature graph that includes a given feature and its parents"""
 
     feature: pydantic.SkipValidation[FeatureSpec]
@@ -166,7 +166,7 @@ class FeaturePlan(FrozenBaseModel):
             # Create resolution context
             context = FieldsMappingResolutionContext(field_key=field.key, upstream_feature=upstream_feature)
 
-            mapped_deps = feature_dep.fields_mapping.resolve_field_deps(context)
+            mapped_deps = feature_dep.fields_mapping._resolve_field_deps(context)
 
             if mapped_deps:
                 # Add a single FieldDep with all mapped fields
@@ -230,23 +230,21 @@ class FeaturePlan(FrozenBaseModel):
         before being combined.
 
         Returns:
-            List of column names (order not guaranteed).
+            List of column names in first-seen dependency and ID column order.
         """
         if not self.feature_deps or not self.deps:
             return []
 
-        cols: set[str] = set()
-        deps_by_key = {dep.key: dep for dep in self.deps}
+        cols: dict[str, None] = {}
 
         for feature_dep in self.feature_deps:
-            upstream_spec = deps_by_key.get(feature_dep.feature)
+            upstream_spec = self.parent_features_by_key.get(feature_dep.feature)
             if upstream_spec is None:
                 continue
 
             renames = feature_dep.rename or {}
             for col in upstream_spec.id_columns:
-                renamed_col = renames.get(col, col)
-                cols.add(renamed_col)
+                cols.setdefault(renames.get(col, col))
 
         return list(cols)
 
@@ -300,7 +298,8 @@ class FeaturePlan(FrozenBaseModel):
 
         The "input" is the joined upstream metadata after FeatureDep rules and lineage
         transformations are applied. For features with multiple dependencies, this is
-        the intersection of input ID columns from all dependencies.
+        the intersection of non-empty dependency input IDs, in the order of the
+        first dependency with input ID columns.
 
         Returns:
             List of column names that define a logical input unit.
@@ -309,21 +308,18 @@ class FeaturePlan(FrozenBaseModel):
             return []
 
         # Collect input ID columns from each dependency
-        all_input_cols: list[set[str]] = []
+        all_input_cols: list[list[str]] = []
         for feature_dep in self.feature_deps:
             cols = self.get_input_id_columns_for_dep(feature_dep)
             if cols:
-                all_input_cols.append(set(cols))
+                all_input_cols.append(cols)
 
         if not all_input_cols:
             return []
 
-        # Return intersection of all input ID columns
-        result = all_input_cols[0]
-        for cols in all_input_cols[1:]:
-            result = result.intersection(cols)
-
-        return list(result)
+        first, *rest = all_input_cols
+        shared = set(first).intersection(*rest)
+        return [col for col in dict.fromkeys(first) if col in shared]
 
     @cached_property
     def optional_deps(self) -> list[FeatureDep]:

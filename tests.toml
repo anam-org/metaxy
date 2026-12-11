@@ -1,0 +1,100 @@
+# Test suites. Each suite is a `dagger check` that runs pytest in an image with
+# the suite's `extras` and `groups` (default: `dev`) installed.
+#
+# `overrides` are requirements that replace the matching locked requirements,
+# e.g. to test against another major version of a dependency.
+# `heavy = true` marks a suite that needs more resources than a check gets.
+# `compat = true` marks a suite that tests other dependency versions than uv.lock.
+# Both are left out of `dagger check`; GitHub Actions runs them, compat suites
+# only in the full test matrix.
+# `services` replaces service images for one suite, e.g. to test against another
+# version of a database. These images are not bumped.
+
+# Debian packages installed in every suite's image.
+# `git` lets `pytest --tach` find the files changed since the merge base with `main`.
+# `patch` applies the example runbooks' code patches.
+apt-packages = ["git", "libpq5", "patch"]
+
+# Services that test fixtures start with Dagger. The image of each service is pinned in
+# .dagger/src/metaxy_ci/images/<service>/Dockerfile, which Dependabot bumps.
+# `METAXY_TEST_<NAME>_IMAGE` replaces one, e.g. for a local run.
+services = ["clickhouse", "postgres", "rustfs", "socat"]
+
+[suites.core]
+extras = ["duckdb", "delta", "clickhouse", "lance", "lancedb"]
+pytest-args = ["--ignore=tests/ext"]
+
+[suites.duckdb]
+extras = ["duckdb", "delta"]
+pytest-args = ["tests/ext/duckdb", "-m", "not motherduck"]
+
+# MotherDuck does not support DuckDB 2 yet.
+[suites.motherduck]
+extras = ["duckdb"]
+overrides = ["duckdb<2"]
+pytest-args = ["tests/ext/duckdb", "-m", "motherduck"]
+
+[suites.datafusion]
+extras = ["datafusion"]
+pytest-args = ["tests/ext/datafusion"]
+
+[suites.clickhouse]
+extras = ["duckdb", "clickhouse", "delta"]
+pytest-args = ["tests/ext/clickhouse"]
+
+[suites.clickhouse-25]
+extras = ["duckdb", "clickhouse", "delta"]
+pytest-args = ["tests/ext/clickhouse"]
+services = { clickhouse = "clickhouse/clickhouse-server:25.8@sha256:0152dd511befe6a2c2ef53e930726179669b08116da78500b37c51c96ff5ee77" }
+
+[suites.postgres]
+extras = ["duckdb", "postgres"]
+pytest-args = ["tests/ext/postgres"]
+
+[suites.delta]
+extras = ["duckdb", "delta"]
+pytest-args = ["tests/ext/delta"]
+
+[suites.iceberg]
+extras = ["duckdb", "iceberg"]
+pytest-args = ["tests/ext/iceberg"]
+
+[suites.lance]
+extras = ["duckdb", "lance"]
+pytest-args = ["tests/ext/lance"]
+
+[suites.lancedb]
+extras = ["duckdb", "lancedb"]
+pytest-args = ["tests/ext/lancedb"]
+
+[suites.bigquery]
+extras = ["duckdb", "bigquery"]
+pytest-args = ["tests/ext/bigquery"]
+
+[suites.dagster]
+extras = ["duckdb", "dagster", "clickhouse"]
+pytest-args = ["tests/ext/dagster"]
+
+[suites.ray]
+extras = ["duckdb", "ray"]
+pytest-args = ["tests/ext/ray"]
+heavy = true
+
+[suites.sqlalchemy]
+extras = ["duckdb", "sqlalchemy"]
+pytest-args = ["tests/ext/sqlalchemy"]
+
+[suites.sqlmodel]
+extras = ["duckdb", "sqlmodel"]
+pytest-args = ["tests/ext/sqlmodel"]
+
+[suites.mcp]
+extras = ["duckdb", "mcp"]
+pytest-args = ["tests/ext/mcp"]
+
+[suites.ibis-11]
+extras = ["duckdb", "clickhouse", "bigquery", "postgres", "datafusion"]
+overrides = ["ibis-framework[duckdb,clickhouse,bigquery,postgres,datafusion]==11.*"]
+compat = true
+# Without their extras, pytest cannot import the test modules of these integrations.
+pytest-args = ["-m", "ibis", "--ignore=tests/ext/mcp", "--ignore=tests/ext/ray", "--ignore=tests/ext/sqlmodel"]

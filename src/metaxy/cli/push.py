@@ -3,6 +3,7 @@
 from typing import Annotated
 
 import cyclopts
+from rich.markup import escape
 
 from metaxy.cli.console import console, data_console, error_console
 
@@ -70,7 +71,7 @@ def push(
 
         store_metadata = metadata_store.get_store_metadata(FEATURE_VERSIONS_KEY)
         if store_metadata:
-            console.print(f"[dim]Recorded at: {store_metadata}[/dim]")
+            console.print(f"[dim]Recorded at: {escape(str(store_metadata))}[/dim]")
 
         # Scenario 1: New snapshot (computational changes)
         if not result.already_pushed:
@@ -78,7 +79,7 @@ def push(
 
         # Scenario 2: Feature info updates to existing snapshot
         elif result.updated_features:
-            console.print("[blue]ℹ[/blue] [cyan]Updated feature information[/cyan] (no topological changes)")
+            console.print("[blue]ℹ[/blue] [cyan]Updated feature information[/cyan] (project version unchanged)")
             console.print("  [dim]Updated features:[/dim]")
             for feature_key in result.updated_features:
                 console.print(f"    [yellow]- {feature_key}[/yellow]")

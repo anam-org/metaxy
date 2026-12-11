@@ -1,0 +1,5 @@
+- [Aggregation](./aggregation.md)
+- [Basic Example](./basic.md)
+- [Implementing a Custom Metadata Store](./custom-metadata-store.md)
+- [DuckLake](./ducklake.md)
+- [Expansion](./expansion.md)

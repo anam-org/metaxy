@@ -34,7 +34,7 @@ class TestUpstreamIdColumns:
         ):
             pass
 
-        plan = graph.get_feature_plan(RootFeature.spec().key)
+        plan = graph._get_feature_plan(RootFeature.spec().key)
         assert plan.upstream_id_columns == []
 
     def test_single_upstream_returns_id_columns(self, graph: FeatureGraph):
@@ -61,7 +61,7 @@ class TestUpstreamIdColumns:
         ):
             pass
 
-        plan = graph.get_feature_plan(Downstream.spec().key)
+        plan = graph._get_feature_plan(Downstream.spec().key)
         assert set(plan.upstream_id_columns) == {"video_id", "frame_id"}
 
     def test_multiple_upstream_union_of_id_columns(self, graph: FeatureGraph):
@@ -98,8 +98,8 @@ class TestUpstreamIdColumns:
         ):
             pass
 
-        plan = graph.get_feature_plan(Downstream.spec().key)
-        assert set(plan.upstream_id_columns) == {"video_id", "frame_id", "audio_id"}
+        plan = graph._get_feature_plan(Downstream.spec().key)
+        assert plan.upstream_id_columns == ["video_id", "frame_id", "audio_id"]
 
     def test_with_rename_applies_column_mapping(self, graph: FeatureGraph):
         """FeatureDep.rename is applied to upstream id_columns."""
@@ -130,7 +130,7 @@ class TestUpstreamIdColumns:
         ):
             pass
 
-        plan = graph.get_feature_plan(Downstream.spec().key)
+        plan = graph._get_feature_plan(Downstream.spec().key)
         assert set(plan.upstream_id_columns) == {"sample_uid", "renamed_id"}
         assert "original_id" not in plan.upstream_id_columns
 
@@ -163,7 +163,7 @@ class TestUpstreamIdColumns:
         ):
             pass
 
-        plan = graph.get_feature_plan(Downstream.spec().key)
+        plan = graph._get_feature_plan(Downstream.spec().key)
         assert set(plan.upstream_id_columns) == {
             "video_id",
             "renamed_frame_id",
@@ -200,8 +200,8 @@ class TestInputIdColumns:
         ):
             pass
 
-        plan = graph.get_feature_plan(Downstream.spec().key)
-        assert set(plan.input_id_columns) == {"video_id", "frame_id"}
+        plan = graph._get_feature_plan(Downstream.spec().key)
+        assert plan.input_id_columns == ["video_id", "frame_id"]
         assert plan.input_id_columns == plan.upstream_id_columns
 
     def test_aggregation_lineage_returns_aggregation_columns(self, graph: FeatureGraph):
@@ -233,7 +233,7 @@ class TestInputIdColumns:
         ):
             pass
 
-        plan = graph.get_feature_plan(HourlyStats.spec().key)
+        plan = graph._get_feature_plan(HourlyStats.spec().key)
         # input_id_columns should be the aggregation columns
         assert set(plan.input_id_columns) == {"sensor_id", "hour"}
         # These should equal the downstream id_columns for aggregation
@@ -268,7 +268,7 @@ class TestInputIdColumns:
         ):
             pass
 
-        plan = graph.get_feature_plan(VideoFrames.spec().key)
+        plan = graph._get_feature_plan(VideoFrames.spec().key)
         # input_id_columns should be the parent columns (expansion 'on')
         assert plan.input_id_columns == ["video_id"]
 
@@ -293,7 +293,7 @@ class TestInputIdColumns:
             BaseFeature,
             spec=SampleFeatureSpec(
                 key=FeatureKey(["upstream_b"]),
-                id_columns=["sensor_id", "hour"],  # UpstreamB also has hour column
+                id_columns=["hour", "sensor_id"],  # Deliberately reversed
                 fields=[FieldSpec(key=FieldKey(["humidity"]), code_version="1")],
             ),
         ):
@@ -317,12 +317,12 @@ class TestInputIdColumns:
         ):
             pass
 
-        plan = graph.get_feature_plan(Aggregated.spec().key)
+        plan = graph._get_feature_plan(Aggregated.spec().key)
         # input_id_columns is intersection of:
         # - UpstreamA after aggregation: ["sensor_id", "hour"]
-        # - UpstreamB with identity: ["sensor_id", "hour"]
+        # - UpstreamB with identity: ["hour", "sensor_id"]
         # Intersection: ["sensor_id", "hour"]
-        assert set(plan.input_id_columns) == {"sensor_id", "hour"}
+        assert plan.input_id_columns == ["sensor_id", "hour"]
 
     def test_expansion_with_renamed_upstream(self, graph: FeatureGraph):
         """Expansion lineage with renamed upstream columns."""
@@ -354,7 +354,7 @@ class TestInputIdColumns:
         ):
             pass
 
-        plan = graph.get_feature_plan(VideoFrames.spec().key)
+        plan = graph._get_feature_plan(VideoFrames.spec().key)
         # input_id_columns should use the renamed column
         assert plan.input_id_columns == ["vid_id"]
 
@@ -400,7 +400,7 @@ class TestInputIdColumns:
         ):
             pass
 
-        plan = graph.get_feature_plan(Downstream.spec().key)
+        plan = graph._get_feature_plan(Downstream.spec().key)
         # input_id_columns is the intersection of:
         # - UpstreamA (identity): ["sample_uid", "renamed_a"] (after rename)
         # - UpstreamB (identity): ["sample_uid", "renamed_b"] (after rename)

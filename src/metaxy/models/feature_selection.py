@@ -9,7 +9,7 @@ import pydantic
 from pydantic import BeforeValidator
 
 from metaxy._decorators import public
-from metaxy.models.bases import FrozenBaseModel
+from metaxy.models.bases import _FrozenBaseModel
 from metaxy.models.types import (
     CoercibleToFeatureKey,
     FeatureKey,
@@ -25,7 +25,7 @@ def _validate_keys(value: Any) -> Sequence[FeatureKey]:
 
 
 @public
-class FeatureSelection(FrozenBaseModel):
+class FeatureSelection(_FrozenBaseModel):
     """Selects a set of features from a metadata store.
 
     Fields can be combined — both `projects` and `keys` may be set simultaneously

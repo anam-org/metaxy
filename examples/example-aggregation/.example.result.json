@@ -6,7 +6,7 @@
     "events": [
       {
         "type": "graph_pushed",
-        "project_version": "1661b8b7",
+        "project_version": "b6678bb6",
         "graph": {
           "audio": {
             "metaxy_feature_version": "3dac67c8",
@@ -27,7 +27,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Audio recordings of different speakers."
+              "description": "Audio recordings of different speakers.",
+              "partitions": []
             }
           },
           "speaker/embedding": {
@@ -72,11 +73,12 @@
                 }
               ],
               "metadata": {},
-              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding."
+              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding.",
+              "partitions": []
             }
           }
         },
-        "timestamp": "2026-03-26T15:00:29.793668",
+        "timestamp": "2026-12-02T12:28:18.306114",
         "scenario_name": "Initial pipeline run",
         "step_name": null
       },
@@ -86,7 +88,7 @@
         "returncode": 0,
         "stdout": "Found 4 new audio recordings\nFound 2 speakers that need embedding computation\n  Computing embedding for speaker s1 from 2 audio recordings\n  Computing embedding for speaker s2 from 2 audio recordings\nWriting embeddings for 2 speakers\n",
         "stderr": "",
-        "timestamp": "2026-03-26T15:00:30.447547",
+        "timestamp": "2026-12-02T12:28:19.056774",
         "scenario_name": "Initial pipeline run",
         "step_name": "run_pipeline"
       },
@@ -96,13 +98,13 @@
         "returncode": 0,
         "stdout": "No new or changed audio recordings\nFound 0 speakers that need embedding computation\n",
         "stderr": "",
-        "timestamp": "2026-03-26T15:00:31.077989",
+        "timestamp": "2026-12-02T12:28:19.811957",
         "scenario_name": "Idempotent rerun",
         "step_name": null
       },
       {
         "type": "graph_pushed",
-        "project_version": "1661b8b7",
+        "project_version": "b6678bb6",
         "graph": {
           "audio": {
             "metaxy_feature_version": "3dac67c8",
@@ -123,7 +125,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Audio recordings of different speakers."
+              "description": "Audio recordings of different speakers.",
+              "partitions": []
             }
           },
           "speaker/embedding": {
@@ -168,19 +171,20 @@
                 }
               ],
               "metadata": {},
-              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding."
+              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding.",
+              "partitions": []
             }
           }
         },
-        "timestamp": "2026-03-26T15:00:31.789771",
+        "timestamp": "2026-12-02T12:28:20.709077",
         "scenario_name": "Update one audio - only affected speaker recomputed",
         "step_name": null
       },
       {
         "type": "patch_applied",
         "patch_path": "patches/01_update_audio_provenance.patch",
-        "before_snapshot": "1661b8b7",
-        "after_snapshot": "1661b8b7",
+        "before_snapshot": "b6678bb6",
+        "after_snapshot": "b6678bb6",
         "before_graph": {
           "audio": {
             "metaxy_feature_version": "3dac67c8",
@@ -201,7 +205,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Audio recordings of different speakers."
+              "description": "Audio recordings of different speakers.",
+              "partitions": []
             }
           },
           "speaker/embedding": {
@@ -246,7 +251,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding."
+              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding.",
+              "partitions": []
             }
           }
         },
@@ -270,7 +276,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Audio recordings of different speakers."
+              "description": "Audio recordings of different speakers.",
+              "partitions": []
             }
           },
           "speaker/embedding": {
@@ -315,11 +322,12 @@
                 }
               ],
               "metadata": {},
-              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding."
+              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding.",
+              "partitions": []
             }
           }
         },
-        "timestamp": "2026-03-26T15:00:31.796984",
+        "timestamp": "2026-12-02T12:28:20.760141",
         "scenario_name": "Update one audio - only affected speaker recomputed",
         "step_name": null
       },
@@ -329,13 +337,13 @@
         "returncode": 0,
         "stdout": "Found 1 changed audio recordings\nFound 1 speakers that need embedding computation\n  Computing embedding for speaker s1 from 2 audio recordings\nWriting embeddings for 1 speakers\n",
         "stderr": "",
-        "timestamp": "2026-03-26T15:00:32.460142",
+        "timestamp": "2026-12-02T12:28:21.533222",
         "scenario_name": "Update one audio - only affected speaker recomputed",
         "step_name": null
       },
       {
         "type": "graph_pushed",
-        "project_version": "1661b8b7",
+        "project_version": "b6678bb6",
         "graph": {
           "audio": {
             "metaxy_feature_version": "3dac67c8",
@@ -356,7 +364,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Audio recordings of different speakers."
+              "description": "Audio recordings of different speakers.",
+              "partitions": []
             }
           },
           "speaker/embedding": {
@@ -401,19 +410,20 @@
                 }
               ],
               "metadata": {},
-              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding."
+              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding.",
+              "partitions": []
             }
           }
         },
-        "timestamp": "2026-03-26T15:00:33.181184",
+        "timestamp": "2026-12-02T12:28:22.342360",
         "scenario_name": "Add new audio - only affected speaker recomputed",
         "step_name": null
       },
       {
         "type": "patch_applied",
         "patch_path": "patches/02_add_audio.patch",
-        "before_snapshot": "1661b8b7",
-        "after_snapshot": "1661b8b7",
+        "before_snapshot": "b6678bb6",
+        "after_snapshot": "b6678bb6",
         "before_graph": {
           "audio": {
             "metaxy_feature_version": "3dac67c8",
@@ -434,7 +444,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Audio recordings of different speakers."
+              "description": "Audio recordings of different speakers.",
+              "partitions": []
             }
           },
           "speaker/embedding": {
@@ -479,7 +490,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding."
+              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding.",
+              "partitions": []
             }
           }
         },
@@ -503,7 +515,8 @@
                 }
               ],
               "metadata": {},
-              "description": "Audio recordings of different speakers."
+              "description": "Audio recordings of different speakers.",
+              "partitions": []
             }
           },
           "speaker/embedding": {
@@ -548,11 +561,12 @@
                 }
               ],
               "metadata": {},
-              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding."
+              "description": "Speaker embedding aggregated from all their audio recordings.\n\nThis demonstrates N:1 aggregation lineage where multiple audio recordings\nfrom the same speaker are aggregated into a single speaker embedding.",
+              "partitions": []
             }
           }
         },
-        "timestamp": "2026-03-26T15:00:33.188322",
+        "timestamp": "2026-12-02T12:28:22.349007",
         "scenario_name": "Add new audio - only affected speaker recomputed",
         "step_name": null
       },
@@ -562,7 +576,7 @@
         "returncode": 0,
         "stdout": "Found 1 new audio recordings\nFound 1 speakers that need embedding computation\n  Computing embedding for speaker s1 from 3 audio recordings\nWriting embeddings for 1 speakers\n",
         "stderr": "",
-        "timestamp": "2026-03-26T15:00:33.873840",
+        "timestamp": "2026-12-02T12:28:23.163921",
         "scenario_name": "Add new audio - only affected speaker recomputed",
         "step_name": null
       },
@@ -572,7 +586,7 @@
         "returncode": 0,
         "stdout": "No new or changed audio recordings\nFound 0 speakers that need embedding computation\n",
         "stderr": "",
-        "timestamp": "2026-03-26T15:00:34.531181",
+        "timestamp": "2026-12-02T12:28:23.968883",
         "scenario_name": "Final idempotent check",
         "step_name": null
       }

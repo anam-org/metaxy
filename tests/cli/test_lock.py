@@ -26,10 +26,8 @@ class TestLockCommand:
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -56,10 +54,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -119,10 +115,8 @@ database = "{store_path}"
 store = "dev"
 auto_create_tables = true
 
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.dev.config]
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -148,10 +142,8 @@ database = "{store_path}"
 store = "dev"
 auto_create_tables = true
 
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.dev.config]
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -175,25 +167,41 @@ database = "{store_path}"
         assert result.returncode != 0
         assert "not found in metadata store" in result.stderr
 
+    @pytest.mark.parametrize(
+        "store_config",
+        [
+            pytest.param(
+                """[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
+database = "{path}/store.duckdb"
+""",
+                id="duckdb",
+            ),
+            # The store is displayed as `storage=[/...]`, which Rich markup would read as a closing tag.
+            pytest.param(
+                """[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{path}/delta"
+""",
+                id="delta",
+            ),
+        ],
+    )
     def test_lock_creates_empty_lock_file_when_no_external_deps(
-        self, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+        self, tmp_path: Path, capsys: pytest.CaptureFixture[str], store_config: str
     ):
         """Test that lock command creates empty lock file when no external dependencies."""
         from metaxy_testing import TempMetaxyProject
 
-        store_path = (tmp_path / "store.duckdb").as_posix()
-
         # Config without external dependencies
-        config = f'''project = "test"
+        config = f"""project = "test"
 store = "dev"
 auto_create_tables = true
 
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.dev.config]
-database = "{store_path}"
-'''
+{store_config.format(path=tmp_path.as_posix())}"""
         project = TempMetaxyProject(tmp_path / "project", config_content=config)
 
         def local_features():
@@ -220,6 +228,40 @@ database = "{store_path}"
         lock_content = tomli.loads(lock_file.read_text())
         assert lock_content["features"] == {}
 
+    def test_lock_relative_output_path(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+        """Test that a relative --output path resolves against the working directory."""
+        from metaxy_testing import TempMetaxyProject
+
+        store_path = (tmp_path / "store.duckdb").as_posix()
+
+        config = f'''project = "test"
+store = "dev"
+auto_create_tables = true
+
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
+database = "{store_path}"
+'''
+        project = TempMetaxyProject(tmp_path / "project", config_content=config)
+
+        def local_features():
+            from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
+            from metaxy_testing.models import SampleFeatureSpec
+
+            class LocalFeature(
+                BaseFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["local", "feature"]),
+                    fields=[FieldSpec(key=FieldKey(["value"]), code_version="1")],
+                ),
+            ):
+                pass
+
+        with project.with_features(local_features):
+            result = project.run_cli(["lock", "--output", "fresh.lock"], check=False, capsys=capsys)
+        assert result.returncode == 0
+        assert (project.project_dir / "fresh.lock").exists()
+
     def test_lock_multiple_features(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]):
         """Test that lock command handles multiple external dependencies."""
         from metaxy_testing import TempMetaxyProject
@@ -231,10 +273,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -270,10 +310,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -320,10 +358,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -373,10 +409,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -421,10 +455,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -449,10 +481,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -486,6 +516,78 @@ database = "{store_path}"
         assert "+" not in result.stderr
         assert "~" not in result.stderr
 
+    def test_lock_with_sync_keeps_external_features(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+        """Test that `--sync` does not drop synced external features from the lock file."""
+        from metaxy_testing import TempMetaxyProject
+
+        store_path = (tmp_path / "shared_store.duckdb").as_posix()
+
+        source_config = f'''project = "source"
+store = "shared"
+auto_create_tables = true
+
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
+database = "{store_path}"
+'''
+        source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
+
+        def source_features():
+            from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
+            from metaxy_testing.models import SampleFeatureSpec
+
+            class Feature(
+                BaseFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["ext", "feat"]),
+                    fields=[FieldSpec(key=FieldKey(["v"]), code_version="1")],
+                ),
+            ):
+                pass
+
+        with source_project.with_features(source_features):
+            source_project.run_cli(["push"], capsys=capsys)
+
+        consumer_config = f'''project = "consumer"
+store = "shared"
+auto_create_tables = true
+
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
+database = "{store_path}"
+'''
+        consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
+
+        def consumer_features():
+            from metaxy import BaseFeature, FeatureDep, FeatureKey, FieldKey, FieldSpec
+            from metaxy_testing.models import SampleFeatureSpec
+
+            class Local(
+                BaseFeature,
+                spec=SampleFeatureSpec(
+                    key=FeatureKey(["consumer", "local"]),
+                    deps=[FeatureDep(feature="ext/feat")],
+                    fields=[FieldSpec(key=FieldKey(["r"]), code_version="1")],
+                ),
+            ):
+                pass
+
+        # First lock: should add
+        with consumer_project.with_features(consumer_features):
+            result = consumer_project.run_cli(["lock"], capsys=capsys)
+        assert result.returncode == 0
+        assert "+ ext/feat" in result.stderr
+        assert "Updated metaxy.lock" in result.stderr
+
+        # Second lock with --sync: external features loaded from the store must stay locked
+        with consumer_project.with_features(consumer_features):
+            result = consumer_project.run_cli(["--sync", "lock"], capsys=capsys)
+        assert result.returncode == 0
+        assert "is up to date" in result.stderr
+        assert "+" not in result.stderr
+        assert "~" not in result.stderr
+        assert "ext/feat" in tomli.loads((consumer_project.project_dir / "metaxy.lock").read_text())["features"]
+
     def test_lock_shows_updated_features(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]):
         """Test that re-running lock after a feature change shows updated features."""
         from metaxy_testing import TempMetaxyProject
@@ -496,10 +598,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -524,10 +624,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -586,10 +684,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         source_project = TempMetaxyProject(tmp_path / "source", config_content=source_config)
@@ -615,10 +711,8 @@ database = "{store_path}"
 store = "shared"
 auto_create_tables = true
 
-[stores.shared]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.shared.config]
+[stores.shared.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{store_path}"
 '''
         consumer_project = TempMetaxyProject(tmp_path / "consumer", config_content=consumer_config)
@@ -650,7 +744,7 @@ def test_load_all_features_from_store_warns_on_invalid_feature(tmp_path: Path):
     import warnings
 
     from metaxy import BaseFeature, FeatureGraph, FeatureKey, FieldKey, FieldSpec
-    from metaxy.ext.duckdb import DuckDBMetadataStore
+    from metaxy.ext.duckdb import DuckDBEngine
     from metaxy.metadata_store.system.storage import SystemTableStorage
     from metaxy.utils.lock_file import _load_all_features_from_store
     from metaxy_testing.models import SampleFeatureSpec
@@ -679,13 +773,13 @@ def test_load_all_features_from_store_warns_on_invalid_feature(tmp_path: Path):
         ):
             pass
 
-        with DuckDBMetadataStore(database=store_path).open("w") as store:
+        with MetadataStore(engine=DuckDBEngine(store_path)).open("w") as store:
             storage = SystemTableStorage(store)
             storage.push_graph_snapshot()
 
     # Corrupt one feature's spec in the store
-    with DuckDBMetadataStore(database=store_path).open("w") as store:
-        store._duckdb_raw_connection().execute(
+    with MetadataStore(engine=DuckDBEngine(store_path)).open("w") as store:
+        store.engine.connection.raw_sql(
             "UPDATE metaxy_system__feature_versions "
             "SET feature_spec = 'not valid json' "
             "WHERE feature_key = 'test/will_corrupt'"
@@ -694,7 +788,7 @@ def test_load_all_features_from_store_warns_on_invalid_feature(tmp_path: Path):
     # Load features - should warn about the corrupted one and return the valid one
     from metaxy._warnings import InvalidStoredFeatureWarning
 
-    with DuckDBMetadataStore(database=store_path) as store:
+    with MetadataStore(engine=DuckDBEngine(store_path)) as store:
         storage = SystemTableStorage(store)
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
@@ -704,9 +798,9 @@ def test_load_all_features_from_store_warns_on_invalid_feature(tmp_path: Path):
     assert FeatureKey(["test", "valid"]) in definitions
     assert FeatureKey(["test", "will_corrupt"]) not in definitions
 
-    assert len(caught) == 1
-    assert caught[0].category is InvalidStoredFeatureWarning
-    assert "test/will_corrupt" in str(caught[0].message)
+    invalid_feature_warnings = [w for w in caught if w.category is InvalidStoredFeatureWarning]
+    assert len(invalid_feature_warnings) == 1
+    assert "test/will_corrupt" in str(invalid_feature_warnings[0].message)
 
 
 class TestGenerateLockFileSelection:
@@ -996,6 +1090,23 @@ class TestDiffLockFiles:
         assert result.updated[0].old_version == "v1"
         assert result.updated[0].new_version == "v1"
 
+    def test_updated_features_upstream_version_change(self, tmp_path: Path):
+        """Features with the same definition_version but a different version are reported as updated."""
+        from metaxy.utils.lock_file import _diff_lock_files
+
+        old_lock = self._make_lock_file({"a/x": ("a", "v1", "d1")})
+        lock_path = tmp_path / "metaxy.lock"
+        lock_path.write_text("# Generated by `metaxy lock`.\n\n" + old_lock.to_toml())
+
+        new_lock = self._make_lock_file({"a/x": ("a", "v2", "d1")})
+        result = _diff_lock_files(lock_path, new_lock)
+
+        assert len(result.updated) == 1
+        assert result.updated[0].old_version == "v1"
+        assert result.updated[0].new_version == "v2"
+        assert not result.updated[0].metadata_only
+        assert result.changed
+
     def test_mixed_changes(self, tmp_path: Path):
         """Added, updated, removed, and unchanged features in one diff."""
         from metaxy.utils.lock_file import _diff_lock_files
@@ -1031,7 +1142,7 @@ def test_generate_lock_file_errors_on_missing_transitive_dependency(tmp_path: Pa
     """Test that generate_lock_file errors when a transitive dependency is not in store."""
     import pytest
     from metaxy import BaseFeature, FeatureDep, FeatureGraph, FeatureKey, FieldKey, FieldSpec
-    from metaxy.ext.duckdb import DuckDBMetadataStore
+    from metaxy.ext.duckdb import DuckDBEngine
     from metaxy.metadata_store.exceptions import FeatureNotFoundError
     from metaxy.metadata_store.system.storage import SystemTableStorage
     from metaxy.utils.lock_file import generate_lock_file
@@ -1072,15 +1183,13 @@ def test_generate_lock_file_errors_on_missing_transitive_dependency(tmp_path: Pa
         ):
             pass
 
-        with DuckDBMetadataStore(database=store_path).open("w") as store:
+        with MetadataStore(engine=DuckDBEngine(store_path)).open("w") as store:
             storage = SystemTableStorage(store)
             storage.push_graph_snapshot()
 
     # Now delete chain/c from the store to simulate missing transitive dep
-    with DuckDBMetadataStore(database=store_path).open("w") as store:
-        store._duckdb_raw_connection().execute(
-            "DELETE FROM metaxy_system__feature_versions WHERE feature_key = 'chain/c'"
-        )
+    with MetadataStore(engine=DuckDBEngine(store_path)).open("w") as store:
+        store.engine.connection.raw_sql("DELETE FROM metaxy_system__feature_versions WHERE feature_key = 'chain/c'")
 
     # Consumer graph: local feature depends on A
     consumer_graph = FeatureGraph()
@@ -1097,6 +1206,6 @@ def test_generate_lock_file_errors_on_missing_transitive_dependency(tmp_path: Pa
             pass
 
         # Try to generate lock file - should fail because chain/c is missing
-        store = DuckDBMetadataStore(database=store_path)
+        store = MetadataStore(engine=DuckDBEngine(store_path))
         with pytest.raises(FeatureNotFoundError, match="chain/c"):
             generate_lock_file(store, tmp_path / "metaxy.lock", exclude_project="consumer")

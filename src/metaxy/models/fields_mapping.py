@@ -8,11 +8,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from enum import Enum
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, TypeAdapter, field_serializer
 from pydantic import Field as PydanticField
-from typing_extensions import Self
 
 from metaxy._decorators import public
 from metaxy.models.types import (
@@ -62,7 +61,7 @@ class FieldsMappingResolutionContext(BaseModel):
         return {field.key for field in self.upstream_feature.fields}
 
 
-class BaseFieldsMapping(BaseModel, ABC):
+class _BaseFieldsMapping(BaseModel, ABC):
     """Base class for field mapping configurations.
 
     Field mappings define how a field automatically resolves its dependencies
@@ -72,7 +71,7 @@ class BaseFieldsMapping(BaseModel, ABC):
     model_config = ConfigDict(frozen=True)
 
     @abstractmethod
-    def resolve_field_deps(
+    def _resolve_field_deps(
         self,
         context: FieldsMappingResolutionContext,
     ) -> set[FieldKey]:
@@ -90,7 +89,7 @@ class BaseFieldsMapping(BaseModel, ABC):
 
 
 @public
-class SpecificFieldsMapping(BaseFieldsMapping):
+class SpecificFieldsMapping(_BaseFieldsMapping):
     """Field mapping that explicitly depends on specific upstream fields."""
 
     type: Literal[FieldsMappingType.SPECIFIC] = FieldsMappingType.SPECIFIC
@@ -109,7 +108,7 @@ class SpecificFieldsMapping(BaseFieldsMapping):
             for key, field_keys in value.items()
         }
 
-    def resolve_field_deps(
+    def _resolve_field_deps(
         self,
         context: FieldsMappingResolutionContext,
     ) -> set[FieldKey]:
@@ -118,12 +117,12 @@ class SpecificFieldsMapping(BaseFieldsMapping):
 
 
 @public
-class AllFieldsMapping(BaseFieldsMapping):
+class AllFieldsMapping(_BaseFieldsMapping):
     """Field mapping that explicitly depends on all upstream fields."""
 
     type: Literal[FieldsMappingType.ALL] = FieldsMappingType.ALL
 
-    def resolve_field_deps(
+    def _resolve_field_deps(
         self,
         context: FieldsMappingResolutionContext,
     ) -> set[FieldKey]:
@@ -131,12 +130,12 @@ class AllFieldsMapping(BaseFieldsMapping):
 
 
 @public
-class NoneFieldsMapping(BaseFieldsMapping):
+class NoneFieldsMapping(_BaseFieldsMapping):
     """Field mapping that never matches any upstream fields."""
 
     type: Literal[FieldsMappingType.NONE] = FieldsMappingType.NONE
 
-    def resolve_field_deps(
+    def _resolve_field_deps(
         self,
         context: FieldsMappingResolutionContext,
     ) -> set[FieldKey]:
@@ -144,7 +143,7 @@ class NoneFieldsMapping(BaseFieldsMapping):
 
 
 @public
-class DefaultFieldsMapping(BaseFieldsMapping):
+class DefaultFieldsMapping(_BaseFieldsMapping):
     """Default automatic field mapping configuration.
 
     When used, automatically maps fields to matching upstream fields based on field keys.
@@ -158,7 +157,7 @@ class DefaultFieldsMapping(BaseFieldsMapping):
     match_suffix: bool = False
     exclude_fields: list[FieldKey] = PydanticField(default_factory=list)
 
-    def resolve_field_deps(
+    def _resolve_field_deps(
         self,
         context: FieldsMappingResolutionContext,
     ) -> set[FieldKey]:
@@ -219,12 +218,12 @@ class FieldsMapping(BaseModel):
     """
 
     model_config = ConfigDict(frozen=True)
-    # mapping: BaseFieldsMapping
+    # mapping: _BaseFieldsMapping
     mapping: AllFieldsMapping | SpecificFieldsMapping | NoneFieldsMapping | DefaultFieldsMapping = PydanticField(
         ..., discriminator="type"
     )
 
-    def resolve_field_deps(
+    def _resolve_field_deps(
         self,
         context: FieldsMappingResolutionContext,
     ) -> set[FieldKey]:
@@ -238,7 +237,7 @@ class FieldsMapping(BaseModel):
         Returns:
             Set of [FieldKey][metaxy.models.types.FieldKey] instances for matching fields
         """
-        return self.mapping.resolve_field_deps(context)
+        return self.mapping._resolve_field_deps(context)
 
     @classmethod
     def default(

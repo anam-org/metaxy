@@ -6,6 +6,7 @@ and user-defined feature tables. These can be used with migration tools like Ale
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from sqlalchemy import Column, DateTime, Index, MetaData, String, Table
@@ -13,6 +14,7 @@ from sqlalchemy import Column, DateTime, Index, MetaData, String, Table
 from metaxy._decorators import experimental, public
 from metaxy.config import MetaxyConfig
 from metaxy.metadata_store.system import EVENTS_KEY, FEATURE_VERSIONS_KEY
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.models.constants import (
     METAXY_DEFINITION_VERSION,
     METAXY_FEATURE_VERSION,
@@ -21,7 +23,8 @@ from metaxy.models.constants import (
 from metaxy.models.feature_spec import FeatureSpec
 
 if TYPE_CHECKING:
-    from metaxy.ext.ibis.metadata_store import IbisMetadataStore
+    from metaxy.metadata_store import MetadataStore
+    from metaxy.models.types import FeatureKey
 
 
 # System Tables
@@ -29,7 +32,7 @@ if TYPE_CHECKING:
 
 def create_system_tables(
     metadata: MetaData,
-    table_prefix: str = "",
+    table_ref: Callable[[FeatureKey], SQLTableRef] = lambda key: SQLTableRef(key.table_name),
 ) -> tuple[Table, Table]:
     """Create system table definitions in the given metadata.
 
@@ -37,13 +40,15 @@ def create_system_tables(
 
     Args:
         metadata: SQLAlchemy MetaData object to add tables to
-        table_prefix: Optional prefix to prepend to table names (e.g., "dev_")
+        table_ref: Returns the reference to the SQL table of a system table key
 
     Returns:
         Tuple of (feature_versions_table, events_table)
     """
-    feature_versions_name = f"{table_prefix}{FEATURE_VERSIONS_KEY.table_name}"
-    events_name = f"{table_prefix}{EVENTS_KEY.table_name}"
+    feature_versions_id = table_ref(FEATURE_VERSIONS_KEY)
+    events_id = table_ref(EVENTS_KEY)
+    feature_versions_name = feature_versions_id.table_name
+    events_name = events_id.table_name
 
     feature_versions_table = Table(
         feature_versions_name,
@@ -68,6 +73,7 @@ def create_system_tables(
             "feature_key",
             METAXY_FEATURE_VERSION,
         ),
+        schema=feature_versions_id.database,
         extend_existing=True,
     )
 
@@ -88,6 +94,7 @@ def create_system_tables(
             "execution_id",
             "event_type",
         ),
+        schema=events_id.database,
         extend_existing=True,
     )
 
@@ -95,14 +102,14 @@ def create_system_tables(
 
 
 def _get_store_sqlalchemy_url(
-    store: IbisMetadataStore,
+    store: MetadataStore,
     protocol: str | None = None,
     port: int | None = None,
 ) -> str:
-    """Get SQLAlchemy URL from an IbisMetadataStore instance.
+    """Get SQLAlchemy URL from an MetadataStore instance.
 
     Args:
-        store: IbisMetadataStore instance
+        store: MetadataStore instance
         protocol: Optional protocol (drivername) to replace the existing one.
             Useful when Ibis uses a different protocol than SQLAlchemy requires.
         port: Optional port to replace the existing one. Useful when the
@@ -115,7 +122,7 @@ def _get_store_sqlalchemy_url(
         ValueError: If sqlalchemy_url is empty
     """
     if not store.sqlalchemy_url:
-        raise ValueError("IbisMetadataStore has an empty `sqlalchemy_url`.")
+        raise ValueError("MetadataStore has an empty `sqlalchemy_url`.")
 
     base_url = store.sqlalchemy_url
 
@@ -130,38 +137,30 @@ def _get_store_sqlalchemy_url(
     return url.render_as_string(hide_password=False)
 
 
-def _get_system_metadata(
-    table_prefix: str = "",
-) -> MetaData:
-    """Create SQLAlchemy metadata containing system tables.
+def _get_system_metadata(store: MetadataStore) -> MetaData:
+    """Create SQLAlchemy metadata containing the system tables of `store`.
 
     System tables always include primary key constraints.
-
-    Args:
-        table_prefix: Optional prefix to prepend to table names
-
-    Returns:
-        MetaData containing system table definitions
     """
     metadata = MetaData()
-    create_system_tables(metadata, table_prefix=table_prefix)
+    create_system_tables(metadata, table_ref=store.get_table_ref)
     return metadata
 
 
 @public
 @experimental
 def get_system_slqa_metadata(
-    store: IbisMetadataStore,
+    store: MetadataStore,
     protocol: str | None = None,
     port: int | None = None,
 ) -> tuple[str, MetaData]:
     """Get SQLAlchemy URL and Metaxy system tables metadata for a metadata store.
 
     This function retrieves both the connection URL and system table metadata
-    for a store, with the store's `table_prefix` automatically applied to table names.
+    for a store, with table names and schemas that match the store's storage.
 
     Args:
-        store: IbisMetadataStore instance
+        store: MetadataStore instance
         protocol: Optional protocol (drivername) to replace the existing one in the URL.
             Useful when Ibis uses a different protocol than SQLAlchemy requires.
         port: Optional port to replace the existing one in the URL.
@@ -177,13 +176,13 @@ def get_system_slqa_metadata(
         Metadata stores do their best at providing the correct `sqlalchemy_url`, so you typically don't need to modify the output of this function.
     """
     url = _get_store_sqlalchemy_url(store, protocol=protocol, port=port)
-    metadata = _get_system_metadata(table_prefix=store._table_prefix)
+    metadata = _get_system_metadata(store)
     return url, metadata
 
 
 def _get_features_metadata(
     source_metadata: MetaData,
-    store: IbisMetadataStore,
+    store: MetadataStore,
     project: str | None = None,
     filter_by_project: bool = True,
     inject_primary_key: bool | None = None,
@@ -195,7 +194,7 @@ def _get_features_metadata(
 
     Args:
         source_metadata: Source SQLAlchemy MetaData to filter (e.g., SQLModel.metadata)
-        store: IbisMetadataStore instance (used to get table_prefix)
+        store: MetadataStore instance (used to resolve table references)
         project: Project name to filter by. If None, uses MetaxyConfig.get().project
         filter_by_project: If True, only include features for the specified project.
         inject_primary_key: If True, inject composite primary key constraints.
@@ -231,7 +230,7 @@ def _get_features_metadata(
             if definition.project != project:
                 continue
 
-        table_name = store.get_table_name(feature_key)
+        table_name = store.get_table_ref(feature_key).qualified_name
 
         expected_table_names.add(table_name)
         feature_specs_by_table_name[table_name] = definition.spec
@@ -287,7 +286,7 @@ def _inject_constraints(
 @experimental
 @public
 def filter_feature_sqla_metadata(
-    store: IbisMetadataStore,
+    store: MetadataStore,
     source_metadata: MetaData,
     project: str | None = None,
     filter_by_project: bool = True,
@@ -304,7 +303,7 @@ def filter_feature_sqla_metadata(
     This function must be called after init() to ensure features are loaded.
 
     Args:
-        store: IbisMetadataStore instance
+        store: MetadataStore instance
         source_metadata: Source SQLAlchemy MetaData to filter.
         project: Project name to filter by. If None, uses MetaxyConfig.get().project
         filter_by_project: If True, only include features for the specified project.

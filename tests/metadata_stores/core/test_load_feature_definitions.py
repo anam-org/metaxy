@@ -16,6 +16,7 @@ from metaxy import (
     MetadataStore,
     sync_external_features,
 )
+from metaxy.ext.duckdb.engine import DuckDBEngine
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy.models.feature import FeatureDefinition, FeatureGraph
 from metaxy_testing.models import SampleFeatureSpec
@@ -278,7 +279,7 @@ def test_feature_depending_on_loaded_definition(store: MetadataStore) -> None:
 
     The dependency should not produce an error at definition time - it should
     only error if the dependency is not eventually loaded before operations
-    that require it (like get_feature_plan).
+    that require it (like _get_feature_plan).
     """
     # First, save a feature to the store
     source_graph = FeatureGraph()
@@ -327,7 +328,7 @@ def test_feature_depending_on_loaded_definition(store: MetadataStore) -> None:
         assert FeatureKey(["downstream"]) in new_graph.feature_definitions_by_key
 
         # And we can get the feature plan (which validates dependencies)
-        plan = new_graph.get_feature_plan(FeatureKey(["downstream"]))
+        plan = new_graph._get_feature_plan(FeatureKey(["downstream"]))
         assert plan.deps is not None
         assert len(plan.deps) == 1
         assert plan.deps[0].key == FeatureKey(["upstream"])
@@ -518,7 +519,7 @@ def test_snapshot_with_unresolved_external_dependency_succeeds(store: MetadataSt
             pass
 
         # Creating a snapshot should succeed - external features are excluded
-        snapshot = new_graph.to_snapshot()
+        snapshot = new_graph._to_snapshot()
 
         # Only the non-external feature should be in the snapshot
         assert "local_downstream" in snapshot
@@ -583,7 +584,7 @@ def test_snapshot_succeeds_after_loading_external_dependencies(store: MetadataSt
         assert new_graph.get_feature_definition(["shared_upstream"]).is_external is False
 
         # And creating a snapshot should succeed
-        snapshot = new_graph.to_snapshot()
+        snapshot = new_graph._to_snapshot()
 
         # Both features should be in the snapshot
         assert "shared_upstream" in snapshot
@@ -635,7 +636,7 @@ def test_external_features_never_pushed_to_metadata_store(store: MetadataStore) 
         assert FeatureKey(["external_only"]) in new_graph.feature_definitions_by_key
 
         # Snapshot should only contain the non-external feature
-        snapshot = new_graph.to_snapshot()
+        snapshot = new_graph._to_snapshot()
         assert "original_feature" in snapshot
         assert "external_only" not in snapshot
 
@@ -899,7 +900,7 @@ def test_sync_external_features_consolidates_multiple_mismatches(store: Metadata
             sync_external_features(store)
 
         # Verify both features are mentioned in the single warning
-        warning_message = str(record[0].message)
+        (warning_message,) = [str(w.message) for w in record if "2 external feature" in str(w.message)]
         assert "multi_mismatch/a" in warning_message
         assert "multi_mismatch/b" in warning_message
 
@@ -1053,7 +1054,6 @@ def test_sync_external_features_warns_on_invalid_stored_feature(tmp_path: Path) 
     import warnings
 
     from metaxy._warnings import InvalidStoredFeatureWarning
-    from metaxy.ext.duckdb import DuckDBMetadataStore
 
     store_path = tmp_path / "store.duckdb"
 
@@ -1079,13 +1079,13 @@ def test_sync_external_features_warns_on_invalid_stored_feature(tmp_path: Path) 
         ):
             pass
 
-        with DuckDBMetadataStore(database=store_path).open("w") as store:
+        with MetadataStore(engine=DuckDBEngine(store_path)).open("w") as store:
             storage = SystemTableStorage(store)
             storage.push_graph_snapshot()
 
     # Corrupt one feature's spec in the store
-    with DuckDBMetadataStore(database=store_path).open("w") as store:
-        store._duckdb_raw_connection().execute(
+    with MetadataStore(engine=DuckDBEngine(store_path)).open("w") as store:
+        store.engine.connection.raw_sql(
             "UPDATE metaxy_system__feature_versions "
             "SET feature_spec = 'not valid json' "
             "WHERE feature_key = 'sync_test/corrupt'"
@@ -1116,7 +1116,7 @@ def test_sync_external_features_warns_on_invalid_stored_feature(tmp_path: Path) 
 
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            result = sync_external_features(DuckDBMetadataStore(database=store_path))
+            result = sync_external_features(MetadataStore(engine=DuckDBEngine(store_path)))
 
     # Valid feature was loaded successfully
     assert len(result) == 1

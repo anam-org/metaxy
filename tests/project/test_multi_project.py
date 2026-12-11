@@ -7,7 +7,9 @@ from pathlib import Path
 
 import pytest
 from metaxy.config import MetaxyConfig
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy.models.feature import FeatureGraph
 from metaxy.models.feature_spec import FieldSpec
@@ -15,6 +17,11 @@ from metaxy.models.types import FeatureKey, FieldKey
 from metaxy_testing.models import SampleFeatureSpec
 
 from metaxy_testing import SampleFeature
+
+
+@pytest.fixture
+def delta_store(tmp_path: Path) -> MetadataStore:
+    return MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store")))
 
 
 class TestProjectDetection:
@@ -201,7 +208,7 @@ class TestFeatureTrackingVersion:
                 pass
 
             # Get snapshot
-            snapshot = test_graph.to_snapshot()
+            snapshot = test_graph._to_snapshot()
 
             # Verify tracking version is included
             feature_data = snapshot["test/feature"]
@@ -252,7 +259,7 @@ class TestMultiProjectIsolation:
             assert definition_a.project == definition_b.project
 
             # Project is stored in the definition and snapshot
-            snapshot = test_graph.to_snapshot()
+            snapshot = test_graph._to_snapshot()
             assert "project" in snapshot["feature/a"]
             assert "project" in snapshot["feature/b"]
             assert snapshot["feature/a"]["project"] == definition_a.project
@@ -274,7 +281,7 @@ class TestMultiProjectIsolation:
             ):
                 pass
 
-        snapshot1 = graph1.to_snapshot()
+        snapshot1 = graph1._to_snapshot()
         definition_v1 = snapshot1["test/feature"]["metaxy_definition_version"]
         feature_v1 = snapshot1["test/feature"]["metaxy_feature_version"]
 
@@ -292,7 +299,7 @@ class TestMultiProjectIsolation:
             ):
                 pass
 
-        snapshot2 = graph2.to_snapshot()
+        snapshot2 = graph2._to_snapshot()
         definition_v2 = snapshot2["test/feature"]["metaxy_definition_version"]
         feature_v2 = snapshot2["test/feature"]["metaxy_feature_version"]
 
@@ -309,7 +316,7 @@ class TestMultiProjectIsolation:
 class TestSystemTableRecording:
     """Test that system tables correctly record feature tracking versions."""
 
-    def test_record_snapshot_with_tracking_version(self, tmp_path: Path):
+    def test_record_snapshot_with_tracking_version(self, delta_store: MetadataStore):
         """Test that push_graph_snapshot includes tracking version."""
         test_graph = FeatureGraph()
 
@@ -330,7 +337,7 @@ class TestSystemTableRecording:
             # already-stored FeatureDefinition.
 
             # Create a store and record snapshot (while the test graph is still active)
-            with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+            with delta_store.open("w") as store:
                 storage = SystemTableStorage(store)
                 result = storage.push_graph_snapshot()
 

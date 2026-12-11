@@ -9,21 +9,22 @@ import polars as pl
 import pyarrow as pa
 import pytest
 import ray
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.utils import collect_to_polars
-from polars_map import Map
 
 from metaxy_testing import RAY_FEATURES_MODULE
 
 from .conftest import FEATURE_KEY, make_test_data
 
-MAP_STR_STR = Map(pl.String(), pl.String())
+MAP_STR_STR = pl.Map(pl.String(), pl.String())
 
 
 def test_datasink_writes_metadata(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
 ):
     """Test that MetaxyDatasink writes metadata to the store."""
@@ -54,7 +55,7 @@ def test_datasink_writes_metadata(
 def test_datasink_with_multiple_blocks(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
 ):
     """Test that MetaxyDatasink handles multiple data blocks."""
     from metaxy.ext.ray.datasink import MetaxyDatasink
@@ -67,7 +68,7 @@ def test_datasink_with_multiple_blocks(
     data3 = make_test_data(sample_uids=["e", "f"], values=[5, 6])
 
     ds = ray.data.from_arrow_refs(
-        [
+        [  # ty: ignore[invalid-argument-type]
             ray.put(data1.to_arrow()),
             ray.put(data2.to_arrow()),
             ray.put(data3.to_arrow()),
@@ -103,7 +104,7 @@ def test_datasink_with_multiple_blocks(
 def test_datasink_feature_key_formats(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
     feature_param,
 ):
@@ -139,7 +140,7 @@ def test_datasink_with_config_auto_discovery(
 
     # Create a fresh delta store for this test
     delta_root = tmp_path / "delta_auto"
-    delta_store = DeltaMetadataStore(root_path=delta_root)
+    delta_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(delta_root)))
 
     # Write config to a TOML file
     config_path = tmp_path / "metaxy.toml"
@@ -148,11 +149,12 @@ store = "dev"
 auto_create_tables = true
 entrypoints = ["{RAY_FEATURES_MODULE}"]
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{delta_root}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{delta_root.as_posix()}"
 '''
     config_path.write_text(config_content)
 
@@ -181,7 +183,7 @@ root_path = "{delta_root}"
 def test_datasink_single_row(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
 ):
     """Test that MetaxyDatasink handles single row datasets correctly."""
     from metaxy.ext.ray.datasink import MetaxyDatasink
@@ -213,7 +215,7 @@ def test_datasink_single_row(
 def test_datasink_feature_key_coercion(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
 ):
     """Test that the datasink correctly coerces feature keys during initialization."""
     from metaxy.ext.ray.datasink import MetaxyDatasink
@@ -247,7 +249,7 @@ def test_datasink_feature_key_coercion(
 
 def test_datasink_stores_config(
     ray_config: mx.MetaxyConfig,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
 ):
     """Test that datasink stores the provided configuration and store."""
     from metaxy.ext.ray.datasink import MetaxyDatasink
@@ -267,7 +269,7 @@ def test_datasink_stores_config(
 def test_datasink_result_tracks_written_rows(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
 ):
     """Test that datasink.result tracks the number of written rows."""
@@ -292,7 +294,7 @@ def test_datasink_result_tracks_written_rows(
 def test_datasink_result_aggregates_across_multiple_write_tasks(
     ray_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
 ):
     """Test that datasink.result correctly aggregates stats from multiple parallel write tasks."""
     from metaxy.ext.ray.datasink import MetaxyDatasink
@@ -305,7 +307,7 @@ def test_datasink_result_aggregates_across_multiple_write_tasks(
     data3 = make_test_data(sample_uids=["f", "g", "h", "i"], values=[6, 7, 8, 9])
 
     ds = ray.data.from_arrow_refs(
-        [
+        [  # ty: ignore[invalid-argument-type]
             ray.put(data1.to_arrow()),
             ray.put(data2.to_arrow()),
             ray.put(data3.to_arrow()),
@@ -335,7 +337,7 @@ def test_datasink_result_aggregates_across_multiple_write_tasks(
 
 def test_datasink_result_not_available_before_write(
     ray_config: mx.MetaxyConfig,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
 ):
     """Test that accessing result before write completes raises an error."""
     from metaxy.ext.ray.datasink import MetaxyDatasink
@@ -358,7 +360,7 @@ def test_datasink_result_not_available_before_write(
 def test_datasink_writes_map_columns(
     ray_map_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data: pl.DataFrame,
 ):
     """With enable_map_datatype, datasink writes provenance as Map type."""
@@ -389,7 +391,7 @@ def test_datasink_writes_map_columns(
 def test_datasink_writes_user_map_columns(
     ray_map_config: mx.MetaxyConfig,
     ray_context,
-    delta_store: DeltaMetadataStore,
+    delta_store: MetadataStore,
     test_data_with_tags: pa.Table,
 ):
     """User-defined native Arrow Map columns survive the datasink write path."""
@@ -417,7 +419,7 @@ def test_datasink_writes_user_map_columns(
         assert df.schema["tags"] == MAP_STR_STR
         assert df.schema["metaxy_provenance_by_field"] == MAP_STR_STR
         df = df.sort("sample_uid")
-        assert df["tags"].map.get("env").to_list() == ["prod", "dev", "staging", "prod", "dev"]  # ty: ignore[unresolved-attribute]
+        assert df["tags"].map.get("env").to_list() == ["prod", "dev", "staging", "prod", "dev"]
 
 
 def test_datasink_map_columns_survive_map_batches(
@@ -433,8 +435,8 @@ def test_datasink_map_columns_survive_map_batches(
     with ray_map_config.use():
         mx.init(ray_map_config)
 
-        source_store = DeltaMetadataStore(root_path=tmp_path / "source")
-        dest_store = DeltaMetadataStore(root_path=tmp_path / "dest")
+        source_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "source")))
+        dest_store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "dest")))
 
         # Seed the source store
         with source_store.open("w"):

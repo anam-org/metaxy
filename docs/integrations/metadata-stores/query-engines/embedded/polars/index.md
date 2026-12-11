@@ -1,0 +1,40 @@
+---
+title: "Metaxy + Polars"
+description: "Learn how to use Polars as the query engine of a Metaxy metadata store."
+generated:
+  storages:
+    kind: engine-storages
+    engine: metaxy.ext.polars.engine.PolarsEngine
+---
+
+# Metaxy + Polars
+
+[Polars](https://pola.rs/) is an in-memory DataFrame library. The [`PolarsEngine`][metaxy.ext.polars.engine.PolarsEngine] runs versioning computations in the Python process with Polars, and reads and writes metadata in open storage formats such as [Delta Lake](../../../storage-formats/delta.md) and [Apache Iceberg](../../../storage-formats/iceberg.md). It does not require any infrastructure, so it is a good choice for local development, tests and branch deployments.
+
+The engine has no storage of its own. A store with the Polars engine must be given a [storage](../../../../../guide/concepts/external-storage.md).
+
+## Usage
+
+```py
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.ext.delta import DeltaStorage
+
+store = mx.MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location="/path/to/metaxy"))
+```
+
+--8<-- ".generated/integrations/metadata-stores/query-engines/embedded/polars/index/storages.md"
+
+## API Reference
+
+<!-- dprint-ignore-start -->
+::: metaxy.ext.polars.engine
+    options:
+      members: false
+      show_root_heading: true
+      heading_level: 2
+
+::: metaxy.ext.polars.engine.PolarsEngine
+    options:
+      members: false
+      heading_level: 3
+<!-- dprint-ignore-end -->

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       full-matrix:
-        description: 'Run full test matrix (all Python versions, Windows, macOS)'
+        description: 'Also run the Windows, macOS and dependency compatibility tests'
         type: boolean
         default: false
 
@@ -19,6 +19,12 @@ permissions:
   pages: write
   id-token: write
 
+# Merging a stack pushes many commits at once. Only the newest one is tested and deployed,
+# so concurrent runs do not exhaust the Dagger Cloud compute limit.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   qa:
     uses: ./.github/workflows/_qa.yml
@@ -28,21 +34,20 @@ jobs:
       issues: write
       checks: write
     with:
-      python-versions: ${{ github.event.inputs.full-matrix == 'true' && '["3.10", "3.11", "3.12", "3.13", "3.14"]' || '["3.10"]' }}
+      python-versions: '["3.11", "3.12", "3.13", "3.14"]'
       run-windows: ${{ github.event.inputs.full-matrix == 'true' }}
       run-macos: ${{ github.event.inputs.full-matrix == 'true' }}
       run-all-checks: true
       use-tach: false
       dependency-matrix: ${{ github.event.inputs.full-matrix == 'true' }}
     secrets:
+      DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
-      MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
 
   docs:
     concurrency:
       group: docs-deploy-${{ github.ref }}
       cancel-in-progress: true
-    needs: qa
     uses: ./.github/workflows/_docs.yml
     permissions:
       contents: write
@@ -53,3 +58,5 @@ jobs:
       docs-version: ${{ github.ref_name }}
       docs-alias: 'latest'
       docs-prerelease: true
+    secrets:
+      DAGGER_CLOUD_TOKEN: ${{ secrets.DAGGER_CLOUD_TOKEN }}

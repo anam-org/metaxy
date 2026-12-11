@@ -45,9 +45,12 @@ def main():
             f"Found {len(increment.new)} new videos and {len(increment.stale)} stale videos that need chunking"
         )
 
-        for row_dict in pl.concat(
-            [increment.new.to_polars(), increment.stale.to_polars()]
-        ).iter_rows(named=True):
+        # sort to assign the seeded random chunk counts in a stable order
+        for row_dict in (
+            pl.concat([increment.new.to_polars(), increment.stale.to_polars()])
+            .sort("video_id")
+            .iter_rows(named=True)
+        ):
             print(f"Processing video: {row_dict}")
             # let's split each video to 3-5 chunks randomly
 

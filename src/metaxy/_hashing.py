@@ -30,6 +30,7 @@ class HashAlgorithm(Enum):
     - Good collision resistance for field provenance calculation
     """
 
+    XXH3_64 = "xxh3_64"  # pragma: no cover
     XXHASH64 = "xxhash64"
     XXHASH32 = "xxhash32"
     WYHASH = "wyhash"
@@ -116,7 +117,7 @@ def ensure_hash_compatibility(hash1: str, hash2: str) -> bool:
 
     # Check if one is a prefix of the other (truncation)
     shorter, longer = sorted([hash1, hash2], key=len)
-    return longer.startswith(shorter)  # ty: ignore[unresolved-attribute]
+    return longer.startswith(shorter)
 
 
 @nw.narwhalify
@@ -201,7 +202,7 @@ def truncate_struct_column(df: pl.DataFrame | pl.LazyFrame, struct_column: str) 
     # For LazyFrame, we need to collect once to get field names
     temp_df: pl.DataFrame
     if isinstance(df, pl.LazyFrame):
-        temp_df = df.limit(1).collect()  # ty: ignore[invalid-assignment]
+        temp_df = df.limit(1).collect()
     else:
         temp_df = df
 

@@ -1,55 +1,43 @@
 ---
 title: "Metadata Store Integrations"
-description: "Available metadata store backends for Metaxy."
+description: "Available query engines and storage formats for Metaxy metadata stores."
 ---
 
 # Metadata Stores
 
-Metadata stores may come in two flavors.
+A [`MetadataStore`][metaxy.MetadataStore] is composed of two parts:
 
-## Database-Backed
+- A [**query engine**](./query-engines/index.md) runs the versioning computations and performs I/O. Metaxy delegates all versioning computations to the engine as much as possible. (1)
+  { .annotate }
 
-These metadata stores provide **external compute** resources.
-The most common example of such stores is databases.
-Metaxy delegates all versioning computations and operations to external compute as much as possible. (1)
-{ .annotate }
+  1. :fire: Typically (1) the entire [`MetadataStore.resolve_update`][metaxy.MetadataStore.resolve_update] can be executed by the engine!
+     {.annotate}
 
-1. :fire: Typically (1) the entire [`MetadataStore.resolve_update`][metaxy.MetadataStore.resolve_update] can be executed externally!
-   {.annotate}
+     1. Except the cases enumerated in [../../guide/concepts/metadata-stores.md]
 
-   1. Except the cases enumerated in [../../guide/concepts/metadata-stores.md]
+- A [**storage format**](./storage-formats/index.md) describes in which format and where the metadata lives. A store without an explicit storage uses the native storage of its engine, for example the tables of the database that the engine connects to.
 
-These metadata stores can be found [here](./databases/index.md).
+An engine supports a storage if one of its connectors can read and write it. Each engine page lists the external storages it supports, if any, and each storage format page lists the engines that can read and write it. Learn more in [External Storage](../../guide/concepts/external-storage.md).
 
 !!! warning
 
     Metaxy does not handle infrastructure setup. Make sure to have large tables partitioned as appropriate for your use case.
 
-!!! example
-
-    [ClickHouse](./databases/clickhouse.md) is an excellent choice for a production metadata store.
-
-!!! tip
-
-    Some of them such as [LanceDB](./databases/lancedb.md) or [DuckDB](./databases/duckdb.md) can also act as local compute engines.
-
-## Storage Only
-
-These metadata stores only provide storage and rely on **local** (also referred to as **embedded**) **compute**.
-
-The available storage-only stores can be found [here](./storage/index.md).
-
-!!! example
-
-    [DeltaLake](./storage/delta.md) is an excellent choice for a storage-only metadata store.
-
 ## Choosing the Right Metadata Store
 
-Compute-backed stores are typically more performant, but require additional infrastructure and maintenance.
+Database engines are typically more performant, but require additional infrastructure and maintenance.
 
-For **production** environments that need to handle **big metadata** volumes, consider database-backed stores.
+For **production** environments that need to handle **big metadata** volumes, consider a database engine.
 
-For development, testing, branch deployments, and other scenarios where you want to keep things simple, consider using a storage-only store.
+!!! example
+
+    [ClickHouse](./query-engines/databases/clickhouse/index.md) is an excellent choice for a production metadata store.
+
+For development, testing, branch deployments, and other scenarios where you want to keep things simple, consider an embedded engine with a storage format that needs no infrastructure.
+
+!!! example
+
+    The [Polars](./query-engines/embedded/polars/index.md) engine with [Delta Lake](./storage-formats/delta.md) storage is an excellent choice for a metadata store with no infrastructure requirements.
 
 !!! warning
 

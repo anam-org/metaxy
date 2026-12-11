@@ -14,11 +14,21 @@ from metaxy._hashing import (
     truncate_struct_column,
 )
 from metaxy.config import MetaxyConfig
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import SystemTableStorage
 from metaxy.models.feature_spec import FieldSpec
 from metaxy.models.types import FeatureKey, FieldKey
+from metaxy.utils import collect_to_polars
 from metaxy_testing.models import SampleFeature, SampleFeatureSpec
+
+from metaxy_testing import by_field_maps_to_structs
+
+
+@pytest.fixture
+def delta_store(tmp_path: Path) -> MetadataStore:
+    return MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store")))
 
 
 class TestHashTruncationUtils:
@@ -353,11 +363,12 @@ class TestConfigIntegration:
         config_file.write_text(f"""
 hash_truncation_length = 16
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{delta_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{delta_path}"
 """)
 
         # Load config - should store truncation setting
@@ -396,26 +407,26 @@ root_path = "{delta_path}"
 class TestMetadataStoreTruncation:
     """Test hash truncation in metadata stores."""
 
-    def test_store_truncation_property(self, tmp_path: Path):
+    def test_store_truncation_property(self, delta_store: MetadataStore):
         """Test that stores have hash_truncation_length property that pulls from config."""
         # Default truncation (64)
         MetaxyConfig.reset()
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store") as store:
+        with delta_store as store:
             assert store.hash_truncation_length == 8
 
         # With global truncation
         config = MetaxyConfig(hash_truncation_length=16)
         with config.use():
-            with DeltaMetadataStore(root_path=tmp_path / "delta_store") as store:
+            with delta_store as store:
                 assert store.hash_truncation_length == 16
 
         # Different config value
         config = MetaxyConfig(hash_truncation_length=20)
         with config.use():
-            with DeltaMetadataStore(root_path=tmp_path / "delta_store") as store:
+            with delta_store as store:
                 assert store.hash_truncation_length == 20
 
-    def test_provenance_truncation(self, graph, tmp_path: Path):
+    def test_provenance_truncation(self, graph, delta_store: MetadataStore):
         """Test that field provenances are truncated in stores."""
 
         # Create feature
@@ -432,7 +443,7 @@ class TestMetadataStoreTruncation:
         config = MetaxyConfig(project="test", hash_truncation_length=16)
         with config.use():
             # Store should use truncated field provenances
-            with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+            with delta_store.open("w") as store:
                 # Write some dummy metadata with provenance_by_field
                 metadata = pl.DataFrame(
                     {
@@ -447,8 +458,7 @@ class TestMetadataStoreTruncation:
 
                 # Read back and verify
 
-                result = store.read(TestFeature).collect()
-                result_pl = result.to_polars()
+                result_pl = by_field_maps_to_structs(collect_to_polars(store.read(TestFeature)))
                 assert result_pl.height == 2
 
                 # Field provenance should be truncated
@@ -460,7 +470,7 @@ class TestMetadataStoreTruncation:
 class TestEndToEnd:
     """End-to-end tests with hash truncation."""
 
-    def test_full_workflow_with_truncation(self, graph, tmp_path: Path):
+    def test_full_workflow_with_truncation(self, graph, delta_store: MetadataStore):
         """Test complete workflow with hash truncation enabled."""
         # Enable truncation globally (preserve project from test setup)
         config = MetaxyConfig(project="test", hash_truncation_length=16)
@@ -493,7 +503,7 @@ class TestEndToEnd:
             assert len(graph.project_version) == 16
 
             # Store metadata
-            with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+            with delta_store.open("w") as store:
                 # Record snapshot
                 result = SystemTableStorage(store).push_graph_snapshot()
 
@@ -515,8 +525,7 @@ class TestEndToEnd:
 
                 # Verify stored versions are truncated
 
-                result = store.read(ParentFeature).collect()
-                result_pl = result.to_polars()
+                result_pl = by_field_maps_to_structs(collect_to_polars(store.read(ParentFeature)))
 
                 for row in result_pl.iter_rows(named=True):
                     assert len(row["metaxy_feature_version"]) == 16

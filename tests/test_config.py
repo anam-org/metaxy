@@ -2,7 +2,6 @@
 
 import warnings
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 from metaxy.config import (
@@ -11,7 +10,11 @@ from metaxy.config import (
     StoreConfig,
 )
 from metaxy.config.utils import _collect_dict_keys
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.duckdb.engine import DuckDBEngine
+from metaxy.ext.ibis import IbisStorage
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.metadata_store import MetadataStore
 
 
 class TestCollectDictKeys:
@@ -62,30 +65,57 @@ class TestCollectDictKeys:
 
 
 def test_store_config_basic(tmp_path: Path) -> None:
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
-
     config = StoreConfig(
-        type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-        config={"root_path": str(tmp_path / "delta_store")},
+        engine={"type": PolarsEngine},
+        storage={"type": DeltaStorage, "location": str(tmp_path / "delta_store")},
     )
 
-    assert config.type_cls == DeltaMetadataStore
-    assert config.config["root_path"] == str(tmp_path / "delta_store")
+    assert config.engine.type == "metaxy.ext.polars.engine.PolarsEngine"
+    assert config.storage is not None
+    assert config.storage.type == "metaxy.ext.delta.DeltaStorage"
+    assert config.storage.model_extra == {"location": str(tmp_path / "delta_store")}
 
 
 def test_store_config_with_options(tmp_path: Path) -> None:
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
-
     config = StoreConfig(
-        type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-        config={
-            "root_path": str(tmp_path / "delta_store"),
-            "fallback_stores": ["prod"],
-        },
+        engine={"type": PolarsEngine},
+        storage={"type": DeltaStorage, "location": str(tmp_path / "delta_store")},
+        fallback_stores=["prod"],
     )
 
-    assert config.type_cls == DeltaMetadataStore
-    assert config.config["fallback_stores"] == ["prod"]
+    assert config.fallback_stores == ["prod"]
+
+
+def test_store_config_without_engine_is_rejected() -> None:
+    with pytest.warns(UserWarning, match="Ignoring unknown store settings: config, type"):
+        with pytest.raises(ValueError, match="engine\n  Field required"):
+            StoreConfig.model_validate({"type": "metaxy.MetadataStore", "config": {"root_path": "/tmp"}})
+
+
+def test_store_config_ignores_unknown_keys_with_warning() -> None:
+    with pytest.warns(UserWarning, match=r"Ignoring unknown store settings: config\."):
+        config = StoreConfig.model_validate(
+            {"engine": {"type": "metaxy.ext.polars.engine.PolarsEngine"}, "config": {"root_path": "/tmp"}}
+        )
+
+    assert config.engine.type == "metaxy.ext.polars.engine.PolarsEngine"
+
+
+def test_component_config_requires_type() -> None:
+    with pytest.raises(ValueError, match="engine.type"):
+        StoreConfig.model_validate({"engine": {"database": ":memory:"}})
+
+
+def test_store_config_from_dict_builds_store(tmp_path: Path) -> None:
+    store = MetadataStore.from_config(
+        StoreConfig(
+            engine={"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": str(tmp_path / "m.duckdb")},
+            storage={"type": "metaxy.ext.ibis.IbisStorage", "database": "dev"},
+        )
+    )
+
+    assert isinstance(store.engine, DuckDBEngine)
+    assert store.storage == IbisStorage(database="dev")
 
 
 def test_metaxy_config_default() -> None:
@@ -111,19 +141,17 @@ def test_metaxy_config_from_dict(tmp_path: Path) -> None:
         store="staging",
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(tmp_path / "delta_dev")},
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_dev")},
             ),
             "staging": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "delta_staging"),
-                    "fallback_stores": ["prod"],
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_staging")},
+                fallback_stores=["prod"],
             ),
             "prod": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(tmp_path / "delta_prod")},
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_prod")},
             ),
         },
     )
@@ -136,8 +164,6 @@ def test_metaxy_config_from_dict(tmp_path: Path) -> None:
 
 
 def test_load_from_metaxy_toml(tmp_path: Path) -> None:
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
-
     # Use as_posix() to ensure forward slashes on Windows (TOML-safe)
     dev_path = (tmp_path / "delta_dev").as_posix()
     prod_path = (tmp_path / "delta_prod").as_posix()
@@ -147,18 +173,22 @@ def test_load_from_metaxy_toml(tmp_path: Path) -> None:
     config_file.write_text(f"""
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 
 [stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-
-[stores.prod.config]
-root_path = "{prod_path}"
 fallback_stores = []
+
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.prod.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{prod_path}"
 """)
 
     # Load config
@@ -166,8 +196,8 @@ fallback_stores = []
 
     assert config.store == "dev"
     assert len(config.stores) == 2
-    assert config.stores["dev"].type_cls == DeltaMetadataStore
-    assert config.stores["prod"].type_cls == DeltaMetadataStore
+    assert config.stores["dev"].engine.type == "metaxy.ext.polars.engine.PolarsEngine"
+    assert config.stores["prod"].fallback_stores == []
 
 
 def test_load_from_pyproject_toml(tmp_path: Path) -> None:
@@ -184,30 +214,32 @@ name = "test"
 store = "staging"
 
 [tool.metaxy.stores.staging]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-
-[tool.metaxy.stores.staging.config]
-root_path = "{staging_path}"
 fallback_stores = ["prod"]
 
-[tool.metaxy.stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[tool.metaxy.stores.staging.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[tool.metaxy.stores.prod.config]
-root_path = "{prod_path}"
+[tool.metaxy.stores.staging.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{staging_path}"
+
+[tool.metaxy.stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[tool.metaxy.stores.prod.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{prod_path}"
 """)
 
     config = MetaxyConfig.load(config_file)
 
     assert config.store == "staging"
     assert len(config.stores) == 2
-    assert config.stores["staging"].config["fallback_stores"] == ["prod"]
+    assert config.stores["staging"].fallback_stores == ["prod"]
 
 
 def test_load_from_metaxy_config_env_var(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Test that METAXY_CONFIG env var is respected for config file location."""
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
-
     # Use as_posix() to ensure forward slashes on Windows (TOML-safe)
     custom_path = (tmp_path / "delta_custom").as_posix()
 
@@ -219,11 +251,12 @@ def test_load_from_metaxy_config_env_var(tmp_path: Path, monkeypatch: pytest.Mon
 project = "env_var_project"
 store = "custom"
 
-[stores.custom]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.custom.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.custom.config]
-root_path = "{custom_path}"
+[stores.custom.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{custom_path}"
 """)
 
     # Set the env var to point to our config file
@@ -234,7 +267,7 @@ root_path = "{custom_path}"
 
     assert config.project == "env_var_project"
     assert config.store == "custom"
-    assert config.stores["custom"].type_cls == DeltaMetadataStore
+    assert config.stores["custom"].engine.type == "metaxy.ext.polars.engine.PolarsEngine"
     assert config.config_file == config_file.resolve()
 
 
@@ -251,11 +284,12 @@ def test_init_respects_metaxy_config_env_var(tmp_path: Path, monkeypatch: pytest
 project = "init_test_project"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 """)
 
     # Set the env var
@@ -278,8 +312,8 @@ def test_init_with_prebuilt_config(tmp_path: Path) -> None:
         store="dev",
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(tmp_path / "delta_dev")},
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_dev")},
             )
         },
     )
@@ -297,15 +331,15 @@ def test_get_store_instantiates_correctly(tmp_path: Path) -> None:
         store="dev",
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(tmp_path / "delta_dev")},
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_dev")},
             )
         },
     )
 
     store = config.get_store("dev")
 
-    assert isinstance(store, DeltaMetadataStore)
+    assert isinstance(store.storage, DeltaStorage)
     assert store.fallback_stores == []
 
 
@@ -313,37 +347,33 @@ def test_get_store_with_fallback_chain(tmp_path: Path) -> None:
     config = MetaxyConfig(
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "delta_dev"),
-                    "fallback_stores": ["staging"],
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_dev")},
+                fallback_stores=["staging"],
             ),
             "staging": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "delta_staging"),
-                    "fallback_stores": ["prod"],
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_staging")},
+                fallback_stores=["prod"],
             ),
             "prod": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(tmp_path / "delta_prod")},
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_prod")},
             ),
         },
     )
 
     dev_store = config.get_store("dev")
 
-    assert isinstance(dev_store, DeltaMetadataStore)
+    assert isinstance(dev_store.storage, DeltaStorage)
     assert len(dev_store.fallback_stores) == 1
 
     staging_store = dev_store.fallback_stores[0]
-    assert isinstance(staging_store, DeltaMetadataStore)
+    assert isinstance(staging_store.storage, DeltaStorage)
     assert len(staging_store.fallback_stores) == 1
 
     prod_store = staging_store.fallback_stores[0]
-    assert isinstance(prod_store, DeltaMetadataStore)
+    assert isinstance(prod_store.storage, DeltaStorage)
     assert len(prod_store.fallback_stores) == 0
 
 
@@ -352,19 +382,19 @@ def test_get_store_uses_default(tmp_path: Path) -> None:
         store="staging",
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(tmp_path / "delta_dev")},
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_dev")},
             ),
             "staging": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(tmp_path / "delta_staging")},
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_staging")},
             ),
         },
     )
 
     # Without name, should use store
     store = config.get_store()
-    assert isinstance(store, DeltaMetadataStore)
+    assert isinstance(store.storage, DeltaStorage)
 
     # Verify it's actually staging by checking it has no special config
     # (would need better verification in real scenario)
@@ -374,8 +404,8 @@ def test_get_store_nonexistent_raises(tmp_path: Path) -> None:
     config = MetaxyConfig(
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(tmp_path / "delta_dev")},
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_dev")},
             )
         }
     )
@@ -385,8 +415,6 @@ def test_get_store_nonexistent_raises(tmp_path: Path) -> None:
 
 
 def test_config_with_env_vars(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
-
     # Use as_posix() to ensure forward slashes on Windows (TOML-safe)
     dev_path = (tmp_path / "delta_dev").as_posix()
     prod_path = tmp_path / "delta_prod"
@@ -396,19 +424,21 @@ def test_config_with_env_vars(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
     config_file.write_text(f"""
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 """)
 
     # Override store via env var
     monkeypatch.setenv("METAXY_STORE", "prod")
 
     # Also add prod store via env var (pydantic-settings supports this!)
-    monkeypatch.setenv("METAXY_STORES__PROD__TYPE", "metaxy.ext.polars.handlers.delta.DeltaMetadataStore")
-    monkeypatch.setenv("METAXY_STORES__PROD__CONFIG__ROOT_PATH", str(prod_path))
+    monkeypatch.setenv("METAXY_STORES__PROD__ENGINE__TYPE", "metaxy.ext.polars.engine.PolarsEngine")
+    monkeypatch.setenv("METAXY_STORES__PROD__STORAGE__TYPE", "metaxy.ext.delta.DeltaStorage")
+    monkeypatch.setenv("METAXY_STORES__PROD__STORAGE__LOCATION", str(prod_path))
 
     config = MetaxyConfig.load(config_file)
 
@@ -417,7 +447,85 @@ root_path = "{dev_path}"
 
     # Store from env var should be available
     assert "prod" in config.stores
-    assert config.stores["prod"].type_cls == DeltaMetadataStore
+    assert config.get_store("prod").storage == DeltaStorage(location=str(prod_path))
+
+
+@pytest.fixture
+def delta_config_file(tmp_path: Path) -> Path:
+    config_file = tmp_path / "metaxy.toml"
+    config_file.write_text(f"""
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{(tmp_path / "delta_dev").as_posix()}"
+""")
+    return config_file
+
+
+@pytest.mark.parametrize(
+    ("env_value", "expected"),
+    [
+        ("[]", []),
+        ('["prod"]', ["prod"]),
+    ],
+)
+def test_store_config_env_var_fallback_stores_json_decoding(
+    delta_config_file: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    env_value: str,
+    expected: list[str],
+) -> None:
+    monkeypatch.setenv("METAXY_STORES__DEV__FALLBACK_STORES", env_value)
+
+    config = MetaxyConfig.load(delta_config_file)
+
+    assert config.stores["dev"].fallback_stores == expected
+
+
+@pytest.mark.parametrize(
+    ("env_key", "env_value", "expected"),
+    [
+        ("STORAGE_OPTIONS", '{"key": "value"}', {"key": "value"}),
+        ("LOCATION", "[not json", "[not json"),
+    ],
+)
+def test_component_config_env_var_json_decoding(
+    delta_config_file: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    env_key: str,
+    env_value: str,
+    expected: object,
+) -> None:
+    """JSON arrays and objects in component arguments set with env vars are decoded, other values stay strings."""
+    monkeypatch.setenv(f"METAXY_STORES__DEV__STORAGE__{env_key}", env_value)
+
+    config = MetaxyConfig.load(delta_config_file)
+
+    storage = config.stores["dev"].storage
+    assert storage is not None
+    assert storage.model_extra is not None
+    assert storage.model_extra[env_key.lower()] == expected
+
+
+def test_store_config_env_var_json_list_creates_store(delta_config_file: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("METAXY_STORES__DEV__FALLBACK_STORES", "[]")
+    monkeypatch.setenv("METAXY_STORES__DEV__STORAGE__STORAGE_OPTIONS", '{"key": "value"}')
+
+    store = MetaxyConfig.load(delta_config_file).get_store("dev")
+
+    assert isinstance(store.storage, DeltaStorage)
+    assert store.storage.storage_options == {"key": "value"}
+    assert store.fallback_stores == []
+
+
+def test_component_config_accepts_non_json_python_values(tmp_path: Path) -> None:
+    database = tmp_path / "metadata.duckdb"
+
+    config = StoreConfig(engine={"type": DuckDBEngine, "database": database})
+
+    assert config.engine.model_extra == {"database": database}
 
 
 def test_partial_env_var_store_config_filtered_out_with_warning(
@@ -425,8 +533,8 @@ def test_partial_env_var_store_config_filtered_out_with_warning(
 ) -> None:
     """Test that partial env vars for a store are filtered out with a warning.
 
-    When env vars like METAXY_STORES__PROD__CONFIG__CONNECTION_STRING are set
-    without METAXY_STORES__PROD__TYPE, the incomplete store config should be
+    When env vars like METAXY_STORES__PROD__ENGINE__CONNECTION_STRING are set
+    without METAXY_STORES__PROD__ENGINE__TYPE, the incomplete store config should be
     filtered out and a warning emitted that includes the fields that were set.
     """
     # Use as_posix() to ensure forward slashes on Windows (TOML-safe)
@@ -437,27 +545,28 @@ def test_partial_env_var_store_config_filtered_out_with_warning(
     config_file.write_text(f"""
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 """)
 
-    # Set partial config for prod store (config but no type)
-    monkeypatch.setenv("METAXY_STORES__PROD__CONFIG__CONNECTION_STRING", "clickhouse://localhost")
+    # Set partial config for prod store (engine arguments but no engine type)
+    monkeypatch.setenv("METAXY_STORES__PROD__ENGINE__CONNECTION_STRING", "clickhouse://localhost")
 
     # Config should load successfully but emit a warning with field hints
     with pytest.warns(
         UserWarning,
-        match=r"Ignoring incomplete store config 'prod'.*has fields: config.*environment variables",
+        match=r"Ignoring incomplete store config 'prod'.*has fields: engine.*environment variables",
     ):
         config = MetaxyConfig.load(config_file)
 
     # dev store should work
-    assert config.stores["dev"].type == "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+    assert config.stores["dev"].engine.type == "metaxy.ext.polars.engine.PolarsEngine"
 
-    # prod store should be filtered out (not present) since it lacks 'type'
+    # prod store should be filtered out (not present) since it lacks 'engine.type'
     assert "prod" not in config.stores
 
 
@@ -470,16 +579,17 @@ def test_incomplete_store_warning_shows_all_fields(tmp_path: Path, monkeypatch: 
     config_file.write_text(f"""
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 """)
 
     # Set multiple fields for an incomplete store
-    monkeypatch.setenv("METAXY_STORES__PROD__CONFIG__CONNECTION_STRING", "clickhouse://localhost")
-    monkeypatch.setenv("METAXY_STORES__PROD__CONFIG__DATABASE", "mydb")
+    monkeypatch.setenv("METAXY_STORES__PROD__ENGINE__CONNECTION_STRING", "clickhouse://localhost")
+    monkeypatch.setenv("METAXY_STORES__PROD__STORAGE__DATABASE", "prod")
 
     with pytest.warns(UserWarning) as record:
         MetaxyConfig.load(config_file)
@@ -489,12 +599,29 @@ root_path = "{dev_path}"
     assert len(prod_warnings) == 1
 
     warning_msg = str(prod_warnings[0].message)
-    assert "missing required 'type' field" in warning_msg
+    assert "missing required 'engine.type' field" in warning_msg
     assert "has fields:" in warning_msg
     # Should show nested fields with dot notation
-    assert "config.connection_string" in warning_msg
-    assert "config.database" in warning_msg
+    assert "engine.connection_string" in warning_msg
+    assert "storage.database" in warning_msg
     assert "environment variables" in warning_msg
+
+
+def test_unknown_store_settings_from_environment_are_ignored(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    config_file = tmp_path / "metaxy.toml"
+    config_file.write_text("""
+store = "prod"
+
+[stores.prod.engine]
+type = "metaxy.ext.clickhouse.engine.ClickHouseEngine"
+""")
+    monkeypatch.setenv("METAXY_STORES__PROD__ENGINE__CONNECTION_STRING", "clickhouse://localhost")
+    monkeypatch.setenv("METAXY_STORES__PROD__CONFIG__CONNECTION_STRING", "clickhouse://localhost")
+
+    with pytest.warns(UserWarning, match=r"Ignoring unknown store settings: config\..*environment variables"):
+        config = MetaxyConfig.load(config_file)
+
+    assert config.stores["prod"].engine.model_extra == {"connection_string": "clickhouse://localhost"}
 
 
 def test_hash_algorithm_must_match_in_fallback_chain(tmp_path: Path) -> None:
@@ -503,27 +630,21 @@ def test_hash_algorithm_must_match_in_fallback_chain(tmp_path: Path) -> None:
     config = MetaxyConfig(
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "delta_dev"),
-                    "hash_algorithm": "sha256",
-                    "fallback_stores": ["staging"],
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_dev")},
+                hash_algorithm="sha256",
+                fallback_stores=["staging"],
             ),
             "staging": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "delta_staging"),
-                    "hash_algorithm": "sha256",
-                    "fallback_stores": ["prod"],
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_staging")},
+                hash_algorithm="sha256",
+                fallback_stores=["prod"],
             ),
             "prod": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "delta_prod"),
-                    "hash_algorithm": "sha256",
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_prod")},
+                hash_algorithm="sha256",
             ),
         },
     )
@@ -544,15 +665,13 @@ def test_hash_algorithm_defaults_to_xxhash32(tmp_path: Path) -> None:
     config = MetaxyConfig(
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "delta_dev"),
-                    "fallback_stores": ["prod"],
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_dev")},
+                fallback_stores=["prod"],
             ),
             "prod": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(tmp_path / "delta_prod")},
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_prod")},
             ),
         },
     )
@@ -568,19 +687,15 @@ def test_hash_algorithm_conflict_raises_error(tmp_path: Path) -> None:
     config = MetaxyConfig(
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "delta_dev"),
-                    "hash_algorithm": "sha256",
-                    "fallback_stores": ["prod"],
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_dev")},
+                hash_algorithm="sha256",
+                fallback_stores=["prod"],
             ),
             "prod": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "delta_prod"),
-                    "hash_algorithm": "md5",
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_prod")},
+                hash_algorithm="md5",
             ),
         },
     )
@@ -599,11 +714,9 @@ def test_store_respects_configured_hash_algorithm(tmp_path: Path) -> None:
     config = MetaxyConfig(
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "delta_dev"),
-                    "hash_algorithm": "md5",
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_dev")},
+                hash_algorithm="md5",
             ),
         },
     )
@@ -628,18 +741,22 @@ def test_env_var_expansion_in_toml_config(tmp_path: Path, monkeypatch: pytest.Mo
 store = "dev"
 project = "${{MY_PROJECT_NAME}}"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 branch = "${{DAGSTER_CLOUD_GIT_BRANCH}}"
 """)
 
     config = MetaxyConfig.load(config_file)
 
     assert config.project == "test-project"
-    assert config.stores["dev"].config["branch"] == "feature-branch"
+    storage = config.stores["dev"].storage
+    assert storage is not None
+    assert storage.model_extra is not None
+    assert storage.model_extra["branch"] == "feature-branch"
 
 
 def test_env_var_expansion_with_default_value(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -657,11 +774,12 @@ def test_env_var_expansion_with_default_value(tmp_path: Path, monkeypatch: pytes
 store = "dev"
 project = "${{UNSET_VAR:-default-project}}"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 value_with_default = "${{SET_VAR:-fallback}}"
 unset_with_default = "${{ANOTHER_UNSET:-my-default}}"
 """)
@@ -669,8 +787,11 @@ unset_with_default = "${{ANOTHER_UNSET:-my-default}}"
     config = MetaxyConfig.load(config_file)
 
     assert config.project == "default-project"
-    assert config.stores["dev"].config["value_with_default"] == "actual-value"
-    assert config.stores["dev"].config["unset_with_default"] == "my-default"
+    storage = config.stores["dev"].storage
+    assert storage is not None
+    assert storage.model_extra is not None
+    assert storage.model_extra["value_with_default"] == "actual-value"
+    assert storage.model_extra["unset_with_default"] == "my-default"
 
 
 def test_env_var_expansion_in_nested_structures(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -687,67 +808,63 @@ store = "dev"
 entrypoints = ["${{STORE_PATH}}/features", "another/path"]
 
 [stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-
-[stores.dev.config]
-root_path = "{dev_path}"
-path = "${{STORE_PATH}}"
 fallback_stores = ["${{FALLBACK_STORE}}"]
+
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
+path = "${{STORE_PATH}}"
 """)
 
     config = MetaxyConfig.load(config_file)
 
     assert config.entrypoints == ["/data/metadata/features", "another/path"]
-    assert config.stores["dev"].config["path"] == "/data/metadata"
-    assert config.stores["dev"].config["fallback_stores"] == ["prod"]
+    storage = config.stores["dev"].storage
+    assert storage is not None
+    assert storage.model_extra is not None
+    assert storage.model_extra["path"] == "/data/metadata"
+    assert config.stores["dev"].fallback_stores == ["prod"]
 
 
 def test_get_store_with_fallback_chain_delta(tmp_path: Path) -> None:
     """Fallback stores are correctly attached for Delta stores via config."""
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
-
     config = MetaxyConfig(
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "dev"),
-                    "fallback_stores": ["staging"],
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "dev")},
+                fallback_stores=["staging"],
             ),
             "staging": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "staging"),
-                    "fallback_stores": ["prod"],
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "staging")},
+                fallback_stores=["prod"],
             ),
             "prod": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={
-                    "root_path": str(tmp_path / "prod"),
-                },
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "prod")},
             ),
         },
     )
 
     dev_store = config.get_store("dev")
-    assert isinstance(dev_store, DeltaMetadataStore)
+    assert isinstance(dev_store.storage, DeltaStorage)
     assert len(dev_store.fallback_stores) == 1
 
     staging_store = dev_store.fallback_stores[0]
-    assert isinstance(staging_store, DeltaMetadataStore)
+    assert isinstance(staging_store.storage, DeltaStorage)
     assert len(staging_store.fallback_stores) == 1
 
     prod_store = staging_store.fallback_stores[0]
-    assert isinstance(prod_store, DeltaMetadataStore)
+    assert isinstance(prod_store.storage, DeltaStorage)
     assert len(prod_store.fallback_stores) == 0
 
 
 def test_get_store_with_fallback_chain_delta_from_toml(tmp_path: Path) -> None:
     """Fallback stores are correctly attached when loading Delta stores from TOML."""
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
-
     dev_path = (tmp_path / "dev").as_posix()
     branch_path = (tmp_path / "branch").as_posix()
 
@@ -756,25 +873,31 @@ def test_get_store_with_fallback_chain_delta_from_toml(tmp_path: Path) -> None:
 project = "test-project"
 
 [stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-[stores.dev.config]
-root_path = "{dev_path}"
 fallback_stores = ["branch"]
 
-[stores.branch]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-[stores.branch.config]
-root_path = "{branch_path}"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
+
+[stores.branch.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.branch.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{branch_path}"
 """)
 
     config = MetaxyConfig.load(config_file)
     dev_store = config.get_store("dev")
 
-    assert isinstance(dev_store, DeltaMetadataStore)
+    assert isinstance(dev_store.storage, DeltaStorage)
     assert len(dev_store.fallback_stores) == 1
 
     branch_store = dev_store.fallback_stores[0]
-    assert isinstance(branch_store, DeltaMetadataStore)
+    assert isinstance(branch_store.storage, DeltaStorage)
     assert len(branch_store.fallback_stores) == 0
 
 
@@ -788,11 +911,12 @@ def test_config_file_attribute_set_when_loaded_from_file(tmp_path: Path) -> None
 project = "test-project"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 """)
 
     config = MetaxyConfig.load(config_file)
@@ -814,11 +938,12 @@ def test_config_file_attribute_set_when_auto_discovered(tmp_path: Path) -> None:
 project = "discovered-project"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 """)
 
     # Change to tmp_path so auto-discovery finds the config
@@ -932,11 +1057,12 @@ def test_get_store_error_includes_config_file_path(tmp_path: Path) -> None:
 project = "test-project"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 """)
 
     config = MetaxyConfig.load(config_file)
@@ -978,8 +1104,8 @@ def test_get_store_error_without_config_file_no_path_in_message(tmp_path: Path) 
         project="direct-config",
         stores={
             "dev": StoreConfig(
-                type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                config={"root_path": str(tmp_path / "delta_dev")},
+                engine={"type": PolarsEngine},
+                storage={"type": DeltaStorage, "location": str(tmp_path / "delta_dev")},
             )
         },
     )
@@ -1004,11 +1130,14 @@ project = "test-project"
 store = "dev"
 
 [stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-
-[stores.dev.config]
-root_path = "s3://nonexistent-bucket-that-does-not-exist/path"
 fallback_stores = ["nonexistent_store"]
+
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "s3://nonexistent-bucket-that-does-not-exist/path"
 """)
 
     config = MetaxyConfig.load(config_file)
@@ -1034,22 +1163,20 @@ def test_get_store_error_invalid_config_includes_config_file_path(
 project = "test-project"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.dev.config]
-# Missing required db_path, but add an invalid field
-invalid_field_that_does_not_exist = "should fail validation"
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
+# Missing required database, but add an invalid argument
+invalid_field_that_does_not_exist = "should fail"
 """)
 
     config = MetaxyConfig.load(config_file)
 
-    # This should fail when trying to validate the config
+    # This should fail when trying to build the engine
     with pytest.raises(InvalidConfigError) as exc_info:
         config.get_store("dev")
 
     error_message = str(exc_info.value)
-    assert "Failed to validate config" in error_message
+    assert "Failed to instantiate store 'dev'" in error_message
     assert str(config_file.resolve()) in error_message
     assert "Config file:" in error_message
     assert "METAXY_" in error_message
@@ -1064,16 +1191,17 @@ project = "test-project"
 store = "dev"
 
 [stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-
-[stores.dev.config]
-root_path = "s3://valid-bucket/path"
 fallback_stores = ["branch"]
 
-[stores.branch]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.branch.config]
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "s3://valid-bucket/path"
+
+[stores.branch.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 # DuckDB requires database field, this will fail validation
 invalid_field = "should_fail"
 """)
@@ -1086,7 +1214,7 @@ invalid_field = "should_fail"
         _ = store.fallback_stores[0]
 
     error_message = str(exc_info.value)
-    assert "branch" in error_message or "Failed to validate" in error_message
+    assert "branch" in error_message
     assert str(config_file.resolve()) in error_message
     assert "Config file:" in error_message
     assert "METAXY_" in error_message
@@ -1102,16 +1230,14 @@ project = "test-project"
 store = "dev"
 
 [stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.dev.config]
-database = "{db_path}"
 fallback_stores = ["prod"]
 
-[stores.prod]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
+database = "{db_path}"
 
-[stores.prod.config]
+[stores.prod.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 # Invalid config — missing required 'database' field
 invalid_field = "should_fail"
 """)
@@ -1149,21 +1275,12 @@ def test_invalid_config_error_attributes() -> None:
     assert "METAXY_" in str(error_no_file)
 
 
-def test_store_config_type_is_lazy() -> None:
-    """Test that StoreConfig.type is lazily resolved on first access."""
-    # Use a non-existent import path - if type was eagerly resolved,
-    # this would raise an ImportError during StoreConfig creation
-    metaxy_config = MetaxyConfig(
-        stores={
-            "bad_store": StoreConfig(
-                type="non_existent_package.BadClass",
-                config={},
-            )
-        }
-    )
+def test_component_config_type_is_imported_lazily() -> None:
+    """The engine class is imported when the store is built, not when the config is created."""
+    metaxy_config = MetaxyConfig(stores={"bad_store": StoreConfig(engine={"type": "non_existent_package.BadClass"})})
 
     # Creating the config should succeed (no import yet)
-    assert metaxy_config.stores["bad_store"].type == "non_existent_package.BadClass"
+    assert metaxy_config.stores["bad_store"].engine.type == "non_existent_package.BadClass"
 
     # Accessing the store should fail with an error that includes the store name
     with pytest.raises(InvalidConfigError, match="bad_store") as exc_info:
@@ -1171,25 +1288,21 @@ def test_store_config_type_is_lazy() -> None:
 
     # Verify the error message contains useful information
     error_message = str(exc_info.value)
-    assert "non_existent_package.BadClass" in error_message
+    assert "non_existent_package" in error_message
     assert "bad_store" in error_message
 
 
-def test_store_config_accepts_class_directly(tmp_path: Path) -> None:
-    """Test that StoreConfig.type accepts a class object directly."""
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
-
-    # Passing a class directly should work
+def test_component_config_accepts_class_directly(tmp_path: Path) -> None:
+    """Component types can be given as classes and are stored as import paths."""
     config = StoreConfig(
-        type=DeltaMetadataStore,  # ty: ignore[invalid-argument-type]
-        config={"root_path": str(tmp_path / "delta_store")},
+        engine={"type": PolarsEngine},
+        storage={"type": DeltaStorage, "location": str(tmp_path / "delta_store")},
     )
 
-    # The type should be the import string
-    assert config.type == "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-
-    # Accessing .type should return the same class
-    assert config.type_cls is DeltaMetadataStore
+    assert config.engine.type == "metaxy.ext.polars.engine.PolarsEngine"
+    assert config.storage is not None
+    assert config.storage.type == "metaxy.ext.delta.DeltaStorage"
+    assert isinstance(config.engine.build(), PolarsEngine)
 
 
 def test_plugins_respect_metaxy_config_env_var_at_import_time(tmp_path: Path) -> None:
@@ -1210,11 +1323,12 @@ def test_plugins_respect_metaxy_config_env_var_at_import_time(tmp_path: Path) ->
 project = "plugin_import_test_project"
 store = "dev"
 
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
 
-[stores.dev.config]
-root_path = "{dev_path}"
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "{dev_path}"
 """)
 
     # Create a test script that imports the plugins and checks config
@@ -1231,10 +1345,12 @@ assert not MetaxyConfig.is_set(), "Config should not be set before plugin call"
 
 # Import and call sqlalchemy plugin function that uses MetaxyConfig.get(load=True)
 from metaxy.ext.sqlalchemy.plugin import _get_features_metadata
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.ext.delta import DeltaStorage
+from metaxy.metadata_store import MetadataStore
 from sqlalchemy import MetaData
 
-store = DeltaMetadataStore(root_path="/tmp/test_delta_store")
+store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location="/tmp/test_delta_store"))
 
 # This should trigger MetaxyConfig.get(load=True) and auto-load from METAXY_CONFIG
 _get_features_metadata(source_metadata=MetaData(), store=store)
@@ -1311,8 +1427,8 @@ class TestToToml:
         import tomli
 
         config = StoreConfig(
-            type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-            config={"root_path": str(tmp_path / "delta_store")},
+            engine={"type": PolarsEngine},
+            storage={"type": DeltaStorage, "location": str(tmp_path / "delta_store")},
         )
 
         toml_str = config.to_toml()
@@ -1320,25 +1436,27 @@ class TestToToml:
         # Parse the TOML back
         parsed = tomli.loads(toml_str)
 
-        assert parsed["type"] == "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-        assert parsed["config"]["root_path"] == str(tmp_path / "delta_store")
+        assert parsed["engine"] == {"type": "metaxy.ext.polars.engine.PolarsEngine"}
+        assert parsed["storage"] == {
+            "type": "metaxy.ext.delta.DeltaStorage",
+            "location": str(tmp_path / "delta_store"),
+        }
+        assert StoreConfig.model_validate(parsed) == config
 
     def test_store_config_to_toml_with_fallback_stores(self, tmp_path: Path) -> None:
         """Test StoreConfig.to_toml() handles lists correctly."""
         import tomli
 
         config = StoreConfig(
-            type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-            config={
-                "root_path": str(tmp_path / "delta_store"),
-                "fallback_stores": ["prod", "staging"],
-            },
+            engine={"type": PolarsEngine},
+            storage={"type": DeltaStorage, "location": str(tmp_path / "delta_store")},
+            fallback_stores=["prod", "staging"],
         )
 
         toml_str = config.to_toml()
         parsed = tomli.loads(toml_str)
 
-        assert parsed["config"]["fallback_stores"] == ["prod", "staging"]
+        assert parsed["fallback_stores"] == ["prod", "staging"]
 
     def test_metaxy_config_to_toml(self, tmp_path: Path) -> None:
         """Test MetaxyConfig.to_toml() produces valid TOML."""
@@ -1349,8 +1467,8 @@ class TestToToml:
             project="test_project",
             stores={
                 "dev": StoreConfig(
-                    type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                    config={"root_path": str(tmp_path / "delta_dev")},
+                    engine={"type": PolarsEngine},
+                    storage={"type": DeltaStorage, "location": str(tmp_path / "delta_dev")},
                 ),
             },
         )
@@ -1360,7 +1478,7 @@ class TestToToml:
 
         assert parsed["store"] == "dev"
         assert parsed["project"] == "test_project"
-        assert parsed["stores"]["dev"]["type"] == "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+        assert parsed["stores"]["dev"]["engine"]["type"] == "metaxy.ext.polars.engine.PolarsEngine"
 
     def test_metaxy_config_to_toml_removes_none_values(self) -> None:
         """Test MetaxyConfig.to_toml() removes None values (TOML doesn't support them)."""
@@ -1382,12 +1500,12 @@ class TestToToml:
             entrypoints=["my_features"],
             stores={
                 "staging": StoreConfig(
-                    type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                    config={"root_path": str(tmp_path / "staging")},
+                    engine={"type": PolarsEngine},
+                    storage={"type": DeltaStorage, "location": str(tmp_path / "staging")},
                 ),
                 "prod": StoreConfig(
-                    type="metaxy.ext.polars.handlers.delta.DeltaMetadataStore",
-                    config={"root_path": str(tmp_path / "prod")},
+                    engine={"type": PolarsEngine},
+                    storage={"type": DeltaStorage, "location": str(tmp_path / "prod")},
                 ),
             },
         )
@@ -1410,7 +1528,8 @@ class TestToToml:
 class TestConfigInheritance:
     """Tests for config inheritance via the `extend` field."""
 
-    STORE_TYPE = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+    ENGINE_TYPE = "metaxy.ext.polars.engine.PolarsEngine"
+    STORAGE_TYPE = "metaxy.ext.delta.DeltaStorage"
 
     def test_child_overrides_parent(self, tmp_path: Path) -> None:
         parent = tmp_path / "parent.toml"
@@ -1439,25 +1558,25 @@ class TestConfigInheritance:
     def test_stores_merged(self, tmp_path: Path) -> None:
         parent = tmp_path / "parent.toml"
         parent.write_text(
-            f'[stores.shared]\ntype = "{self.STORE_TYPE}"\n'
-            f'[stores.shared.config]\nroot_path = "/shared"\n'
-            f'[stores.parent_only]\ntype = "{self.STORE_TYPE}"\n'
-            f'[stores.parent_only.config]\nroot_path = "/parent"\n'
+            f'[stores.shared.engine]\ntype = "{self.ENGINE_TYPE}"\n'
+            f'[stores.shared.storage]\ntype = "{self.STORAGE_TYPE}"\nlocation = "/shared"\n'
+            f'[stores.parent_only.engine]\ntype = "{self.ENGINE_TYPE}"\n'
+            f'[stores.parent_only.storage]\ntype = "{self.STORAGE_TYPE}"\nlocation = "/parent"\n'
         )
 
         child = tmp_path / "child.toml"
         child.write_text(
             f'extend = "parent.toml"\n'
-            f'[stores.shared]\ntype = "{self.STORE_TYPE}"\n'
-            f'[stores.shared.config]\nroot_path = "/child"\n'
+            f'[stores.shared.engine]\ntype = "{self.ENGINE_TYPE}"\n'
+            f'[stores.shared.storage]\ntype = "{self.STORAGE_TYPE}"\nlocation = "/child"\n'
         )
 
         config = MetaxyConfig.load(child)
 
         assert "shared" in config.stores
         assert "parent_only" in config.stores
-        assert config.stores["shared"].config["root_path"] == "/child"
-        assert config.stores["parent_only"].config["root_path"] == "/parent"
+        assert config.get_store("shared").storage == DeltaStorage(location="/child")
+        assert config.get_store("parent_only").storage == DeltaStorage(location="/parent")
 
     def test_entrypoints_appended_when_set(self, tmp_path: Path) -> None:
         parent = tmp_path / "parent.toml"
@@ -1592,14 +1711,17 @@ class TestConfigInheritance:
 
 def test_env_var_store_config_merged_with_parent_via_extend(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Env var providing store config fields should merge with parent's store type via extend."""
-    store_type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
+    engine_type = "metaxy.ext.polars.engine.PolarsEngine"
     parent = tmp_path / "parent.toml"
-    parent.write_text(f'[stores.prod]\ntype = "{store_type}"\n[stores.prod.config]\nroot_path = "/default"\n')
+    parent.write_text(
+        f'[stores.prod.engine]\ntype = "{engine_type}"\n'
+        '[stores.prod.storage]\ntype = "metaxy.ext.delta.DeltaStorage"\nlocation = "/default"\n'
+    )
 
     child = tmp_path / "child.toml"
     child.write_text('extend = "parent.toml"\nproject = "child"\n')
 
-    monkeypatch.setenv("METAXY_STORES__PROD__CONFIG__ROOT_PATH", "/from-env")
+    monkeypatch.setenv("METAXY_STORES__PROD__STORAGE__LOCATION", "/from-env")
 
     import warnings
 
@@ -1607,14 +1729,27 @@ def test_env_var_store_config_merged_with_parent_via_extend(tmp_path: Path, monk
         warnings.simplefilter("error")
         config = MetaxyConfig.load(child)
 
-    assert config.stores["prod"].type == store_type
-    assert config.stores["prod"].config["root_path"] == "/from-env"
+    assert config.stores["prod"].engine.type == engine_type
+    assert config.get_store("prod").storage == DeltaStorage(location="/from-env")
 
 
-def test_use_calls_apply_extensions() -> None:
-    """MetaxyConfig.use() calls _apply_extensions, same as set()."""
-    config = MetaxyConfig(enable_map_datatype=True)
-    with patch.object(MetaxyConfig, "_apply_extensions") as mock:
-        with config.use():
-            pass
-    mock.assert_called_once()
+def test_enable_map_datatype_property_is_deprecated() -> None:
+    """The deprecated enable_map_datatype property warns on access and always returns True."""
+    config = MetaxyConfig()
+    with pytest.warns(DeprecationWarning, match="will be removed in Metaxy 0.3.0"):
+        assert config.enable_map_datatype is True  # ty: ignore[deprecated]
+
+
+def test_enable_map_datatype_config_key_is_deprecated_noop() -> None:
+    """Passing the deprecated enable_map_datatype setting warns but is accepted as a no-op."""
+    with pytest.warns(DeprecationWarning, match="will be removed in Metaxy 0.3.0"):
+        config = MetaxyConfig.model_validate({"enable_map_datatype": True})
+    assert "enable_map_datatype" not in config.model_dump()
+
+
+def test_enable_map_datatype_cannot_be_disabled() -> None:
+    """Setting enable_map_datatype to False is rejected."""
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError, match="cannot be disabled"):
+        MetaxyConfig.model_validate({"enable_map_datatype": False})

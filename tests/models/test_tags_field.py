@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC
 from pathlib import Path
 
 import polars as pl
 from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
 from metaxy._version import __version__
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.metadata_store.system import FEATURE_VERSIONS_KEY, SystemTableStorage
 from metaxy.models.feature import FeatureGraph
 from metaxy_testing.models import SampleFeatureSpec
@@ -29,7 +32,9 @@ def test_push_graph_snapshot_with_default_tags(tmp_path: Path):
         ):
             pass
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # Push without explicit tags
             SystemTableStorage(store).push_graph_snapshot()
 
@@ -63,7 +68,9 @@ def test_push_graph_snapshot_with_custom_tags(tmp_path: Path):
         ):
             pass
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # Push with custom tags
             custom_tags = {
                 "environment": "production",
@@ -105,7 +112,9 @@ def test_push_graph_snapshot_tags_persist_across_pushes(tmp_path: Path):
         ):
             pass
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # First push
             SystemTableStorage(store).push_graph_snapshot(tags={"environment": "staging"})
 
@@ -145,7 +154,9 @@ def test_push_graph_snapshot_tags_updated_with_feature_changes(tmp_path: Path):
         ):
             pass
 
-        with DeltaMetadataStore(root_path=tmp_path / "delta_store").open("w") as store:
+        with MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store"))).open(
+            "w"
+        ) as store:
             # First push
             SystemTableStorage(store).push_graph_snapshot(tags={"environment": "staging", "build": "123"})
 
@@ -207,7 +218,7 @@ def test_tags_field_schema():
 
 def test_feature_versions_model_has_tags():
     """Test that FeatureVersionsModel Pydantic model has tags field."""
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from metaxy.metadata_store.system.models import FeatureVersionsModel
 
@@ -217,7 +228,7 @@ def test_feature_versions_model_has_tags():
         feature_key="test/feature",
         metaxy_feature_version="abc123",
         metaxy_definition_version="ghi789",
-        recorded_at=datetime.now(timezone.utc),
+        recorded_at=datetime.now(UTC),
         feature_spec='{"key": "value"}',
         feature_schema='{"type": "object", "properties": {}}',
         feature_class_path="test.module.TestFeature",
@@ -248,7 +259,7 @@ def test_feature_versions_model_has_tags():
         feature_key="test/feature",
         metaxy_feature_version="abc123",
         metaxy_definition_version="ghi789",
-        recorded_at=datetime.now(timezone.utc),
+        recorded_at=datetime.now(UTC),
         feature_spec='{"key": "value"}',
         feature_schema='{"type": "object", "properties": {}}',
         feature_class_path="test.module.TestFeature",

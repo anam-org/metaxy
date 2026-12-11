@@ -80,13 +80,13 @@ def test_graph_snapshot_includes_all_projects(
     project_a_package: ModuleType,
     project_b_package: ModuleType,
 ) -> None:
-    """Test that graph.to_snapshot() includes features from all projects."""
+    """Test that graph._to_snapshot() includes features from all projects."""
     # Create features from both projects
     create_feature_in_package("fake_project_a_pkg", ["feature_a"])
     create_feature_in_package("fake_project_b_pkg", ["feature_b"])
 
     # Create snapshot
-    snapshot_data = graph.to_snapshot()
+    snapshot_data = graph._to_snapshot()
 
     # Should have both features
     assert len(snapshot_data) == 2
@@ -270,7 +270,7 @@ def test_graph_from_snapshot_preserves_projects(
     project_a_package: ModuleType,
     project_b_package: ModuleType,
 ) -> None:
-    """Test that FeatureGraph.to_snapshot() preserves project information."""
+    """Test that FeatureGraph._to_snapshot() preserves project information."""
     original_graph = FeatureGraph()
 
     with original_graph.use():
@@ -286,7 +286,7 @@ def test_graph_from_snapshot_preserves_projects(
     }
 
     # Create snapshot
-    snapshot_data = original_graph.to_snapshot()
+    snapshot_data = original_graph._to_snapshot()
 
     # Verify that snapshot contains project information for all features
     for feature_key_str, feature_data in snapshot_data.items():

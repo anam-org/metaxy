@@ -9,7 +9,9 @@ import metaxy.ext.dagster as mxd
 import polars as pl
 import pytest
 from metaxy import BaseFeature, FeatureKey, FieldKey, FieldSpec
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.metadata_store import MetadataStore
 from metaxy.models.constants import METAXY_PROVENANCE_BY_FIELD
 from metaxy_testing.models import SampleFeatureSpec
 
@@ -92,7 +94,7 @@ def test_delete_integration(feature_cls, tmp_path):
     """Integration test: create job, write data, run delete, verify results."""
 
     # Create a delta store
-    store = DeltaMetadataStore(root_path=tmp_path / "delta_store")
+    store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store")))
 
     # Define a job with the delete op
     @dg.job(resource_defs={"metaxy_store": dg.ResourceDefinition.hardcoded_resource(store)})
@@ -153,7 +155,7 @@ def test_delete_integration_hard_delete(feature_cls, tmp_path):
     """Integration test for hard delete: data is physically removed."""
 
     # Create a delta store
-    store = DeltaMetadataStore(root_path=tmp_path / "delta_store")
+    store = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_store")))
 
     # Define a job with the delete op
     @dg.job(resource_defs={"metaxy_store": dg.ResourceDefinition.hardcoded_resource(store)})

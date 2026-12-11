@@ -17,8 +17,11 @@ from metaxy.models.feature_spec import FeatureDep
 from metaxy.models.field import FieldSpec, SpecialFieldDep
 from metaxy.models.lineage import LineageRelationship
 from metaxy.models.types import FeatureKey, FieldKey
+from metaxy.utils import collect_to_polars
 from metaxy.versioning.types import HashAlgorithm
 from metaxy_testing.models import SampleFeature, SampleFeatureSpec
+
+from metaxy_testing import by_field_maps_to_structs
 
 # ============================================================================
 # Fixtures for Aggregation (N:1) scenarios
@@ -269,7 +272,7 @@ def test_identity_lineage_load_upstream(
 ) -> None:
     """Test identity lineage (1:1) - baseline behavior."""
     feature = simple_features["ProcessedVideo"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Verify lineage is identity
@@ -291,7 +294,7 @@ def test_identity_lineage_load_upstream(
     assert set(result_df["sample_uid"].to_list()) == {1, 2, 3}
 
     # Snapshot the identity lineage provenance
-    result_polars = result_df.to_polars()
+    result_polars = by_field_maps_to_structs(collect_to_polars(result_df))
     provenance_data = sorted(
         [
             {
@@ -313,7 +316,7 @@ def test_identity_lineage_resolve_increment(
 ) -> None:
     """Test identity lineage (1:1) increment resolution."""
     feature = simple_features["ProcessedVideo"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["video"]): upstream_video_metadata}
@@ -388,7 +391,7 @@ def test_aggregation_lineage_load_upstream(
     The result should be aggregated by (sensor_id, hour) - 2 groups.
     """
     feature = aggregation_features["HourlyStats"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Verify lineage is aggregation (N:1) on the dependency
@@ -444,7 +447,7 @@ def test_aggregation_lineage_resolve_increment_no_current(
     With per-dependency lineage, aggregation happens during loading.
     """
     feature = aggregation_features["HourlyStats"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["sensor_readings"]): sensor_readings_metadata}
@@ -489,7 +492,7 @@ def test_aggregation_lineage_resolve_increment_with_changes(
     The current metadata is at the aggregated level (sensor_id, hour).
     """
     feature = aggregation_features["HourlyStats"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["sensor_readings"]): sensor_readings_metadata}
@@ -563,7 +566,7 @@ def test_aggregation_lineage_new_readings_trigger_change(
     twice to simulate before/after states.
     """
     feature = aggregation_features["HourlyStats"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Initial upstream: 2 readings for s1 in hour 10
@@ -695,7 +698,7 @@ def test_expansion_lineage_load_upstream(
 ) -> None:
     """Test 1:N expansion lineage loads upstream correctly."""
     feature = expansion_features["VideoFrames"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Verify lineage is expansion
@@ -717,7 +720,7 @@ def test_expansion_lineage_load_upstream(
     assert set(result_df["video_id"].to_list()) == {"v1", "v2"}
 
     # Snapshot the expansion upstream provenance
-    result_polars = result_df.to_polars()
+    result_polars = by_field_maps_to_structs(collect_to_polars(result_df))
     provenance_data = sorted(
         [
             {
@@ -740,7 +743,7 @@ def test_expansion_lineage_resolve_increment_no_current(
 ) -> None:
     """Test 1:N expansion increment resolution with no current metadata."""
     feature = expansion_features["VideoFrames"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["video"]): video_metadata}
@@ -761,7 +764,7 @@ def test_expansion_lineage_resolve_increment_no_current(
     assert len(added) == 2  # Two videos
 
     # Snapshot the added videos
-    added_polars = added.to_polars()
+    added_polars = by_field_maps_to_structs(collect_to_polars(added))
     added_data = sorted(
         [
             {
@@ -789,7 +792,7 @@ def test_expansion_lineage_resolve_increment_video_changed(
     at the parent level.
     """
     feature = expansion_features["VideoFrames"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Modified video metadata (v2's provenance changed compared to fixture)
@@ -864,7 +867,7 @@ def test_expansion_lineage_new_video_added(
     Adding a new video should be detected at the parent level after grouping current frames.
     """
     feature = expansion_features["VideoFrames"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # New upstream includes v1, v2, and v3 (v3 is new)
@@ -929,7 +932,7 @@ def test_expansion_lineage_video_removed(
     Removing a video should be detected at the parent level after grouping current frames.
     """
     feature = expansion_features["VideoFrames"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # New upstream only has v1 (v2 is removed)
@@ -987,7 +990,7 @@ def test_aggregation_lineage_upstream_data_version_change_triggers_update(
     aggregation lineage correctly uses data_version for change detection.
     """
     feature = aggregation_features["HourlyStats"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Initial upstream with specific data_version
@@ -1118,7 +1121,7 @@ def test_expansion_lineage_upstream_data_version_change_triggers_update(
     that expansion lineage correctly uses data_version for change detection.
     """
     feature = expansion_features["VideoFrames"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Initial upstream with specific data_version
@@ -1248,7 +1251,7 @@ def test_aggregation_lineage_data_version_vs_provenance_independent(
     This ensures that the aggregation logic correctly handles both columns.
     """
     feature = aggregation_features["HourlyStats"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Base upstream state
@@ -1389,7 +1392,7 @@ def test_expansion_lineage_data_version_vs_provenance_independent(
     should NOT trigger a change.
     """
     feature = expansion_features["VideoFrames"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Base upstream state - compute actual expected provenance from this
@@ -1601,7 +1604,7 @@ def test_mixed_lineage_input_id_columns(
     The intersection is ["sensor_id", "hour"].
     """
     feature = mixed_lineage_features["HourlyEnrichedStats"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
 
     # Verify mixed lineage configuration
     deps = plan.feature.deps
@@ -1633,7 +1636,7 @@ def test_mixed_lineage_get_input_id_columns_per_dep(
     of the new per-dep lineage feature.
     """
     feature = mixed_lineage_features["HourlyEnrichedStats"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
 
     # Get the two dependencies
     readings_dep = plan.feature.deps[0]  # aggregation lineage
@@ -1671,7 +1674,7 @@ def test_load_upstream_does_not_leak_renamed_data_version_column(
     Regression test for a bug where renamed_data_version_col was not dropped.
     """
     feature = aggregation_features["HourlyStats"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["sensor_readings"]): sensor_readings_metadata}
@@ -1702,7 +1705,7 @@ def test_load_upstream_does_not_leak_columns_identity_lineage(
 ) -> None:
     """Test that identity lineage also cleans up renamed columns properly."""
     feature = simple_features["ProcessedVideo"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["video"]): upstream_video_metadata}
@@ -1727,7 +1730,7 @@ def test_load_upstream_does_not_leak_columns_expansion_lineage(
 ) -> None:
     """Test that expansion lineage also cleans up renamed columns properly."""
     feature = expansion_features["VideoFrames"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     upstream = {FeatureKey(["video"]): video_metadata}
@@ -1751,7 +1754,7 @@ def test_load_upstream_does_not_leak_columns_mixed_lineage(
 ) -> None:
     """Test that mixed lineage (aggregation + identity) cleans up renamed columns."""
     feature = mixed_lineage_features["HourlyEnrichedStats"]
-    plan = graph.get_feature_plan(feature.spec().key)
+    plan = graph._get_feature_plan(feature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Create mock upstream data for both dependencies
@@ -1863,7 +1866,7 @@ def test_mixed_lineage_different_relationship_types(graph: FeatureGraph) -> None
     ):
         pass
 
-    plan = graph.get_feature_plan(AggregatedWithDimension.spec().key)
+    plan = graph._get_feature_plan(AggregatedWithDimension.spec().key)
 
     # Verify the per-dep lineage configuration
     facts_dep = plan.feature.deps[0]
@@ -1945,7 +1948,7 @@ def test_aggregation_columns_auto_included_when_columns_specified(
     ):
         pass
 
-    plan = graph.get_feature_plan(AggregatedFeature.spec().key)
+    plan = graph._get_feature_plan(AggregatedFeature.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Create upstream data
@@ -2069,7 +2072,7 @@ def test_two_deps_with_aggregation_on_same_column_with_explicit_columns(
     ):
         pass
 
-    plan = graph.get_feature_plan(AggregatedByChunk.spec().key)
+    plan = graph._get_feature_plan(AggregatedByChunk.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Create upstream data for NotesEncodings
@@ -2247,7 +2250,7 @@ def test_two_deps_with_same_upstream_id_column_and_aggregation(
     ):
         pass
 
-    plan = graph.get_feature_plan(DirectorNotesAggregatedByChunk.spec().key)
+    plan = graph._get_feature_plan(DirectorNotesAggregatedByChunk.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Create upstream data for DirectorNotesEncodings
@@ -2401,7 +2404,7 @@ def test_expansion_columns_auto_included_when_columns_specified(
     ):
         pass
 
-    plan = graph.get_feature_plan(ExpandedFrames.spec().key)
+    plan = graph._get_feature_plan(ExpandedFrames.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Create upstream data
@@ -2510,7 +2513,7 @@ def test_two_deps_with_expansion_on_same_column_with_explicit_columns(
     ):
         pass
 
-    plan = graph.get_feature_plan(ExpandedMediaFrames.spec().key)
+    plan = graph._get_feature_plan(ExpandedMediaFrames.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Create upstream data for VideoMetadata
@@ -2647,7 +2650,7 @@ def test_aggregation_field_level_provenance_isolation(graph: FeatureGraph) -> No
     ):
         pass
 
-    plan = graph.get_feature_plan(HourlyStats.spec().key)
+    plan = graph._get_feature_plan(HourlyStats.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Scenario 1: Initial state with both readings
@@ -2679,7 +2682,7 @@ def test_aggregation_field_level_provenance_isolation(graph: FeatureGraph) -> No
     ).collect()
 
     # Get initial provenance values
-    result_v1_polars = result_v1.to_polars()
+    result_v1_polars = by_field_maps_to_structs(collect_to_polars(result_v1))
     initial_prov_by_field = result_v1_polars["metaxy_provenance_by_field"][0]
     initial_avg_temp_prov = initial_prov_by_field["avg_temp"]
     initial_avg_humidity_prov = initial_prov_by_field["avg_humidity"]
@@ -2713,7 +2716,7 @@ def test_aggregation_field_level_provenance_isolation(graph: FeatureGraph) -> No
         filters={},
     ).collect()
 
-    result_v2_polars = result_v2.to_polars()
+    result_v2_polars = by_field_maps_to_structs(collect_to_polars(result_v2))
     updated_prov_by_field = result_v2_polars["metaxy_provenance_by_field"][0]
     updated_avg_temp_prov = updated_prov_by_field["avg_temp"]
     updated_avg_humidity_prov = updated_prov_by_field["avg_humidity"]
@@ -2791,7 +2794,7 @@ def test_aggregation_field_level_provenance_multiple_groups(
     ):
         pass
 
-    plan = graph.get_feature_plan(HourlyStats.spec().key)
+    plan = graph._get_feature_plan(HourlyStats.spec().key)
     engine = PolarsVersioningEngine(plan)
 
     # Two sensors with different readings
@@ -2826,7 +2829,7 @@ def test_aggregation_field_level_provenance_multiple_groups(
         filters={},
     ).collect()
 
-    result_polars = result.to_polars().sort("sensor_id", "reading_id")
+    result_polars = by_field_maps_to_structs(collect_to_polars(result)).sort("sensor_id", "reading_id")
     # With window functions, all 4 original rows are preserved
     assert len(result_polars) == 4  # 4 rows (2 per sensor)
 
@@ -2922,7 +2925,7 @@ def test_aggregation_field_level_provenance_definition_change() -> None:
         ):
             pass
 
-    plan_v1 = graph_v1.get_feature_plan(HourlyStatsV1.spec().key)
+    plan_v1 = graph_v1._get_feature_plan(HourlyStatsV1.spec().key)
     engine_v1 = PolarsVersioningEngine(plan_v1)
 
     # V1 upstream data - data_version_by_field reflects code_version="1" for both fields
@@ -2951,7 +2954,7 @@ def test_aggregation_field_level_provenance_definition_change() -> None:
         filters={},
     ).collect()
 
-    result_v1_polars = result_v1.to_polars()
+    result_v1_polars = by_field_maps_to_structs(collect_to_polars(result_v1))
     v1_prov_by_field = result_v1_polars["metaxy_provenance_by_field"][0]
     v1_avg_temp_prov = v1_prov_by_field["avg_temp"]
     v1_avg_humidity_prov = v1_prov_by_field["avg_humidity"]
@@ -3010,7 +3013,7 @@ def test_aggregation_field_level_provenance_definition_change() -> None:
         ):
             pass
 
-    plan_v2 = graph_v2.get_feature_plan(HourlyStatsV2.spec().key)
+    plan_v2 = graph_v2._get_feature_plan(HourlyStatsV2.spec().key)
     engine_v2 = PolarsVersioningEngine(plan_v2)
 
     # V2 upstream data - temperature data_version_by_field changed (simulates recompute)
@@ -3041,7 +3044,7 @@ def test_aggregation_field_level_provenance_definition_change() -> None:
         filters={},
     ).collect()
 
-    result_v2_polars = result_v2.to_polars()
+    result_v2_polars = by_field_maps_to_structs(collect_to_polars(result_v2))
     v2_prov_by_field = result_v2_polars["metaxy_provenance_by_field"][0]
     v2_avg_temp_prov = v2_prov_by_field["avg_temp"]
     v2_avg_humidity_prov = v2_prov_by_field["avg_humidity"]

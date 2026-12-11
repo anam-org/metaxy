@@ -1,0 +1,20 @@
+[project]
+name = "metaxy-ci"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+  "dagger-io==1.0.0-beta.31",
+  "dagger-clients-core==1.0.0-beta.31",
+  "dagger-clients-uv",
+  "tomlkit>=0.13.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.8.4,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.workspace]
+members = ["clients/uv"]
+
+[tool.uv.sources]
+dagger-clients-uv = { workspace = true }

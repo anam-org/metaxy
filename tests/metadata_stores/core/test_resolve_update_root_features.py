@@ -6,8 +6,6 @@ Root features are special because:
 3. resolve_update should compare user-provided provenance_by_field with stored metadata
 """
 
-from typing import Any
-
 import polars as pl
 import pytest
 from metaxy.metadata_store.base import MetadataStore
@@ -17,7 +15,7 @@ from metaxy.models.types import FeatureKey, FieldKey
 from metaxy_testing.models import SampleFeature, SampleFeatureSpec
 from pytest_cases import parametrize_with_cases
 
-from metaxy_testing import add_metaxy_provenance_column
+from metaxy_testing import add_metaxy_provenance_column, by_field_maps_to_structs
 from tests.metadata_stores.conftest import (
     BasicStoreCases,
 )
@@ -53,18 +51,16 @@ def create_video_embeddings_feature(graph: FeatureGraph) -> type[SampleFeature]:
 class TestResolveUpdateRootFeatures:
     """Test resolve_update behavior for root features."""
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_root_feature_requires_samples(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test that resolve_update raises ValueError without samples parameter.
 
         Root features (no upstream dependencies) require user-provided samples
         with provenance_by_field column.
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
         video_feature = create_video_embeddings_feature(graph)
@@ -74,17 +70,15 @@ class TestResolveUpdateRootFeatures:
             with pytest.raises(ValueError, match="root feature"):
                 store.resolve_update(video_feature)
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_root_feature_with_samples_no_existing_metadata(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test resolve_update with samples for root feature (no existing metadata).
 
         When store is empty, all user samples should be 'added'.
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
         video_feature = create_video_embeddings_feature(graph)
@@ -117,17 +111,15 @@ class TestResolveUpdateRootFeatures:
         reason="Requires groupby id_columns+feature_version and taking latest sample by created_at. "
         "Support for changing provenance values without changing code versions will be added later."
     )
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_root_feature_with_samples_and_changes(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test resolve_update with samples parameter detects all changes correctly.
 
         Tests added, changed, and removed samples.
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
         video_feature = create_video_embeddings_feature(graph)
@@ -174,18 +166,16 @@ class TestResolveUpdateRootFeatures:
             assert len(result.orphaned) == 1
             assert result.orphaned["sample_uid"].to_list() == [3]
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_root_feature_adds_data_version_columns(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test that resolve_update adds metaxy_data_version columns for root features.
 
         For root features (no upstream computation), data_version columns should
         equal provenance columns by default.
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
         video_feature = create_video_embeddings_feature(graph)
@@ -224,17 +214,15 @@ class TestResolveUpdateRootFeatures:
                 assert row[METAXY_DATA_VERSION] == row[METAXY_PROVENANCE]
                 assert row[METAXY_DATA_VERSION_BY_FIELD] == row[METAXY_PROVENANCE_BY_FIELD]
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_root_feature_preserves_custom_data_version(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test that resolve_update preserves custom metaxy_data_version columns for root features.
 
         When users provide custom data_version columns, they should be preserved.
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
         video_feature = create_video_embeddings_feature(graph)
@@ -273,8 +261,9 @@ class TestResolveUpdateRootFeatures:
             assert METAXY_DATA_VERSION in result.new.columns
             assert METAXY_DATA_VERSION_BY_FIELD in result.new.columns
 
-            # Verify custom data_version values are preserved (different from provenance)
-            added_df = result.new.to_polars()
+            # Verify custom data_version values are preserved (different from provenance).
+            # Map columns are rendered as Structs so the by-field values compare as dicts.
+            added_df = by_field_maps_to_structs(result.new.to_polars())
             for row in added_df.iter_rows(named=True):
                 # Data version should be the custom value, not provenance
                 assert row[METAXY_DATA_VERSION] == "custom_v1"
@@ -282,14 +271,12 @@ class TestResolveUpdateRootFeatures:
                 # Provenance should be the original hash values
                 assert row[METAXY_DATA_VERSION] != row[METAXY_PROVENANCE]
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_root_feature_skip_comparison_adds_data_version(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test that resolve_update with skip_comparison=True adds data_version columns for root features."""
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
         video_feature = create_video_embeddings_feature(graph)
@@ -335,17 +322,15 @@ class TestResolveUpdateRootFeatures:
                 assert row[METAXY_DATA_VERSION] == row[METAXY_PROVENANCE]
                 assert row[METAXY_DATA_VERSION_BY_FIELD] == row[METAXY_PROVENANCE_BY_FIELD]
 
-    @parametrize_with_cases("store_config", cases=BasicStoreCases)
+    @parametrize_with_cases("store", cases=BasicStoreCases)
     def test_resolve_update_accepts_polars_frame_directly(
         self,
-        store_config: tuple[type[MetadataStore], dict[str, Any]],
+        store: MetadataStore,
     ):
         """Test that resolve_update accepts a Polars DataFrame directly without nw.from_native().
 
         The samples parameter now accepts IntoFrame, so users can pass Polars frames directly.
         """
-        store_type, config = store_config
-        store = store_type(**config)
 
         graph = FeatureGraph()
         video_feature = create_video_embeddings_feature(graph)

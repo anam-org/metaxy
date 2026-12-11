@@ -6,7 +6,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
-from contextlib import contextmanager
+from contextlib import chdir, contextmanager
 from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -23,22 +23,6 @@ from metaxy.models.feature_spec import (
     FeatureSpecWithIDColumns,
 )
 from metaxy.versioning.types import HashAlgorithm
-
-# Use stdlib chdir on Python 3.11+, otherwise provide our own
-if sys.version_info >= (3, 11):
-    from contextlib import chdir
-else:
-
-    @contextmanager
-    def chdir(path: Path):
-        """Context manager to temporarily change working directory."""
-        old_cwd = os.getcwd()
-        try:
-            os.chdir(path)
-            yield
-        finally:
-            os.chdir(old_cwd)
-
 
 DEFAULT_ID_COLUMNS = ["sample_uid"]
 
@@ -253,7 +237,7 @@ class TempFeatureModule:
         shutil.rmtree(self.temp_dir, ignore_errors=True)
 
 
-def assert_all_results_equal(results: dict[str, Any], snapshot=None) -> None:
+def assert_all_results_equal(results: dict[Any, Any], snapshot=None) -> None:
     """Compare all results from different store type combinations.
 
     Ensures all variants produce identical results, then optionally snapshots all results.
@@ -287,6 +271,10 @@ def assert_all_results_equal(results: dict[str, Any], snapshot=None) -> None:
 
 class HashAlgorithmCases:
     """Test cases for different hash algorithms."""
+
+    def case_xxh3_64(self) -> HashAlgorithm:
+        """XXH3 64-bit algorithm."""
+        return HashAlgorithm.XXH3_64
 
     def case_xxhash64(self) -> HashAlgorithm:
         """xxHash64 algorithm."""
@@ -943,16 +931,12 @@ class TempMetaxyProject(MetaxyProject):
 store = "dev"
 auto_create_tables = true
 
-[stores.dev]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.dev.config]
+[stores.dev.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{dev_db_path}"
 
-[stores.staging]
-type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-[stores.staging.config]
+[stores.staging.engine]
+type = "metaxy.ext.duckdb.engine.DuckDBEngine"
 database = "{staging_db_path}"
 '''
         (self.project_dir / "metaxy.toml").write_text(config_content)

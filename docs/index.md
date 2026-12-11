@@ -15,6 +15,7 @@ description: "A high level introduction to Metaxy."
   <a href="https://pypi.org/project/metaxy/"><img src="https://img.shields.io/pypi/dm/metaxy.svg?color=4644ad" alt="PyPI downloads"></a>
   <a href="https://github.com/anam-org/metaxy/actions/workflows/main.yml"><img src="https://github.com/anam-org/metaxy/actions/workflows/main.yml/badge.svg" alt="CI"></a>
   <a href="https://codecov.io/gh/anam-org/metaxy"><img src="https://codecov.io/gh/anam-org/metaxy/graph/badge.svg" alt="codecov"></a>
+  <a href="https://joss.theoj.org/papers/10.21105/joss.10449"><img src="https://joss.theoj.org/papers/10.21105/joss.10449/status.svg" alt="JOSS paper"></a>
   <a href="https://docs.astral.sh/ruff/"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Ruff"></a>
   <a href="https://docs.astral.sh/ty/"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ty/main/assets/badge/v0.json" alt="Ty"></a>
   <a href="https://prek.j178.dev"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/j178/prek/master/docs/assets/badge-v0.json" alt="prek"></a>
@@ -64,8 +65,8 @@ Metaxy allows creating and updating *feature definitions* which can independentl
     - Metaxy is **pluggable**, **declarative**, **composable** and **extensible** (3): use it to build custom integrations and workflows, benefit from emergent capabilities that enable tooling, visualizations and optimizations you didn't even plan for.
 
 
-1. Our experience at [Anam](https://anam.ai/) with [ClickHouse](./integrations/metadata-stores/databases/clickhouse.md)
-2. For example, develop against [DeltaLake](./integrations/metadata-stores/storage/delta.md) and scale production with [ClickHouse](./integrations/metadata-stores/databases/clickhouse.md) without code changes.
+1. Our experience at [Anam](https://anam.ai/) with [ClickHouse](./integrations/metadata-stores/query-engines/databases/clickhouse/index.md)
+2. For example, develop against [DeltaLake](./integrations/metadata-stores/storage-formats/delta.md) and scale production with [ClickHouse](./integrations/metadata-stores/query-engines/databases/clickhouse/index.md) without code changes.
 3. See our official integrations [here](./integrations/index.md)
 
 And now the killer feature:
@@ -89,7 +90,7 @@ Metaxy was [designed](./metaxy/design.md) to handle large amounts of **big metad
 
 Metaxy is fanatically tested across all supported metadata stores, Python versions and platforms [^1]. We guarantee versioning consistency across the supported metadata stores.
 
-We have been dogfooding Metaxy at [Anam](https://anam.ai/) since December 2025. We are running it in production with [ClickHouse](./integrations/metadata-stores/databases/clickhouse.md), [Dagster](./integrations/orchestration/dagster/index.md), and [Ray](./integrations/compute/ray.md) (1), and it's powering all our pipelines that prepare training data for our video generation models.
+We have been dogfooding Metaxy at [Anam](https://anam.ai/) since December 2025. We are running it in production with [ClickHouse](./integrations/metadata-stores/query-engines/databases/clickhouse/index.md), [Dagster](./integrations/orchestration/dagster/index.md), and [Ray](./integrations/compute/ray.md) (1), and it's powering all our pipelines that prepare training data for our video generation models.
 { .annotate }
 
 1. and integrations with these tools are probably the most complete at the moment

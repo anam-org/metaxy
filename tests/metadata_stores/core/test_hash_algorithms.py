@@ -19,7 +19,10 @@ import polars.testing as pl_testing
 import pytest
 from metaxy import BaseFeature, FeatureDep, FeatureGraph
 from metaxy.config import MetaxyConfig
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
+from metaxy.metadata_store import MetadataStore
+from metaxy.utils import collect_to_polars
 from metaxy.versioning.types import HashAlgorithm
 from metaxy_testing.models import SampleFeature, SampleFeatureSpec
 from metaxy_testing.parametric import (
@@ -27,7 +30,7 @@ from metaxy_testing.parametric import (
 )
 from pytest_cases import parametrize_with_cases
 
-from metaxy_testing import HashAlgorithmCases
+from metaxy_testing import HashAlgorithmCases, by_field_maps_to_structs
 
 # ============= TEST: HASH ALGORITHM CORRECTNESS =============
 
@@ -59,7 +62,7 @@ def test_hash_algorithm_produces_consistent_hashes(
     ):
         pass
 
-    child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+    child_plan = graph._get_feature_plan(ChildFeature.spec().key)
     feature_versions = {
         "parent": ParentFeature.feature_version(),
         "child": ChildFeature.feature_version(),
@@ -78,7 +81,11 @@ def test_hash_algorithm_produces_consistent_hashes(
     parent_df = upstream_data["parent"]
 
     # Create store with specific hash algorithm
-    store = DeltaMetadataStore(root_path=tmp_path / "store", hash_algorithm=hash_algorithm)
+    store = MetadataStore(
+        engine=PolarsEngine(),
+        storage=DeltaStorage(location=str(tmp_path / "store")),
+        hash_algorithm=hash_algorithm,
+    )
 
     with store.open("w"), graph.use():
         # Write parent metadata
@@ -129,6 +136,7 @@ def test_hash_truncation(
 
     # Skip invalid combinations where truncation is longer than the hash algorithm produces
     max_hash_lengths = {
+        HashAlgorithm.XXH3_64: 20,
         HashAlgorithm.XXHASH32: 10,
         HashAlgorithm.XXHASH64: 20,
         HashAlgorithm.WYHASH: 19,
@@ -161,7 +169,7 @@ def test_hash_truncation(
     ):
         pass
 
-    child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+    child_plan = graph._get_feature_plan(ChildFeature.spec().key)
     feature_versions = {
         "parent": ParentFeature.feature_version(),
         "child": ChildFeature.feature_version(),
@@ -179,7 +187,11 @@ def test_hash_truncation(
 
     parent_df = upstream_data["parent"]
 
-    store = DeltaMetadataStore(root_path=tmp_path / "store", hash_algorithm=hash_algorithm)
+    store = MetadataStore(
+        engine=PolarsEngine(),
+        storage=DeltaStorage(location=str(tmp_path / "store")),
+        hash_algorithm=hash_algorithm,
+    )
 
     with store.open("w"), graph.use():
         # Write parent metadata
@@ -207,7 +219,7 @@ def test_hash_truncation(
                     f"Expected hash length <= {truncation_length}, got {len(hash_val)}"
                 )
                 # For most cases it should be close to the truncation length (within 2 chars)
-                # Numeric hashes (xxhash32, xxhash64, wyhash) can have leading zeros stripped,
+                # Numeric hashes (xxh3_64, xxhash32, xxhash64, wyhash) can have leading zeros stripped,
                 # so we don't fail on slightly shorter hashes
 
 
@@ -238,13 +250,17 @@ def test_field_level_provenance_structure(
     ):
         pass
 
-    child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+    child_plan = graph._get_feature_plan(ChildFeature.spec().key)
     feature_versions = {
         "parent": ParentFeature.feature_version(),
         "child": ChildFeature.feature_version(),
     }
 
-    store = DeltaMetadataStore(root_path=tmp_path / "store", hash_algorithm=hash_algorithm)
+    store = MetadataStore(
+        engine=PolarsEngine(),
+        storage=DeltaStorage(location=str(tmp_path / "store")),
+        hash_algorithm=hash_algorithm,
+    )
 
     with store.open("w"), graph.use():
         # Generate test data
@@ -267,16 +283,18 @@ def test_field_level_provenance_structure(
             project_version=graph.project_version,
         )
 
-        result = increment.new.lazy().collect().to_polars()
+        result = collect_to_polars(increment.new)
 
         # Check provenance_by_field structure
         provenance_by_field = result["metaxy_provenance_by_field"]
 
-        # Verify it's a struct column
-        assert provenance_by_field.dtype == pl.Struct, "provenance_by_field should be a Struct column"
+        # Verify it's a Map column
+        assert provenance_by_field.dtype == pl.Map(pl.String(), pl.String()), (
+            "provenance_by_field should be a Map column"
+        )
 
-        # Unnest to check field structure
-        unnested = result.unnest("metaxy_provenance_by_field")
+        # Convert Map -> Struct, then unnest to check field structure
+        unnested = by_field_maps_to_structs(result).unnest("metaxy_provenance_by_field")
 
         # Check that we have one column per child field
         expected_fields = {"result_x", "result_y"}

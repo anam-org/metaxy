@@ -1,8 +1,8 @@
 # serializer version: 1
 # name: test_snapshot_stability_with_id_columns
   dict({
-    'composite': '7e10afa8',
-    'default': '5601837d',
-    'single_custom': '63d10f14',
+    'composite': 'bc0ae7ca',
+    'default': 'd17cbbe4',
+    'single_custom': '0c64771a',
   })
 # ---

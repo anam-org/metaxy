@@ -6,6 +6,7 @@ Provides type-safe access to system tables using struct-based storage.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import UTC
 from typing import TYPE_CHECKING, Any
 
 import narwhals as nw
@@ -22,6 +23,7 @@ from metaxy.metadata_store.system.keys import EVENTS_KEY
 from metaxy.metadata_store.system.models import POLARS_SCHEMAS, FeatureVersionsModel
 from metaxy.models.constants import (
     METAXY_DEFINITION_VERSION,
+    METAXY_FEATURE_VERSION,
     METAXY_PROJECT_VERSION,
 )
 from metaxy.models.feature import FeatureGraph
@@ -134,7 +136,7 @@ class SystemTableStorage:
                     )
 
         # Now generate snapshot for only this project's features
-        project_features = graph.to_snapshot(project=project)
+        project_features = graph._to_snapshot(project=project)
 
         if not project_features:
             raise ValueError(f"No features found for project '{project}' in the active graph.")
@@ -149,7 +151,7 @@ class SystemTableStorage:
         # Convert to DataFrame - need to serialize feature_spec dict to JSON string
         # and add metaxy_project_version and recorded_at columns
         import json
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         current_snapshot = pl.concat(
             [
@@ -161,7 +163,7 @@ class SystemTableStorage:
                             for field, val in v.items()
                         },
                         METAXY_PROJECT_VERSION: project_version,
-                        "recorded_at": datetime.now(timezone.utc),
+                        "recorded_at": datetime.now(UTC),
                         "tags": json.dumps(tags),
                     }
                 ).to_polars()
@@ -174,12 +176,15 @@ class SystemTableStorage:
 
         if already_pushed:
             latest_pushed_snapshot = self._read_latest_snapshot_data(project_version, project)
-            # let's identify features that have updated definitions since the last push
+            # let's identify features that have updated definitions or feature versions since the last push.
+            # The feature version can change without a definition change when an upstream feature
+            # from another project changes.
             # Join full current snapshot with latest pushed (keeping all columns)
             pushed_with_current = current_snapshot.join(
                 latest_pushed_snapshot.select(
                     "feature_key",
                     pl.col(METAXY_DEFINITION_VERSION).alias(f"{METAXY_DEFINITION_VERSION}_pushed"),
+                    pl.col(METAXY_FEATURE_VERSION).alias(f"{METAXY_FEATURE_VERSION}_pushed"),
                 ),
                 on=["feature_key"],
                 how="left",
@@ -191,10 +196,11 @@ class SystemTableStorage:
                     pushed_with_current.filter(pl.col(f"{METAXY_DEFINITION_VERSION}_pushed").is_null()),
                     # these are the records with actual changes
                     pushed_with_current.filter(pl.col(f"{METAXY_DEFINITION_VERSION}_pushed").is_not_null()).filter(
-                        pl.col(METAXY_DEFINITION_VERSION) != pl.col(f"{METAXY_DEFINITION_VERSION}_pushed")
+                        (pl.col(METAXY_DEFINITION_VERSION) != pl.col(f"{METAXY_DEFINITION_VERSION}_pushed"))
+                        | (pl.col(METAXY_FEATURE_VERSION) != pl.col(f"{METAXY_FEATURE_VERSION}_pushed"))
                     ),
                 ]
-            ).drop(f"{METAXY_DEFINITION_VERSION}_pushed")
+            ).drop(f"{METAXY_DEFINITION_VERSION}_pushed", f"{METAXY_FEATURE_VERSION}_pushed")
 
         if len(to_push) > 0:
             self.store.write(FEATURE_VERSIONS_KEY, to_push)
@@ -407,7 +413,7 @@ class SystemTableStorage:
                 project_version = graph.get_project_version(project)
             else:
                 # Infer project from graph if single project, otherwise use global snapshot
-                snapshot_dict = graph.to_snapshot()
+                snapshot_dict = graph._to_snapshot()
                 projects_in_graph = {v["project"] for v in snapshot_dict.values()} if snapshot_dict else set()
                 if len(projects_in_graph) == 1:
                     project_version = graph.get_project_version(projects_in_graph.pop())

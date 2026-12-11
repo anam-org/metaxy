@@ -15,9 +15,12 @@ It all starts from the [metadata store](../metadata-stores.md). The default meta
 1. of course, it can be tweaked to something like `"local"`
 
 ```toml title="metaxy.toml"
-[stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-root_path = "${HOME}/.metaxy/dev"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "${HOME}/.metaxy/dev"
 ```
 
 
@@ -44,11 +47,19 @@ You'll probably want to configure the `dev` store to [pull missing data from pro
 
 ```toml title="metaxy.toml"
 [stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-root_path = "${HOME}/.metaxy/dev"
 fallback_stores = ["prod"]
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-root_path = "s3://my-prod-bucket/metaxy"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "${HOME}/.metaxy/dev"
+
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.prod.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "s3://my-prod-bucket/metaxy"
 ```

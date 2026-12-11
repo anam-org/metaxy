@@ -9,9 +9,12 @@ Uses Polars' native parametric testing for efficient DataFrame generation.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from collections.abc import Callable
+from datetime import UTC
+from typing import TYPE_CHECKING, TypeVar, overload
 
 import polars as pl
+import polars_hash as plh
 from hypothesis import strategies as st
 from hypothesis.strategies import composite
 from metaxy.config import MetaxyConfig
@@ -36,18 +39,8 @@ if TYPE_CHECKING:
     from metaxy.models.plan import FeaturePlan
 
 
-from collections.abc import Callable
-from typing import TYPE_CHECKING, TypeVar, overload
-
-import polars_hash as plh
-
-if TYPE_CHECKING:
-    from metaxy.models.feature_spec import FeatureSpec
-    from metaxy.models.plan import FeaturePlan
-
-
-# Map HashAlgorithm enum to polars-hash functions
 _HASH_FUNCTION_MAP: dict[HashAlgorithm, Callable[[pl.Expr], pl.Expr]] = {
+    HashAlgorithm.XXH3_64: lambda expr: expr.nchash.xxh3_64(),
     HashAlgorithm.XXHASH64: lambda expr: expr.nchash.xxhash64(),
     HashAlgorithm.XXHASH32: lambda expr: expr.nchash.xxhash32(),
     HashAlgorithm.WYHASH: lambda expr: expr.nchash.wyhash(),
@@ -99,7 +92,7 @@ def calculate_provenance_by_field_polars(
         feature_spec: Feature specification
         feature_plan: Feature plan with field dependencies
         upstream_column_mapping: Maps upstream feature key -> provenance column name
-        hash_algorithm: Hash algorithm to use (default: XXHASH64)
+        hash_algorithm: Hash algorithm to use
         hash_truncation_length: Optional length to truncate hashes to
 
     Returns:
@@ -289,7 +282,7 @@ def feature_metadata_strategy(
     df = draw(df_strategy)
 
     # Add constant version columns
-    df = df.with_columns(  # ty: ignore[unresolved-attribute]
+    df = df.with_columns(  # ty: ignore[missing-attribute]
         pl.lit(feature_version).alias(METAXY_FEATURE_VERSION),
         pl.lit(project_version).alias(METAXY_PROJECT_VERSION),
     )
@@ -322,9 +315,9 @@ def feature_metadata_strategy(
     )
 
     # Add timestamp columns
-    from datetime import datetime, timezone
+    from datetime import datetime
 
-    ts = datetime.now(timezone.utc)
+    ts = datetime.now(UTC)
     df = df.with_columns(
         pl.lit(ts).alias(METAXY_CREATED_AT),
         pl.lit(ts).alias(METAXY_UPDATED_AT),
@@ -427,7 +420,7 @@ def upstream_metadata_strategy(
             ):
                 pass
 
-            plan = graph.get_feature_plan(FeatureKey(["child"]))
+            plan = graph._get_feature_plan(FeatureKey(["child"]))
 
             @given(upstream_metadata_strategy(plan))
             def test_feature_property(upstream_data):
@@ -641,7 +634,7 @@ def downstream_metadata_strategy(
         graph = FeatureGraph()
         # ... define features ...
 
-        plan = graph.get_feature_plan(FeatureKey(["child"]))
+        plan = graph._get_feature_plan(FeatureKey(["child"]))
 
         # Get versions from graph
         feature_versions = {
@@ -749,9 +742,9 @@ def downstream_metadata_strategy(
         )
 
     # Use Narwhals lit since downstream_df is a Narwhals DataFrame
-    from datetime import datetime, timezone
+    from datetime import datetime
 
-    ts = datetime.now(timezone.utc)
+    ts = datetime.now(UTC)
     downstream_df = downstream_df.with_columns(
         nw.lit(feature_versions[downstream_feature_key]).alias(METAXY_FEATURE_VERSION),
         nw.lit(project_version).alias(METAXY_PROJECT_VERSION),

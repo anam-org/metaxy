@@ -1,5 +1,9 @@
-from collections.abc import Iterable, Iterator
+import functools
+import operator
+from collections.abc import Iterable, Iterator, Sequence
+from datetime import time
 from typing import Any, NamedTuple
+from zoneinfo import ZoneInfo
 
 import dagster as dg
 import narwhals as nw
@@ -14,9 +18,8 @@ from metaxy.ext.dagster.constants import (
     DAGSTER_METAXY_PARTITION_METADATA_KEY,
     METAXY_DAGSTER_METADATA_KEY,
 )
-from metaxy.ext.dagster.resources import MetaxyStoreFromConfigResource
 from metaxy.metadata_store.exceptions import FeatureNotFoundError
-from metaxy.models.constants import METAXY_CREATED_AT, METAXY_MATERIALIZATION_ID
+from metaxy.models.constants import METAXY_CREATED_AT, METAXY_DELETED_AT, METAXY_MATERIALIZATION_ID
 
 
 @public
@@ -43,8 +46,149 @@ def _is_all_partitions_subset(context: dg.InputContext) -> bool:
     return isinstance(subset, AllPartitionsSubset)
 
 
+def _feature_partition_filters(
+    feature: mx.CoercibleToFeatureKey,
+    partitions_def: dg.PartitionsDefinition | None,
+    partition_keys: Sequence[str],
+    schema: nw.Schema | None = None,
+) -> list[nw.Expr]:
+    """Build filters that select Dagster partitions of a feature with [partitions][metaxy.Partition].
+
+    A single-dimension `partitions_def` maps to the feature's only partition. Each dimension of a
+    `MultiPartitionsDefinition` maps to the feature's partition with the dimension's name.
+
+    A static partition key selects rows whose partition column equals the key. A time window partition key selects
+    rows whose partition column is in the window:
+
+    - A date column selects the dates of the window, in the time zone of the partitions definition.
+    - A timezone-aware timestamp column selects the instants of the window.
+    - A timezone-naive timestamp column holds local times in the time zone of the partitions definition.
+
+    Args:
+        feature: The Metaxy feature.
+        partitions_def: The partitions definition of the Dagster asset.
+        partition_keys: The Dagster partition keys to select.
+        schema: The schema of the feature's metadata. Time window partitions need it to match the column type.
+
+    Returns:
+        Filter expressions. Empty if the feature has no partitions or no partition keys are given.
+
+    Raises:
+        ValueError: If a Dagster partition dimension has no matching feature partition, or a time window partition
+            has no `schema` or no date or timestamp column.
+    """
+    partitions = mx.get_feature_by_key(mx.coerce_to_feature_key(feature)).spec.partitions
+    if partitions_def is None or not partition_keys or not partitions:
+        return []
+    dimensions = _partitions_by_dimension(partitions_def, partitions)
+    conditions = [_partition_key_condition(partitions_def, dimensions, key, schema) for key in partition_keys]
+    return [functools.reduce(operator.or_, conditions)]
+
+
+def _partitions_by_dimension(
+    partitions_def: dg.PartitionsDefinition, partitions: Sequence[mx.Partition]
+) -> dict[str | None, tuple[mx.Partition, dg.PartitionsDefinition]]:
+    """Map each Dagster partition dimension to its feature partition and dimension partitions definition."""
+    if isinstance(partitions_def, dg.MultiPartitionsDefinition):
+        partitions_by_name = {partition.name: partition for partition in partitions}
+        if missing := [d.name for d in partitions_def.partitions_defs if d.name not in partitions_by_name]:
+            raise ValueError(
+                f"Dagster partition dimensions {missing} have no feature partitions with the same names. "
+                f"Feature partitions: {[partition.name for partition in partitions]}. "
+                'Rename the dimensions, or set the "partition_by" asset metadata to the column to filter.'
+            )
+        return {d.name: (partitions_by_name[d.name], d.partitions_def) for d in partitions_def.partitions_defs}
+    if len(partitions) != 1:
+        raise ValueError(
+            f"A single-dimension Dagster partitions definition needs a feature with one partition, "
+            f"got {[partition.name for partition in partitions]}. Use a MultiPartitionsDefinition with dimensions "
+            "named after the feature partitions, "
+            'or set the "partition_by" asset metadata to the column to filter.'
+        )
+    return {None: (partitions[0], partitions_def)}
+
+
+def _partition_key_condition(
+    partitions_def: dg.PartitionsDefinition,
+    dimensions: dict[str | None, tuple[mx.Partition, dg.PartitionsDefinition]],
+    partition_key: str,
+    schema: nw.Schema | None,
+) -> nw.Expr:
+    """The condition that selects the rows of one Dagster partition key."""
+    keys_by_dimension: dict[str | None, str] = (
+        {
+            dimension: key
+            for dimension, key in partitions_def.get_partition_key_from_str(partition_key).keys_by_dimension.items()
+        }
+        if isinstance(partitions_def, dg.MultiPartitionsDefinition)
+        else {None: partition_key}
+    )
+    conditions = []
+    for dimension, (partition, dimension_def) in dimensions.items():
+        key = keys_by_dimension[dimension]
+        if isinstance(dimension_def, dg.TimeWindowPartitionsDefinition):
+            if schema is None:
+                raise ValueError(f"Time window partitions of column {partition.column!r} need the feature's schema.")
+            conditions.append(
+                _time_window_condition(
+                    partition.column, schema[partition.column], dimension_def.time_window_for_partition_key(key)
+                )
+            )
+        else:
+            conditions.append(nw.col(partition.column) == key)
+    return functools.reduce(operator.and_, conditions)
+
+
+def _time_window_condition(column: str, dtype: nw.dtypes.DType, window: dg.TimeWindow) -> nw.Expr:
+    """The condition that selects the rows of `column` in `window`, with bounds of the column's type."""
+    if dtype == nw.Date:
+        if window.start.time() != time() or window.end.time() != time():
+            raise ValueError(f"Date column {column!r} needs time windows of whole days, got {window}.")
+        start, end = window.start.date(), window.end.date()
+    elif isinstance(dtype, nw.Datetime) and (time_zone := dtype.time_zone) is not None:
+        start, end = window.start.astimezone(ZoneInfo(time_zone)), window.end.astimezone(ZoneInfo(time_zone))
+    elif isinstance(dtype, nw.Datetime):
+        start, end = window.start.replace(tzinfo=None), window.end.replace(tzinfo=None)
+    else:
+        raise ValueError(f"Time window partitions need a date or timestamp column, got {column!r} of type {dtype}.")
+    return (nw.col(column) >= start) & (nw.col(column) < end)
+
+
+def _needs_schema(partitions_def: dg.PartitionsDefinition | None) -> bool:
+    """Whether filters on `partitions_def` depend on the column types: true for time window partitions."""
+    if isinstance(partitions_def, dg.MultiPartitionsDefinition):
+        return any(
+            isinstance(d.partitions_def, dg.TimeWindowPartitionsDefinition) for d in partitions_def.partitions_defs
+        )
+    return isinstance(partitions_def, dg.TimeWindowPartitionsDefinition)
+
+
+def _partition_filters(
+    feature_key: mx.FeatureKey | None,
+    partitions_def: dg.PartitionsDefinition | None,
+    partition_keys: Sequence[str],
+    partition_col: str | None,
+    store: mx.MetadataStore,
+) -> list[nw.Expr]:
+    """Filters for Dagster partition keys: on the `partition_by` column if it is set, else on the feature's partitions.
+
+    Time window partitions read the feature's schema from the open `store`.
+    """
+    if not partition_keys:
+        return []
+    if partition_col is None:
+        if feature_key is None:
+            return []
+        schema = store.read(feature_key).collect_schema() if _needs_schema(partitions_def) else None
+        return _feature_partition_filters(feature_key, partitions_def, partition_keys, schema)
+    if len(partition_keys) == 1:
+        return [nw.col(partition_col) == partition_keys[0]]
+    return [nw.col(partition_col).is_in(partition_keys)]
+
+
 def build_partition_filter_from_input_context(
     context: dg.InputContext,
+    store: mx.MetadataStore,
 ) -> list[nw.Expr]:
     """Build partition filter expressions from an InputContext.
 
@@ -52,12 +196,14 @@ def build_partition_filter_from_input_context(
     current partition context to build appropriate filter expressions.
 
     Handles:
-    - `partition_by` metadata: filters by the specified column using partition key(s)
+    - `partition_by` metadata: filters the specified column by the partition key(s)
+    - the upstream feature's [partitions][metaxy.Partition]: filters them by the partition key(s), without `partition_by`
     - `metaxy/partition` metadata: additional static filters as {column: value} dict
     - `AllPartitionMapping`: skips partition filters (loading all partitions anyway)
 
     Args:
         context: Dagster InputContext for loading upstream data.
+        store: The open metadata store to read the upstream feature's schema from.
 
     Returns:
         List of filter expressions to apply when reading upstream data.
@@ -70,20 +216,19 @@ def build_partition_filter_from_input_context(
     if upstream_metadata is None:
         return filters
 
-    # Handle partition_by: filter by Dagster partition key(s)
-    partition_col = upstream_metadata.get(DAGSTER_METAXY_PARTITION_KEY)
-    if partition_col and context.has_asset_partitions:
-        # Skip partition filter for AllPartitionMapping - it would include all partitions
-        # anyway, and enumerating them all is expensive
-        if _is_all_partitions_subset(context):
-            pass  # No filter needed - we want all partitions
-        else:
-            # Get partition keys for this input
-            partition_keys = list(context.asset_partition_keys)
-            if len(partition_keys) == 1:
-                filters.append(nw.col(partition_col) == partition_keys[0])
-            elif len(partition_keys) > 1:
-                filters.append(nw.col(partition_col).is_in(partition_keys))
+    # Filter by the Dagster partition keys of this input. AllPartitionMapping loads all partitions anyway,
+    # and enumerating them all is expensive.
+    if context.has_asset_partitions and not _is_all_partitions_subset(context):
+        feature_key_raw = upstream_metadata.get(DAGSTER_METAXY_FEATURE_METADATA_KEY)
+        filters.extend(
+            _partition_filters(
+                None if feature_key_raw is None else mx.coerce_to_feature_key(feature_key_raw),
+                context.asset_partitions_def,
+                list(context.asset_partition_keys),
+                upstream_metadata.get(DAGSTER_METAXY_PARTITION_KEY),
+                store,
+            )
+        )
 
     # Handle metaxy/partition: additional static filters
     metaxy_partition = upstream_metadata.get(DAGSTER_METAXY_PARTITION_METADATA_KEY)
@@ -168,24 +313,32 @@ def build_feature_event_tags(feature: mx.CoercibleToFeatureKey) -> dict[str, str
 def get_partition_filter(
     context: dg.AssetExecutionContext,
     spec: dg.AssetSpec,
+    store: mx.MetadataStore,
 ) -> list[nw.Expr]:
     """Get partition filter expressions for a partitioned asset.
 
+    Filters the `partition_by` metadata column if it is set, else the feature's [partitions][metaxy.Partition].
+
     Args:
         context: The Dagster asset execution context.
-        spec: The AssetSpec containing `partition_by` metadata.
+        spec: The AssetSpec of the feature.
+        store: The open metadata store to read the feature's schema from.
 
     Returns:
-        List of filter expressions. Empty if not partitioned or no partition_by metadata.
+        List of filter expressions. Empty if not partitioned.
     """
     if not context.has_partition_key:
         return []
 
+    feature_key_raw = spec.metadata.get(DAGSTER_METAXY_FEATURE_METADATA_KEY)
     partition_col = spec.metadata.get(DAGSTER_METAXY_PARTITION_KEY)
-    if not isinstance(partition_col, str):
-        return []
-
-    return build_partition_filter(partition_col, context.partition_key)
+    return _partition_filters(
+        None if feature_key_raw is None else mx.coerce_to_feature_key(feature_key_raw),
+        spec.partitions_def,
+        [context.partition_key],
+        partition_col if isinstance(partition_col, str) else None,
+        store,
+    )
 
 
 def compute_row_count(lazy_df: nw.LazyFrame) -> int:
@@ -275,7 +428,7 @@ def get_asset_key_for_metaxy_feature_spec(
 @public
 def generate_materialize_results(
     context: dg.AssetExecutionContext | dg.OpExecutionContext,
-    store: mx.MetadataStore | MetaxyStoreFromConfigResource,
+    store: mx.MetadataStore,
     specs: Iterable[dg.AssetSpec] | None = None,
 ) -> Iterator[dg.MaterializeResult[None]]:
     """Generate `dagster.MaterializeResult` events for assets in topological order.
@@ -350,29 +503,21 @@ def generate_materialize_results(
         partition_col = asset_spec.metadata.get(DAGSTER_METAXY_PARTITION_KEY)
         metaxy_partition = asset_spec.metadata.get(DAGSTER_METAXY_PARTITION_METADATA_KEY)
 
-        with store:  # ty: ignore[invalid-context-manager]
+        with store:
             try:
                 # Build runtime metadata (handles reading, filtering, and stats internally)
                 metadata, stats = build_runtime_feature_metadata(
                     key,
                     store,
                     context,
+                    partitions_def=asset_spec.partitions_def,
                     partition_col=partition_col,
                     metaxy_partition=metaxy_partition,
+                    materialization_id=store.materialization_id,
                 )
             except FeatureNotFoundError:
                 context.log.exception(f"Feature {key.to_string()} not found in store, skipping materialization result")
                 continue
-
-            # Get materialized-in-run count if materialization_id is set
-            if store.materialization_id is not None:  # ty: ignore[unresolved-attribute]
-                mat_df = store.read(  # ty: ignore[unresolved-attribute]
-                    key,
-                    filters=[
-                        nw.col(METAXY_MATERIALIZATION_ID) == store.materialization_id  # ty: ignore[unresolved-attribute]
-                    ],
-                )
-                metadata["metaxy/materialized_in_run"] = mat_df.select(nw.len()).collect().item(0, 0)
 
         yield dg.MaterializeResult(
             value=None,
@@ -445,13 +590,47 @@ def build_feature_info_metadata(
     }
 
 
+def _count_materialized_samples(
+    store: mx.MetadataStore,
+    feature_key: mx.FeatureKey,
+    materialization_id: str,
+    filters: Sequence[nw.Expr],
+) -> int:
+    """Count the samples that `materialization_id` wrote a live row for.
+
+    Later writes and deletions do not affect the count: it scans the sample history instead of the latest row
+    of each sample, so engines can push the filters into the scan.
+    """
+    id_columns = list(mx.get_feature_by_key(feature_key).id_columns)
+    return (
+        store.read(
+            feature_key,
+            filters=[
+                nw.col(METAXY_MATERIALIZATION_ID) == materialization_id,
+                nw.col(METAXY_DELETED_AT).is_null(),
+                *filters,
+            ],
+            columns=id_columns,
+            with_sample_history=True,
+        )
+        # GROUP BY instead of DISTINCT: BigQuery accepts ARRAY and STRUCT IDs only in GROUP BY.
+        .group_by(id_columns)
+        .agg()
+        .select(nw.len())
+        .collect()
+        .item()
+    )
+
+
 def build_runtime_feature_metadata(
     feature_key: mx.FeatureKey,
-    store: mx.MetadataStore | MetaxyStoreFromConfigResource,
+    store: mx.MetadataStore,
     context: dg.AssetExecutionContext | dg.OpExecutionContext | dg.OutputContext,
     *,
+    partitions_def: dg.PartitionsDefinition | None = None,
     partition_col: str | None = None,
     metaxy_partition: dict[str, str] | None = None,
+    materialization_id: str | None = None,
 ) -> tuple[dict[str, Any], FeatureStats]:
     """Build runtime metadata for a Metaxy feature in Dagster.
 
@@ -465,11 +644,15 @@ def build_runtime_feature_metadata(
         feature_key: The Metaxy feature key.
         store: The metadata store (used for store-specific metadata like URI, table_name).
         context: Dagster context for determining partition state and logging errors.
-        partition_col: Optional column name to filter by for Dagster partitioned assets.
-            If provided and context has a partition key, data will be filtered.
+        partitions_def: The partitions definition of the Dagster asset. If the context has a partition key and the
+            feature has [partitions][metaxy.Partition], data is filtered to the partition.
+        partition_col: Optional column name to filter by for Dagster partitioned assets of features without
+            partitions. If provided and context has a partition key, data will be filtered.
         metaxy_partition: Optional dict mapping column names to values.
             Is expected to be set on Dagster assets that contribute to the same Metaxy feature.
             Allows computing individual metadata for these assets.
+        materialization_id: Optional materialization ID of the current run.
+            If provided, the number of samples it wrote is reported.
 
     Returns:
         A tuple of (metadata_dict, feature_stats) where:
@@ -483,6 +666,7 @@ def build_runtime_feature_metadata(
         - `dagster/table_name`: Table name from store (if available)
         - `dagster/uri`: URI from store (if available)
         - `dagster/table`: Table preview
+        - `metaxy/materialized_in_run`: Samples written with `materialization_id` (only if it is set)
 
         feature_stats contains row_count and data_version for the partition-filtered data.
 
@@ -515,8 +699,8 @@ def build_runtime_feature_metadata(
     )
 
     # Build Dagster partition filter if applicable (for time/date partitions etc.)
-    partition_key = context.partition_key if context.has_partition_key else None
-    dagster_partition_filters = build_partition_filter(partition_col, partition_key)
+    partition_keys = [context.partition_key] if context.has_partition_key else []
+    dagster_partition_filters = _partition_filters(feature_key, partitions_def, partition_keys, partition_col, store)
 
     # Build metaxy partition filter (for multi-asset logical partitions)
     metaxy_partition_filters = build_metaxy_partition_filter(metaxy_partition)
@@ -525,8 +709,12 @@ def build_runtime_feature_metadata(
     all_filters = dagster_partition_filters + metaxy_partition_filters
 
     # Read metadata with store info in a single call (avoids extra network round-trip)
-    lazy_df, resolved_store = store.read(  # ty: ignore[unresolved-attribute]
-        feature_key, filters=all_filters, with_store_info=True
+    lazy_df, resolved_store = store.read(feature_key, filters=all_filters, with_store_info=True)
+
+    materialized_in_run = (
+        None
+        if materialization_id is None
+        else _count_materialized_samples(store, feature_key, materialization_id, all_filters)
     )
 
     try:
@@ -542,9 +730,9 @@ def build_runtime_feature_metadata(
             "metaxy/info": build_feature_info_metadata(feature_key),
             "metaxy/store": {
                 "name": store.name,
-                "type": store.qualified_class_name,  # ty: ignore[unresolved-attribute]
-                "display": store.display(),  # ty: ignore[unresolved-attribute]
-                "versioning_engine": store._versioning_engine,  # ty: ignore[unresolved-attribute]
+                "type": store.qualified_class_name,
+                "display": store.display(),
+                "versioning_engine": store._versioning_engine,
                 "resolved_from": resolved_from,
             },
         }
@@ -553,15 +741,16 @@ def build_runtime_feature_metadata(
         # with only Dagster partition filters (not metaxy partition)
         if context.has_partition_key:
             # Read with only dagster partition filter for total count
-            full_lazy_df = store.read(  # ty: ignore[unresolved-attribute]
-                feature_key, filters=metaxy_partition_filters
-            )
+            full_lazy_df = store.read(feature_key, filters=metaxy_partition_filters)
             metadata["dagster/row_count"] = compute_row_count(full_lazy_df)
             metadata["dagster/partition_row_count"] = stats.row_count
         else:
             # When metaxy_partition is set, stats.row_count is the partition-filtered count
             # dagster/row_count should reflect what this asset sees
             metadata["dagster/row_count"] = stats.row_count
+
+        if materialized_in_run is not None:
+            metadata["metaxy/materialized_in_run"] = materialized_in_run
 
         # Map resolved_from metadata to dagster standard keys
         if "table_name" in resolved_from:
@@ -588,7 +777,7 @@ def build_runtime_feature_metadata(
 @public
 def generate_observe_results(
     context: dg.AssetExecutionContext | dg.OpExecutionContext,
-    store: mx.MetadataStore | MetaxyStoreFromConfigResource,
+    store: mx.MetadataStore,
     specs: Iterable[dg.AssetSpec] | None = None,
 ) -> Iterator[dg.ObserveResult]:
     """Generate `dagster.ObserveResult` events for assets in topological order.
@@ -664,7 +853,7 @@ def generate_observe_results(
         partition_col = asset_spec.metadata.get(DAGSTER_METAXY_PARTITION_KEY)
         metaxy_partition = asset_spec.metadata.get(DAGSTER_METAXY_PARTITION_METADATA_KEY)
 
-        with store:  # ty: ignore[invalid-context-manager]
+        with store:
             try:
                 # Build runtime metadata (handles reading, filtering, and stats internally)
                 # For observers with no metaxy_partition, this reads all data
@@ -672,6 +861,7 @@ def generate_observe_results(
                     key,
                     store,
                     context,
+                    partitions_def=asset_spec.partitions_def,
                     partition_col=partition_col,
                     metaxy_partition=metaxy_partition,
                 )

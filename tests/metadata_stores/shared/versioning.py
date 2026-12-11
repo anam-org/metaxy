@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Mapping
+from datetime import UTC
 from typing import TYPE_CHECKING, TypeAlias
 
 import polars as pl
-import polars.testing as pl_testing
 import pytest
 from hypothesis.errors import NonInteractiveExampleWarning
 from metaxy import (
@@ -31,11 +31,12 @@ from metaxy.metadata_store import (
 from metaxy.models.field import SpecialFieldDep
 from metaxy.models.plan import FeaturePlan
 from metaxy.models.types import FieldKey
-from metaxy.utils import collect_to_polars
 from metaxy.versioning.types import HashAlgorithm, Increment
 from metaxy_testing.models import SampleFeature, SampleFeatureSpec
 from metaxy_testing.parametric import downstream_metadata_strategy
 from syrupy.assertion import SnapshotAssertion
+
+from metaxy_testing import assert_metadata_frame_equal, normalize_by_field_maps
 
 if TYPE_CHECKING:
     pass
@@ -77,7 +78,7 @@ class FeaturePlanCases:
             pass
 
         # Get the feature plan for child
-        child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+        child_plan = graph._get_feature_plan(ChildFeature.spec().key)
 
         upstream_features = {
             ParentFeature.spec().key: ParentFeature,
@@ -120,7 +121,7 @@ class FeaturePlanCases:
             pass
 
         # Get the feature plan for child
-        child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+        child_plan = graph._get_feature_plan(ChildFeature.spec().key)
 
         upstream_features = {
             Parent1Feature.spec().key: Parent1Feature,
@@ -184,7 +185,7 @@ class FeaturePlanCases:
         ):
             sensor_id: str
 
-        child_plan = graph.get_feature_plan(AggregatedSensorStats.spec().key)
+        child_plan = graph._get_feature_plan(AggregatedSensorStats.spec().key)
 
         upstream_features = {
             SensorInfo.spec().key: SensorInfo,
@@ -247,7 +248,7 @@ class FeaturePlanCases:
         ):
             video_id: str
 
-        child_plan = graph.get_feature_plan(EnrichedFrames.spec().key)
+        child_plan = graph._get_feature_plan(EnrichedFrames.spec().key)
 
         upstream_features = {
             Video.spec().key: Video,
@@ -311,7 +312,7 @@ class FeaturePlanCases:
         ):
             config_id: str
 
-        child_plan = graph.get_feature_plan(CombinedFeature.spec().key)
+        child_plan = graph._get_feature_plan(CombinedFeature.spec().key)
 
         upstream_features = {
             SensorReadings.spec().key: SensorReadings,
@@ -353,7 +354,7 @@ class FeaturePlanCases:
             ):
                 pass
 
-            child_plan_v1 = graph_v1.get_feature_plan(ChildV1.spec().key)
+            child_plan_v1 = graph_v1._get_feature_plan(ChildV1.spec().key)
             upstream_features_v1 = {ParentV1.spec().key: ParentV1}
 
         # === V2: Field definition changes (code_version bump) ===
@@ -379,7 +380,7 @@ class FeaturePlanCases:
             ):
                 pass
 
-            child_plan_v2 = graph_v2.get_feature_plan(ChildV2.spec().key)
+            child_plan_v2 = graph_v2._get_feature_plan(ChildV2.spec().key)
             upstream_features_v2 = {ParentV2.spec().key: ParentV2}
 
         return [
@@ -422,7 +423,7 @@ class FeaturePlanCases:
             pass
 
         # Get the feature plan for child
-        child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+        child_plan = graph._get_feature_plan(ChildFeature.spec().key)
 
         upstream_features = {
             RequiredParent.spec().key: RequiredParent,
@@ -486,7 +487,7 @@ def generate_plan_data(
     else:
         # Transform base upstream data for this plan's feature versions
         # Update provenance columns to reflect new feature versions
-        from datetime import datetime, timedelta, timezone
+        from datetime import datetime, timedelta
 
         upstream_data: dict[str, pl.DataFrame] = {}
 
@@ -522,7 +523,7 @@ def generate_plan_data(
         downstream_df = downstream_nw.with_columns(
             nw.lit(child_version).alias(METAXY_FEATURE_VERSION),
             nw.lit(graph.project_version).alias("metaxy_project_version"),
-            nw.lit(datetime.now(timezone.utc)).alias(METAXY_CREATED_AT),
+            nw.lit(datetime.now(UTC)).alias(METAXY_CREATED_AT),
         )
 
         return upstream_data, downstream_df.to_native()
@@ -588,12 +589,9 @@ def assert_increment_matches_golden(
         common_columns = [
             col for col in actual_sorted.columns if col in golden_sorted.columns and col != METAXY_CREATED_AT
         ]
-        actual_selected = actual_sorted.select(common_columns)
-        golden_selected = golden_sorted.select(common_columns)
-
-        pl_testing.assert_frame_equal(
-            actual_selected,
-            golden_selected,
+        assert_metadata_frame_equal(
+            actual_sorted.select(common_columns),
+            golden_sorted.select(common_columns),
             check_row_order=True,
             check_column_order=False,
         )
@@ -861,7 +859,7 @@ class VersioningTests:
                 # Add older duplicates to upstream metadata
                 for feature_key, upstream_feature in upstream_features.items():
                     # Read existing upstream data
-                    existing_df = store_.read(upstream_feature).lazy().collect().to_polars()
+                    existing_df = normalize_by_field_maps(store_.read(upstream_feature).lazy().collect().to_polars())
 
                     # Create older duplicates (same IDs, older timestamps)
                     older_df = existing_df.clone()
@@ -913,14 +911,11 @@ class VersioningTests:
             added_sorted = added_df.sort(common_columns)
             golden_sorted = golden_downstream.sort(common_columns)
 
-            added_selected = added_sorted.select(common_columns)
-            golden_selected = golden_sorted.select(common_columns)
-
             # Verify that computed provenance matches golden reference
             # This proves deduplication worked correctly - only latest versions were used
-            pl_testing.assert_frame_equal(
-                added_selected,
-                golden_selected,
+            assert_metadata_frame_equal(
+                added_sorted.select(common_columns),
+                golden_sorted.select(common_columns),
                 check_row_order=True,
                 check_column_order=False,
             )
@@ -954,7 +949,7 @@ class VersioningTests:
             pass
 
         child_key = ChildFeature.spec().key
-        child_plan = graph.get_feature_plan(child_key)
+        child_plan = graph._get_feature_plan(child_key)
 
         # Generate golden reference data
         feature_versions = {
@@ -977,13 +972,13 @@ class VersioningTests:
 
         try:
             with empty_store.open("w"):
-                from datetime import datetime, timezone
+                from datetime import datetime
 
                 import polars as pl
                 from metaxy.models.constants import METAXY_CREATED_AT
 
                 # Create duplicates with SAME timestamp for ALL samples
-                same_timestamp = datetime.now(timezone.utc)
+                same_timestamp = datetime.now(UTC)
 
                 # Write first version
                 version1 = parent_df.with_columns(pl.lit(same_timestamp).alias(METAXY_CREATED_AT))
@@ -1051,7 +1046,7 @@ class VersioningTests:
 
                 # Add older duplicates for only HALF of the samples in each upstream
                 for feature_key, upstream_feature in upstream_features.items():
-                    existing_df = store_.read(upstream_feature).lazy().collect().to_polars()
+                    existing_df = normalize_by_field_maps(store_.read(upstream_feature).lazy().collect().to_polars())
 
                     # Get half of samples
                     num_samples = len(existing_df)
@@ -1092,13 +1087,10 @@ class VersioningTests:
                 added_sorted = added_df.sort(common_columns)
                 golden_sorted = golden_downstream.sort(common_columns)
 
-                added_selected = added_sorted.select(common_columns)
-                golden_selected = golden_sorted.select(common_columns)
-
                 # Verify provenance matches golden reference
-                pl_testing.assert_frame_equal(
-                    added_selected,
-                    golden_selected,
+                assert_metadata_frame_equal(
+                    added_sorted.select(common_columns),
+                    golden_sorted.select(common_columns),
                     check_row_order=True,
                     check_column_order=False,
                 )
@@ -1196,7 +1188,9 @@ class VersioningTests:
                             }
                         )
 
-                expanded_df = pl.DataFrame(expanded_rows)
+                # Rebuilding a DataFrame from Map values read back from the store yields
+                # List(Struct({key, value})); normalize back to the Map dtype before writing.
+                expanded_df = normalize_by_field_maps(pl.DataFrame(expanded_rows))
                 store.write(VideoFrames, expanded_df)
 
                 # Verify 6 rows stored (2 videos x 3 frames)
@@ -1246,65 +1240,6 @@ class VersioningTests:
         except HashAlgorithmNotSupportedError:
             pytest.skip(f"Hash algorithm {store.hash_algorithm} not supported by {store}")
 
-    def test_enable_map_datatype_does_not_affect_versioning(
-        self,
-        store: MetadataStore,
-        feature_plan_sequence: FeaturePlanSequence,
-    ) -> None:
-        """Toggling enable_map_datatype must not change versioning results.
-
-        Writes upstream data once, then runs resolve_update with the flag off
-        and on, asserting both produce identical increments.
-        """
-        feature_plan_config = feature_plan_sequence[0]
-        graph, upstream_features, child_feature_plan = feature_plan_config
-        child_key = child_feature_plan.feature.key
-        child_version = graph.get_feature_version(child_key)
-
-        upstream_data, _ = generate_plan_data(store, feature_plan_config)
-
-        try:
-            with store.open("w"), graph.use():
-                write_upstream_to_store(store, feature_plan_config, upstream_data)
-
-                def _resolve_with_map_flag(enabled: bool) -> pl.DataFrame:
-                    config = MetaxyConfig.get().model_copy(update={"enable_map_datatype": enabled})
-                    with config.use():
-                        increment = store.resolve_update(
-                            child_key,
-                            target_version=child_version,
-                            project_version=graph.project_version,
-                        )
-                        return collect_to_polars(increment.new)
-
-                result_off = _resolve_with_map_flag(False)
-                result_on = _resolve_with_map_flag(True)
-
-        except HashAlgorithmNotSupportedError:
-            pytest.skip(f"Hash algorithm {store.hash_algorithm} not supported by {store}")
-
-        assert len(result_off) > 0, "Expected non-empty versioning result"
-
-        from metaxy.models.constants import METAXY_CREATED_AT, METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD
-        from metaxy.utils._arrow_map import convert_structs_to_maps
-
-        # Normalize result_off's Struct _by_field columns to polars_map.Map so
-        # both frames have the same type and values can be compared.
-        by_field_columns = [
-            c
-            for c in (METAXY_DATA_VERSION_BY_FIELD, METAXY_PROVENANCE_BY_FIELD)
-            if c in result_off.columns and c in result_on.columns
-        ]
-        result_off = convert_structs_to_maps(result_off, columns=by_field_columns)
-
-        common_columns = [c for c in result_off.columns if c in result_on.columns and c != METAXY_CREATED_AT]
-        pl_testing.assert_frame_equal(
-            result_off.select(common_columns).sort(common_columns),
-            result_on.select(common_columns).sort(common_columns),
-            check_row_order=True,
-            check_column_order=False,
-        )
-
     @pytest.mark.parametrize("truncation_length", [16])
     def test_hash_truncation_any_store(
         self, config_with_truncation: MetaxyConfig, store: MetadataStore, graph: FeatureGraph
@@ -1330,7 +1265,7 @@ class VersioningTests:
         ):
             pass
 
-        child_plan = graph.get_feature_plan(ChildFeature.spec().key)
+        child_plan = graph._get_feature_plan(ChildFeature.spec().key)
         feature_versions = {
             "parent": ParentFeature.feature_version(),
             "child": ChildFeature.feature_version(),
@@ -1340,7 +1275,7 @@ class VersioningTests:
         truncation_length = config_with_truncation.hash_truncation_length
 
         # Generate test data
-        upstream_data, _ = downstream_metadata_strategy(
+        upstream_data, expected = downstream_metadata_strategy(
             child_plan,
             feature_versions=feature_versions,
             project_version=graph.project_version,
@@ -1364,9 +1299,6 @@ class VersioningTests:
 
             result = increment.new.lazy().collect().to_polars()
 
-            # Verify all hashes are exactly 16 characters
-            hash_col = result["metaxy_provenance"]
-            for hash_val in hash_col:
-                assert len(hash_val) == truncation_length, (
-                    f"Expected hash length {truncation_length}, got {len(hash_val)} in {type(store).__name__}"
-                )
+            columns = [*ChildFeature.spec().id_columns, "metaxy_provenance"]
+            assert_metadata_frame_equal(result.select(columns), expected.select(columns), check_row_order=False)
+            assert all(0 < len(value) <= truncation_length for value in result["metaxy_provenance"])

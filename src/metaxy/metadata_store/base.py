@@ -1,29 +1,29 @@
-"""Abstract base class for metadata storage backends."""
+"""Base class for metadata storage backends."""
 
 from __future__ import annotations
 
-from abc import ABC, abstractmethod
-from collections.abc import Iterator, Mapping, Sequence
-from contextlib import AbstractContextManager, contextmanager
-from datetime import datetime, timezone
+from collections.abc import Generator, Mapping, Sequence
+from contextlib import AbstractContextManager, ExitStack, contextmanager
+from datetime import UTC, datetime
 from types import TracebackType
-from typing import TYPE_CHECKING, Any, Literal, TypeAlias, TypeVar, cast, overload
+from typing import TYPE_CHECKING, Any, Literal, Self, TypeAlias, cast, overload
 
 import narwhals as nw
 from narwhals.typing import Frame, FrameT, IntoFrame
-from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
-from typing_extensions import Self
 
 from metaxy._decorators import public
-from metaxy.config import MetaxyConfig
+from metaxy.config import MetaxyConfig, StoreConfig
+from metaxy.metadata_store.connector import Connector
 from metaxy.metadata_store.exceptions import (
     FeatureNotFoundError,
     StoreNotOpenError,
     SystemDataNotFoundError,
     VersioningEngineMismatchError,
 )
+from metaxy.metadata_store.query_engine import QueryEngine
+from metaxy.metadata_store.storage import Storage
 from metaxy.metadata_store.system.keys import METAXY_SYSTEM_KEY_PREFIX
+from metaxy.metadata_store.table_ref import SQLTableRef
 from metaxy.metadata_store.types import AccessMode
 from metaxy.metadata_store.utils import (
     empty_frame_like,
@@ -58,60 +58,6 @@ from metaxy.versioning.types import HashAlgorithm, Increment, LazyIncrement
 
 if TYPE_CHECKING:
     from metaxy.ext.polars.versioning import PolarsVersioningEngine
-
-
-def _is_map_column(df: Frame, col_name: str) -> bool:
-    """Check if a column in a narwhals frame is a Map type.
-
-    Returns False immediately if enable_map_datatype is not set.
-    Delegates to find_map_columns for backend-specific detection.
-    """
-    if not MetaxyConfig.get().enable_map_datatype:
-        return False
-
-    from metaxy.utils.dataframes import find_map_columns
-
-    return col_name in find_map_columns(df)
-
-
-# TypeVar for config types - used for typing from_config method
-MetadataStoreConfigT = TypeVar("MetadataStoreConfigT", bound="MetadataStoreConfig")
-
-
-@public
-class MetadataStoreConfig(BaseSettings):
-    """Base configuration class for metadata stores.
-
-    This class defines common configuration fields shared by all metadata store types.
-    Store-specific config classes should inherit from this and add their own fields.
-
-    Example:
-        ```toml title="metaxy.toml"
-        [stores.dev]
-        type = "metaxy.ext.duckdb.DuckDBMetadataStore"
-
-        [stores.dev.config]
-        database = "metadata.db"
-        hash_algorithm = "md5"
-        ```
-    """
-
-    model_config = SettingsConfigDict(frozen=True, extra="forbid")
-
-    fallback_stores: list[str] = Field(
-        default_factory=list,
-        description="List of fallback store names to search when features are not found in the current store.",
-    )
-
-    hash_algorithm: HashAlgorithm | None = Field(
-        default=None,
-        description="Hash algorithm for versioning. If None, uses store's default.",
-    )
-
-    versioning_engine: Literal["auto", "native", "polars"] = Field(
-        default="auto",
-        description="Which versioning engine to use: 'auto' (prefer native), 'native', or 'polars'.",
-    )
 
 
 VersioningEngineOptions: TypeAlias = Literal["auto", "native", "polars"]
@@ -159,21 +105,35 @@ def _cast_present_system_columns(
     return df
 
 
+def _by_field_columns_to_maps(df: Frame) -> Frame:
+    """Convert Struct `*_by_field` columns of in-memory and Polars frames to `Map(String, value)`.
+
+    This is the frame contract of [`Connector.write`][metaxy.metadata_store.connector.Connector.write].
+    Lazy SQL frames are left as they are: their connectors convert them in SQL.
+    """
+    import polars as pl
+
+    from metaxy.utils._arrow_map import convert_structs_to_maps
+
+    by_field_columns = [METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD]
+    schema = df.collect_schema()
+    if not any(isinstance(schema.get(name), nw.Struct) for name in by_field_columns):
+        return df
+    native = df.to_native()
+    if isinstance(native, pl.DataFrame | pl.LazyFrame):
+        return nw.from_native(convert_structs_to_maps(native, by_field_columns))
+    if isinstance(df, nw.DataFrame):
+        return nw.from_native(convert_structs_to_maps(df.to_polars(), by_field_columns))
+    return df
+
+
 @public
-class MetadataStore(ABC):
-    """
-    Abstract base class for metadata storage backends.
-    """
-
-    # Subclasses can override this to disable auto_create_tables warning
-    # Set to False for stores where table creation is not applicable
-    _should_warn_auto_create_tables: bool = True
-
-    # Subclasses must define the versioning engine class to use
-    versioning_engine_cls: type[VersioningEngine]
+class MetadataStore:
+    """Base class for metadata storage backends."""
 
     def __init__(
         self,
+        engine: QueryEngine,
         *,
         name: str | None = None,
         hash_algorithm: HashAlgorithm | None = None,
@@ -181,6 +141,8 @@ class MetadataStore(ABC):
         fallback_stores: Sequence[MetadataStore | str] | None = None,
         auto_create_tables: bool | None = None,
         materialization_id: str | None = None,
+        storage: Storage | None = None,
+        fallback_storage: Sequence[Storage] = (),
     ):
         """
         Initialize the metadata store.
@@ -201,6 +163,7 @@ class MetadataStore(ABC):
             fallback_stores: Ordered list of read-only fallback stores.
                 Used when upstream features are not in this store.
                 `VersioningEngineMismatchError` is not raised when reading from fallback stores.
+                A fallback store that a read reaches stays open until this store closes.
             auto_create_tables: Whether to automatically create tables when writing new features.
                 If not provided, the global Metaxy configuration `auto_created_tables` option will
                 be used (which can be set via `METAXY_AUTO_CREATE_TABLES` env var).
@@ -212,20 +175,40 @@ class MetadataStore(ABC):
             materialization_id: Optional external orchestration ID.
                 If provided, all metadata writes will include this ID in the `metaxy_materialization_id` column.
                 Can be overridden per [`MetadataStore.write`][metaxy.MetadataStore.write] call.
+            engine: Query engine that runs versioning and performs I/O.
+            storage: Primary storage. All writes, deletes and drops go here, and it is read first.
+                If not provided, the engine's native storage is used.
+            fallback_storage: Ordered read-only storages, read through the same engine.
+                A feature is read from the first storage (primary first) that has it.
+                Unlike `fallback_stores`, these share the engine, so reads stay lazy.
+                All storages must hold metadata hashed with this store's hash algorithm.
 
         Raises:
             ValueError: If fallback stores use different hash algorithms or truncation lengths
+            NoConnectorError: If the engine has no connector for one of the storages.
+            ReadOnlyStorageError: If the engine can only read the primary storage.
             VersioningEngineMismatchError: If the versioning engine is attempted to be switched
                 to Polars and `versioning_engine` is set to `native`.
         """
         self._name = name
         self._is_open = False
+        self._engine_session: AbstractContextManager[Any] | None = None
         self._mode_stack: list[AccessMode] = []
         self._versioning_engine = versioning_engine
         self._materialization_id = materialization_id
         self._exit_stack: list[AbstractContextManager[Any]] = []
+        self._fallback_sessions = ExitStack()
+        self._held_fallbacks: list[MetadataStore] = []
         self._transaction_timestamp: datetime | None = None
         self._soft_delete_in_progress: bool = False
+        self._engine: QueryEngine[Any] = engine
+        self._storage: Storage | None = storage if storage is not None else engine.native_storage()
+        self._fallback_storage: tuple[Storage, ...] = tuple(fallback_storage)
+        if self._storage is not None:
+            engine.get_writer(self._storage)
+        for fallback in self._fallback_storage:
+            engine.get_connector(fallback)
+        self._versioning_engine_cls = engine._versioning_engine_cls
 
         if auto_create_tables is None:
             from metaxy.config import MetaxyConfig
@@ -235,16 +218,21 @@ class MetadataStore(ABC):
             self.auto_create_tables = auto_create_tables
 
         if hash_algorithm is None:
-            hash_algorithm = self._get_default_hash_algorithm()
+            hash_algorithm = engine.get_default_hash_algorithm()
         self.hash_algorithm = hash_algorithm
 
         from metaxy.metadata_store.fallback import FallbackStoreList
 
-        self.fallback_stores: FallbackStoreList = (
+        self._fallback_stores = (
             fallback_stores
             if isinstance(fallback_stores, FallbackStoreList)
             else FallbackStoreList(fallback_stores or [])
         )
+
+    @property
+    def fallback_stores(self) -> Sequence[MetadataStore]:
+        """Stores that features are read from when this store does not have them, in order."""
+        return self._fallback_stores
 
     @overload
     def resolve_update(
@@ -404,7 +392,7 @@ class MetadataStore(ABC):
             if isinstance(samples, (nw.DataFrame, nw.LazyFrame)):
                 samples_nw = samples
             else:
-                samples_nw = nw.from_native(samples)  # ty: ignore[invalid-assignment]
+                samples_nw = nw.from_native(samples)
 
         # Normalize filter keys to FeatureKey
         normalized_filters: dict[FeatureKey, list[nw.Expr]] = {}
@@ -421,7 +409,7 @@ class MetadataStore(ABC):
         if self._is_system_table(feature_key):
             raise NotImplementedError("Delete operations are not yet supported for system tables.")
         graph = current_graph()
-        plan = graph.get_feature_plan(feature_key)
+        plan = graph._get_feature_plan(feature_key)
 
         # Root features without samples: error (samples required)
         if not plan.deps and samples_nw is None:
@@ -464,7 +452,7 @@ class MetadataStore(ABC):
                 filtered_samples = samples_nw.filter(current_feature_filters)
 
             # fill in METAXY_PROVENANCE column if it's missing (e.g. for root features)
-            samples_nw = self.hash_struct_version_column(
+            samples_nw = self._hash_struct_version_column(
                 plan,
                 df=filtered_samples,
                 struct_column=METAXY_PROVENANCE_BY_FIELD,
@@ -555,23 +543,12 @@ class MetadataStore(ABC):
             for upstream_key, df in upstream_by_key.items():
                 upstream_by_key[upstream_key] = switch_implementation_to_polars(df)
 
-        # Convert _by_field Struct columns to Map when enable_map_datatype is set.
         # User-provided samples may have these as Struct (the natural Polars literal form);
         # the store normalizes them to Map so downstream processing and output are consistent.
-        if MetaxyConfig.get().enable_map_datatype and samples_nw is not None:
-            import polars as pl
+        if samples_nw is not None:
+            samples_nw = _by_field_columns_to_maps(samples_nw)
 
-            native = samples_nw.to_native()
-            if isinstance(native, (pl.DataFrame, pl.LazyFrame)):
-                from metaxy.utils._arrow_map import convert_structs_to_maps
-
-                native = convert_structs_to_maps(
-                    native,
-                    columns=[METAXY_PROVENANCE_BY_FIELD, METAXY_DATA_VERSION_BY_FIELD],
-                )
-                samples_nw = nw.from_native(native)
-
-        with self.create_versioning_engine(plan=plan, implementation=implementation) as engine:
+        with self._create_versioning_engine(plan=plan, implementation=implementation) as engine:
             if skip_comparison:
                 # Skip comparison: return all upstream samples as added
                 if samples_nw is not None:
@@ -686,7 +663,7 @@ class MetadataStore(ABC):
 
         feature_key = self._resolve_feature_key(feature)
         graph = current_graph()
-        plan = graph.get_feature_plan(feature_key)
+        plan = graph._get_feature_plan(feature_key)
 
         # Use native implementation if DataFrame matches, otherwise fall back to Polars
         implementation = self.native_implementation()
@@ -694,14 +671,14 @@ class MetadataStore(ABC):
             implementation = nw.Implementation.POLARS
             df = switch_implementation_to_polars(df)  # ty: ignore[no-matching-overload]
 
-        with self.create_versioning_engine(plan=plan, implementation=implementation) as engine:
+        with self._create_versioning_engine(plan=plan, implementation=implementation) as engine:
             # Validate required upstream columns exist
             expected_columns = {
                 dep.feature: engine.get_renamed_data_version_by_field_col(dep.feature)
                 for dep in (plan.feature_deps or [])
             }
 
-            df_columns = set(df.collect_schema().names())  # ty: ignore[invalid-argument-type]
+            df_columns = set(df.collect_schema().names())
             missing_columns = [
                 f"{col} (from upstream feature {key.to_string()})"
                 for key, col in expected_columns.items()
@@ -776,7 +753,8 @@ class MetadataStore(ABC):
             feature_version: Explicit feature_version to filter by (mutually exclusive with with_feature_history=False)
             filters: Sequence of Narwhals filter expressions to apply to this feature.
                 Example: `[nw.col("x") > 10, nw.col("y") < 5]`
-            columns: Subset of columns to include. Metaxy's system columns are always included.
+            columns: Subset of columns to return. When set, the result contains only these columns. Name each
+                Metaxy system column that you need.
             allow_fallback: Whether to allow fallback to upstream stores if the requested feature is not found in the current store.
             with_feature_history: If True, include rows from all historical feature versions.
                 By default (False), only returns rows with the currently registered feature version.
@@ -879,12 +857,17 @@ class MetadataStore(ABC):
         if lazy_frame is not None and not is_system_table:
             # Deduplicate first, then filter soft-deleted rows
             if not with_sample_history:
-                id_cols = list(self._resolve_feature_plan(feature_key).feature.id_columns)
+                spec = self._resolve_feature_plan(feature_key).feature
+                # All rows of a sample share their partition column values, so grouping by the partition columns as
+                # well keeps the same rows, and lets query engines push filters on partition columns into the scans.
+                group_columns = list(
+                    dict.fromkeys([*spec.id_columns, *(partition.column for partition in spec.partitions)])
+                )
                 # Treat soft-deletes like hard deletes by ordering on the
                 # most recent lifecycle timestamp.
-                lazy_frame = self.versioning_engine_cls.keep_latest_by_group(
+                lazy_frame = self._versioning_engine_cls.keep_latest_by_group(
                     df=lazy_frame,
-                    group_columns=id_cols,
+                    group_columns=group_columns,
                     timestamp_columns=[METAXY_DELETED_AT, METAXY_UPDATED_AT],
                 )
 
@@ -909,26 +892,13 @@ class MetadataStore(ABC):
                 return lazy_frame, self
             return lazy_frame
 
-        # Try fallback stores (opened on demand)
+        # Try fallback stores, which stay open until this store closes
         if allow_fallback:
             for store in self.fallback_stores:
                 try:
-                    # Open fallback store on demand for reading
-                    with store:
-                        # Use full read to handle nested fallback chains
-                        if with_store_info:
-                            return store.read(
-                                feature,
-                                feature_version=feature_version,
-                                filters=filters,
-                                columns=columns,
-                                allow_fallback=True,
-                                with_feature_history=with_feature_history,
-                                with_sample_history=with_sample_history,
-                                include_soft_deleted=include_soft_deleted,
-                                with_store_info=True,
-                            )
-                        return store.read(
+                    # Use full read to handle nested fallback chains
+                    if with_store_info:
+                        return self._open_fallback(store).read(
                             feature,
                             feature_version=feature_version,
                             filters=filters,
@@ -937,7 +907,18 @@ class MetadataStore(ABC):
                             with_feature_history=with_feature_history,
                             with_sample_history=with_sample_history,
                             include_soft_deleted=include_soft_deleted,
+                            with_store_info=True,
                         )
+                    return self._open_fallback(store).read(
+                        feature,
+                        feature_version=feature_version,
+                        filters=filters,
+                        columns=columns,
+                        allow_fallback=True,
+                        with_feature_history=with_feature_history,
+                        with_sample_history=with_sample_history,
+                        include_soft_deleted=include_soft_deleted,
+                    )
                 except FeatureNotFoundError:
                     # Try next fallback store
                     continue
@@ -1083,63 +1064,49 @@ class MetadataStore(ABC):
             )
 
     @classmethod
-    @abstractmethod
-    def config_model(cls) -> type[MetadataStoreConfig]:
-        """Return the configuration model class for this store type.
+    def from_config(cls, config: StoreConfig, **kwargs: Any) -> Self:
+        """Create a store from its configuration.
 
-        Subclasses must override this to return their specific config class.
-
-        Returns:
-            The config class type (e.g., DuckDBMetadataStoreConfig)
-
-        Note:
-            Subclasses override this with a more specific return type.
-            Type checkers may show a warning about incompatible override,
-            but this is intentional - each store returns its own config type.
-        """
-        ...
-
-    @classmethod
-    def from_config(cls, config: MetadataStoreConfig, **kwargs: Any) -> Self:
-        """Create a store instance from a configuration object.
-
-        This method creates a store by:
-        1. Converting the config to a dict
-        2. Resolving fallback store names to actual store instances
-        3. Calling the store's __init__ with the config parameters
+        Fallback store names are resolved through the active [`MetaxyConfig`][metaxy.MetaxyConfig].
 
         Args:
-            config: Configuration object (should be the type returned by config_model())
+            config: The store configuration.
             **kwargs: Additional arguments passed directly to the store constructor
-                (e.g., materialization_id for runtime parameters not in config)
-
-        Returns:
-            A new store instance configured according to the config object
+                (e.g., `name` or `materialization_id`).
 
         Example:
-            <!-- skip next -->
             ```python
-            from metaxy.ext.duckdb import (
-                DuckDBMetadataStore,
-                DuckDBMetadataStoreConfig,
-            )
+            config = mx.StoreConfig(engine={"type": "metaxy.ext.duckdb.engine.DuckDBEngine", "database": ":memory:"})
 
-            config = DuckDBMetadataStoreConfig(
-                database="metadata.db",
-                fallback_stores=["prod"],
-            )
-
-            store = DuckDBMetadataStore.from_config(config)
+            store = mx.MetadataStore.from_config(config)
             ```
         """
         from metaxy.metadata_store.fallback import FallbackStoreList
 
-        config_dict = config.model_dump(exclude_unset=True)
-        fallback_store_names = config_dict.pop("fallback_stores", [])
-        store = cls(**config_dict, **kwargs)
-        if fallback_store_names:
-            store.fallback_stores = FallbackStoreList(
-                fallback_store_names,
+        connectors = [component.build() for component in config.connectors]
+        for connector in connectors:
+            if not isinstance(connector, Connector):
+                raise TypeError(f"`connectors` must build Connectors, got {type(connector).__name__}.")
+        engine = config.engine.build(connectors=connectors) if connectors else config.engine.build()
+        if not isinstance(engine, QueryEngine):
+            raise TypeError(f"`engine` must build a QueryEngine, got {type(engine).__name__}.")
+        storage = config.storage.build() if config.storage is not None else None
+        fallback_storage = [component.build() for component in config.fallback_storage]
+        for built in [storage, *fallback_storage]:
+            if built is not None and not isinstance(built, Storage):
+                raise TypeError(f"Storages must build a Storage, got {type(built).__name__}.")
+        store = cls(
+            engine,
+            storage=storage,
+            fallback_storage=fallback_storage,
+            hash_algorithm=config.hash_algorithm,
+            versioning_engine=config.versioning_engine,
+            auto_create_tables=config.auto_create_tables,
+            **kwargs,
+        )
+        if config.fallback_stores:
+            store._fallback_stores = FallbackStoreList(
+                config.fallback_stores,
                 config=MetaxyConfig.get(),
                 parent_hash_algorithm=store.hash_algorithm,
             )
@@ -1169,60 +1136,57 @@ class MetadataStore(ABC):
         cls = self.__class__
         return f"{cls.__module__}.{cls.__qualname__}"
 
+    @property
+    def engine(self) -> QueryEngine[Any]:
+        """The query engine that runs versioning and performs I/O."""
+        return self._engine
+
+    @property
+    def storage(self) -> Storage | None:
+        """The primary storage, or `None` if the engine has no native storage and none was given."""
+        return self._storage
+
+    @property
+    def fallback_storage(self) -> tuple[Storage, ...]:
+        """The read-only storages, in read order after the primary storage."""
+        return self._fallback_storage
+
+    @property
+    def engine_type(self) -> str:
+        """Fully qualified class name of the query engine."""
+        cls = self._engine.__class__
+        return f"{cls.__module__}.{cls.__qualname__}"
+
     def _format_display_with_name(self, display_str: str) -> str:
         """Format display string with optional name prefix."""
         if self._name is not None:
             return f"[{self._name}] {display_str}"
         return display_str
 
-    @abstractmethod
     def _get_default_hash_algorithm(self) -> HashAlgorithm:
-        """Get the default hash algorithm for this store type.
-
-        Returns:
-            Default hash algorithm
-        """
-        pass
+        """Return the default hash algorithm for this store type."""
+        return self._engine.get_default_hash_algorithm()
 
     def native_implementation(self) -> nw.Implementation:
         """Get the native Narwhals implementation for this store's backend."""
-        return self.versioning_engine_cls.implementation()
-
-    @abstractmethod
-    @contextmanager
-    def _create_versioning_engine(self, plan: FeaturePlan) -> Iterator[VersioningEngine]:
-        """Create provenance engine for this store as a context manager.
-
-        Args:
-            plan: Feature plan for the feature we're tracking provenance for
-
-        Yields:
-            VersioningEngine instance appropriate for this store's backend.
-            - For SQL stores (DuckDB, ClickHouse): Returns IbisVersioningEngine
-            - For in-memory/Polars stores: Returns PolarsVersioningEngine
-
-        Raises:
-            NotImplementedError: If provenance tracking not supported by this store
-
-        Example:
-            <!-- skip next -->
-            ```python
-            with self._create_versioning_engine(plan) as engine:
-                result = engine.resolve_update(...)
-            ```
-        """
-        ...
+        return self._versioning_engine_cls.implementation()
 
     @contextmanager
-    def _create_polars_versioning_engine(self, plan: FeaturePlan) -> Iterator[PolarsVersioningEngine]:
+    def _create_native_versioning_engine(self, plan: FeaturePlan) -> Generator[VersioningEngine]:
+        """Create a backend-specific versioning engine as a context manager."""
+        with self._engine._create_versioning_engine(plan) as ve:
+            yield ve
+
+    @contextmanager
+    def _create_polars_versioning_engine(self, plan: FeaturePlan) -> Generator[PolarsVersioningEngine]:
         from metaxy.ext.polars.versioning import PolarsVersioningEngine
 
         yield PolarsVersioningEngine(plan=plan)
 
     @contextmanager
-    def create_versioning_engine(
+    def _create_versioning_engine(
         self, plan: FeaturePlan, implementation: nw.Implementation
-    ) -> Iterator[VersioningEngine | PolarsVersioningEngine]:
+    ) -> Generator[VersioningEngine | PolarsVersioningEngine]:
         """
         Creates an appropriate provenance engine.
 
@@ -1239,21 +1203,21 @@ class MetadataStore(ABC):
         if implementation == nw.Implementation.POLARS:
             cm = self._create_polars_versioning_engine(plan)
         elif implementation == self.native_implementation():
-            cm = self._create_versioning_engine(plan)
+            cm = self._create_native_versioning_engine(plan)
         else:
             cm = self._create_polars_versioning_engine(plan)
 
         with cm as engine:
             yield engine
 
-    def hash_struct_version_column(
+    def _hash_struct_version_column(
         self,
         plan: FeaturePlan,
         df: Frame,
         struct_column: str,
         hash_column: str,
     ) -> Frame:
-        with self.create_versioning_engine(plan, df.implementation) as engine:
+        with self._create_versioning_engine(plan, df.implementation) as engine:
             from metaxy.ext.polars.versioning import PolarsVersioningEngine
 
             if isinstance(engine, PolarsVersioningEngine) and df.implementation != nw.Implementation.POLARS:
@@ -1275,7 +1239,7 @@ class MetadataStore(ABC):
             )
 
     @contextmanager
-    def open(self, mode: AccessMode = "r") -> Iterator[Self]:
+    def open(self, mode: AccessMode = "r") -> Generator[Self]:
         """Open/initialize the store for operations.
 
         Context manager that opens the store with specified access mode.
@@ -1290,32 +1254,50 @@ class MetadataStore(ABC):
         Note:
             Users should prefer using `with store:` pattern except when write access mode is needed.
         """
-        self._mode_stack.append(mode)
+        with self._session(mode, held=False):
+            yield self
+
+    @contextmanager
+    def _session(self, mode: AccessMode, *, held: bool) -> Generator[None]:
+        """Keep the store open for the duration of the context.
+
+        A held session sits below the sessions of the caller, so it keeps the store open
+        and does not change the access mode of the caller.
+        """
+        self._mode_stack.insert(0 if held else len(self._mode_stack), mode)
         try:
             if len(self._mode_stack) == 1:
                 self._open(mode)
                 self._is_open = True
                 self._validate_after_open()
-            yield self
+            yield
         finally:
-            self._mode_stack.pop()
+            self._mode_stack.pop(0 if held else -1)
             if not self._mode_stack:
-                self._close()
-                self._is_open = False
+                try:
+                    self._fallback_sessions.close()
+                finally:
+                    self._held_fallbacks.clear()
+                    self._is_open = False
+                    self._close()
 
-    @abstractmethod
+    def _open_fallback(self, store: MetadataStore) -> MetadataStore:
+        """Open a fallback store and keep it open until this store closes."""
+        if store not in self._held_fallbacks:
+            self._fallback_sessions.enter_context(store._session("r", held=True))
+            self._held_fallbacks.append(store)
+        return store
+
     def _open(self, mode: AccessMode) -> None:
-        """Open backend-specific connection/resources.
+        """Open a session of the query engine."""
+        self._engine_session = self._engine.session(mode)
+        self._engine_session.__enter__()
 
-        Args:
-            mode: Access mode for this connection session.
-        """
-        ...
-
-    @abstractmethod
     def _close(self) -> None:
-        """Close backend-specific connection/resources."""
-        ...
+        """Close the session of the query engine."""
+        if self._engine_session is not None:
+            self._engine_session.__exit__(None, None, None)
+            self._engine_session = None
 
     def __enter__(self) -> Self:
         """Enter context manager - opens store in READ mode by default.
@@ -1336,7 +1318,7 @@ class MetadataStore(ABC):
         When fallback stores are lazy (not yet resolved), hash algorithm checks
         are deferred to FallbackStoreList._resolve() at resolution time.
         """
-        stores_resolved = self.fallback_stores.all_resolved
+        stores_resolved = self._fallback_stores.all_resolved
         self.validate_hash_algorithm(check_fallback_stores=stores_resolved)
 
         if stores_resolved:
@@ -1413,18 +1395,27 @@ class MetadataStore(ABC):
                 fallback.validate_hash_algorithm(check_fallback_stores=False)
 
     def _validate_hash_algorithm_support(self) -> None:
-        """Validate that the configured hash algorithm is supported.
-
-        Default implementation does nothing (assumes all algorithms supported).
-        Subclasses can override to check algorithm support.
-
-        Raises:
-            Exception: If hash algorithm is not supported
-        """
-        # Default: no validation (assume all algorithms supported)
-        pass
+        """Validate that the configured hash algorithm is supported."""
+        self._engine.validate_hash_algorithm_support(self.hash_algorithm)
 
     # ========== Helper Methods ==========
+
+    def _read_storages(self) -> tuple[Storage, ...]:
+        """Return the storages in read order: the primary storage, then the fallback storages."""
+        primary = () if self._storage is None else (self._storage,)
+        return (*primary, *self._fallback_storage)
+
+    def _find_read_storage(self, key: FeatureKey) -> Storage | None:
+        """Return the first storage in read order that has `key`, or `None`."""
+        return next((sc for sc in self._read_storages() if self._engine.has_feature(key, sc)), None)
+
+    def _write_storage(self) -> Storage:
+        """Return the primary storage, the only storage that is written to."""
+        if self._storage is None:
+            raise ValueError(
+                f"{self._engine.__class__.__name__} has no native storage. Pass `storage` to the MetadataStore."
+            )
+        return self._storage
 
     def _is_system_table(self, feature_key: FeatureKey) -> bool:
         """Check if feature key is a system table."""
@@ -1449,12 +1440,12 @@ class MetadataStore(ABC):
         feature_key = self._resolve_feature_key(feature)
         # Then get the plan
         graph = current_graph()
-        return graph.get_feature_plan(feature_key)
+        return graph._get_feature_plan(feature_key)
 
     # ========== Core CRUD Operations ==========
 
     @contextmanager
-    def _shared_transaction_timestamp(self, *, soft_delete: bool = False) -> Iterator[datetime]:
+    def _shared_transaction_timestamp(self, *, soft_delete: bool = False) -> Generator[datetime]:
         """Context manager that establishes a shared timestamp for a write transaction.
 
         All write operations (write, delete with soft=True) within
@@ -1476,7 +1467,7 @@ class MetadataStore(ABC):
             yield self._transaction_timestamp
         else:
             # Start new transaction
-            self._transaction_timestamp = datetime.now(timezone.utc)
+            self._transaction_timestamp = datetime.now(UTC)
             if soft_delete:
                 self._soft_delete_in_progress = True
             try:
@@ -1485,26 +1476,17 @@ class MetadataStore(ABC):
                 self._transaction_timestamp = None
                 self._soft_delete_in_progress = False
 
-    @abstractmethod
-    def _write_feature(
-        self,
-        feature_key: FeatureKey,
-        df: Frame,
-        **kwargs: Any,
-    ) -> None:
-        """
-        Internal write implementation (backend-specific).
-
-        Backends may convert to their specific type if needed (e.g., Polars, Ibis).
-
-        Args:
-            feature_key: Feature key to write to
-            df: [Narwhals](https://narwhals-dev.github.io/narwhals/)-compatible DataFrame with metadata to write
-            **kwargs: Backend-specific parameters
-
-        Note: Subclasses implement this for their storage backend.
-        """
-        pass
+    def _write_feature(self, feature_key: FeatureKey, df: Frame) -> None:
+        """Write metadata for a feature to the primary storage."""
+        self._engine.write(
+            feature_key,
+            _by_field_columns_to_maps(nw.from_native(df)),
+            self._write_storage(),
+            auto_create_tables=self.auto_create_tables,
+            partitions=None
+            if self._is_system_table(feature_key)
+            else self._resolve_feature_plan(feature_key).feature.partitions,
+        )
 
     def _add_system_columns(
         self,
@@ -1591,7 +1573,7 @@ class MetadataStore(ABC):
                     message=f"It should have been created by a prior `MetadataStore.resolve_update` call. Re-crearing it from `{METAXY_PROVENANCE_BY_FIELD}` Did you drop it on the way?",
                 )
 
-            df = self.hash_struct_version_column(
+            df = self._hash_struct_version_column(
                 plan=plan,
                 df=df,
                 struct_column=METAXY_PROVENANCE_BY_FIELD,
@@ -1640,7 +1622,7 @@ class MetadataStore(ABC):
                 .alias(METAXY_DATA_VERSION_BY_FIELD)
             )
             if METAXY_DATA_VERSION not in columns:
-                df = self.hash_struct_version_column(
+                df = self._hash_struct_version_column(
                     plan=self._resolve_feature_plan(feature_key),
                     df=df,
                     struct_column=METAXY_DATA_VERSION_BY_FIELD,
@@ -1682,7 +1664,7 @@ class MetadataStore(ABC):
 
         # Check that metaxy_provenance_by_field is a struct or map
         provenance_dtype = schema[METAXY_PROVENANCE_BY_FIELD]
-        if not isinstance(provenance_dtype, nw.Struct) and not _is_map_column(df, METAXY_PROVENANCE_BY_FIELD):
+        if not isinstance(provenance_dtype, (nw.Struct, nw.Map)):
             raise MetadataSchemaError(
                 f"'{METAXY_PROVENANCE_BY_FIELD}' column must be a Struct or Map, got {provenance_dtype}"
             )
@@ -1706,33 +1688,17 @@ class MetadataStore(ABC):
         # System tables don't need metaxy_provenance_by_field column
         pass
 
-    @abstractmethod
     def _drop_feature(self, feature_key: FeatureKey) -> None:
-        """Drop/delete all metadata for a feature.
+        """Drop all metadata for a feature."""
+        self._engine.drop(feature_key, self._write_storage())
 
-        Backend-specific implementation for dropping feature metadata.
-
-        Args:
-            feature_key: The feature key to drop metadata for
-        """
-        pass
-
-    @abstractmethod
     def _delete_feature(
         self,
         feature_key: FeatureKey,
         filters: Sequence[nw.Expr] | None,
-        *,
-        with_feature_history: bool,
     ) -> None:
-        """Backend-specific hard delete implementation.
-
-        Args:
-            feature_key: Feature to delete from
-            filters: Optional Narwhals expressions to filter records; None or empty deletes all
-            with_feature_history: If True, delete across all feature versions. If False, only current version.
-        """
-        raise NotImplementedError(f"{self.__class__.__name__} does not yet support hard delete.")
+        """Hard-delete metadata matching filters."""
+        self._engine.delete(feature_key, self._write_storage(), filters)
 
     def drop_feature_metadata(self, feature: CoercibleToFeatureKey) -> None:
         """Drop all metadata for a feature.
@@ -1818,16 +1784,16 @@ class MetadataStore(ABC):
                 version_filter = nw.col(METAXY_FEATURE_VERSION) == current_graph().get_feature_version(feature_key)
                 filter_list = [version_filter, *filter_list]
 
-            self._delete_feature(feature_key, filter_list, with_feature_history=with_feature_history)
+            self._delete_feature(feature_key, filter_list)
 
     @public
     def rebase(
         self,
         feature: CoercibleToFeatureKey,
-        df: FrameT,
+        df: nw.DataFrame[Any] | nw.LazyFrame[Any],
         *,
         to_feature_version: str | None = None,
-    ) -> FrameT:
+    ) -> nw.LazyFrame[Any]:
         """Rebase metadata from one feature version to another.
 
         Recalculates Metaxy versioning columns for the desired feature version.
@@ -1854,7 +1820,7 @@ class MetadataStore(ABC):
                 the store's system storage.
         """
         feature_key = self._resolve_feature_key(feature)
-        plan = current_graph().get_feature_plan(feature_key)
+        plan = current_graph()._get_feature_plan(feature_key)
 
         if not plan.deps:
             raise ValueError(
@@ -1901,7 +1867,7 @@ class MetadataStore(ABC):
 
         # Null out data_version where it matches provenance (default, not user-overridden)
         # so _add_system_columns fills them from new provenance after write
-        working = df.with_columns(  # ty: ignore[invalid-argument-type]
+        working = df.with_columns(
             nw.when(nw.col(METAXY_DATA_VERSION) == nw.col(METAXY_PROVENANCE))
             .then(nw.lit(None, dtype=nw.String))
             .otherwise(nw.col(METAXY_DATA_VERSION))
@@ -1928,11 +1894,14 @@ class MetadataStore(ABC):
 
         # Join fresh provenance onto the user data from the original frame.
         # Only take provenance columns from increment.new; everything else comes from working.
-        id_columns = list(plan.feature.id_columns)
+        # Provenance is computed per input unit (e.g. the parent for expansion, the group for
+        # aggregation), so join on the input ID columns with one row per unit.
+        target_plan = target_graph._get_feature_plan(feature_key)
+        join_columns = target_plan.input_id_columns or list(target_plan.feature.id_columns)
         provenance_columns = [METAXY_PROVENANCE, METAXY_PROVENANCE_BY_FIELD]
         rebased = working.lazy().join(
-            increment.new.select([*id_columns, *provenance_columns]),
-            on=id_columns,
+            increment.new.select([*join_columns, *provenance_columns]).unique(subset=join_columns),
+            on=join_columns,
             how="inner",
         )
 
@@ -1941,7 +1910,6 @@ class MetadataStore(ABC):
             nw.lit(target_project_version).alias(METAXY_PROJECT_VERSION),
         )
 
-    @abstractmethod
     def _read_feature(
         self,
         feature: CoercibleToFeatureKey,
@@ -1950,19 +1918,16 @@ class MetadataStore(ABC):
         columns: Sequence[str] | None = None,
         **kwargs: Any,
     ) -> nw.LazyFrame[Any] | None:
-        """
-        Read metadata from THIS store only without using any fallbacks stores.
+        """Read metadata from this store's storages, without fallback stores.
 
-        Args:
-            feature: Feature to read metadata for
-            filters: List of Narwhals filter expressions for this specific feature.
-            columns: Subset of columns to return
-            **kwargs: Backend-specific parameters
-
-        Returns:
-            Narwhals LazyFrame with metadata, or None if feature not found in the store
+        Storages are tried in read order; the first one that has the feature is read.
         """
-        pass
+        feature_key = self._resolve_feature_key(feature)
+        for sc in self._read_storages():
+            df = self._engine.read(feature_key, sc, filters=filters, columns=columns)
+            if df is not None:
+                return df
+        return None
 
     def read_feature_schema_from_store(
         self,
@@ -2013,33 +1978,51 @@ class MetadataStore(ABC):
             return self._has_feature_impl(feature)
         else:
             for store in self.fallback_stores:
-                if store.has_feature(feature, check_fallback=True):
-                    return True
+                with store:
+                    if store.has_feature(feature, check_fallback=True):
+                        return True
 
         return False
 
-    @abstractmethod
     def _has_feature_impl(self, feature: CoercibleToFeatureKey) -> bool:
-        """Implementation of _has_feature.
+        """Check whether a feature exists in the primary or a fallback storage."""
+        return self._find_read_storage(self._resolve_feature_key(feature)) is not None
 
-        Args:
-            feature: Feature to check
+    @property
+    def sqlalchemy_url(self) -> str:
+        """Return the SQLAlchemy connection URL for this store.
 
-        Returns:
-            True if feature exists, False otherwise
+        Delegates to the query engine. Raises ValueError if the engine
+        does not support SQLAlchemy URLs (e.g. Polars-only stores).
         """
-        pass
+        if hasattr(self._engine, "sqlalchemy_url"):
+            return str(self._engine.sqlalchemy_url)
+        raise ValueError(f"{self._engine.__class__.__name__} does not provide a sqlalchemy_url")
 
-    @abstractmethod
+    def get_table_ref(self, key: FeatureKey) -> SQLTableRef:
+        """Return the reference to the SQL table that holds `key` in the primary storage.
+
+        Raises:
+            TypeError: If the primary storage does not store features in SQL tables.
+        """
+        table_ref = self._write_storage().resolve(key)
+        if not isinstance(table_ref, SQLTableRef):
+            raise TypeError(f"{type(self._storage).__name__} does not store features in SQL tables.")
+        return table_ref
+
+    def get_table_name(self, key: FeatureKey) -> str:
+        """Return the unqualified name of the SQL table that holds `key` in the primary storage.
+
+        Use [`get_table_ref`][metaxy.MetadataStore.get_table_ref] for the database that holds it.
+        """
+        return self.get_table_ref(key).table_name
+
     def display(self) -> str:
-        """Return a human-readable display string for this store.
+        """Return a human-readable display string for this store."""
+        from metaxy.metadata_store.utils import sanitize_uri
 
-        Used in warnings, logs, and CLI output to identify the store.
-
-        Returns:
-            Display string (e.g., "DuckDBMetadataStore(database=/path/to/db.duckdb)")
-        """
-        pass
+        storages = ", ".join(sanitize_uri(sc.display()) for sc in self._read_storages())
+        return f"{type(self).__name__}(engine={self._engine.display()}, storage=[{storages}])"
 
     def __repr__(self) -> str:
         """Return the display string with optional name prefix."""
@@ -2108,17 +2091,13 @@ class MetadataStore(ABC):
         return result
 
     def _get_store_metadata_impl(self, feature_key: CoercibleToFeatureKey) -> dict[str, Any]:
-        """Implementation of get_store_metadata for this specific store type.
-
-        Override in subclasses to return store-specific metadata.
-
-        Args:
-            feature_key: Feature to get metadata for
-
-        Returns:
-            Dictionary with store-specific metadata
-        """
-        return {}
+        """Return store-specific metadata for a feature."""
+        resolved_key = self._resolve_feature_key(feature_key)
+        # Finding the storage that holds the feature needs a connection. The store can be closed when
+        # the caller asks for its metadata, so the store opens itself for the lookup.
+        with self:
+            storage = self._find_read_storage(resolved_key) or self._write_storage()
+            return self._engine.get_store_metadata(resolved_key, storage)
 
     def get_store_info(self, feature_key: CoercibleToFeatureKey) -> dict[str, Any]:
         """Build a dictionary with store identification and feature-specific metadata.
@@ -2167,7 +2146,7 @@ class MetadataStore(ABC):
 
         key = self._resolve_feature_key(feature_key)
         graph = current_graph()
-        plan = graph.get_feature_plan(key)
+        plan = graph._get_feature_plan(key)
 
         # Get the columns that define input units from the feature plan
         input_id_columns = plan.input_id_columns

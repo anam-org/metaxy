@@ -24,28 +24,28 @@
     ]),
     'versions': list([
       dict({
-        'feature_key': 'upstream',
-        'metaxy_definition_version': 'a4354d3c',
-        'metaxy_feature_version': '414ff48a',
-        'metaxy_project_version': '4f7133cd',
-      }),
-      dict({
         'feature_key': 'downstream',
-        'metaxy_definition_version': '313e1641',
+        'metaxy_definition_version': '84090a5e',
         'metaxy_feature_version': 'd4bebcbe',
-        'metaxy_project_version': '4f7133cd',
+        'metaxy_project_version': 'ad172d3b',
       }),
       dict({
         'feature_key': 'upstream',
-        'metaxy_definition_version': 'fb62c0eb',
+        'metaxy_definition_version': '17222b12',
         'metaxy_feature_version': '414ff48a',
-        'metaxy_project_version': '3721af47',
+        'metaxy_project_version': 'ad172d3b',
       }),
       dict({
         'feature_key': 'downstream',
-        'metaxy_definition_version': '25d49159',
+        'metaxy_definition_version': '83018e5e',
         'metaxy_feature_version': 'd4bebcbe',
-        'metaxy_project_version': '3721af47',
+        'metaxy_project_version': 'f3ab473f',
+      }),
+      dict({
+        'feature_key': 'upstream',
+        'metaxy_definition_version': '6af238a6',
+        'metaxy_feature_version': '414ff48a',
+        'metaxy_project_version': 'f3ab473f',
       }),
     ]),
   })

@@ -16,10 +16,12 @@ from metaxy import (
     FieldKey,
     FieldSpec,
 )
-from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+from metaxy.ext.delta import DeltaStorage
+from metaxy.ext.polars.engine import PolarsEngine
 from metaxy.metadata_store import (
     FeatureNotFoundError,
     MetadataSchemaError,
+    MetadataStore,
     StoreNotOpenError,
 )
 from metaxy.utils import collect_to_polars
@@ -118,8 +120,8 @@ def UpstreamFeatureB(features: dict[str, type[BaseFeature]]) -> type[BaseFeature
 
 @pytest.fixture
 def populated_store(
-    UpstreamFeatureA: type[BaseFeature], make_upstream_a_data: Callable[..., pl.DataFrame], store: DeltaMetadataStore
-) -> Iterator[DeltaMetadataStore]:
+    UpstreamFeatureA: type[BaseFeature], make_upstream_a_data: Callable[..., pl.DataFrame], store: MetadataStore
+) -> Iterator[MetadataStore]:
     """Store with sample upstream data."""
     with store.open("w"):
         # Add upstream feature A
@@ -139,11 +141,19 @@ def multi_env_stores(
     UpstreamFeatureA: type[BaseFeature],
     make_upstream_a_data: Callable[..., pl.DataFrame],
     tmp_path: Path,
-) -> Iterator[dict[str, DeltaMetadataStore]]:
+) -> Iterator[dict[str, MetadataStore]]:
     """Multi-environment store setup (prod, staging, dev)."""
-    prod = DeltaMetadataStore(root_path=tmp_path / "delta_prod")
-    staging = DeltaMetadataStore(root_path=tmp_path / "delta_staging", fallback_stores=[prod])
-    dev = DeltaMetadataStore(root_path=tmp_path / "delta_dev", fallback_stores=[staging])
+    prod = MetadataStore(engine=PolarsEngine(), storage=DeltaStorage(location=str(tmp_path / "delta_prod")))
+    staging = MetadataStore(
+        engine=PolarsEngine(),
+        storage=DeltaStorage(location=str(tmp_path / "delta_staging")),
+        fallback_stores=[prod],
+    )
+    dev = MetadataStore(
+        engine=PolarsEngine(),
+        storage=DeltaStorage(location=str(tmp_path / "delta_dev")),
+        fallback_stores=[staging],
+    )
 
     with prod.open("w"):
         # Populate prod with upstream data
@@ -161,7 +171,7 @@ def multi_env_stores(
 
 
 def test_write_and_read(
-    store: DeltaMetadataStore, UpstreamFeatureA: type[BaseFeature], make_upstream_a_data: Callable[..., pl.DataFrame]
+    store: MetadataStore, UpstreamFeatureA: type[BaseFeature], make_upstream_a_data: Callable[..., pl.DataFrame]
 ) -> None:
     """Test basic write and read operations."""
     with store.open("w"):
@@ -179,7 +189,7 @@ def test_write_and_read(
         assert "metaxy_provenance_by_field" in result.columns
 
 
-def test_write_invalid_schema(store: DeltaMetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
+def test_write_invalid_schema(store: MetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
     """Test that writing without provenance_by_field column raises error."""
     with store.open("w"):
         invalid_df = pl.DataFrame(
@@ -194,7 +204,7 @@ def test_write_invalid_schema(store: DeltaMetadataStore, UpstreamFeatureA: type[
 
 
 def test_write_append(
-    store: DeltaMetadataStore,
+    store: MetadataStore,
     UpstreamFeatureA: type[BaseFeature],
     make_upstream_a_data: Callable[..., pl.DataFrame],
 ) -> None:
@@ -219,7 +229,7 @@ def test_write_append(
         assert set(result["sample_uid"].to_list()) == {1, 2, 3, 4}
 
 
-def test_read_with_filters(populated_store: DeltaMetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
+def test_read_with_filters(populated_store: MetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
     """Test reading with Polars filter expressions."""
     with populated_store.open("w"):
         result = collect_to_polars(populated_store.read(UpstreamFeatureA, filters=[nw.col("sample_uid") > 1]))
@@ -228,7 +238,7 @@ def test_read_with_filters(populated_store: DeltaMetadataStore, UpstreamFeatureA
         assert set(result["sample_uid"].to_list()) == {2, 3}
 
 
-def test_read_with_column_selection(populated_store: DeltaMetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
+def test_read_with_column_selection(populated_store: MetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
     """Test reading specific columns."""
     with populated_store.open("w"):
         result = collect_to_polars(
@@ -239,7 +249,7 @@ def test_read_with_column_selection(populated_store: DeltaMetadataStore, Upstrea
         assert "path" not in result.columns
 
 
-def test_read_nonexistent_feature(store: DeltaMetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
+def test_read_nonexistent_feature(store: MetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
     """Test that reading nonexistent feature raises error."""
     with store.open("w"):
         with pytest.raises(FeatureNotFoundError):
@@ -250,7 +260,7 @@ def test_read_nonexistent_feature(store: DeltaMetadataStore, UpstreamFeatureA: t
 
 
 def test_has_feature_local(
-    populated_store: DeltaMetadataStore, UpstreamFeatureA: type[BaseFeature], UpstreamFeatureB: type[BaseFeature]
+    populated_store: MetadataStore, UpstreamFeatureA: type[BaseFeature], UpstreamFeatureB: type[BaseFeature]
 ) -> None:
     """Test has_feature for local store."""
     with populated_store.open("w"):
@@ -259,7 +269,7 @@ def test_has_feature_local(
 
 
 def test_has_feature_with_fallback(
-    multi_env_stores: dict[str, DeltaMetadataStore],
+    multi_env_stores: dict[str, MetadataStore],
     UpstreamFeatureA: type[BaseFeature],
     UpstreamFeatureB: type[BaseFeature],
 ) -> None:
@@ -277,9 +287,7 @@ def test_has_feature_with_fallback(
 # Fallback Store Tests
 
 
-def test_read_from_fallback(
-    multi_env_stores: dict[str, DeltaMetadataStore], UpstreamFeatureA: type[BaseFeature]
-) -> None:
+def test_read_from_fallback(multi_env_stores: dict[str, MetadataStore], UpstreamFeatureA: type[BaseFeature]) -> None:
     """Test reading from fallback store."""
     dev = multi_env_stores["dev"]
     staging = multi_env_stores["staging"]
@@ -291,7 +299,7 @@ def test_read_from_fallback(
         assert len(result) == 3
 
 
-def test_read_no_fallback(multi_env_stores: dict[str, DeltaMetadataStore], UpstreamFeatureA: type[BaseFeature]) -> None:
+def test_read_no_fallback(multi_env_stores: dict[str, MetadataStore], UpstreamFeatureA: type[BaseFeature]) -> None:
     """Test that allow_fallback=False doesn't check fallback stores."""
     dev = multi_env_stores["dev"]
 
@@ -301,7 +309,7 @@ def test_read_no_fallback(multi_env_stores: dict[str, DeltaMetadataStore], Upstr
 
 
 def test_soft_delete_from_fallback_creates_soft_deletion_marker(
-    multi_env_stores: dict[str, DeltaMetadataStore], UpstreamFeatureA
+    multi_env_stores: dict[str, MetadataStore], UpstreamFeatureA
 ) -> None:
     """Soft delete should allow targeting fallback data and write markers locally."""
     dev = multi_env_stores["dev"]
@@ -340,7 +348,7 @@ def test_soft_delete_from_fallback_creates_soft_deletion_marker(
 
 
 def test_write_to_dev_not_prod(
-    multi_env_stores: dict[str, DeltaMetadataStore],
+    multi_env_stores: dict[str, MetadataStore],
     UpstreamFeatureA: type[BaseFeature],
     UpstreamFeatureB: type[BaseFeature],
 ) -> None:
@@ -371,7 +379,7 @@ def test_write_to_dev_not_prod(
 # Store Open/Close Tests
 
 
-def test_store_not_open_write_raises(store: DeltaMetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
+def test_store_not_open_write_raises(store: MetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
     """Test that writing to a closed store raises StoreNotOpenError."""
     metadata = pl.DataFrame(
         {
@@ -388,23 +396,21 @@ def test_store_not_open_write_raises(store: DeltaMetadataStore, UpstreamFeatureA
         store.write(UpstreamFeatureA, metadata)
 
 
-def test_store_not_open_read_raises(populated_store: DeltaMetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
+def test_store_not_open_read_raises(populated_store: MetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
     """Test that reading from a closed store raises StoreNotOpenError."""
     # Store is already closed after fixture setup
     with pytest.raises(StoreNotOpenError, match="must be opened before use"):
         populated_store.read(UpstreamFeatureA)
 
 
-def test_store_not_open_has_feature_raises(
-    populated_store: DeltaMetadataStore, UpstreamFeatureA: type[BaseFeature]
-) -> None:
+def test_store_not_open_has_feature_raises(populated_store: MetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
     """Test that has_feature on a closed store raises StoreNotOpenError."""
     with pytest.raises(StoreNotOpenError, match="must be opened before use"):
         populated_store.has_feature(UpstreamFeatureA)
 
 
 def test_store_context_manager_opens_and_closes(
-    store: DeltaMetadataStore,
+    store: MetadataStore,
 ) -> None:
     """Test that context manager properly opens and closes store."""
     # Initially closed
@@ -418,7 +424,7 @@ def test_store_context_manager_opens_and_closes(
     assert not store._is_open
 
 
-def test_write_casts_null_typed_system_columns(store: DeltaMetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
+def test_write_casts_null_typed_system_columns(store: MetadataStore, UpstreamFeatureA: type[BaseFeature]) -> None:
     """Test that system columns with Null dtype are cast to correct types."""
     # Create a DataFrame with Null-typed system columns
     # This can happen with empty frames or certain Polars operations
@@ -462,7 +468,7 @@ def test_write_casts_null_typed_system_columns(store: DeltaMetadataStore, Upstre
 
 
 def test_resolve_update_accepts_feature_key(
-    populated_store: DeltaMetadataStore, features: dict[str, type[BaseFeature]]
+    populated_store: MetadataStore, features: dict[str, type[BaseFeature]]
 ) -> None:
     """Test that resolve_update accepts FeatureKey in addition to feature class."""
     # UpstreamFeatureA = features["UpstreamFeatureA"]

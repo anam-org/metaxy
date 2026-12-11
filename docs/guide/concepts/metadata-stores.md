@@ -7,13 +7,15 @@ description: "Learn how to use Metadata Stores."
 
 Metaxy abstracts interactions with metadata stored in external systems such as databases, files, or object stores, through a unified interface: [`MetadataStore`][metaxy.MetadataStore]. `MetadataStore` is implemented to satisfy [storage design choices](../../metaxy/design.md#storage).
 
+Every metadata store is a `MetadataStore` built from a **query engine**, which runs versioning and performs I/O, and a **storage**, which describes where the metadata lives. For example, the DuckDB engine stores metadata in its database, and the Polars engine can store it in Delta tables. Learn more in [External Storage](./external-storage.md).
+
 All operations with metadata stores may reference features as one of the supported [syntactic sugar](./syntactic-sugar.md#features) alternatives. In practice, it is typically convenient to either use feature classes or stringified feature keys.
 
 Metadata accept [Narwhals-compatible](https://narwhals-dev.github.io/narwhals/) dataframes and return Narwhals dataframes. In practice, we have tested Metaxy with Pandas, Polars and Ibis dataframes.
 
 ## Instantiation
 
-There are generally two ways to create a `MetadataStore`. We are going to demonstrate both with [DeltaLake](../../integrations/metadata-stores/storage/delta.md) as an example.
+There are generally two ways to create a `MetadataStore`. We are going to demonstrate both with [DeltaLake](../../integrations/metadata-stores/storage-formats/delta.md) as an example.
 
 <!-- dprint-ignore-start -->
 
@@ -22,9 +24,13 @@ There are generally two ways to create a `MetadataStore`. We are going to demons
 1. Using the Python API directly:
 
     ```py
-    from metaxy.ext.polars.handlers.delta import DeltaMetadataStore
+    from metaxy.ext.polars.engine import PolarsEngine
+    from metaxy.ext.delta import DeltaStorage
 
-    store = DeltaMetadataStore(root_path="/path/to/directory")
+    store = mx.MetadataStore(
+        engine=PolarsEngine(),
+        storage=DeltaStorage(location="/path/to/directory"),
+    )
     ```
 
 2. Via Metaxy [configuration](../../reference/configuration.md):
@@ -32,9 +38,12 @@ There are generally two ways to create a `MetadataStore`. We are going to demons
     First, create a `metaxy.toml` file:
 
     ```toml title="metaxy.toml"
-    [stores.dev]
-    type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-    root_path = "/path/to/directory"
+    [stores.dev.engine]
+    type = "metaxy.ext.polars.engine.PolarsEngine"
+
+    [stores.dev.storage]
+    type = "metaxy.ext.delta.DeltaStorage"
+    location = "/path/to/directory"
     ```
 
     Now the metadata store can be constructed from a [`MetaxyConfig`][metaxy.MetaxyConfig] instance.
@@ -97,6 +106,39 @@ Metadata can be retrieved using the [`MetadataStore.read`][metaxy.MetadataStore.
     ```
 
 By default, Metaxy drops historical records with the same feature version, which makes the `write`-`read` sequence idempotent for an outside observer.
+
+## Partitioning
+
+Set `partitions` in a [`FeatureSpec`][metaxy.FeatureSpec] to store the feature in partitioned tables.
+
+Each [`Partition`][metaxy.Partition] has a `name`, a `column`, and a `transform`. The transform derives the partition value from the column. `"identity"` uses the value as it is. `"year"`, `"month"`, `"day"`, and `"hour"` truncate a date or timestamp. A string is an identity partition on the column with that name.
+
+!!! example
+
+    <!-- skip next -->
+    ```py
+    class Recording(
+        mx.BaseFeature,
+        spec=mx.FeatureSpec(
+            key="recording",
+            id_columns=["recording_id"],
+            partitions=["dataset", mx.Partition(name="day", column="recorded_at", transform="day")],
+        ),
+    ):
+        recording_id: str
+        dataset: str
+        recorded_at: datetime
+    ```
+
+!!! note "Store support"
+
+    Stores with native partitioning create partitioned tables. For example, Iceberg supports every transform, Delta Lake supports only `"identity"`, and LanceDB has no partitioned tables.
+
+Filters on partition columns in [`MetadataStore.read`][metaxy.MetadataStore.read] read only the matching partitions. For example, `store.read(Recording, filters=[nw.col("dataset") == "a"])` skips the tables' other `dataset` partitions.
+
+!!! warning "Partition columns must not change"
+
+    All rows of a sample must have the same values in the partition columns. Metaxy does not check this. If a sample's partition column changes, reads return one row of the sample for each value.
 
 ## Resolving Incremental Updates
 
@@ -275,13 +317,21 @@ Example Metaxy configuration:
 
 ```toml title="metaxy.toml"
 [stores.dev]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-root_path = "${HOME}/.metaxy/dev"
 fallback_stores = ["prod"]
 
-[stores.prod]
-type = "metaxy.ext.polars.handlers.delta.DeltaMetadataStore"
-root_path = "s3://my-prod-bucket/metaxy"
+[stores.dev.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.dev.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "${HOME}/.metaxy/dev"
+
+[stores.prod.engine]
+type = "metaxy.ext.polars.engine.PolarsEngine"
+
+[stores.prod.storage]
+type = "metaxy.ext.delta.DeltaStorage"
+location = "s3://my-prod-bucket/metaxy"
 ```
 
 !!! warning
@@ -292,55 +342,30 @@ Metaxy doesn't mix metadata from different stores: either the entire feature is 
 
 Fallback stores can be chained at arbitrary depth.
 
-## `Map` Datatype
-
-Metaxy uses dictionary-like columns internally for Metaxy's field-level versioning columns. Most storage systems and Apache Arrow represent have native support for the [`Map`](https://arrow.apache.org/docs/python/generated/pyarrow.map_.html) type, but [Polars doesn't](https://github.com/pola-rs/polars/issues/8385). Polars converts `Map` columns to `List(Struct(key, value))` (physically equivalent to `Map`). This means that:
-
-1. user-defined `Map` columns lose their type when round-tripped through Polars
-
-2. Metaxy has to represent field-versioning columns as `Struct` instead, which is very much not ideal as the fields **will** change over time, causing problems with some storage systems.
-
 !!! note
 
-    This is also known as "The `Map` Hell" problem (the term invented by me).
+    Metaxy opens a fallback store when a read first reaches it and keeps it open until the primary store closes.
+    A fallback store that does not hold the feature also stays open.
+    Lazy frames that come from a fallback store therefore stay valid for the whole session of the primary store.
+    The fallback store is then open for reading, and its connection can block writers to the same database.
+    To write to it, close the primary store first.
 
-### Experimental `Map` Datatype Support
+!!! tip
 
-These problems can be solved with the [`enable_map_datatype`](../../reference/configuration.md#metaxy.config.MetaxyConfig.enable_map_datatype) configuration option:
+    A store can also read from [fallback storages](./external-storage.md#fallback-storages) through its own query engine, which keeps reads lazy.
 
-```toml title="metaxy.toml"
-enable_map_datatype = true
-```
+## `Map` Datatype
 
-!!! warning "Experimental"
+Metaxy uses dictionary-like columns internally for its field-level versioning columns. Most storage systems and Apache Arrow have native support for the [`Map`](https://arrow.apache.org/docs/python/generated/pyarrow.map_.html) datatype that expresses exactly that.
 
-    `Map` datatype support is experimental and requires the [`narwhals-map`](https://pypi.org/project/narwhals-map/) and [`polars-map`](https://pypi.org/project/polars-map/) packages to be installed. They are shipped with `metaxy[map]` extra.
+!!! note "Stores with no `Map` support"
+    Stores whose storage engine has no native `Map` type still present `Map` columns to Metaxy: they convert the versioning columns to a storable representation on write and reconstruct `Map` on read.
 
-When enabled, Metaxy uses [`narwhals-map`](https://pypi.org/project/narwhals-map/) to represent `Map` columns as `narwhals_map.Map` across all dataframe backends. Metadata stores consume and return Narwhals frames with `narwhals_map.Map` and `polars_map.Map` columns, keeping `Map` columns intact across operations and preserving user-defined `Map` columns.
+    For example, the [PostgreSQL metadata store](../../integrations/metadata-stores/query-engines/databases/postgresql/index.md) stores them as JSON.
 
-The following metadata stores support `Map` columns when `enable_map_datatype` is enabled:
+## External Storage
 
-- [DuckDB](../../integrations/metadata-stores/databases/duckdb.md)
-- [ClickHouse](../../integrations/metadata-stores/databases/clickhouse.md)
-- [Delta Lake](../../integrations/metadata-stores/storage/delta.md)
-- [Apache Iceberg](../../integrations/metadata-stores/storage/iceberg.md)
-
-!!! info "`Map` support in Narwhals"
-
-    Narwhals does not have native `Map` support yet (see the [tracking issue](https://github.com/narwhals-dev/narwhals/issues/3525)). Metaxy uses [`narwhals-map`](https://pypi.org/project/narwhals-map/) to bridge this gap, providing a `narwhals_map.Map` datatype and the `nw.Expr.map` namespace for working with `Map` columns across backends.
-
-!!! tip "Collecting results with `Map` columns"
-
-    Standard `narwhals.DataFrame.to_polars()` and other conversion methods are not aware of `narwhals_map.Map` columns and will lose them when converting from other dataframe backends.
-    Use [`collect_to_polars`][metaxy.utils.collect_to_polars] or [`collect_to_arrow`][metaxy.utils.collect_to_arrow] to materialize lazy frames while preserving `Map` columns.
-
-    <!-- skip next -->
-    ```py
-    from metaxy.utils import collect_to_polars, collect_to_arrow
-
-    df = collect_to_polars(lazy_frame)    # -> pl.DataFrame with `polars_map.Map` columns
-    table = collect_to_arrow(lazy_frame)  # -> pa.Table with native `MapArray` columns
-    ```
+A metadata store can keep its metadata in external storage, such as an object store, and process it with a query engine of your choice, such as DuckDB. See [External Storage](./external-storage.md) to learn how to set this up.
 
 ## Metadata Store Implementations
 

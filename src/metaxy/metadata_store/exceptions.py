@@ -78,6 +78,20 @@ class TableNotFoundError(MetadataStoreError):
 
 
 @public
+class NoConnectorError(MetadataStoreError):
+    """No Connector registered for the requested storage format."""
+
+    pass
+
+
+@public
+class ReadOnlyStorageError(MetadataStoreError):
+    """The query engine can only read the storage, but the operation writes to it."""
+
+    pass
+
+
+@public
 class VersioningEngineMismatchError(Exception):
     """Raised when versioning_engine='native' is requested but data has wrong implementation."""
 
