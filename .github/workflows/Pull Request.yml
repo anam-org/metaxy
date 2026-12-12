@@ -69,18 +69,25 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
-      pages: read
+      deployments: read
       pull-requests: write
     steps:
-      # The push to gh-pages starts a GitHub Pages build, which takes a few minutes to go live.
-      # Any build created after the current gh-pages head was committed includes this preview.
+      # The Pages build API can report an error even when the deployment succeeded.
+      # Check the Pages deployment for the latest gh-pages commit, which includes this preview.
       - name: Wait for GitHub Pages to publish the preview
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          pushed_at=$(gh api "repos/$REPO/commits/gh-pages" --jq .commit.committer.date)
-          until [ "$(gh api "repos/$REPO/pages/builds/latest" --jq "select(.status == \"built\" and .created_at >= \"$pushed_at\") | .status")" = built ]; do
+          while true; do
+            sha=$(gh api "repos/$REPO/commits/gh-pages" --jq .sha)
+            deployment=$(gh api "repos/$REPO/deployments?environment=github-pages&sha=$sha&per_page=1" --jq '.[0].id // empty')
+            if [ -n "$deployment" ]; then
+              state=$(gh api "repos/$REPO/deployments/$deployment/statuses?per_page=1" --jq '.[0].state // empty')
+              if [ "$state" = success ]; then
+                break
+              fi
+            fi
             sleep 10
           done
 

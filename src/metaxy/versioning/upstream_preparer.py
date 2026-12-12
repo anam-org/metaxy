@@ -154,10 +154,11 @@ class UpstreamPreparer(Generic[FrameT]):
         result = dict(dfs)
 
         for feature_key, renamed_df in dfs.items():
+            # Aggregation lineage can already have reduced these columns away
             cols_to_drop = self.engine.feature_transformers_by_key[feature_key].aggregation_order_columns
             if cols_to_drop:
                 result[feature_key] = RenamedDataFrame(
-                    df=renamed_df.df.drop(*cols_to_drop),
+                    df=renamed_df.df.drop(*cols_to_drop, strict=False),
                     id_column_tracker=renamed_df.id_column_tracker,
                 )
 

@@ -245,6 +245,7 @@ class MetadataStore:
         target_filters: Sequence[nw.Expr] | None = None,
         lazy: Literal[False] = False,
         versioning_engine: Literal["auto", "native", "polars"] | None = None,
+        reduce_aggregation_rows: bool | None = None,
         skip_comparison: bool = False,
         **kwargs: Any,
     ) -> Increment: ...
@@ -260,6 +261,7 @@ class MetadataStore:
         target_filters: Sequence[nw.Expr] | None = None,
         lazy: Literal[True],
         versioning_engine: Literal["auto", "native", "polars"] | None = None,
+        reduce_aggregation_rows: bool | None = None,
         skip_comparison: bool = False,
         **kwargs: Any,
     ) -> LazyIncrement: ...
@@ -274,6 +276,7 @@ class MetadataStore:
         target_filters: Sequence[nw.Expr] | None = None,
         lazy: bool = False,
         versioning_engine: Literal["auto", "native", "polars"] | None = None,
+        reduce_aggregation_rows: bool | None = None,
         skip_comparison: bool = False,
         staleness_predicates: Sequence[nw.Expr] | None = None,
         **kwargs: Any,
@@ -313,6 +316,8 @@ class MetadataStore:
                 Example: `[nw.col("height").is_null()]`
             lazy: Whether to return a [`LazyIncrement`][metaxy.versioning.types.LazyIncrement] or a [`Increment`][metaxy.versioning.types.Increment].
             versioning_engine: Override the store's versioning engine for this operation.
+            reduce_aggregation_rows: Use one row per aggregation group and omit non-group upstream
+                columns. Overrides the active Metaxy configuration when set.
             skip_comparison: If True, skip the increment comparison logic and return all
                 upstream samples in `increment.new`. The `changed` and `removed` frames will
                 be empty.
@@ -383,7 +388,8 @@ class MetadataStore:
         # 1. `resolve_update` is typically only called once at the start of the workflow
         # 2. `resolve_update` is already doing heavy computations so an extra little call won't hurt performance
         # 3. it is extremely important to get the result right
-        if MetaxyConfig.get(_allow_default_config=True).sync:
+        config = MetaxyConfig.get(_allow_default_config=True)
+        if config.sync:
             sync_external_features(self)
 
         # Convert samples to Narwhals frame if not already
@@ -549,6 +555,9 @@ class MetadataStore:
             samples_nw = _by_field_columns_to_maps(samples_nw)
 
         with self._create_versioning_engine(plan=plan, implementation=implementation) as engine:
+            engine.reduce_aggregation_rows = (
+                config.reduce_aggregation_rows if reduce_aggregation_rows is None else reduce_aggregation_rows
+            )
             if skip_comparison:
                 # Skip comparison: return all upstream samples as added
                 if samples_nw is not None:

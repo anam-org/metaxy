@@ -128,6 +128,34 @@
     ```
 
 
+::: metaxy.config.MetaxyConfig.reduce_aggregation_rows
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    reduce_aggregation_rows = false
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy]
+    reduce_aggregation_rows = false
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_REDUCE_AGGREGATION_ROWS=false
+    ```
+
+
 ::: metaxy.config.MetaxyConfig.auto_create_tables
     options:
         heading_level: 4

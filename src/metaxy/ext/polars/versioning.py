@@ -1,6 +1,6 @@
 """Polars implementation of VersioningEngine."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import cast
 
 import narwhals as nw
@@ -132,6 +132,23 @@ class PolarsVersioningEngine(VersioningEngine):
         df_pl = df_pl.with_columns(concat_expr.alias(target_column))
 
         return cast(FrameT, nw.from_native(df_pl))
+
+    def concat_strings_by_group(
+        self,
+        df: FrameT,
+        columns: Mapping[str, str],
+        group_by_columns: list[str],
+        order_by_columns: list[str],
+        separator: str = "|",
+    ) -> FrameT:
+        """Reduce to one row per group and concatenate string values with a Polars `group_by`."""
+        assert df.implementation == nw.Implementation.POLARS, "Only Polars DataFrames are accepted"
+        df_pl = cast(pl.DataFrame | pl.LazyFrame, df.to_native())
+        result = df_pl.group_by(group_by_columns).agg(
+            pl.col(source).sort_by([*order_by_columns, *columns], nulls_last=True).str.join(separator).alias(target)
+            for source, target in columns.items()
+        )
+        return cast(FrameT, nw.from_native(result))
 
     @staticmethod
     def keep_latest_by_group(

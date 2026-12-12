@@ -49,6 +49,7 @@ class VersioningEngine(ABC):
     def __init__(self, plan: FeaturePlan):
         validate_column_configuration(plan)
         self.plan = plan
+        self.reduce_aggregation_rows = False
 
     @classmethod
     @abstractmethod
@@ -244,6 +245,34 @@ class VersioningEngine(ABC):
         """
         raise NotImplementedError()
 
+    def concat_strings_by_group(
+        self,
+        df: FrameT,
+        columns: Mapping[str, str],
+        group_by_columns: list[str],
+        order_by_columns: list[str],
+        separator: str = "|",
+    ) -> FrameT:
+        """Reduce a DataFrame to one row per group with concatenated string columns.
+
+        Used for aggregation lineage to combine provenance values from multiple
+        rows into a single deterministic string for hashing. Values are concatenated
+        in the order of `order_by_columns`, then of the source columns as tiebreaker,
+        with NULL values last. NULL values are skipped in the concatenation.
+        All backends use this order, so they produce the same strings.
+
+        Args:
+            df: Input DataFrame.
+            columns: Mapping from source string column to target column name.
+            group_by_columns: Columns defining the groups.
+            order_by_columns: Columns for deterministic ordering within groups.
+            separator: Separator between concatenated values.
+
+        Returns:
+            DataFrame with the group columns and the target columns, one row per group.
+        """
+        raise NotImplementedError(f"{type(self).__name__} does not support reduce_aggregation_rows.")
+
     @staticmethod
     @abstractmethod
     def keep_latest_by_group(
@@ -301,9 +330,8 @@ class VersioningEngine(ABC):
         """Aggregate metadata columns within groups for aggregation lineage.
 
         For N:1 aggregation relationships, this method combines provenance values
-        from multiple upstream rows into a single hash per group. Uses window
-        functions so all rows in the same group receive identical metadata values
-        without reducing the number of rows.
+        from multiple upstream rows into a single hash per group. With reduction
+        enabled, dependencies join at group level.
 
         Args:
             df: Input DataFrame with upstream metadata columns.
@@ -317,84 +345,61 @@ class VersioningEngine(ABC):
             hash_algorithm: Hash algorithm for combining values.
 
         Returns:
-            DataFrame with aggregated metadata columns (same row count as input).
+            Aggregated metadata with either the original rows or one row per group.
         """
         # Step 1: Extract each field value from metadata column to a temp column
-        extracted_cols: dict[str, str] = {fn: f"__extract_{fn}" for fn in upstream_field_names}
+        extracted_cols = {fn: f"__extract_{fn}" for fn in upstream_field_names}
         df = self._extract_metadata_fields(df, renamed_data_version_by_field_col, extracted_cols)
 
-        # Step 2: Use window function to aggregate within groups
-        aggregated_cols: dict[str, str] = {}  # field_name -> aggregated_col_name
-        for field_name, extracted_col in extracted_cols.items():
-            aggregated_col = f"__agg_{field_name}"
-            aggregated_cols[field_name] = aggregated_col
-
-            df = self.concat_strings_over_groups(
+        aggregated_cols = {fn: f"__agg_{fn}" for fn in upstream_field_names}
+        if self.reduce_aggregation_rows:
+            df = self.concat_strings_by_group(
                 df,
-                source_column=extracted_col,
-                target_column=aggregated_col,
+                columns={source: aggregated_cols[field] for field, source in extracted_cols.items()},
                 group_by_columns=group_columns,
                 order_by_columns=order_by_columns,
-                separator="|",
+            )
+        else:
+            for field, source in extracted_cols.items():
+                df = self.concat_strings_over_groups(
+                    df, source, aggregated_cols[field], group_columns, order_by_columns
+                )
+            df = df.drop(
+                renamed_data_version_by_field_col,
+                renamed_prov_by_field_col,
+                renamed_data_version_col,
+                renamed_prov_col,
+                *extracted_cols.values(),
             )
 
-        # Step 3: Hash each aggregated field
+        # Step 3: Hash each concatenated field
         hash_length = get_hash_truncation_length()
-        hashed_field_cols: dict[str, str] = {}  # field_name -> hashed_col_name
-
-        for field_name, aggregated_col in aggregated_cols.items():
-            hash_col = f"__hash_{field_name}"
-            hashed_field_cols[field_name] = hash_col
-
+        hashed_field_cols = {fn: f"__hash_{fn}" for fn in upstream_field_names}
+        for field_name, hash_col in hashed_field_cols.items():
             df = self.hash_string_column(
                 df,
-                aggregated_col,
+                aggregated_cols[field_name],
                 hash_col,
                 hash_algorithm,
                 truncate_length=hash_length,
             )
 
-        # Drop the original struct columns and temp columns, then rebuild structs
-        df = df.drop(
-            renamed_data_version_by_field_col,
-            renamed_prov_by_field_col,
-            renamed_data_version_col,
-            renamed_prov_col,
-            *extracted_cols.values(),
-            *aggregated_cols.values(),
-        )
-
-        # Build new Map columns from hashed fields
+        # Step 4: Build the Map columns and the sample-level hash over all fields in sorted order
         df = self.build_map_column(df, renamed_data_version_by_field_col, hashed_field_cols)
-        df = self.build_map_column(
-            df,
-            renamed_prov_by_field_col,
-            hashed_field_cols,
+        df = self.build_map_column(df, renamed_prov_by_field_col, hashed_field_cols)
+        sample_concat = nw.concat_str(
+            [nw.col(hashed_field_cols[fn]) for fn in sorted(upstream_field_names)], separator="|"
         )
-
-        # Compute sample-level data_version and provenance by hashing all fields together
-        # Pre-extract fields, then concatenate with separator and hash
-        sorted_fields = sorted(upstream_field_names)
-        temp_field_cols = {fn: f"__field_{fn}" for fn in sorted_fields}
-        df = self._extract_metadata_fields(df, renamed_data_version_by_field_col, temp_field_cols)
-        sample_concat = nw.concat_str([nw.col(c) for c in temp_field_cols.values()], separator="|")
-        df = df.with_columns(sample_concat.alias("__sample_concat"))
-
         df = self.hash_string_column(
-            df,
+            df.with_columns(sample_concat.alias("__sample_concat")),
             "__sample_concat",
             renamed_data_version_col,
             hash_algorithm,
             truncate_length=hash_length,
         )
-        df = df.with_columns(
-            nw.col(renamed_data_version_col).alias(renamed_prov_col),
+        return df.with_columns(nw.col(renamed_data_version_col).alias(renamed_prov_col)).drop(
+            "__sample_concat", *aggregated_cols.values(), *hashed_field_cols.values()
         )
-
-        # Drop temp columns
-        df = df.drop("__sample_concat", *hashed_field_cols.values(), *temp_field_cols.values())
-
-        return df
 
     def get_renamed_data_version_by_field_col(self, feature_key: FeatureKey) -> str:
         """Get the renamed data_version_by_field column name for an upstream feature."""

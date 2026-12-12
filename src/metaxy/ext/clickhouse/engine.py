@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, cast
 
 import narwhals as nw
@@ -24,8 +24,8 @@ if TYPE_CHECKING:
 class ClickHouseVersioningEngine(IbisVersioningEngine):
     """Versioning engine for ClickHouse backend.
 
-    Overrides concat_strings_over_groups to use ClickHouse-compatible
-    syntax with collect() (groupArray) + arrayStringConcat.
+    Overrides concat_strings_by_group because ClickHouse does not support an
+    ordered `group_concat`. It sorts a `groupArray` of tuples instead.
     """
 
     def concat_strings_over_groups(
@@ -65,6 +65,35 @@ class ClickHouseVersioningEngine(IbisVersioningEngine):
         ibis_table = ibis_table.mutate(**{target_column: concat_expr})
 
         return cast(FrameT, nw.from_native(ibis_table))
+
+    def concat_strings_by_group(
+        self,
+        df: FrameT,
+        columns: Mapping[str, str],
+        group_by_columns: list[str],
+        order_by_columns: list[str],
+        separator: str = "|",
+    ) -> FrameT:
+        """Reduce to one row per group and concatenate string values in sorted order."""
+        import ibis
+        import ibis.expr.types
+
+        assert df.implementation == nw.Implementation.IBIS, "Only Ibis DataFrames are accepted"
+        ibis_table: ibis.expr.types.Table = cast(ibis.expr.types.Table, df.to_native())
+
+        # One sorted array per group holds all source columns. Tuples sort lexicographically:
+        # order columns first, then the values as tiebreaker. arraySort puts NULL members last,
+        # like the other engines. arrayStringConcat skips NULL values, like group_concat.
+        members = {f"__o{i}": ibis_table[col] for i, col in enumerate(order_by_columns)}
+        members.update({f"__v{i}": ibis_table[source].cast("string") for i, source in enumerate(columns)})
+        sorted_members = ibis.struct(members).collect().sort()
+        result = ibis_table.group_by(group_by_columns).aggregate(
+            **{
+                target: sorted_members.map(lambda m, i=i: m[f"__v{i}"]).join(separator)
+                for i, target in enumerate(columns.values())
+            }
+        )
+        return cast(FrameT, nw.from_native(result))
 
 
 @public

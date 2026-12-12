@@ -1,3 +1,4 @@
+import narwhals as nw
 import polars as pl
 
 import metaxy as mx
@@ -56,7 +57,7 @@ def main():
 
     # Step 2: Compute speaker embeddings
     with store.open("w"):
-        increment = store.resolve_update(SpeakerEmbedding)
+        increment = store.resolve_update(SpeakerEmbedding, reduce_aggregation_rows=True)
 
         added_df = increment.new.to_polars()
         changed_df = increment.stale.to_polars()
@@ -75,6 +76,19 @@ def main():
         )
 
         if speakers_to_process:
+            # The increment has one row per speaker; load the recordings to aggregate
+            n_audio_by_speaker = dict(
+                store.read(
+                    Audio,
+                    columns=["audio_id", "speaker_id"],
+                    filters=[nw.col("speaker_id").is_in(speakers_to_process)],
+                )
+                .collect()
+                .to_polars()
+                .group_by("speaker_id")
+                .len()
+                .iter_rows()
+            )
             embedding_data = []
 
             for speaker_id in speakers_to_process:
@@ -85,7 +99,7 @@ def main():
                 provenance_by_field = speaker_rows["metaxy_provenance_by_field"][0]
                 provenance = speaker_rows["metaxy_provenance"][0]
 
-                n_audio = len(speaker_rows)
+                n_audio = n_audio_by_speaker[speaker_id]
                 print(
                     f"  Computing embedding for speaker {speaker_id} from {n_audio} audio recordings"
                 )

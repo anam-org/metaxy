@@ -2790,6 +2790,114 @@ class ResolveUpdateTests:
 
     # ============= STALENESS PREDICATES =============
 
+    def test_aggregation_lineage_two_deps_with_row_columns_give_one_row_per_group(
+        self,
+        store: MetadataStore,
+        graph: FeatureGraph,
+    ) -> None:
+        """Two aggregation deps that select per-row columns give one row per group.
+
+        The deps do not multiply to N1 × N2 rows, and only the changed group becomes stale.
+        """
+        from metaxy.config import MetaxyConfig
+        from metaxy.models.lineage import LineageRelationship
+
+        class Frames(
+            SampleFeature,
+            spec=SampleFeatureSpec(
+                key=FeatureKey(["nest_frames"]),
+                id_columns=("frame_id",),
+                fields=[FieldSpec(key=FieldKey(["pixels"]), code_version="1")],
+            ),
+        ):
+            pass
+
+        class Captions(
+            SampleFeature,
+            spec=SampleFeatureSpec(
+                key=FeatureKey(["nest_captions"]),
+                id_columns=("caption_id",),
+                fields=[FieldSpec(key=FieldKey(["text"]), code_version="1")],
+            ),
+        ):
+            pass
+
+        class Clip(
+            SampleFeature,
+            spec=SampleFeatureSpec(
+                key=FeatureKey(["nest_clip"]),
+                id_columns=("clip_id",),
+                deps=[
+                    FeatureDep(
+                        feature=Frames,
+                        select=("frame_path",),
+                        lineage=LineageRelationship.aggregation(on=["clip_id"]),
+                    ),
+                    FeatureDep(
+                        feature=Captions,
+                        select=("caption",),
+                        lineage=LineageRelationship.aggregation(on=["clip_id"]),
+                    ),
+                ],
+                fields=[FieldSpec(key=FieldKey(["summary"]), code_version="1")],
+            ),
+        ):
+            pass
+
+        with store.open("w"), graph.use():
+            store.write(
+                Frames,
+                pl.DataFrame(
+                    {
+                        "frame_id": ["f1", "f2", "f3", "f4", "f5"],
+                        "clip_id": ["c1", "c1", "c1", "c2", "c2"],
+                        "frame_path": ["/f1", "/f2", "/f3", "/f4", "/f5"],
+                        "metaxy_provenance_by_field": [{"pixels": f"p{i}"} for i in range(1, 6)],
+                    }
+                ),
+            )
+            store.write(
+                Captions,
+                pl.DataFrame(
+                    {
+                        "caption_id": ["k1", "k2", "k3", "k4"],
+                        "clip_id": ["c1", "c1", "c2", "c2"],
+                        "caption": ["a", "b", "c", "d"],
+                        "metaxy_provenance_by_field": [{"text": f"t{i}"} for i in range(1, 5)],
+                    }
+                ),
+            )
+
+            config = MetaxyConfig.get(_allow_default_config=True).model_copy(update={"reduce_aggregation_rows": True})
+            with config.use():
+                legacy = store.resolve_update(Clip, reduce_aggregation_rows=False).new
+                assert len(legacy) > 2
+                assert {"frame_path", "caption"} <= set(legacy.columns)
+                increment = store.resolve_update(Clip)
+            new = increment.new.lazy().collect().to_polars().sort("clip_id")
+            assert new["clip_id"].to_list() == ["c1", "c2"]
+            assert not {"frame_path", "caption"} & set(new.columns)
+            store.write(Clip, increment.new)
+
+            # Change one frame of clip c2 only
+            store.write(
+                Frames,
+                pl.DataFrame(
+                    {
+                        "frame_id": ["f5"],
+                        "clip_id": ["c2"],
+                        "frame_path": ["/f5"],
+                        "metaxy_provenance_by_field": [{"pixels": "p5_changed"}],
+                    }
+                ),
+            )
+            rerun = store.resolve_update(Clip, reduce_aggregation_rows=True)
+            assert len(rerun.new) == 0
+            stale = rerun.stale.lazy().collect().to_polars()
+            assert stale["clip_id"].to_list() == ["c2"]
+
+    # ============= STALENESS PREDICATES =============
+
     def test_predicate_marks_matching_records_as_stale(self, store: MetadataStore) -> None:
         """Records matching a staleness predicate should appear in inc.stale."""
         graph = FeatureGraph()
