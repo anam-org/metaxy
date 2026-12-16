@@ -26,6 +26,8 @@ Either TOML-based or environment-based configuration is **required** to use the 
 
     ```toml title="metaxy.toml"
     project = "my_package"
+    hash_algorithm = "xxhash32"
+    hash_truncation_length = 8
 
     [stores.dev.engine]
     type = "metaxy.ext.polars.engine.PolarsEngine"
@@ -34,6 +36,10 @@ Either TOML-based or environment-based configuration is **required** to use the 
     type = "metaxy.ext.delta.DeltaStorage"
     location = "${HOME}/.metaxy/metadata"
     ```
+
+Hash settings are attached to feature definitions when they are loaded, so stored definitions keep the settings that produced their hashes. If you omit `hash_algorithm`, Metaxy uses the default store’s algorithm when a store is configured and `xxhash32` otherwise.
+
+When upgrading an existing SQL metadata store, add the nullable columns `hash_algorithm` (string) and `hash_truncation_length` (integer) to the feature versions system table before the next graph push. The [SQLAlchemy integration](../integrations/plugins/sqlalchemy.md) includes both columns in its table metadata for Alembic. Historical rows with missing values use the store’s hash algorithm and the active truncation length.
 
 ### Configuration Priority
 

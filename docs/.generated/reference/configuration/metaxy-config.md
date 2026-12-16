@@ -100,6 +100,34 @@
     ```
 
 
+::: metaxy.config.MetaxyConfig.hash_algorithm
+    options:
+        heading_level: 4
+        show_root_heading: true
+        show_root_full_path: false
+        show_source: false
+
+
+=== "metaxy.toml"
+
+    ```toml
+    hash_algorithm = "..."
+    ```
+
+=== "pyproject.toml"
+
+    ```toml
+    [tool.metaxy]
+    hash_algorithm = "..."
+    ```
+
+=== "Environment Variable"
+
+    ```bash
+    export METAXY_HASH_ALGORITHM=...
+    ```
+
+
 ::: metaxy.config.MetaxyConfig.hash_truncation_length
     options:
         heading_level: 4

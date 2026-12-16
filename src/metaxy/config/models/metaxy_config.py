@@ -18,6 +18,7 @@ from pydantic_settings import (
 from typing_extensions import deprecated
 
 from metaxy._decorators import public
+from metaxy._hashing import HashAlgorithm
 from metaxy.config.metaxy_source import MetaxyTomlSource, discover_config_with_parents
 from metaxy.config.models.plugin_config import PluginConfig
 from metaxy.config.models.store_config import ComponentConfig, StoreConfig
@@ -190,6 +191,11 @@ class MetaxyConfig(BaseSettings):
         default_factory=dict,
         description="Configuration for Metaxy integrations with third-party tools",
         frozen=False,
+    )
+
+    hash_algorithm: HashAlgorithm | None = PydanticField(
+        default=None,
+        description="Hash algorithm attached to feature definitions. Defaults to the selected store's algorithm.",
     )
 
     hash_truncation_length: int = PydanticField(default=8, description="Truncate hash values to this length.", ge=8)
@@ -519,8 +525,7 @@ class MetaxyConfig(BaseSettings):
             Instantiated metadata store
 
         Raises:
-            InvalidConfigError: If the store is not found in config, if a store component cannot be built,
-                or if fallback stores have different hash algorithms than the parent store
+            InvalidConfigError: If the store is not found in config, or if a store component cannot be built
 
         Example:
             ```py
