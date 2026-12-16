@@ -48,6 +48,7 @@ nav = [
       { "Versioning" = "guide/concepts/versioning.md" },
       { "Metaxy Projects" = "guide/concepts/projects.md" },
       { "Filters" = "guide/concepts/filters.md" },
+      { "Metadata Queries" = "guide/concepts/metadata-queries.md" },
       { "Syntactic Sugar" = "guide/concepts/syntactic-sugar.md" },
     ] },
     { "⚙️ Application Lifecycle" = [
@@ -145,6 +146,7 @@ nav = [
         { "LineageRelationship" = "reference/api/definitions/relationship.md" },
         { "FeatureGraph" = "reference/api/definitions/graph.md" },
         { "Filters" = "reference/api/definitions/filters.md" },
+        { "MetadataQuery" = "reference/api/definitions/metadata-query.md" },
         { "FeatureSelection" = "reference/api/definitions/feature-selection.md" },
       ] },
       { "MetadataStore" = [

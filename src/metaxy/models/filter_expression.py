@@ -6,7 +6,7 @@ import narwhals as nw
 import sqlglot
 from pydantic import field_serializer, model_validator
 from sqlglot import exp
-from sqlglot.errors import ParseError
+from sqlglot.errors import ParseError, TokenError
 
 from metaxy._decorators import public
 from metaxy.models.bases import _FrozenBaseModel
@@ -78,7 +78,7 @@ def _parse_to_sqlglot_expression(filter_string: str) -> sqlglot.exp.Expression:
 
     try:
         parsed = sqlglot.parse_one(filter_string)
-    except ParseError as exc:
+    except (ParseError, TokenError) as exc:
         msg = f"Failed to parse filter string: {exc}"
         raise FilterParseError(msg) from exc
 
