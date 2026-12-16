@@ -17,6 +17,7 @@ from metaxy.models.constants import (
     METAXY_PROVENANCE,
     METAXY_PROVENANCE_BY_FIELD,
 )
+from metaxy.models.feature_spec import FeatureDep
 from metaxy.models.plan import FeaturePlan, FQFieldKey
 from metaxy.models.types import FeatureKey
 from metaxy.versioning.feature_dep_transformer import FeatureDepTransformer
@@ -123,7 +124,7 @@ class VersioningEngine(ABC):
             if df is None:
                 df = renamed_df.df
             else:
-                df = df.join(renamed_df.df, on=self.shared_id_columns, how="inner")
+                df = df.join(renamed_df.df, on=self.join_columns_for_dep(dep), how="inner")
 
         # Then, join all optional dependencies
         # Use outer join if all deps are optional, left join otherwise
@@ -139,15 +140,16 @@ class VersioningEngine(ABC):
                 # First dependency when all are optional - becomes the base
                 df = renamed_df.df
             else:
+                join_columns = self.join_columns_for_dep(dep)
                 df = df.join(
                     renamed_df.df,
-                    on=self.shared_id_columns,
+                    on=join_columns,
                     how=optional_join_type,
                 )
 
                 # For full outer join, coalesce the ID columns
                 if optional_join_type == "full":
-                    for id_col in self.shared_id_columns:
+                    for id_col in join_columns:
                         right_col = f"{id_col}_right"
                         # Check if the right column exists (ty ignore for generic type)
                         col_names = df.collect_schema().names()
@@ -158,6 +160,11 @@ class VersioningEngine(ABC):
 
         assert df is not None, "No dataframes were joined"
         return df
+
+    def join_columns_for_dep(self, dep: FeatureDep) -> list[str]:
+        """Return the join keys for one dependency."""
+        columns = dep.lineage.relationship._get_join_columns()
+        return list(columns) if columns is not None else self.shared_id_columns
 
     def prepare_upstream(
         self,
