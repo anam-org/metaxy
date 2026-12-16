@@ -10,6 +10,7 @@ description: "API reference for LineageRelationship types."
     - identity
     - expansion
     - aggregation
+    - broadcast
 
 ---
 
@@ -20,6 +21,8 @@ description: "API reference for LineageRelationship types."
 ::: metaxy.models.lineage.IdentityRelationship
 
 ::: metaxy.models.lineage.ExpansionRelationship
+
+::: metaxy.models.lineage.BroadcastRelationship
 
 ::: metaxy.models.lineage.AggregationRelationship
 

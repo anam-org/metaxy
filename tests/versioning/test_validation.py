@@ -171,8 +171,59 @@ class TestCrossDepColumnCollisions:
             fields=[FieldSpec(key=FieldKey(["out"]), code_version="1")],
         )
 
-        # Should not raise - 'id' column repeating is fine
         validate_column_configuration(_make_plan(downstream_spec, [upstream_spec, another_upstream_spec]))
+
+
+class TestBroadcastDependencyValidation:
+    def test_all_broadcast_dependencies_use_child_id_columns(self) -> None:
+        document = FeatureSpec(
+            key=FeatureKey(["document"]),
+            id_columns=("doc_id",),
+            fields=[FieldSpec(key=FieldKey(["title"]))],
+        )
+        downstream = FeatureSpec(
+            key=FeatureKey(["downstream"]),
+            id_columns=("doc_id", "item_id"),
+            deps=[
+                FeatureDep(
+                    feature=document.key,
+                    lineage=LineageRelationship.broadcast(on=["doc_id"]),
+                )
+            ],
+            fields=[FieldSpec(key=FieldKey(["result"]))],
+        )
+
+        plan = _make_plan(downstream, [document])
+        validate_column_configuration(plan)
+        assert plan.input_id_columns == ["doc_id", "item_id"]
+
+    def test_broadcast_keys_match_renamed_parent_ids(self) -> None:
+        document = FeatureSpec(
+            key=FeatureKey(["document"]),
+            id_columns=("doc_id",),
+            fields=[FieldSpec(key=FieldKey(["title"]))],
+        )
+        items = FeatureSpec(
+            key=FeatureKey(["items"]),
+            id_columns=("source_id", "item_id"),
+            fields=[FieldSpec(key=FieldKey(["score"]))],
+        )
+        downstream = FeatureSpec(
+            key=FeatureKey(["downstream"]),
+            id_columns=("source_id", "item_id"),
+            deps=[
+                FeatureDep(feature=items.key),
+                FeatureDep(
+                    feature=document.key,
+                    rename={"doc_id": "source_id"},
+                    lineage=LineageRelationship.broadcast(on=["doc_id"]),
+                ),
+            ],
+            fields=[FieldSpec(key=FieldKey(["result"]))],
+        )
+
+        with pytest.raises(ValueError, match="must be a subset of the dependency's renamed ID columns"):
+            validate_column_configuration(_make_plan(downstream, [document, items]))
 
 
 class TestAggregationLineageValidation:

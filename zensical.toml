@@ -127,6 +127,7 @@ nav = [
     "examples/index.md",
     { "Basic" = "examples/basic.md" },
     { "Aggregation" = "examples/aggregation.md" },
+    { "Broadcast" = "examples/broadcast.md" },
     { "Expansion" = "examples/expansion.md" },
     { "DuckLake" = "examples/ducklake.md" },
     { "Custom Metadata Store" = "examples/custom-metadata-store.md" },

@@ -18,6 +18,7 @@ from metaxy.models.constants import (
     METAXY_PROVENANCE_BY_FIELD,
 )
 from metaxy.models.feature_spec import FeatureDep
+from metaxy.models.lineage import BroadcastRelationship
 from metaxy.models.plan import FeaturePlan, FQFieldKey
 from metaxy.models.types import FeatureKey
 from metaxy.versioning.feature_dep_transformer import FeatureDepTransformer
@@ -105,16 +106,17 @@ class VersioningEngine(ABC):
                 df = df.join(renamed_df.df, on=self.shared_id_columns, how="inner")
             return df
 
-        # Use cached properties for required and optional dependencies
-        required_deps = self.plan.required_deps
-        optional_deps = self.plan.optional_deps
-
-        # Check if all dependencies are optional
-        all_optional = len(required_deps) == 0
-
+        grain_deps = [
+            dep for dep in self.plan.feature_deps if not isinstance(dep.lineage.relationship, BroadcastRelationship)
+        ]
+        required_deps = [dep for dep in grain_deps if not dep.optional]
+        optional_deps = [dep for dep in grain_deps if dep.optional]
+        broadcast_deps = [
+            dep for dep in self.plan.feature_deps if isinstance(dep.lineage.relationship, BroadcastRelationship)
+        ]
         df: FrameT | None = None
 
-        # First, join all required dependencies with inner join
+        # Required dependencies at the child grain establish the driving rows.
         for dep in required_deps:
             if dep.feature not in upstream:
                 continue
@@ -126,10 +128,8 @@ class VersioningEngine(ABC):
             else:
                 df = df.join(renamed_df.df, on=self.join_columns_for_dep(dep), how="inner")
 
-        # Then, join all optional dependencies
-        # Use outer join if all deps are optional, left join otherwise
-        optional_join_type: Literal["left", "full"] = "full" if all_optional else "left"
-
+        # Preserve the union of optional child-grain rows when no required driver exists.
+        optional_join_type: Literal["left", "full"] = "left" if required_deps else "full"
         for dep in optional_deps:
             if dep.feature not in upstream:
                 continue
@@ -157,6 +157,21 @@ class VersioningEngine(ABC):
                             df = df.with_columns(nw.coalesce(nw.col(id_col), nw.col(right_col)).alias(id_col)).drop(
                                 right_col
                             )
+
+        # Coarser dependencies join onto the established child rows and never drive them.
+        if broadcast_deps and df is None:
+            raise ValueError("Broadcast dependencies require available non-broadcast dependency rows to join onto.")
+        for dep in broadcast_deps:
+            if dep.feature not in upstream:
+                continue
+            renamed_df = upstream[dep.feature]
+            join_type: Literal["inner", "left"] = "left" if dep.optional else "inner"
+            assert df is not None
+            df = df.join(
+                renamed_df.df,
+                on=self.join_columns_for_dep(dep),
+                how=join_type,
+            )
 
         assert df is not None, "No dataframes were joined"
         return df
@@ -686,6 +701,12 @@ class VersioningEngine(ABC):
         filters: Mapping[FeatureKey, Sequence[nw.Expr]],
     ) -> tuple[FrameT, FrameT | None]:
         """Prepare the expected dataframe from sample (root features) or upstream."""
+        if sample is None and self.plan.only_broadcast_dependencies:
+            raise ValueError(
+                f"Feature {self.plan.feature.key} has only broadcast dependencies, which carry no rows of input "
+                "data. Provide `samples` with the feature's ID columns and precomputed field provenance."
+            )
+
         if sample is not None:
             # Root features: sample is user-provided with provenance columns already
             assert len(upstream) == 0, "Root features should have no upstream dependencies"

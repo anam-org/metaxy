@@ -25,6 +25,7 @@ class LineageRelationshipType(str, Enum):
     IDENTITY = "1:1"
     AGGREGATION = "N:1"
     EXPANSION = "1:N"
+    BROADCAST = "broadcast"
 
 
 class _BaseLineageRelationship(BaseModel, ABC):
@@ -168,8 +169,33 @@ class ExpansionRelationship(_BaseLineageRelationship):
         return None
 
 
+@public
+class BroadcastRelationship(_BaseLineageRelationship):
+    """Many-to-one lookup that lets child samples share parent provenance.
+
+    ``on`` names a non-empty subset of the upstream ID columns after
+    ``FeatureDep.rename``. If the parent has more ID columns than ``on``, its
+    versions are aggregated per ``on`` group before they are joined.
+    """
+
+    type: Literal[LineageRelationshipType.BROADCAST] = LineageRelationshipType.BROADCAST
+    on: tuple[str, ...]
+
+    def get_aggregation_columns(
+        self,
+        target_id_columns: Sequence[str],
+    ) -> Sequence[str] | None:
+        """Child rows keep their individual IDs during the join."""
+        return None
+
+    def _get_join_columns(self) -> Sequence[str]:
+        return self.on
+
+
 # Discriminated union type for all lineage relationships
-LineageRelationshipUnion = IdentityRelationship | AggregationRelationship | ExpansionRelationship
+LineageRelationshipUnion = (
+    IdentityRelationship | AggregationRelationship | ExpansionRelationship | BroadcastRelationship
+)
 
 
 @public
@@ -239,6 +265,41 @@ class LineageRelationship(BaseModel):
             ```
         """
         return cls(relationship=ExpansionRelationship(on=on, id_generation_pattern=id_generation_pattern))
+
+    @classmethod
+    def broadcast(cls, on: Sequence[str]) -> Self:
+        """Track a shared parent dependency for each matching child sample.
+
+        If several parent rows match the same lookup key, Metaxy combines their
+        field versions before joining them to the child samples. When every
+        dependency is a broadcast lookup, supply the child ID columns and
+        `metaxy_provenance_by_field` in the `samples` argument to `resolve_update`.
+
+        Args:
+            on: A non-empty subset of parent ID columns after any dependency
+                renames. The columns must be shared input IDs of non-broadcast
+                dependencies, or child ID columns when every dependency is a
+                broadcast lookup.
+
+        Returns:
+            A lookup relationship keyed by `on`.
+
+        !!! example "Index each page with its document title"
+
+            Page text is identified by `(doc_id, page_no)` and titles by `doc_id`.
+            An index entry depends on both its page text and its document title:
+
+            ```python
+            deps = [
+                mx.FeatureDep(feature="page_text"),
+                mx.FeatureDep(feature="document_title", lineage=mx.LineageRelationship.broadcast(on=["doc_id"])),
+            ]
+            ```
+
+            Editing one page makes that page's entry stale. Renaming a document
+            makes every entry for its pages stale.
+        """
+        return cls(relationship=BroadcastRelationship(on=tuple(on)))
 
     def get_aggregation_columns(self, target_id_columns: Sequence[str]) -> Sequence[str] | None:
         """Get columns to aggregate on for this relationship.

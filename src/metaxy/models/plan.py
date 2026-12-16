@@ -14,6 +14,7 @@ from metaxy.models.field import (
 from metaxy.models.fields_mapping import FieldsMappingResolutionContext
 from metaxy.models.lineage import (
     AggregationRelationship,
+    BroadcastRelationship,
     ExpansionRelationship,
     LineageRelationshipType,
 )
@@ -257,6 +258,7 @@ class FeaturePlan(_FrozenBaseModel):
         - Identity (1:1): Same as upstream ID columns (after renames)
         - Aggregation (N:1): Aggregation columns (each group is a unit)
         - Expansion (1:N): Parent columns from ExpansionRelationship.on
+        - Broadcast: Lookup columns from BroadcastRelationship.on
 
         Args:
             feature_dep: The dependency to get input ID columns for.
@@ -275,6 +277,10 @@ class FeaturePlan(_FrozenBaseModel):
         # Apply renames to upstream ID columns
         renames = feature_dep.rename or {}
         renamed_upstream_id_cols = [renames.get(col, col) for col in upstream_spec.id_columns]
+
+        if relationship_type == LineageRelationshipType.BROADCAST:
+            assert isinstance(relationship, BroadcastRelationship)
+            return list(relationship.on)
 
         if relationship_type == LineageRelationshipType.IDENTITY:
             return renamed_upstream_id_cols
@@ -307,9 +313,15 @@ class FeaturePlan(_FrozenBaseModel):
         if not self.feature_deps:
             return []
 
-        # Collect input ID columns from each dependency
+        # If all inputs are lookups, the caller provides rows at the feature's own grain.
+        if self.only_broadcast_dependencies:
+            return list(self.feature.id_columns)
+
+        # Broadcast dependencies enrich input rows but do not define their grain.
         all_input_cols: list[list[str]] = []
         for feature_dep in self.feature_deps:
+            if isinstance(feature_dep.lineage.relationship, BroadcastRelationship):
+                continue
             cols = self.get_input_id_columns_for_dep(feature_dep)
             if cols:
                 all_input_cols.append(cols)
@@ -325,6 +337,13 @@ class FeaturePlan(_FrozenBaseModel):
     def optional_deps(self) -> list[FeatureDep]:
         """Dependencies marked as optional (use left join)."""
         return [dep for dep in (self.feature_deps or []) if dep.optional]
+
+    @cached_property
+    def only_broadcast_dependencies(self) -> bool:
+        """Whether every dependency is a broadcast lookup with no input rows."""
+        return bool(self.feature_deps) and all(
+            isinstance(dep.lineage.relationship, BroadcastRelationship) for dep in self.feature_deps
+        )
 
     @cached_property
     def required_deps(self) -> list[FeatureDep]:

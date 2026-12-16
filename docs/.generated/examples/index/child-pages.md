@@ -1,5 +1,6 @@
 - [Aggregation](./aggregation.md)
 - [Basic Example](./basic.md)
+- [Broadcasting a document title to its pages](./broadcast.md)
 - [Implementing a Custom Metadata Store](./custom-metadata-store.md)
 - [DuckLake](./ducklake.md)
 - [Expansion](./expansion.md)
