@@ -232,13 +232,16 @@ class FeatureDepTransformer:
 
     @cached_property
     def _lineage_required_columns(self) -> list[str]:
-        """Lineage-required columns (after rename) not already in user selection."""
+        """Lineage-required columns (after rename) not already in user selection.
+
+        An 'on' column that a rename produces is already the post-rename name and is kept as is.
+        """
         already_selected = set(self._user_requested_columns)
-        return [
-            self._apply_rename(col)
-            for col in self._lineage_on_columns
-            if self._apply_rename(col) not in already_selected
+        rename_targets = set((self.dep.rename or {}).values())
+        lineage_columns = [
+            col if col in rename_targets else self._apply_rename(col) for col in self._lineage_on_columns
         ]
+        return [col for col in lineage_columns if col not in already_selected]
 
     @cached_property
     def _join_required_columns(self) -> list[str]:

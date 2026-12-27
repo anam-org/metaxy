@@ -96,6 +96,71 @@ class TestRenameToUpstreamIdColumn:
             validate_column_configuration(_make_plan(downstream_spec, [upstream_spec]))
 
 
+class TestRenameOntoRenamedAwayIdColumn:
+    """A rename onto an upstream ID column name is allowed when that ID column is renamed away."""
+
+    @pytest.fixture
+    def notes_spec(self) -> FeatureSpec:
+        return FeatureSpec(
+            key=FeatureKey(["notes"]),
+            id_columns=("doc_id", "item_id"),
+            fields=[
+                FieldSpec(key=FieldKey(["note"]), code_version="1"),
+                FieldSpec(key=FieldKey(["about_item"]), code_version="1"),
+            ],
+        )
+
+    def test_rename_onto_renamed_away_id_column_allowed(self, notes_spec: FeatureSpec) -> None:
+        downstream_spec = FeatureSpec(
+            key=FeatureKey(["item_summaries"]),
+            id_columns=("doc_id", "item_id"),
+            deps=[
+                FeatureDep(
+                    feature=notes_spec.key,
+                    rename={"item_id": "note_id", "about_item": "item_id"},
+                    lineage=LineageRelationship.aggregation(on=["doc_id", "item_id"]),
+                    optional=True,
+                )
+            ],
+            fields=[FieldSpec(key=FieldKey(["summary"]), code_version="1")],
+        )
+
+        validate_column_configuration(_make_plan(downstream_spec, [notes_spec]))
+
+    def test_rename_onto_kept_id_column_rejected(self, notes_spec: FeatureSpec) -> None:
+        downstream_spec = FeatureSpec(
+            key=FeatureKey(["item_summaries"]),
+            id_columns=("doc_id", "item_id"),
+            deps=[
+                FeatureDep(
+                    feature=notes_spec.key,
+                    rename={"about_item": "item_id"},
+                    lineage=LineageRelationship.aggregation(on=["doc_id", "item_id"]),
+                )
+            ],
+            fields=[FieldSpec(key=FieldKey(["summary"]), code_version="1")],
+        )
+
+        with pytest.raises(ValueError, match="Cannot rename column.*to ID column.*item_id"):
+            validate_column_configuration(_make_plan(downstream_spec, [notes_spec]))
+
+    def test_renaming_id_column_onto_id_column_rejected(self, notes_spec: FeatureSpec) -> None:
+        downstream_spec = FeatureSpec(
+            key=FeatureKey(["item_summaries"]),
+            id_columns=("old_doc", "item_id"),
+            deps=[
+                FeatureDep(
+                    feature=notes_spec.key,
+                    rename={"doc_id": "old_doc", "item_id": "doc_id"},
+                )
+            ],
+            fields=[FieldSpec(key=FieldKey(["summary"]), code_version="1")],
+        )
+
+        with pytest.raises(ValueError, match="Cannot rename column.*to ID column.*doc_id"):
+            validate_column_configuration(_make_plan(downstream_spec, [notes_spec]))
+
+
 class TestDuplicateRenameTargets:
     """Test that duplicate rename targets within a single dep are rejected."""
 

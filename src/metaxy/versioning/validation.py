@@ -21,7 +21,7 @@ def validate_column_configuration(plan: FeaturePlan) -> None:
 
     Checks for issues that would cause runtime errors:
     - Columns renamed to system column names
-    - Columns renamed to upstream ID column names
+    - Columns renamed onto an upstream ID column name that the dependency keeps
     - Duplicate rename targets within a single dependency
     - Duplicate column names across dependencies (except allowed ID columns)
 
@@ -62,8 +62,10 @@ def _validate_individual_dep_renames(plan: FeaturePlan) -> None:
                     f"System columns: {sorted(ALL_SYSTEM_COLUMNS)}"
                 )
 
-            # Check against upstream feature's ID columns
-            if new_name in upstream_id_columns:
+            # Check against upstream feature's ID columns. A rename onto an ID column name is
+            # allowed when the dependency renames that ID column away and the renamed column is
+            # not an ID column itself.
+            if new_name in upstream_id_columns and (new_name not in dep.rename or old_name in upstream_id_columns):
                 raise ValueError(
                     f"Cannot rename column '{old_name}' to ID column '{new_name}' "
                     f"from upstream feature '{dep.feature.to_string()}'. "
