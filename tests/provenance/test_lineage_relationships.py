@@ -18,6 +18,7 @@ from metaxy.models.field import FieldSpec, SpecialFieldDep
 from metaxy.models.lineage import LineageRelationship
 from metaxy.models.types import FeatureKey, FieldKey
 from metaxy.utils import collect_to_polars
+from metaxy.versioning.feature_dep_transformer import FeatureDepTransformer
 from metaxy.versioning.types import HashAlgorithm
 from metaxy_testing.models import SampleFeature, SampleFeatureSpec
 
@@ -3061,3 +3062,157 @@ def test_aggregation_field_level_provenance_definition_change() -> None:
         "avg_humidity provenance should NOT change when only temperature "
         "code_version changes (humidity data_version unchanged)"
     )
+
+
+def test_aggregation_with_rename_onto_parent_id_column(graph: FeatureGraph) -> None:
+    """A dependency can rename a reference column onto a parent ID column name it renames away.
+
+    Items and Notes share the ID column names (doc_id, item_id). Each note names the item it
+    belongs to in about_item. The dependency renames the note's own item_id away and about_item
+    onto item_id so notes aggregate per item instead of per document.
+    """
+
+    class Items(
+        SampleFeature,
+        spec=SampleFeatureSpec(
+            key=FeatureKey(["items"]),
+            id_columns=("doc_id", "item_id"),
+            fields=[FieldSpec(key=FieldKey(["text"]), code_version="1")],
+        ),
+    ):
+        pass
+
+    class Notes(
+        SampleFeature,
+        spec=SampleFeatureSpec(
+            key=FeatureKey(["notes"]),
+            id_columns=("doc_id", "item_id"),
+            fields=[
+                FieldSpec(key=FieldKey(["note"]), code_version="1"),
+                FieldSpec(key=FieldKey(["about_item"]), code_version="1"),
+            ],
+        ),
+    ):
+        pass
+
+    class ItemSummaries(
+        SampleFeature,
+        spec=SampleFeatureSpec(
+            key=FeatureKey(["item_summaries"]),
+            id_columns=("doc_id", "item_id"),
+            deps=[
+                FeatureDep(feature=Items),
+                FeatureDep(
+                    feature=Notes,
+                    rename={"item_id": "note_id", "about_item": "item_id"},
+                    lineage=LineageRelationship.aggregation(on=["doc_id", "item_id"]),
+                    optional=True,
+                ),
+            ],
+            fields=[
+                FieldSpec(
+                    key=FieldKey(["summary"]),
+                    code_version="1",
+                    deps=SpecialFieldDep.ALL,
+                )
+            ],
+        ),
+    ):
+        pass
+
+    plan = graph._get_feature_plan(ItemSummaries.spec().key)
+    assert plan.feature_deps is not None
+    transformer = FeatureDepTransformer(dep=plan.feature_deps[1], plan=plan)
+    assert set(transformer._lineage_required_columns) == {"doc_id", "item_id"}
+
+    engine = PolarsVersioningEngine(plan)
+
+    items_data = nw.from_native(
+        pl.DataFrame(
+            {
+                "doc_id": ["d1", "d1"],
+                "item_id": ["i1", "i2"],
+                "text": ["first", "second"],
+                "metaxy_provenance_by_field": [{"text": "t1"}, {"text": "t2"}],
+                "metaxy_data_version_by_field": [{"text": "t1"}, {"text": "t2"}],
+                "metaxy_provenance": ["p1", "p2"],
+                "metaxy_data_version": ["dv1", "dv2"],
+            }
+        ).lazy()
+    )
+
+    def notes_frame(note_n1: str, n1_item: str | None) -> nw.LazyFrame[pl.LazyFrame]:
+        return nw.from_native(
+            pl.DataFrame(
+                {
+                    "doc_id": ["d1", "d1", "d1"],
+                    "item_id": ["n1", "n2", "n3"],
+                    "note": [note_n1, "n2", "n3"],
+                    "about_item": [n1_item, "i1", "i2"],
+                    "metaxy_provenance_by_field": [
+                        {"note": note_n1, "about_item": n1_item or ""},
+                        {"note": "n2", "about_item": "i1"},
+                        {"note": "n3", "about_item": "i2"},
+                    ],
+                    "metaxy_data_version_by_field": [
+                        {"note": note_n1, "about_item": n1_item or ""},
+                        {"note": "n2", "about_item": "i1"},
+                        {"note": "n3", "about_item": "i2"},
+                    ],
+                    "metaxy_provenance": ["pn1", "pn2", "pn3"],
+                    "metaxy_data_version": ["dvn1", "dvn2", "dvn3"],
+                }
+            ).lazy()
+        )
+
+    upstream = {FeatureKey(["items"]): items_data, FeatureKey(["notes"]): notes_frame("n1", "i1")}
+
+    added_lazy, changed_lazy, removed_lazy, _ = engine.resolve_increment_with_provenance(
+        current=None,
+        upstream=upstream,
+        hash_algorithm=HashAlgorithm.XXHASH64,
+        filters={},
+        sample=None,
+    )
+    added = added_lazy.collect()
+    assert changed_lazy is None
+    assert removed_lazy is None
+    assert sorted(set(added["item_id"].to_list())) == ["i1", "i2"]
+
+    summary_cols = [
+        "doc_id",
+        "item_id",
+        "metaxy_provenance_by_field",
+        "metaxy_data_version_by_field",
+        "metaxy_provenance",
+        "metaxy_data_version",
+    ]
+    current = added.select(*summary_cols).unique(subset=["doc_id", "item_id"], keep="first").lazy()
+
+    # Changing note n1 must change item i1 alone; item i2 keeps its summary.
+    upstream_changed = {FeatureKey(["items"]): items_data, FeatureKey(["notes"]): notes_frame("n1 changed", "i1")}
+    added2, changed2, removed2, _ = engine.resolve_increment_with_provenance(
+        current=current,
+        upstream=upstream_changed,
+        hash_algorithm=HashAlgorithm.XXHASH64,
+        filters={},
+        sample=None,
+    )
+    changed = changed2.collect()
+    assert added2.collect().is_empty()
+    assert removed2.collect().is_empty()
+    assert sorted(set(changed["item_id"].to_list())) == ["i1"]
+
+    # A note without an item contributes to no item: only item i1 changes, and no row is added
+    # for the cluster where about_item is null.
+    upstream_no_n1_item = {FeatureKey(["items"]): items_data, FeatureKey(["notes"]): notes_frame("n1", None)}
+    added3, changed3, removed3, _ = engine.resolve_increment_with_provenance(
+        current=current,
+        upstream=upstream_no_n1_item,
+        hash_algorithm=HashAlgorithm.XXHASH64,
+        filters={},
+        sample=None,
+    )
+    assert added3.collect().is_empty()
+    assert sorted(set(changed3.collect()["item_id"].to_list())) == ["i1"]
+    assert removed3.collect().is_empty()
